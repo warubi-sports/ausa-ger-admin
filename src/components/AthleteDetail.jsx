@@ -39,6 +39,16 @@ function getCompletenessColor(percent) {
     return 'var(--accent-danger)'
 }
 
+// Reusable field row component
+function FieldRow({ label, value, onSave, type = 'text' }) {
+    return (
+        <div className="detail-row">
+            <label>{label}</label>
+            <EditableCell value={value} onSave={onSave} />
+        </div>
+    )
+}
+
 export function AthleteDetail({ athlete, onClose, onUpdate }) {
     const [data, setData] = useState(athlete)
     const [academics, setAcademics] = useState(null)
@@ -54,13 +64,11 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
     const loadFullData = async () => {
         setLoading(true)
         try {
-            // Load academics
             const { data: academicData } = await supabase
                 .from('athlete_academics')
                 .select('*')
                 .eq('athlete_id', athlete.id)
                 .single()
-
             setAcademics(academicData)
         } catch (err) {
             console.log('No academic data found')
@@ -136,15 +144,15 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
                     </div>
                     {completeness < 100 && (
                         <span className="completeness-hint">
-                            Fill in the "—" fields below to complete the profile
+                            Click "—" fields to add missing data
                         </span>
                     )}
                 </div>
 
                 <div className="detail-content">
-                    {/* Status Section */}
+                    {/* ==================== PIPELINE STATUS ==================== */}
                     <div className="detail-section">
-                        <h3>Pipeline Status</h3>
+                        <h3>📊 Pipeline Status</h3>
                         <div className="detail-row">
                             <label>Status</label>
                             <StatusBadge
@@ -152,180 +160,121 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
                                 onChange={(v) => handleUpdate('process_status', v)}
                             />
                         </div>
-                        <div className="detail-row">
-                            <label>Launch Stage</label>
-                            <EditableCell
-                                value={data.launch_stage}
-                                onSave={(v) => handleUpdate('launch_stage', v)}
-                            />
-                        </div>
-                        <div className="detail-row">
-                            <label>Season</label>
-                            <EditableCell
-                                value={data.placement_season}
-                                onSave={(v) => handleUpdate('placement_season', v)}
-                            />
-                        </div>
-                        <div className="detail-row">
-                            <label>Academic Year</label>
-                            <EditableCell
-                                value={data.academic_year}
-                                onSave={(v) => handleUpdate('academic_year', v)}
-                            />
-                        </div>
+                        <FieldRow label="Launch Stage" value={data.launch_stage} onSave={(v) => handleUpdate('launch_stage', v)} />
+                        <FieldRow label="Transfer Status" value={data.transfer_status} onSave={(v) => handleUpdate('transfer_status', v)} />
+                        <FieldRow label="Season" value={data.placement_season} onSave={(v) => handleUpdate('placement_season', v)} />
+                        <FieldRow label="Academic Year" value={data.academic_year} onSave={(v) => handleUpdate('academic_year', v)} />
                     </div>
 
-                    {/* Sport Info */}
+                    {/* ==================== PERSONAL INFO ==================== */}
                     <div className="detail-section">
-                        <h3>Sport & Position</h3>
-                        <div className="detail-row">
-                            <label>Sport</label>
-                            <EditableCell
-                                value={data.sport}
-                                onSave={(v) => handleUpdate('sport', v)}
-                            />
-                        </div>
-                        <div className="detail-row">
-                            <label>Primary Position</label>
-                            <EditableCell
-                                value={data.position_primary}
-                                onSave={(v) => handleUpdate('position_primary', v)}
-                            />
-                        </div>
-                        <div className="detail-row">
-                            <label>Secondary Position</label>
-                            <EditableCell
-                                value={data.position_secondary}
-                                onSave={(v) => handleUpdate('position_secondary', v)}
-                            />
-                        </div>
-                        <div className="detail-row">
-                            <label>Strong Foot</label>
-                            <EditableCell
-                                value={data.strong_foot}
-                                onSave={(v) => handleUpdate('strong_foot', v)}
-                            />
-                        </div>
-                    </div>
-
-                    {/* Physical */}
-                    <div className="detail-section">
-                        <h3>Physical</h3>
+                        <h3>👤 Personal Information</h3>
                         <div className="detail-grid">
-                            <div className="detail-row">
-                                <label>Height (cm)</label>
-                                <EditableCell
-                                    value={data.height_cm}
-                                    onSave={(v) => handleUpdate('height_cm', v)}
-                                />
-                            </div>
-                            <div className="detail-row">
-                                <label>Weight (kg)</label>
-                                <EditableCell
-                                    value={data.weight_kg}
-                                    onSave={(v) => handleUpdate('weight_kg', v)}
-                                />
-                            </div>
+                            <FieldRow label="First Name" value={data.first_name} onSave={(v) => handleUpdate('first_name', v)} />
+                            <FieldRow label="Last Name" value={data.last_name} onSave={(v) => handleUpdate('last_name', v)} />
                             <div className="detail-row">
                                 <label>Gender</label>
                                 <span style={{ color: data.gender === 'Female' ? 'var(--accent-purple)' : 'var(--accent-primary)' }}>
-                                    {data.gender === 'Female' ? '♀' : '♂'} {data.gender}
+                                    {data.gender === 'Female' ? '♀' : '♂'} {data.gender || '—'}
                                 </span>
                             </div>
-                            <div className="detail-row">
-                                <label>DOB</label>
-                                <EditableCell
-                                    value={data.date_of_birth}
-                                    onSave={(v) => handleUpdate('date_of_birth', v)}
-                                />
-                            </div>
+                            <FieldRow label="Date of Birth" value={data.date_of_birth} onSave={(v) => handleUpdate('date_of_birth', v)} />
                         </div>
                     </div>
 
-                    {/* Contact */}
+                    {/* ==================== CONTACT ==================== */}
                     <div className="detail-section">
-                        <h3>Contact</h3>
-                        <div className="detail-row">
-                            <label>Email</label>
-                            <EditableCell
-                                value={data.email}
-                                onSave={(v) => handleUpdate('email', v)}
-                            />
-                        </div>
-                        <div className="detail-row">
-                            <label>Phone</label>
-                            <EditableCell
-                                value={data.phone}
-                                onSave={(v) => handleUpdate('phone', v)}
-                            />
-                        </div>
-                        <div className="detail-row">
-                            <label>Country</label>
-                            <EditableCell
-                                value={data.citizenship}
-                                onSave={(v) => handleUpdate('citizenship', v)}
-                            />
-                        </div>
-                        <div className="detail-row">
-                            <label>City</label>
-                            <EditableCell
-                                value={data.address_city}
-                                onSave={(v) => handleUpdate('address_city', v)}
-                            />
+                        <h3>📧 Contact Information</h3>
+                        <FieldRow label="Email" value={data.email} onSave={(v) => handleUpdate('email', v)} />
+                        <FieldRow label="Phone" value={data.phone} onSave={(v) => handleUpdate('phone', v)} />
+                    </div>
+
+                    {/* ==================== LOCATION ==================== */}
+                    <div className="detail-section">
+                        <h3>📍 Location</h3>
+                        <FieldRow label="Citizenship" value={data.citizenship} onSave={(v) => handleUpdate('citizenship', v)} />
+                        <FieldRow label="Country of Residence" value={data.country_residence} onSave={(v) => handleUpdate('country_residence', v)} />
+                        <FieldRow label="Street Address" value={data.address_street} onSave={(v) => handleUpdate('address_street', v)} />
+                        <FieldRow label="City" value={data.address_city} onSave={(v) => handleUpdate('address_city', v)} />
+                        <FieldRow label="State/Province" value={data.address_state} onSave={(v) => handleUpdate('address_state', v)} />
+                    </div>
+
+                    {/* ==================== SPORT & POSITION ==================== */}
+                    <div className="detail-section">
+                        <h3>⚽ Sport & Position</h3>
+                        <FieldRow label="Sport" value={data.sport} onSave={(v) => handleUpdate('sport', v)} />
+                        <FieldRow label="Primary Position" value={data.position_primary} onSave={(v) => handleUpdate('position_primary', v)} />
+                        <FieldRow label="Secondary Position" value={data.position_secondary} onSave={(v) => handleUpdate('position_secondary', v)} />
+                        <FieldRow label="Tertiary Position" value={data.position_tertiary} onSave={(v) => handleUpdate('position_tertiary', v)} />
+                        <FieldRow label="Strong Foot" value={data.strong_foot} onSave={(v) => handleUpdate('strong_foot', v)} />
+                    </div>
+
+                    {/* ==================== PHYSICAL ==================== */}
+                    <div className="detail-section">
+                        <h3>📏 Physical Attributes</h3>
+                        <div className="detail-grid">
+                            <FieldRow label="Height (cm)" value={data.height_cm} onSave={(v) => handleUpdate('height_cm', v)} />
+                            <FieldRow label="Weight (kg)" value={data.weight_kg} onSave={(v) => handleUpdate('weight_kg', v)} />
                         </div>
                     </div>
 
-                    {/* Academics */}
+                    {/* ==================== ACADEMICS ==================== */}
                     <div className="detail-section">
-                        <h3>Academics</h3>
+                        <h3>🎓 Academics & Test Scores</h3>
                         {loading ? (
                             <div className="loading"><div className="spinner"></div></div>
                         ) : (
-                            <div className="detail-grid">
-                                <div className="detail-row">
-                                    <label>SAT Score</label>
-                                    <EditableCell
-                                        value={academics?.sat_score}
-                                        onSave={(v) => handleAcademicUpdate('sat_score', v)}
-                                    />
+                            <>
+                                <div className="detail-subsection">
+                                    <h4>Test Scores</h4>
+                                    <div className="detail-grid">
+                                        <FieldRow label="SAT Score" value={academics?.sat_score} onSave={(v) => handleAcademicUpdate('sat_score', v)} />
+                                        <FieldRow label="TOEFL Score" value={academics?.toefl_score} onSave={(v) => handleAcademicUpdate('toefl_score', v)} />
+                                        <FieldRow label="Duolingo Score" value={academics?.duolingo_score} onSave={(v) => handleAcademicUpdate('duolingo_score', v)} />
+                                        <FieldRow label="IELTS Score" value={academics?.ielts_score} onSave={(v) => handleAcademicUpdate('ielts_score', v)} />
+                                    </div>
                                 </div>
-                                <div className="detail-row">
-                                    <label>TOEFL</label>
-                                    <EditableCell
-                                        value={academics?.toefl_score}
-                                        onSave={(v) => handleAcademicUpdate('toefl_score', v)}
-                                    />
+                                <div className="detail-subsection">
+                                    <h4>GPA & Grades</h4>
+                                    <div className="detail-grid">
+                                        <FieldRow label="GPA Overall" value={academics?.gpa_overall} onSave={(v) => handleAcademicUpdate('gpa_overall', v)} />
+                                        <FieldRow label="GPA (Home Country)" value={academics?.gpa_home_country} onSave={(v) => handleAcademicUpdate('gpa_home_country', v)} />
+                                        <FieldRow label="GPA (US Equivalent)" value={academics?.gpa_us_equivalent} onSave={(v) => handleAcademicUpdate('gpa_us_equivalent', v)} />
+                                    </div>
                                 </div>
-                                <div className="detail-row">
-                                    <label>Duolingo</label>
-                                    <EditableCell
-                                        value={academics?.duolingo_score}
-                                        onSave={(v) => handleAcademicUpdate('duolingo_score', v)}
-                                    />
+                                <div className="detail-subsection">
+                                    <h4>Academic Info</h4>
+                                    <FieldRow label="Intended Major" value={academics?.intended_major} onSave={(v) => handleAcademicUpdate('intended_major', v)} />
+                                    <FieldRow label="HS Graduation Date" value={academics?.high_school_grad_date} onSave={(v) => handleAcademicUpdate('high_school_grad_date', v)} />
+                                    <FieldRow label="Transcripts Status" value={academics?.transcripts_status} onSave={(v) => handleAcademicUpdate('transcripts_status', v)} />
+                                    <FieldRow label="Eligibility Status" value={academics?.eligibility_status} onSave={(v) => handleAcademicUpdate('eligibility_status', v)} />
                                 </div>
-                                <div className="detail-row">
-                                    <label>GPA</label>
-                                    <EditableCell
-                                        value={academics?.gpa_overall}
-                                        onSave={(v) => handleAcademicUpdate('gpa_overall', v)}
-                                    />
-                                </div>
-                                <div className="detail-row">
-                                    <label>Major</label>
-                                    <EditableCell
-                                        value={academics?.intended_major}
-                                        onSave={(v) => handleAcademicUpdate('intended_major', v)}
-                                    />
-                                </div>
-                                <div className="detail-row">
-                                    <label>Eligibility</label>
-                                    <EditableCell
-                                        value={academics?.eligibility_status}
-                                        onSave={(v) => handleAcademicUpdate('eligibility_status', v)}
-                                    />
-                                </div>
-                            </div>
+                            </>
                         )}
+                    </div>
+
+                    {/* ==================== BUDGET ==================== */}
+                    <div className="detail-section">
+                        <h3>💰 Budget & Financial</h3>
+                        <FieldRow label="Budget" value={data.budget} onSave={(v) => handleUpdate('budget', v)} />
+                        <FieldRow label="Budget Notes" value={data.budget_notes} onSave={(v) => handleUpdate('budget_notes', v)} />
+                    </div>
+
+                    {/* ==================== TIMESTAMPS ==================== */}
+                    <div className="detail-section">
+                        <h3>🕐 Record Info</h3>
+                        <div className="detail-row readonly">
+                            <label>Created</label>
+                            <span className="readonly-value">
+                                {data.created_at ? new Date(data.created_at).toLocaleDateString() : '—'}
+                            </span>
+                        </div>
+                        <div className="detail-row readonly">
+                            <label>Last Updated</label>
+                            <span className="readonly-value">
+                                {data.updated_at ? new Date(data.updated_at).toLocaleDateString() : '—'}
+                            </span>
+                        </div>
                     </div>
                 </div>
             </div>
