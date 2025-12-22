@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { EditableCell } from './EditableCell'
 import { StatusBadge } from './StatusBadge'
+import { callGemini, createAthleteContext, AI_PROMPTS, hasApiKey } from '../lib/ai'
 
 // Define which fields count toward profile completeness
 const COMPLETENESS_FIELDS = {
@@ -40,7 +41,7 @@ function getCompletenessColor(percent) {
 }
 
 // Reusable field row component
-function FieldRow({ label, value, onSave, type = 'text' }) {
+function FieldRow({ label, value, onSave }) {
     return (
         <div className="detail-row">
             <label>{label}</label>
@@ -49,10 +50,59 @@ function FieldRow({ label, value, onSave, type = 'text' }) {
     )
 }
 
+// AI Quick Action Button
+function QuickActionButton({ action, onClick, loading, disabled }) {
+    return (
+        <button
+            className={`quick-action-btn ${loading ? 'loading' : ''}`}
+            onClick={onClick}
+            disabled={disabled || loading}
+        >
+            {loading ? '⏳' : action.label}
+        </button>
+    )
+}
+
+// AI Result Modal
+function AIResultModal({ title, content, onClose, onCopy }) {
+    const [copied, setCopied] = useState(false)
+
+    const handleCopy = async () => {
+        await navigator.clipboard.writeText(content)
+        setCopied(true)
+        setTimeout(() => setCopied(false), 2000)
+    }
+
+    return (
+        <div className="ai-modal-overlay" onClick={onClose}>
+            <div className="ai-modal" onClick={e => e.stopPropagation()}>
+                <div className="ai-modal-header">
+                    <h3>{title}</h3>
+                    <button className="close-btn" onClick={onClose}>×</button>
+                </div>
+                <div className="ai-modal-content">
+                    <pre>{content}</pre>
+                </div>
+                <div className="ai-modal-actions">
+                    <button className="btn-copy" onClick={handleCopy}>
+                        {copied ? '✅ Copied!' : '📋 Copy to Clipboard'}
+                    </button>
+                    <button className="btn-close" onClick={onClose}>Close</button>
+                </div>
+            </div>
+        </div>
+    )
+}
+
 export function AthleteDetail({ athlete, onClose, onUpdate }) {
     const [data, setData] = useState(athlete)
     const [academics, setAcademics] = useState(null)
     const [loading, setLoading] = useState(true)
+
+    // AI state
+    const [aiLoading, setAiLoading] = useState(null) // which action is loading
+    const [aiResult, setAiResult] = useState(null) // { title, content }
+    const [aiError, setAiError] = useState(null)
 
     const completeness = calculateCompleteness(data, academics)
     const completenessColor = getCompletenessColor(completeness)
@@ -114,6 +164,31 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
         }
     }
 
+    // AI Quick Action handler
+    const handleQuickAction = async (actionKey) => {
+        const action = AI_PROMPTS[actionKey]
+        if (!action) return
+
+        setAiLoading(actionKey)
+        setAiError(null)
+
+        try {
+            const context = createAthleteContext(data, academics)
+            const result = await callGemini(action.prompt, context, {
+                temperature: action.temperature
+            })
+            setAiResult({
+                title: action.label,
+                content: result
+            })
+        } catch (err) {
+            console.error('AI error:', err)
+            setAiError('Failed to generate content. Check your API key.')
+        } finally {
+            setAiLoading(null)
+        }
+    }
+
     return (
         <div className="detail-overlay" onClick={onClose}>
             <div className="detail-panel" onClick={e => e.stopPropagation()}>
@@ -147,6 +222,28 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
                             Click "—" fields to add missing data
                         </span>
                     )}
+                </div>
+
+                {/* AI Quick Actions */}
+                <div className="ai-quick-actions">
+                    <div className="ai-quick-header">
+                        <span>🤖 AI Quick Actions</span>
+                        {!hasApiKey() && (
+                            <span className="no-api-hint">Add VITE_GEMINI_API_KEY to .env</span>
+                        )}
+                    </div>
+                    <div className="ai-quick-buttons">
+                        {Object.entries(AI_PROMPTS).map(([key, action]) => (
+                            <QuickActionButton
+                                key={key}
+                                action={action}
+                                onClick={() => handleQuickAction(key)}
+                                loading={aiLoading === key}
+                                disabled={!hasApiKey() || aiLoading}
+                            />
+                        ))}
+                    </div>
+                    {aiError && <div className="ai-error">{aiError}</div>}
                 </div>
 
                 <div className="detail-content">
@@ -278,6 +375,15 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
                     </div>
                 </div>
             </div>
+
+            {/* AI Result Modal */}
+            {aiResult && (
+                <AIResultModal
+                    title={aiResult.title}
+                    content={aiResult.content}
+                    onClose={() => setAiResult(null)}
+                />
+            )}
         </div>
     )
 }
