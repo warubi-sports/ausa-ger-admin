@@ -7,19 +7,39 @@ import { StatusBadge } from './StatusBadge'
 function DataBadges({ athlete }) {
     const badges = []
 
-    if (athlete.email) badges.push({ icon: '📧', title: 'Has email' })
-    if (athlete.phone) badges.push({ icon: '📱', title: 'Has phone' })
-    if (athlete.height_cm) badges.push({ icon: '📏', title: 'Has height' })
+    // Core data badges
+    if (athlete.email) badges.push({ icon: '📧', title: 'Has email', type: 'contact' })
+    if (athlete.phone) badges.push({ icon: '📱', title: 'Has phone', type: 'contact' })
+    if (athlete.height_cm) badges.push({ icon: '📏', title: 'Has height', type: 'physical' })
+
+    // Video/media badge - check for highlight_video or any video URL field
+    if (athlete.highlight_video || athlete.video_url || athlete.media_url) {
+        badges.push({ icon: '🎥', title: 'Has highlight video', type: 'media' })
+    }
+
+    // SAT score badge - check athlete or related academic data
+    if (athlete.sat_score || athlete.sat_total) {
+        badges.push({ icon: '📊', title: 'Has SAT score', type: 'academic' })
+    }
 
     // Calculate quick completeness
-    const fields = ['first_name', 'last_name', 'email', 'phone', 'sport', 'position_primary', 'height_cm', 'citizenship']
-    const filled = fields.filter(f => athlete[f] && athlete[f] !== '').length
-    const percent = Math.round((filled / fields.length) * 100)
+    const coreFields = [
+        'first_name', 'last_name', 'email', 'phone',
+        'sport', 'position_primary', 'height_cm', 'citizenship',
+        'date_of_birth', 'process_status'
+    ]
+    const filled = coreFields.filter(f => athlete[f] && athlete[f] !== '').length
+    const percent = Math.round((filled / coreFields.length) * 100)
+    const isComplete = percent >= 90
 
     return (
         <div className="data-badges">
+            {/* Show checkmark if profile is mostly complete */}
+            {isComplete && (
+                <span className="data-badge complete-badge" title="Profile complete">✅</span>
+            )}
             {badges.map((b, i) => (
-                <span key={i} className="data-badge" title={b.title}>{b.icon}</span>
+                <span key={i} className={`data-badge badge-${b.type}`} title={b.title}>{b.icon}</span>
             ))}
             <span
                 className={`completeness-chip ${percent >= 80 ? 'complete' : percent >= 50 ? 'partial' : 'incomplete'}`}
