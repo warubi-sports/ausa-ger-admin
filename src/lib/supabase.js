@@ -12,8 +12,13 @@ export const supabase = createClient(
     supabaseAnonKey || 'placeholder-key',
     {
         auth: {
-            // Prevent indefinite lock waiting - timeout after 5 seconds
-            lockAcquireTimeout: 5000,
+            // Prevent lock issues by using a short timeout
+            lockAcquireTimeout: 1000,
+            // Use a no-op lock to avoid cross-tab lock contention
+            lock: async (name, acquireTimeout, fn) => {
+                // Just run the function without any locking
+                return await fn()
+            },
             // Auto-refresh token
             autoRefreshToken: true,
             persistSession: true,
