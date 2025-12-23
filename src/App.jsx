@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react'
-import { AthleteTable } from './components/AthleteTable'
 import { AthleteDetail } from './components/AthleteDetail'
-import { AIAssistant } from './components/AIAssistant'
+import { DataGrid } from './components/DataGrid'
+import { QuickAddAthlete } from './components/QuickAddAthlete'
+import { BulkExport } from './components/BulkExport'
+import { RosterAI } from './components/RosterAI'
 import { getAthleteStats } from './lib/supabase'
 import './index.css'
 
@@ -14,9 +16,27 @@ function App() {
   const [stats, setStats] = useState(null)
   const [toast, setToast] = useState(null)
   const [selectedAthlete, setSelectedAthlete] = useState(null)
+  const [showQuickAdd, setShowQuickAdd] = useState(false)
+  const [refreshKey, setRefreshKey] = useState(0)
+  const [selectedForExport, setSelectedForExport] = useState([])
+  const [showBulkExport, setShowBulkExport] = useState(false)
+  const [showRosterAI, setShowRosterAI] = useState(false)
 
   useEffect(() => {
     loadStats()
+  }, [])
+
+  // Keyboard shortcut for AI
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      // Check for '/' key when not in an input
+      if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
+        e.preventDefault()
+        setShowRosterAI(true)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
   }, [])
 
   const loadStats = async () => {
@@ -35,7 +55,8 @@ function App() {
 
   const handleUpdate = ({ athlete, field, success }) => {
     if (success) {
-      showToast(`Updated ${athlete.first_name}'s ${field}`, 'success')
+      const name = athlete?.first_name || 'Athlete'
+      showToast(`Updated ${name}'s ${field}`, 'success')
       loadStats() // Refresh stats
     } else {
       showToast('Failed to save changes', 'error')
@@ -58,6 +79,27 @@ function App() {
               {stats.total} athletes
             </span>
           )}
+          {selectedForExport.length > 0 && (
+            <button
+              className="export-selected-btn"
+              onClick={() => setShowBulkExport(true)}
+            >
+              📤 Export Selected ({selectedForExport.length})
+            </button>
+          )}
+          <button
+            className="ask-ai-btn"
+            onClick={() => setShowRosterAI(true)}
+            title="Press / to open"
+          >
+            🤖 Ask AI
+          </button>
+          <button
+            className="add-athlete-btn"
+            onClick={() => setShowQuickAdd(true)}
+          >
+            ➕ Add Athlete
+          </button>
         </div>
       </header>
 
@@ -88,8 +130,8 @@ function App() {
         </div>
       )}
 
-      <main className="main">
-        <div>
+      <main className="main main-grid-mode">
+        <div style={{ position: 'relative' }}>
           <div className="filters">
             <input
               type="text"
@@ -120,14 +162,15 @@ function App() {
             </select>
           </div>
 
-          <AthleteTable
+          <DataGrid
+            key={refreshKey}
             filters={filters}
             onUpdate={handleUpdate}
             onSelectAthlete={setSelectedAthlete}
+            selectedForExport={selectedForExport}
+            onSelectionChange={setSelectedForExport}
           />
         </div>
-
-        <AIAssistant />
       </main>
 
       {toast && (
@@ -146,8 +189,38 @@ function App() {
           }}
         />
       )}
+
+      {showQuickAdd && (
+        <QuickAddAthlete
+          onClose={() => setShowQuickAdd(false)}
+          onSuccess={(newAthlete, openDetail) => {
+            showToast(`Added ${newAthlete.first_name} ${newAthlete.last_name}`, 'success')
+            loadStats()
+            setRefreshKey(k => k + 1) // Refresh lists
+            if (openDetail) {
+              setSelectedAthlete(newAthlete)
+            }
+          }}
+        />
+      )}
+
+      {showBulkExport && (
+        <BulkExport
+          athletes={selectedForExport}
+          onClose={() => {
+            setShowBulkExport(false)
+            setSelectedForExport([])
+          }}
+        />
+      )}
+
+      <RosterAI
+        isOpen={showRosterAI}
+        onClose={() => setShowRosterAI(false)}
+      />
     </div>
   )
 }
 
 export default App
+

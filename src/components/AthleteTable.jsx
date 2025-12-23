@@ -51,10 +51,32 @@ function DataBadges({ athlete }) {
     )
 }
 
-export function AthleteTable({ filters, onUpdate, onSelectAthlete }) {
+export function AthleteTable({ filters, onUpdate, onSelectAthlete, selectedForExport = [], onSelectionChange }) {
     const [athletes, setAthletes] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
+
+    // Helper to check if athlete is selected
+    const isSelected = (athlete) => selectedForExport.some(a => a.id === athlete.id)
+
+    // Toggle selection for an athlete
+    const toggleSelection = (athlete, e) => {
+        e.stopPropagation() // Prevent row click
+        if (isSelected(athlete)) {
+            onSelectionChange?.(selectedForExport.filter(a => a.id !== athlete.id))
+        } else {
+            onSelectionChange?.([...selectedForExport, athlete])
+        }
+    }
+
+    // Select/deselect all
+    const toggleAll = () => {
+        if (selectedForExport.length === athletes.length) {
+            onSelectionChange?.([])
+        } else {
+            onSelectionChange?.([...athletes])
+        }
+    }
 
     useEffect(() => {
         loadAthletes()
@@ -127,6 +149,14 @@ export function AthleteTable({ filters, onUpdate, onSelectAthlete }) {
             <table className="athlete-table">
                 <thead>
                     <tr>
+                        <th className="select-col">
+                            <input
+                                type="checkbox"
+                                checked={selectedForExport.length === athletes.length && athletes.length > 0}
+                                onChange={toggleAll}
+                                title="Select all"
+                            />
+                        </th>
                         <th>ID</th>
                         <th>Name</th>
                         <th>Sport</th>
@@ -139,7 +169,18 @@ export function AthleteTable({ filters, onUpdate, onSelectAthlete }) {
                 </thead>
                 <tbody>
                     {athletes.map(athlete => (
-                        <tr key={athlete.id} onClick={() => onSelectAthlete && onSelectAthlete(athlete)}>
+                        <tr
+                            key={athlete.id}
+                            onClick={() => onSelectAthlete && onSelectAthlete(athlete)}
+                            className={isSelected(athlete) ? 'row-selected' : ''}
+                        >
+                            <td className="select-col" onClick={e => e.stopPropagation()}>
+                                <input
+                                    type="checkbox"
+                                    checked={isSelected(athlete)}
+                                    onChange={(e) => toggleSelection(athlete, e)}
+                                />
+                            </td>
                             <td>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                     <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>

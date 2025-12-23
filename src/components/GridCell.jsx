@@ -1,0 +1,143 @@
+import { useState, useRef, useEffect } from 'react'
+
+// Smart cell renderer based on column type
+export function GridCell({ value, column, onSave, isEditing, onStartEdit, onCancelEdit }) {
+    const [editValue, setEditValue] = useState(value ?? '')
+    const inputRef = useRef(null)
+
+    useEffect(() => {
+        if (isEditing && inputRef.current) {
+            inputRef.current.focus()
+            inputRef.current.select()
+        }
+    }, [isEditing])
+
+    useEffect(() => {
+        setEditValue(value ?? '')
+    }, [value])
+
+    const handleKeyDown = (e) => {
+        if (e.key === 'Enter') {
+            handleSave()
+        } else if (e.key === 'Escape') {
+            setEditValue(value ?? '')
+            onCancelEdit()
+        } else if (e.key === 'Tab') {
+            handleSave()
+            // Let the grid handle tab navigation
+        }
+    }
+
+    const handleSave = async () => {
+        if (editValue !== value) {
+            await onSave(editValue)
+        }
+        onCancelEdit()
+    }
+
+    const handleBlur = () => {
+        handleSave()
+    }
+
+    // Determine if value is empty (for gap highlighting)
+    const isEmpty = value === null || value === undefined || value === ''
+    const isCritical = column.required === 'critical' && isEmpty
+    const isImportant = column.required === 'important' && isEmpty
+
+    // Render based on column type
+    if (isEditing && column.editable) {
+        if (column.type === 'select' && column.options) {
+            return (
+                <select
+                    ref={inputRef}
+                    className="grid-cell-input grid-cell-select"
+                    value={editValue}
+                    onChange={(e) => setEditValue(e.target.value)}
+                    onBlur={handleBlur}
+                    onKeyDown={handleKeyDown}
+                >
+                    <option value="">—</option>
+                    {column.options.map(opt => (
+                        <option key={opt} value={opt}>{opt}</option>
+                    ))}
+                </select>
+            )
+        }
+
+        if (column.type === 'number') {
+            return (
+                <input
+                    ref={inputRef}
+                    type="number"
+                    className="grid-cell-input"
+                    value={editValue}
+                    onChange={(e) => setEditValue(e.target.value)}
+                    onBlur={handleBlur}
+                    onKeyDown={handleKeyDown}
+                    min={column.min}
+                    max={column.max}
+                />
+            )
+        }
+
+        // Default text input
+        return (
+            <input
+                ref={inputRef}
+                type="text"
+                className="grid-cell-input"
+                value={editValue}
+                onChange={(e) => setEditValue(e.target.value)}
+                onBlur={handleBlur}
+                onKeyDown={handleKeyDown}
+            />
+        )
+    }
+
+    // Display mode
+    const cellClass = `grid-cell ${isCritical ? 'cell-critical' : ''} ${isImportant ? 'cell-important' : ''} ${!column.editable ? 'cell-readonly' : ''}`
+
+    // URL type - show as clickable link
+    if (column.type === 'url' && value) {
+        return (
+            <div className={cellClass} onClick={onStartEdit} title={value}>
+                <a
+                    href={value}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="cell-link"
+                >
+                    🔗
+                </a>
+            </div>
+        )
+    }
+
+    // Number with score styling
+    if (column.type === 'number' && column.max === 10 && value) {
+        const numVal = parseFloat(value)
+        const scoreClass = numVal >= 7 ? 'score-high' : numVal >= 5 ? 'score-mid' : 'score-low'
+        return (
+            <div className={`${cellClass} ${scoreClass}`} onClick={onStartEdit}>
+                {value}
+            </div>
+        )
+    }
+
+    // Empty cell
+    if (isEmpty) {
+        return (
+            <div className={cellClass} onClick={onStartEdit}>
+                <span className="cell-empty">—</span>
+            </div>
+        )
+    }
+
+    // Default display
+    return (
+        <div className={cellClass} onClick={onStartEdit} title={String(value)}>
+            {String(value).length > 20 ? String(value).substring(0, 20) + '…' : value}
+        </div>
+    )
+}
