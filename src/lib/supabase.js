@@ -14,7 +14,19 @@ if (!supabaseUrl || !supabaseAnonKey) {
 console.log('[Supabase] Creating client...')
 export const supabase = createClient(
     supabaseUrl || 'https://placeholder.supabase.co',
-    supabaseAnonKey || 'placeholder-key'
+    supabaseAnonKey || 'placeholder-key',
+    {
+        auth: {
+            // Prevent indefinite lock waiting - timeout after 5 seconds
+            lockAcquireTimeout: 5000,
+            // Prevent lock issues by using a simpler storage approach
+            storageKey: 'sb-auth-token',
+            // Auto-refresh token
+            autoRefreshToken: true,
+            persistSession: true,
+            detectSessionInUrl: true
+        }
+    }
 )
 console.log('[Supabase] Client created:', !!supabase)
 
