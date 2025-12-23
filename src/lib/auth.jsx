@@ -9,35 +9,57 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // Get initial session
-    supabase.auth.getSession()
-      .then(({ data: { session } }) => {
-        setUser(session?.user ?? null)
-        if (session?.user) {
-          fetchProfile(session.user.id)
-        } else {
-          setLoading(false)
-        }
-      })
-      .catch((error) => {
-        console.error('Error getting session:', error)
-        setLoading(false)
-      })
+    let subscription = null
 
-    // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
+    const initAuth = async () => {
+      try {
+        // Get initial session
+        const { data: { session }, error } = await supabase.auth.getSession()
+
+        if (error) {
+          console.error('Error getting session:', error)
+          setLoading(false)
+          return
+        }
+
         setUser(session?.user ?? null)
         if (session?.user) {
           await fetchProfile(session.user.id)
         } else {
-          setProfile(null)
           setLoading(false)
         }
+      } catch (error) {
+        console.error('Auth initialization error:', error)
+        setLoading(false)
       }
-    )
+    }
 
-    return () => subscription.unsubscribe()
+    // Initialize auth
+    initAuth()
+
+    // Listen for auth changes
+    try {
+      const { data } = supabase.auth.onAuthStateChange(
+        async (event, session) => {
+          setUser(session?.user ?? null)
+          if (session?.user) {
+            await fetchProfile(session.user.id)
+          } else {
+            setProfile(null)
+            setLoading(false)
+          }
+        }
+      )
+      subscription = data?.subscription
+    } catch (error) {
+      console.error('Error setting up auth listener:', error)
+    }
+
+    return () => {
+      if (subscription) {
+        subscription.unsubscribe()
+      }
+    }
   }, [])
 
   async function fetchProfile(userId) {
