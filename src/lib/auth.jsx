@@ -10,31 +10,43 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     let subscription = null
+    console.log('[Auth] useEffect starting')
 
     const initAuth = async () => {
+      console.log('[Auth] initAuth called')
+      console.log('[Auth] supabase client:', supabase)
+      console.log('[Auth] supabase.auth:', supabase?.auth)
+
       try {
-        // Get initial session
-        const { data: { session }, error } = await supabase.auth.getSession()
+        console.log('[Auth] Calling getSession...')
+        const result = await supabase.auth.getSession()
+        console.log('[Auth] getSession returned:', result)
+
+        const { data: { session }, error } = result
 
         if (error) {
-          console.error('Error getting session:', error)
+          console.error('[Auth] Error getting session:', error)
           setLoading(false)
           return
         }
 
+        console.log('[Auth] Session:', session)
         setUser(session?.user ?? null)
         if (session?.user) {
+          console.log('[Auth] User found, fetching profile...')
           await fetchProfile(session.user.id)
         } else {
+          console.log('[Auth] No user, setting loading to false')
           setLoading(false)
         }
       } catch (error) {
-        console.error('Auth initialization error:', error)
+        console.error('[Auth] Auth initialization error:', error)
         setLoading(false)
       }
     }
 
     // Initialize auth
+    console.log('[Auth] About to call initAuth')
     initAuth()
 
     // Listen for auth changes
