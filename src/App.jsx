@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react'
+import { AuthProvider, useAuth } from './lib/auth'
+import { Login } from './components/Login'
 import { AthleteDetail } from './components/AthleteDetail'
 import { DataGrid } from './components/DataGrid'
 import { QuickAddAthlete } from './components/QuickAddAthlete'
@@ -7,7 +9,8 @@ import { RosterAI } from './components/RosterAI'
 import { getAthleteStats } from './lib/supabase'
 import './index.css'
 
-function App() {
+function AppContent() {
+  const { user, profile, loading, signOut } = useAuth()
   const [filters, setFilters] = useState({
     search: '',
     sport: '',
@@ -23,8 +26,10 @@ function App() {
   const [showRosterAI, setShowRosterAI] = useState(false)
 
   useEffect(() => {
-    loadStats()
-  }, [])
+    if (user) {
+      loadStats()
+    }
+  }, [user])
 
   // Keyboard shortcut for AI
   useEffect(() => {
@@ -61,6 +66,25 @@ function App() {
     } else {
       showToast('Failed to save changes', 'error')
     }
+  }
+
+  const handleSignOut = async () => {
+    await signOut()
+  }
+
+  // Show loading spinner while checking auth
+  if (loading) {
+    return (
+      <div className="loading-container">
+        <div className="loading-spinner"></div>
+        <p>Loading...</p>
+      </div>
+    )
+  }
+
+  // Show login if not authenticated
+  if (!user) {
+    return <Login />
   }
 
   const sports = stats ? Object.keys(stats.bySport).sort() : []
@@ -100,6 +124,21 @@ function App() {
           >
             ➕ Add Athlete
           </button>
+
+          {/* User Menu */}
+          <div className="user-menu">
+            <span className="user-email">
+              {profile?.role === 'admin' && '👑 '}
+              {user.email}
+            </span>
+            <button
+              className="logout-btn"
+              onClick={handleSignOut}
+              title="Sign out"
+            >
+              Logout
+            </button>
+          </div>
         </div>
       </header>
 
@@ -222,5 +261,12 @@ function App() {
   )
 }
 
-export default App
+function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
+  )
+}
 
+export default App

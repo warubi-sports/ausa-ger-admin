@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { getChangeHistory, getVersionSnapshots, restoreToVersion, getAthleteById } from '../lib/supabase'
+import { useAuth } from '../lib/auth'
 
 // Field display names for better readability
 const FIELD_LABELS = {
@@ -94,6 +95,7 @@ function DiffRow({ field, oldValue, newValue, hasChanged }) {
 }
 
 export function ChangeHistory({ athleteId, onRestore }) {
+    const { isAdmin } = useAuth()
     const [versions, setVersions] = useState([])
     const [recentChanges, setRecentChanges] = useState([])
     const [currentData, setCurrentData] = useState(null)
@@ -260,18 +262,20 @@ export function ChangeHistory({ athleteId, onRestore }) {
                                             )}
                                         </div>
 
-                                        <div className="restore-section">
-                                            <button
-                                                className="restore-btn"
-                                                onClick={handleRestore}
-                                                disabled={restoring}
-                                            >
-                                                {restoring ? 'Restoring...' : `⏪ Restore to v${selectedVersion.version_number}`}
-                                            </button>
-                                            <p className="restore-warning">
-                                                This will overwrite the current data with this version
-                                            </p>
-                                        </div>
+                                        {isAdmin && (
+                                            <div className="restore-section">
+                                                <button
+                                                    className="restore-btn"
+                                                    onClick={handleRestore}
+                                                    disabled={restoring}
+                                                >
+                                                    {restoring ? 'Restoring...' : `⏪ Restore to v${selectedVersion.version_number}`}
+                                                </button>
+                                                <p className="restore-warning">
+                                                    This will overwrite the current data with this version
+                                                </p>
+                                            </div>
+                                        )}
                                     </>
                                 ) : (
                                     <div className="no-selection">
