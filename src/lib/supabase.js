@@ -3,15 +3,10 @@ import { createClient } from '@supabase/supabase-js'
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 
-console.log('[Supabase] Initializing...')
-console.log('[Supabase] URL defined:', !!supabaseUrl)
-console.log('[Supabase] Key defined:', !!supabaseAnonKey)
-
 if (!supabaseUrl || !supabaseAnonKey) {
-    console.error('[Supabase] Missing configuration. Check your environment variables.')
+    console.error('Missing Supabase configuration. Check your environment variables.')
 }
 
-console.log('[Supabase] Creating client...')
 export const supabase = createClient(
     supabaseUrl || 'https://placeholder.supabase.co',
     supabaseAnonKey || 'placeholder-key',
@@ -19,8 +14,6 @@ export const supabase = createClient(
         auth: {
             // Prevent indefinite lock waiting - timeout after 5 seconds
             lockAcquireTimeout: 5000,
-            // Prevent lock issues by using a simpler storage approach
-            storageKey: 'sb-auth-token',
             // Auto-refresh token
             autoRefreshToken: true,
             persistSession: true,
@@ -28,7 +21,6 @@ export const supabase = createClient(
         }
     }
 )
-console.log('[Supabase] Client created:', !!supabase)
 
 // ============================================
 // Athlete CRUD Operations
