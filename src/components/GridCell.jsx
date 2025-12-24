@@ -1,7 +1,7 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, memo } from 'react'
 
 // Smart cell renderer based on column type
-export function GridCell({ value, column, onSave, isEditing, onStartEdit, onCancelEdit }) {
+function GridCellComponent({ value, column, onSave, isEditing, onStartEdit, onCancelEdit }) {
     const [editValue, setEditValue] = useState(value ?? '')
     const inputRef = useRef(null)
 
@@ -141,3 +141,13 @@ export function GridCell({ value, column, onSave, isEditing, onStartEdit, onCanc
         </div>
     )
 }
+
+// Memoized export - only re-render when relevant props change
+export const GridCell = memo(GridCellComponent, (prevProps, nextProps) => {
+    // Return true if props are equal (skip re-render)
+    return (
+        prevProps.value === nextProps.value &&
+        prevProps.isEditing === nextProps.isEditing &&
+        prevProps.column.key === nextProps.column.key
+    )
+})

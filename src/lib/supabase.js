@@ -28,10 +28,43 @@ export const supabase = createClient(
 )
 
 // ============================================
+// Query Cache (simple in-memory with TTL)
+// ============================================
+
+const athleteCache = {
+    data: null,
+    key: null,
+    timestamp: 0,
+    TTL: 30000  // 30 seconds
+}
+
+/**
+ * Invalidate the athlete cache (call after updates)
+ */
+export function invalidateAthleteCache() {
+    athleteCache.data = null
+    athleteCache.key = null
+    athleteCache.timestamp = 0
+}
+
+// ============================================
 // Athlete CRUD Operations
 // ============================================
 
-export async function getAthletes(filters = {}) {
+export async function getAthletes(filters = {}, options = {}) {
+    const { forceRefresh = false } = options
+    const now = Date.now()
+    const cacheKey = JSON.stringify(filters)
+
+    // Return cached data if valid
+    if (!forceRefresh &&
+        athleteCache.data &&
+        athleteCache.key === cacheKey &&
+        (now - athleteCache.timestamp) < athleteCache.TTL) {
+        return athleteCache.data
+    }
+
+    // Fetch from Supabase
     let query = supabase
         .from('athletes')
         .select('*')
@@ -49,6 +82,12 @@ export async function getAthletes(filters = {}) {
 
     const { data, error } = await query
     if (error) throw error
+
+    // Update cache
+    athleteCache.data = data
+    athleteCache.key = cacheKey
+    athleteCache.timestamp = now
+
     return data
 }
 
@@ -76,6 +115,9 @@ export async function updateAthlete(id, updates) {
         .single()
 
     if (error) throw error
+
+    // Invalidate cache so next fetch gets fresh data
+    invalidateAthleteCache()
 
     // 3. Log field-level changes and create version snapshot (async, don't block)
     // Grouped together for better error visibility
@@ -234,6 +276,9 @@ export async function restoreToVersion(athleteId, versionId) {
         .single()
 
     if (updateError) throw updateError
+
+    // Invalidate cache so next fetch gets fresh data
+    invalidateAthleteCache()
 
     // Log the restoration in change history
     await supabase.from('change_history').insert({
