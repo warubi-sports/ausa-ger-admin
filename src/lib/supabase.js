@@ -76,6 +76,9 @@ export async function getAthletes(filters = {}, options = {}) {
     if (filters.status) {
         query = query.eq('process_status', filters.status)
     }
+    if (filters.recruitingClass) {
+        query = query.eq('recruiting_class', filters.recruitingClass)
+    }
     if (filters.search) {
         query = query.or(`first_name.ilike.%${filters.search}%,last_name.ilike.%${filters.search}%`)
     }
@@ -284,10 +287,20 @@ export async function getSyncHistory(limit = 10) {
 }
 
 /**
+ * Available tabs for syncing
+ */
+export const SYNC_TABS = [
+    { id: 'Players 2026', label: 'Players 2026', format: 'standard' },
+    { id: 'Players 2025', label: 'Players 2025', format: 'standard' },
+    { id: 'Sportstipendium Athleten', label: 'Historical (All Years)', format: 'legacy' },
+]
+
+/**
  * Trigger a manual sync via Edge Function
  * Includes 60-second timeout to prevent UI hanging forever
+ * @param {string} tab - The tab/sheet name to sync (default: "Players 2026")
  */
-export async function triggerSync() {
+export async function triggerSync(tab = 'Players 2026') {
     // Create AbortController for timeout (60 seconds)
     const controller = new AbortController()
     const timeoutId = setTimeout(() => controller.abort(), 60000)
@@ -301,6 +314,7 @@ export async function triggerSync() {
                     'Authorization': `Bearer ${supabaseAnonKey}`,
                     'Content-Type': 'application/json'
                 },
+                body: JSON.stringify({ tab, sync_type: 'manual' }),
                 signal: controller.signal
             }
         )

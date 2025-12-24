@@ -20,7 +20,11 @@ export const COLUMNS = [
     { key: 'athlete_id', label: 'ID', group: 'identity', type: 'text', width: 80, editable: false, required: 'critical' },
     {
         key: 'process_status', label: 'Status', group: 'identity', type: 'select', width: 130, editable: true, required: 'critical',
-        options: ['building profile', 'ready to promote', 'placed', 'unresponsive', 'indecisive']
+        options: ['New', 'Building Profile', 'Ready to Promote', 'In Conversation', 'Offer Received', 'Committed', 'Placed', 'Unresponsive', 'Indecisive', 'On Hold', 'Lost']
+    },
+    {
+        key: 'recruiting_class', label: 'Class', group: 'identity', type: 'select', width: 70, editable: true, required: 'important',
+        options: [2026, 2025, 2024, 2023, 2022, 2021, 2020]
     },
     { key: 'launch_stage', label: 'Launch Stage', group: 'identity', type: 'text', width: 100, editable: true, required: 'optional' },
     { key: 'first_name', label: 'First Name', group: 'identity', type: 'text', width: 120, editable: true, required: 'critical' },
@@ -221,7 +225,7 @@ export const SAVED_VIEWS = {
     recruiting: {
         label: 'Recruiting View',
         icon: '🎯',
-        columns: ['athlete_id', 'process_status', 'first_name', 'last_name', 'sport', 'position_primary',
+        columns: ['athlete_id', 'recruiting_class', 'process_status', 'first_name', 'last_name', 'sport', 'position_primary',
             'athletic_score', 'academic_score', 'budget_self_reported', 'transfer_status',
             'placement_season_primary', 'highlight_video_url', 'pipedrive_deal_url']
     },
@@ -256,7 +260,7 @@ export const SAVED_VIEWS = {
     minimal: {
         label: 'Minimal',
         icon: '📋',
-        columns: ['athlete_id', 'process_status', 'first_name', 'last_name', 'sport', 'position_primary', 'gender', 'citizenship_1']
+        columns: ['athlete_id', 'recruiting_class', 'process_status', 'first_name', 'last_name', 'sport', 'position_primary', 'gender', 'citizenship_1']
     },
     full: {
         label: 'All Columns',

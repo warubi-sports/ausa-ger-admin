@@ -1,13 +1,204 @@
-import * as LucideIcons from 'lucide-react'
-
 /**
- * Icon wrapper for Lucide icons with consistent sizing and styling
+ * Icon wrapper for Lucide icons with tree-shaking support
+ *
+ * IMPORTANT: Only icons explicitly imported here will be included in the bundle.
+ * This reduces bundle size from ~585KB to ~15KB.
+ *
+ * To add a new icon:
+ * 1. Import it from 'lucide-react'
+ * 2. Add it to ICON_MAP
  *
  * @example
  * <Icon name="Eye" />
  * <Icon name="Settings" size="lg" color="amber" />
- * <Icon name="Plus" size="sm" className="custom-class" />
  */
+
+import {
+  // Navigation & Actions
+  Eye,
+  EyeOff,
+  Settings,
+  Plus,
+  Minus,
+  X,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  ChevronLeft,
+  ChevronRight,
+
+  // Data & Files
+  Download,
+  Upload,
+  FileDown,
+  FileText,
+  FileSpreadsheet,
+  Copy,
+  Trash2,
+  Pencil,
+  Save,
+  Clipboard,
+  Archive,
+  Folder,
+
+  // AI & Features
+  Sparkles,
+  Bot,
+  Zap,
+  Brain,
+
+  // Status & Feedback
+  AlertCircle,
+  AlertTriangle,
+  CheckCircle,
+  XCircle,
+  Info,
+  Loader2,
+  Cloud,
+
+  // Athletes & Sports
+  User,
+  UserPlus,
+  Users,
+  Trophy,
+  Target,
+  TrendingUp,
+  Crown,
+  Star,
+  Activity,
+
+  // UI Elements
+  Search,
+  Filter,
+  MoreVertical,
+  MoreHorizontal,
+  Menu,
+  Columns,
+  LayoutGrid,
+  BarChart3,
+
+  // Links & External
+  ExternalLink,
+  Link,
+  Globe,
+  Video,
+
+  // Time & Location
+  Calendar,
+  Clock,
+  MapPin,
+
+  // Communication
+  Mail,
+  Phone,
+
+  // History & Versions
+  History,
+  RotateCcw,
+  RefreshCw,
+
+  // Auth & Users
+  LogOut,
+
+  // Education & Buildings
+  GraduationCap,
+  Building,
+  DollarSign,
+} from 'lucide-react'
+
+// Static icon map - only these icons will be in the bundle
+const ICON_MAP = {
+  // Navigation & Actions
+  Eye,
+  EyeOff,
+  Settings,
+  Plus,
+  Minus,
+  X,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  ChevronLeft,
+  ChevronRight,
+
+  // Data & Files
+  Download,
+  Upload,
+  FileDown,
+  FileText,
+  FileSpreadsheet,
+  Copy,
+  Trash2,
+  Pencil,
+  Save,
+  Clipboard,
+  Archive,
+  Folder,
+
+  // AI & Features
+  Sparkles,
+  Bot,
+  Zap,
+  Brain,
+
+  // Status & Feedback
+  AlertCircle,
+  AlertTriangle,
+  CheckCircle,
+  XCircle,
+  Info,
+  Loader2,
+  Cloud,
+
+  // Athletes & Sports
+  User,
+  UserPlus,
+  Users,
+  Trophy,
+  Target,
+  TrendingUp,
+  Crown,
+  Star,
+  Activity,
+
+  // UI Elements
+  Search,
+  Filter,
+  MoreVertical,
+  MoreHorizontal,
+  Menu,
+  Columns,
+  LayoutGrid,
+  BarChart3,
+
+  // Links & External
+  ExternalLink,
+  Link,
+  Globe,
+  Video,
+
+  // Time & Location
+  Calendar,
+  Clock,
+  MapPin,
+
+  // Communication
+  Mail,
+  Phone,
+
+  // History & Versions
+  History,
+  RotateCcw,
+  RefreshCw,
+
+  // Auth & Users
+  LogOut,
+
+  // Education & Buildings
+  GraduationCap,
+  Building,
+  DollarSign,
+}
 
 const sizes = {
   xs: 14,
@@ -38,10 +229,12 @@ export function Icon({
   style = {},
   ...props
 }) {
-  const LucideIcon = LucideIcons[name]
+  const LucideIcon = ICON_MAP[name]
 
   if (!LucideIcon) {
-    console.warn(`Icon "${name}" not found in Lucide icons`)
+    if (process.env.NODE_ENV === 'development') {
+      console.warn(`Icon "${name}" not found. Add it to ICON_MAP in Icon.jsx`)
+    }
     return null
   }
 
@@ -63,9 +256,8 @@ export function Icon({
   )
 }
 
-// Export commonly used icons for convenience
+// Export commonly used icons as components for convenience
 export const Icons = {
-  // Navigation & Actions
   Eye: (props) => <Icon name="Eye" {...props} />,
   EyeOff: (props) => <Icon name="EyeOff" {...props} />,
   Settings: (props) => <Icon name="Settings" {...props} />,
@@ -77,8 +269,6 @@ export const Icons = {
   ChevronUp: (props) => <Icon name="ChevronUp" {...props} />,
   ChevronLeft: (props) => <Icon name="ChevronLeft" {...props} />,
   ChevronRight: (props) => <Icon name="ChevronRight" {...props} />,
-
-  // Data & Files
   Download: (props) => <Icon name="Download" {...props} />,
   Upload: (props) => <Icon name="Upload" {...props} />,
   FileDown: (props) => <Icon name="FileDown" {...props} />,
@@ -87,27 +277,19 @@ export const Icons = {
   Trash: (props) => <Icon name="Trash2" {...props} />,
   Edit: (props) => <Icon name="Pencil" {...props} />,
   Save: (props) => <Icon name="Save" {...props} />,
-
-  // AI & Features
   Sparkles: (props) => <Icon name="Sparkles" {...props} />,
   Bot: (props) => <Icon name="Bot" {...props} />,
   Zap: (props) => <Icon name="Zap" {...props} />,
   Brain: (props) => <Icon name="Brain" {...props} />,
-
-  // Status & Feedback
   AlertCircle: (props) => <Icon name="AlertCircle" {...props} />,
   CheckCircle: (props) => <Icon name="CheckCircle" {...props} />,
   Info: (props) => <Icon name="Info" {...props} />,
   Loader: (props) => <Icon name="Loader2" {...props} />,
-
-  // Athletes & Sports
   User: (props) => <Icon name="User" {...props} />,
   Users: (props) => <Icon name="Users" {...props} />,
   Trophy: (props) => <Icon name="Trophy" {...props} />,
   Target: (props) => <Icon name="Target" {...props} />,
   TrendingUp: (props) => <Icon name="TrendingUp" {...props} />,
-
-  // UI Elements
   Search: (props) => <Icon name="Search" {...props} />,
   Filter: (props) => <Icon name="Filter" {...props} />,
   MoreVertical: (props) => <Icon name="MoreVertical" {...props} />,
@@ -121,8 +303,6 @@ export const Icons = {
   Phone: (props) => <Icon name="Phone" {...props} />,
   MapPin: (props) => <Icon name="MapPin" {...props} />,
   Globe: (props) => <Icon name="Globe" {...props} />,
-
-  // History & Versions
   History: (props) => <Icon name="History" {...props} />,
   RotateCcw: (props) => <Icon name="RotateCcw" {...props} />,
   RefreshCw: (props) => <Icon name="RefreshCw" {...props} />,

@@ -11,6 +11,7 @@ export default defineConfig({
         manualChunks: {
           vendor: ['react', 'react-dom'],
           supabase: ['@supabase/supabase-js']
+          // Icons are tree-shaken via static imports in Icon.jsx
         }
       }
     }

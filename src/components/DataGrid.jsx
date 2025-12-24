@@ -1,8 +1,14 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
+import { useVirtualizer } from '@tanstack/react-virtual'
 import { getAthletes, updateAthlete } from '../lib/supabase'
 import { COLUMNS, COLUMN_GROUPS, SAVED_VIEWS, getColumnsForView, calculateCompleteness } from '../lib/columnConfig'
+import { getHighestSeverityFlag } from '../lib/ai'
 import { GridCell } from './GridCell'
+import { SkeletonTable } from './SkeletonRow'
+import { InsightsBar } from './InsightsBar'
 import { Button, IconButton, Icon } from './ui'
+
+const ROW_HEIGHT = 40 // Fixed row height for virtualization
 
 // Map view keys to icons
 const VIEW_ICONS = {
@@ -39,7 +45,16 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
     })
     const [editingCell, setEditingCell] = useState(null)
     const [showColumnPicker, setShowColumnPicker] = useState(false)
-    const gridRef = useRef(null)
+    const [selectedRowIndex, setSelectedRowIndex] = useState(-1) // For keyboard navigation
+    const parentRef = useRef(null)
+
+    // Virtual row renderer for 10K+ athlete support
+    const rowVirtualizer = useVirtualizer({
+        count: athletes.length,
+        getScrollElement: () => parentRef.current,
+        estimateSize: () => ROW_HEIGHT,
+        overscan: 10, // Render 10 extra rows above/below viewport
+    })
 
     // Selection helpers
     const isSelected = (athlete) => selectedForExport.some(a => a.id === athlete.id)
@@ -121,8 +136,46 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
     }
 
     const handleKeyDown = useCallback((e) => {
-        if (!editingCell) return
+        // Global keyboard shortcuts (when not editing)
+        if (!editingCell) {
+            // j/k navigation (vim-style)
+            if (e.key === 'j' || e.key === 'ArrowDown') {
+                e.preventDefault()
+                setSelectedRowIndex(prev => {
+                    const next = Math.min(prev + 1, athletes.length - 1)
+                    // Scroll into view if needed
+                    rowVirtualizer.scrollToIndex(next, { align: 'auto' })
+                    return next
+                })
+                return
+            }
+            if (e.key === 'k' || e.key === 'ArrowUp') {
+                e.preventDefault()
+                setSelectedRowIndex(prev => {
+                    const next = Math.max(prev - 1, 0)
+                    rowVirtualizer.scrollToIndex(next, { align: 'auto' })
+                    return next
+                })
+                return
+            }
+            // Enter to open detail panel
+            if (e.key === 'Enter' && selectedRowIndex >= 0 && athletes[selectedRowIndex]) {
+                e.preventDefault()
+                onSelectAthlete?.(athletes[selectedRowIndex])
+                return
+            }
+            // / to focus search (bubble up to App.jsx)
+            return
+        }
 
+        // Escape to cancel editing
+        if (e.key === 'Escape') {
+            e.preventDefault()
+            setEditingCell(null)
+            return
+        }
+
+        // Tab navigation while editing
         if (e.key === 'Tab') {
             e.preventDefault()
             const columns = COLUMNS.filter(c => visibleColumns.includes(c.key))
@@ -147,7 +200,7 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
                 })
             }
         }
-    }, [editingCell, visibleColumns, athletes])
+    }, [editingCell, visibleColumns, athletes, selectedRowIndex, rowVirtualizer, onSelectAthlete])
 
     useEffect(() => {
         window.addEventListener('keydown', handleKeyDown)
@@ -158,8 +211,8 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
 
     if (loading) {
         return (
-            <div className="loading">
-                <Icon name="Loader2" size="xl" className="spinner" color="amber" />
+            <div className="data-grid-container">
+                <SkeletonTable rows={12} columns={visibleColumns.length || 8} />
             </div>
         )
     }
@@ -208,6 +261,9 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
                 </div>
             </div>
 
+            {/* AI Insights Bar */}
+            <InsightsBar athletes={athletes} />
+
             {/* Column picker dropdown */}
             {showColumnPicker && (
                 <div className="column-picker">
@@ -250,8 +306,12 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
                 </div>
             )}
 
-            {/* Data Grid */}
-            <div className="grid-scroll-container" ref={gridRef}>
+            {/* Data Grid with Virtual Scrolling */}
+            <div
+                className="grid-scroll-container"
+                ref={parentRef}
+                tabIndex={0} // Allow keyboard focus
+            >
                 <table className="data-grid">
                     <thead>
                         <tr>
@@ -277,15 +337,36 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
                             ))}
                         </tr>
                     </thead>
-                    <tbody>
-                        {athletes.map(athlete => {
+                    <tbody
+                        style={{
+                            height: `${rowVirtualizer.getTotalSize()}px`,
+                            position: 'relative',
+                        }}
+                    >
+                        {rowVirtualizer.getVirtualItems().map(virtualRow => {
+                            const athlete = athletes[virtualRow.index]
                             const completeness = calculateCompleteness(athlete)
+                            const riskFlag = getHighestSeverityFlag(athlete)
+                            const isKeyboardSelected = selectedRowIndex === virtualRow.index
                             return (
                                 <tr
                                     key={athlete.id}
-                                    className={isSelected(athlete) ? 'row-selected' : ''}
+                                    data-index={virtualRow.index}
+                                    className={`
+                                        ${isSelected(athlete) ? 'row-selected' : ''}
+                                        ${isKeyboardSelected ? 'row-keyboard-selected' : ''}
+                                    `.trim()}
+                                    style={{
+                                        position: 'absolute',
+                                        top: 0,
+                                        left: 0,
+                                        width: '100%',
+                                        height: `${virtualRow.size}px`,
+                                        transform: `translateY(${virtualRow.start}px)`,
+                                    }}
+                                    onClick={() => setSelectedRowIndex(virtualRow.index)}
                                     onDoubleClick={() => onSelectAthlete?.(athlete)}
-                                    title="Click cells to edit • Double-click row for details"
+                                    title="Click to select • Double-click for details • j/k to navigate"
                                 >
                                     <td className="sticky-col select-col">
                                         <input
@@ -295,11 +376,19 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
                                         />
                                     </td>
                                     <td className="sticky-col-2 completeness-col">
-                                        <div
-                                            className={`completeness-badge ${completeness.isReady ? 'ready' : completeness.isComplete ? 'complete' : 'incomplete'}`}
-                                            title={`Missing critical: ${completeness.missingCritical.join(', ') || 'None'}\nMissing important: ${completeness.missingImportant.join(', ') || 'None'}`}
-                                        >
-                                            {completeness.overallPercent}%
+                                        <div className="completeness-cell-with-flag">
+                                            {riskFlag && (
+                                                <div
+                                                    className={`risk-flag-indicator ${riskFlag.severity}`}
+                                                    title={riskFlag.message}
+                                                />
+                                            )}
+                                            <div
+                                                className={`completeness-badge ${completeness.isReady ? 'ready' : completeness.isComplete ? 'complete' : 'incomplete'}`}
+                                                title={`Missing critical: ${completeness.missingCritical.join(', ') || 'None'}\nMissing important: ${completeness.missingImportant.join(', ') || 'None'}${riskFlag ? `\n⚠ ${riskFlag.message}` : ''}`}
+                                            >
+                                                {completeness.overallPercent}%
+                                            </div>
                                         </div>
                                     </td>
                                     <td className="sticky-col-3 view-col">

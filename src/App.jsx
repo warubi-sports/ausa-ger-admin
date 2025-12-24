@@ -1,22 +1,25 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, lazy, Suspense } from 'react'
 import { AuthProvider, useAuth } from './lib/auth'
 import { Login } from './components/Login'
-import { AthleteDetail } from './components/AthleteDetail'
 import { DataGrid } from './components/DataGrid'
-import { QuickAddAthlete } from './components/QuickAddAthlete'
-import { BulkExport } from './components/BulkExport'
-import { RosterAI } from './components/RosterAI'
 import { SyncStatus } from './components/SyncStatus'
 import { getAthleteStats } from './lib/supabase'
 import { Button, Icon } from './components/ui'
 import './index.css'
+
+// Lazy load heavy components to improve initial bundle size
+const AthleteDetail = lazy(() => import('./components/AthleteDetail').then(m => ({ default: m.AthleteDetail })))
+const QuickAddAthlete = lazy(() => import('./components/QuickAddAthlete').then(m => ({ default: m.QuickAddAthlete })))
+const BulkExport = lazy(() => import('./components/BulkExport').then(m => ({ default: m.BulkExport })))
+const RosterAI = lazy(() => import('./components/RosterAI').then(m => ({ default: m.RosterAI })))
 
 function AppContent() {
   const { user, profile, loading, signOut } = useAuth()
   const [filters, setFilters] = useState({
     search: '',
     sport: '',
-    status: ''
+    status: '',
+    recruitingClass: ''
   })
   const [stats, setStats] = useState(null)
   const [toast, setToast] = useState(null)
@@ -111,6 +114,7 @@ function AppContent() {
               loadStats()
               setRefreshKey(k => k + 1)
             }}
+            showToast={showToast}
           />
           {selectedForExport.length > 0 && (
             <Button
@@ -168,19 +172,19 @@ function AppContent() {
           </div>
           <div className="stat-item">
             <span className="stat-value" style={{ color: 'var(--accent-success)' }}>
-              {stats.byStatus['ready to promote'] || 0}
+              {stats.byStatus['Ready to Promote'] || 0}
             </span>
             <span className="stat-label">Ready to Promote</span>
           </div>
           <div className="stat-item">
             <span className="stat-value" style={{ color: 'var(--accent-secondary)' }}>
-              {stats.byStatus['placed'] || 0}
+              {stats.byStatus['Placed'] || 0}
             </span>
             <span className="stat-label">Placed</span>
           </div>
           <div className="stat-item">
             <span className="stat-value" style={{ color: 'var(--accent-primary)' }}>
-              {stats.byStatus['building profile'] || 0}
+              {stats.byStatus['Building Profile'] || 0}
             </span>
             <span className="stat-label">Building Profile</span>
           </div>
@@ -220,6 +224,20 @@ function AppContent() {
                 <option key={status} value={status}>{status}</option>
               ))}
             </select>
+            <select
+              className="filter-select"
+              value={filters.recruitingClass}
+              onChange={(e) => setFilters({ ...filters, recruitingClass: e.target.value ? parseInt(e.target.value) : '' })}
+            >
+              <option value="">All Classes</option>
+              <option value="2026">Class of 2026</option>
+              <option value="2025">Class of 2025</option>
+              <option value="2024">Class of 2024</option>
+              <option value="2023">Class of 2023</option>
+              <option value="2022">Class of 2022</option>
+              <option value="2021">Class of 2021</option>
+              <option value="2020">Class of 2020</option>
+            </select>
           </div>
 
           <DataGrid
@@ -240,45 +258,48 @@ function AppContent() {
         </div>
       )}
 
-      {selectedAthlete && (
-        <AthleteDetail
-          athlete={selectedAthlete}
-          onClose={() => setSelectedAthlete(null)}
-          onUpdate={(updated) => {
-            setSelectedAthlete(updated)
-            loadStats()
-          }}
-        />
-      )}
+      {/* Lazy-loaded components wrapped in Suspense */}
+      <Suspense fallback={<div className="loading-overlay"><Icon name="Loader2" size="lg" className="spinner" /></div>}>
+        {selectedAthlete && (
+          <AthleteDetail
+            athlete={selectedAthlete}
+            onClose={() => setSelectedAthlete(null)}
+            onUpdate={(updated) => {
+              setSelectedAthlete(updated)
+              loadStats()
+            }}
+          />
+        )}
 
-      {showQuickAdd && (
-        <QuickAddAthlete
-          onClose={() => setShowQuickAdd(false)}
-          onSuccess={(newAthlete, openDetail) => {
-            showToast(`Added ${newAthlete.first_name} ${newAthlete.last_name}`, 'success')
-            loadStats()
-            setRefreshKey(k => k + 1) // Refresh lists
-            if (openDetail) {
-              setSelectedAthlete(newAthlete)
-            }
-          }}
-        />
-      )}
+        {showQuickAdd && (
+          <QuickAddAthlete
+            onClose={() => setShowQuickAdd(false)}
+            onSuccess={(newAthlete, openDetail) => {
+              showToast(`Added ${newAthlete.first_name} ${newAthlete.last_name}`, 'success')
+              loadStats()
+              setRefreshKey(k => k + 1) // Refresh lists
+              if (openDetail) {
+                setSelectedAthlete(newAthlete)
+              }
+            }}
+          />
+        )}
 
-      {showBulkExport && (
-        <BulkExport
-          athletes={selectedForExport}
-          onClose={() => {
-            setShowBulkExport(false)
-            setSelectedForExport([])
-          }}
-        />
-      )}
+        {showBulkExport && (
+          <BulkExport
+            athletes={selectedForExport}
+            onClose={() => {
+              setShowBulkExport(false)
+              setSelectedForExport([])
+            }}
+          />
+        )}
 
-      <RosterAI
-        isOpen={showRosterAI}
-        onClose={() => setShowRosterAI(false)}
-      />
+        <RosterAI
+          isOpen={showRosterAI}
+          onClose={() => setShowRosterAI(false)}
+        />
+      </Suspense>
     </div>
   )
 }

@@ -1,17 +1,22 @@
 import { useState, useEffect } from 'react'
-import { getSyncStatus, triggerSync } from '../lib/supabase'
+import { getSyncStatus, triggerSync, SYNC_TABS } from '../lib/supabase'
 import { Button, Icon } from './ui'
 
 /**
  * Displays Google Sheets sync status with manual trigger button.
- * Shows last sync time, status indicator, and sync statistics.
+ * Shows last sync time, status indicator, sync statistics, and error details.
+ * Supports syncing from multiple tabs (Players 2026, 2025, Historical).
+ * Auto-sync runs every 15 minutes via pg_cron for Players 2026.
  */
-export function SyncStatus({ onSyncComplete }) {
+export function SyncStatus({ onSyncComplete, showToast }) {
     const [status, setStatus] = useState(null)
     const [loading, setLoading] = useState(true)
     const [syncing, setSyncing] = useState(false)
     const [error, setError] = useState(null)
     const [showDetails, setShowDetails] = useState(false)
+    const [showErrors, setShowErrors] = useState(false)
+    const [selectedTab, setSelectedTab] = useState('Players 2026')
+    const [showTabSelector, setShowTabSelector] = useState(false)
 
     // Fetch sync status on mount and every 30 seconds
     useEffect(() => {
@@ -33,13 +38,22 @@ export function SyncStatus({ onSyncComplete }) {
         }
     }
 
-    const handleSync = async () => {
+    const handleSync = async (tabToSync = selectedTab) => {
         setSyncing(true)
         setError(null)
+        setShowTabSelector(false)
         try {
-            const result = await triggerSync()
+            const result = await triggerSync(tabToSync)
             // Reload status after sync
             await loadStatus()
+            // Show toast with results
+            if (showToast) {
+                if (result.errors?.length > 0) {
+                    showToast(`Sync "${tabToSync}" completed with ${result.errors.length} error(s)`, 'warning')
+                } else {
+                    showToast(`Synced ${result.inserted || 0} new, ${result.updated || 0} updated from "${tabToSync}"`, 'success')
+                }
+            }
             // Notify parent to refresh data
             if (onSyncComplete) {
                 onSyncComplete(result)
@@ -47,6 +61,9 @@ export function SyncStatus({ onSyncComplete }) {
         } catch (err) {
             console.error('Sync failed:', err)
             setError(err.message)
+            if (showToast) {
+                showToast('Sync failed: ' + err.message, 'error')
+            }
         } finally {
             setSyncing(false)
         }
@@ -85,6 +102,21 @@ export function SyncStatus({ onSyncComplete }) {
         return 'Cloud'
     }
 
+    // Calculate next scheduled sync time (every 15 minutes)
+    const getNextSyncTime = () => {
+        const now = new Date()
+        const minutes = now.getMinutes()
+        const nextInterval = Math.ceil((minutes + 1) / 15) * 15
+        const nextSync = new Date(now)
+        nextSync.setMinutes(nextInterval % 60)
+        nextSync.setSeconds(0)
+        if (nextInterval >= 60) {
+            nextSync.setHours(nextSync.getHours() + 1)
+        }
+        const diffMin = Math.round((nextSync - now) / 60000)
+        return diffMin <= 1 ? 'in ~1 min' : `in ~${diffMin} min`
+    }
+
     if (loading) {
         return (
             <div className="sync-status">
@@ -116,6 +148,9 @@ export function SyncStatus({ onSyncComplete }) {
                         <div className="sync-details-header">
                             <Icon name="FileSpreadsheet" size="sm" />
                             <span>Google Sheets Sync</span>
+                            {status.sync_type === 'scheduled' && (
+                                <span className="sync-type-badge">auto</span>
+                            )}
                         </div>
                         <div className="sync-details-stats">
                             <div className="sync-stat">
@@ -133,30 +168,99 @@ export function SyncStatus({ onSyncComplete }) {
                                 <span className="sync-stat-label">Skipped</span>
                             </div>
                         </div>
+
+                        {/* Error details section */}
                         {status.errors && status.errors.length > 0 && (
-                            <div className="sync-errors">
-                                <Icon name="AlertTriangle" size="sm" color="danger" />
-                                <span>{status.errors.length} error(s)</span>
+                            <div className="sync-errors-section">
+                                <div
+                                    className="sync-errors-header"
+                                    onClick={() => setShowErrors(!showErrors)}
+                                >
+                                    <Icon name="AlertTriangle" size="sm" color="danger" />
+                                    <span>{status.errors.length} error(s)</span>
+                                    <Icon
+                                        name={showErrors ? 'ChevronUp' : 'ChevronDown'}
+                                        size="sm"
+                                        className="sync-errors-toggle"
+                                    />
+                                </div>
+                                {showErrors && (
+                                    <ul className="sync-errors-list">
+                                        {status.errors.slice(0, 10).map((err, i) => (
+                                            <li key={i} className="sync-error-item">
+                                                <span className="sync-error-row">Row {err.row}</span>
+                                                <span className="sync-error-id">{err.athleteId}</span>
+                                                <span className="sync-error-msg">{err.error}</span>
+                                            </li>
+                                        ))}
+                                        {status.errors.length > 10 && (
+                                            <li className="sync-error-more">
+                                                +{status.errors.length - 10} more errors
+                                            </li>
+                                        )}
+                                    </ul>
+                                )}
                             </div>
                         )}
+
                         <div className="sync-details-footer">
-                            Last sync: {new Date(status.completed_at || status.started_at).toLocaleString()}
+                            <div>Last sync: {new Date(status.completed_at || status.started_at).toLocaleString()}</div>
+                            <div className="sync-auto-status">
+                                <Icon name="Clock" size="xs" />
+                                <span>Auto-sync {getNextSyncTime()}</span>
+                            </div>
                         </div>
                     </div>
                 )}
             </div>
 
-            <Button
-                variant="ghost"
-                size="sm"
-                leftIcon={syncing ? 'Loader2' : 'RefreshCw'}
-                onClick={handleSync}
-                disabled={syncing}
-                title="Sync from Google Sheets"
-                className={syncing ? 'syncing' : ''}
-            >
-                {syncing ? 'Syncing' : 'Sync'}
-            </Button>
+            {/* Sync button with dropdown for tab selection */}
+            <div className="sync-button-group">
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    leftIcon={syncing ? 'Loader2' : 'RefreshCw'}
+                    onClick={() => handleSync(selectedTab)}
+                    disabled={syncing}
+                    title={`Sync from "${selectedTab}"`}
+                    className={syncing ? 'syncing' : ''}
+                >
+                    {syncing ? 'Syncing...' : 'Sync'}
+                </Button>
+
+                <button
+                    className="sync-tab-dropdown-trigger"
+                    onClick={() => setShowTabSelector(!showTabSelector)}
+                    disabled={syncing}
+                    title="Select sheet to sync"
+                >
+                    <Icon name="ChevronDown" size="xs" />
+                </button>
+
+                {showTabSelector && (
+                    <div className="sync-tab-dropdown">
+                        {SYNC_TABS.map(tab => (
+                            <button
+                                key={tab.id}
+                                className={`sync-tab-option ${selectedTab === tab.id ? 'selected' : ''}`}
+                                onClick={() => {
+                                    setSelectedTab(tab.id)
+                                    handleSync(tab.id)
+                                }}
+                            >
+                                <Icon
+                                    name={tab.format === 'legacy' ? 'Archive' : 'Users'}
+                                    size="sm"
+                                />
+                                <span>{tab.label}</span>
+                                {tab.format === 'legacy' && (
+                                    <span className="sync-tab-badge">1800+ athletes</span>
+                                )}
+                            </button>
+                        ))}
+                    </div>
+                )}
+            </div>
 
             {error && (
                 <div className="sync-error-toast">

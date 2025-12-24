@@ -218,3 +218,224 @@ Make it conversational and enthusiastic but professional.`,
 export function hasApiKey() {
     return !!API_KEY
 }
+
+// ========================================
+// RISK FLAGS - Automatic Early Warning System
+// ========================================
+
+/**
+ * Calculate days since last update
+ */
+function daysSinceUpdate(athlete) {
+    if (!athlete.updated_at) return Infinity
+    const updated = new Date(athlete.updated_at)
+    const now = new Date()
+    return Math.floor((now - updated) / (1000 * 60 * 60 * 24))
+}
+
+/**
+ * Check if athlete is in active pipeline stages
+ */
+function isActiveStatus(status) {
+    const activeStatuses = [
+        'new',
+        'building profile',
+        'ready to promote',
+        'in conversation',
+        'offer received'
+    ]
+    return activeStatuses.includes(status?.toLowerCase())
+}
+
+/**
+ * Calculate risk flags for an athlete
+ * Returns array of { type, severity, message } objects
+ */
+export function calculateRiskFlags(athlete) {
+    const flags = []
+    const status = athlete.process_status?.toLowerCase()
+
+    // 1. STALE - No updates in 14+ days while in active status
+    if (isActiveStatus(status)) {
+        const days = daysSinceUpdate(athlete)
+        if (days >= 21) {
+            flags.push({
+                type: 'stale',
+                severity: 'danger',
+                message: `No updates for ${days} days`
+            })
+        } else if (days >= 14) {
+            flags.push({
+                type: 'stale',
+                severity: 'warning',
+                message: `No updates for ${days} days`
+            })
+        }
+    }
+
+    // 2. INCOMPLETE - Missing critical fields for current stage
+    if (status === 'ready to promote' || status === 'in conversation') {
+        const missingCritical = []
+        if (!athlete.highlight_video_url) missingCritical.push('video')
+        if (!athlete.sat_score && !athlete.duolingo_score && !athlete.toefl_score) {
+            missingCritical.push('test scores')
+        }
+        if (!athlete.athletic_score) missingCritical.push('athletic rating')
+        if (missingCritical.length > 0) {
+            flags.push({
+                type: 'incomplete',
+                severity: 'warning',
+                message: `Missing: ${missingCritical.join(', ')}`
+            })
+        }
+    }
+
+    // 3. ACADEMIC RISK - Low scores for target division
+    const satScore = parseInt(athlete.sat_score) || 0
+    const targetD1 = athlete.pred_ncaa_d1 === 'Yes' || athlete.pred_ncaa_d1 === 'Maybe'
+    if (targetD1 && satScore > 0 && satScore < 1000) {
+        flags.push({
+            type: 'academic',
+            severity: 'warning',
+            message: 'SAT below D1 threshold'
+        })
+    }
+    if (satScore > 0 && satScore < 800) {
+        flags.push({
+            type: 'academic',
+            severity: 'danger',
+            message: 'SAT very low - eligibility risk'
+        })
+    }
+
+    // 4. NO VIDEO - Critical for promotion
+    if ((status === 'building profile' || status === 'ready to promote') && !athlete.highlight_video_url) {
+        flags.push({
+            type: 'video',
+            severity: 'warning',
+            message: 'No highlight video'
+        })
+    }
+
+    // 5. RESPONSIVE CONCERN - Low responsiveness score
+    if (athlete.responsive_score && athlete.responsive_score < 4) {
+        flags.push({
+            type: 'unresponsive',
+            severity: 'warning',
+            message: 'Low responsiveness'
+        })
+    }
+
+    return flags
+}
+
+/**
+ * Get the highest severity flag for an athlete
+ */
+export function getHighestSeverityFlag(athlete) {
+    const flags = calculateRiskFlags(athlete)
+    if (flags.length === 0) return null
+
+    const dangerFlag = flags.find(f => f.severity === 'danger')
+    if (dangerFlag) return dangerFlag
+
+    return flags.find(f => f.severity === 'warning') || flags[0]
+}
+
+// ========================================
+// INSIGHTS - AI-powered roster intelligence
+// ========================================
+
+/**
+ * Generate roster insights (no API call - computed locally)
+ */
+export function generateRosterInsights(athletes) {
+    const insights = []
+    const now = new Date()
+
+    // 1. Stale profiles count
+    const staleCount = athletes.filter(a => {
+        const days = daysSinceUpdate(a)
+        return isActiveStatus(a.process_status) && days >= 14
+    }).length
+    if (staleCount > 0) {
+        insights.push({
+            type: 'stale',
+            priority: 'high',
+            message: `${staleCount} athlete${staleCount > 1 ? 's' : ''} need${staleCount === 1 ? 's' : ''} attention - no updates in 14+ days`,
+            filter: { stale: true }
+        })
+    }
+
+    // 2. Ready but not promoted
+    const readyCount = athletes.filter(a =>
+        a.process_status?.toLowerCase() === 'ready to promote'
+    ).length
+    if (readyCount > 0) {
+        insights.push({
+            type: 'ready',
+            priority: 'medium',
+            message: `${readyCount} athlete${readyCount > 1 ? 's' : ''} ready to promote to coaches`,
+            filter: { status: 'ready to promote' }
+        })
+    }
+
+    // 3. D1 candidates in early stages
+    const d1InProgress = athletes.filter(a => {
+        const status = a.process_status?.toLowerCase()
+        return (a.pred_ncaa_d1 === 'Yes' || a.athletic_score >= 8) &&
+            (status === 'new' || status === 'building profile')
+    }).length
+    if (d1InProgress > 0) {
+        insights.push({
+            type: 'd1',
+            priority: 'medium',
+            message: `${d1InProgress} potential D1 candidate${d1InProgress > 1 ? 's' : ''} still in early pipeline`,
+            filter: { division: 'D1', early: true }
+        })
+    }
+
+    // 4. Missing videos
+    const noVideoCount = athletes.filter(a => {
+        const status = a.process_status?.toLowerCase()
+        return !a.highlight_video_url &&
+            (status === 'building profile' || status === 'ready to promote')
+    }).length
+    if (noVideoCount > 0) {
+        insights.push({
+            type: 'video',
+            priority: 'medium',
+            message: `${noVideoCount} athlete${noVideoCount > 1 ? 's' : ''} missing highlight video`,
+            filter: { noVideo: true }
+        })
+    }
+
+    // 5. Academic concerns
+    const academicRisk = athletes.filter(a => {
+        const sat = parseInt(a.sat_score) || 0
+        return sat > 0 && sat < 900
+    }).length
+    if (academicRisk > 0) {
+        insights.push({
+            type: 'academic',
+            priority: 'high',
+            message: `${academicRisk} athlete${academicRisk > 1 ? 's' : ''} with academic eligibility concerns`,
+            filter: { academicRisk: true }
+        })
+    }
+
+    // 6. Total in active pipeline
+    const activeCount = athletes.filter(a => isActiveStatus(a.process_status)).length
+    if (activeCount > 0) {
+        insights.push({
+            type: 'active',
+            priority: 'low',
+            message: `${activeCount} active athlete${activeCount > 1 ? 's' : ''} in pipeline`,
+            filter: { active: true }
+        })
+    }
+
+    // Sort by priority
+    const priorityOrder = { high: 0, medium: 1, low: 2 }
+    return insights.sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority])
+}
