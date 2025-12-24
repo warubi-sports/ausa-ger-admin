@@ -285,28 +285,44 @@ export async function getSyncHistory(limit = 10) {
 
 /**
  * Trigger a manual sync via Edge Function
+ * Includes 60-second timeout to prevent UI hanging forever
  */
 export async function triggerSync() {
-    const response = await fetch(
-        `${supabaseUrl}/functions/v1/sheets-sync`,
-        {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${supabaseAnonKey}`,
-                'Content-Type': 'application/json'
+    // Create AbortController for timeout (60 seconds)
+    const controller = new AbortController()
+    const timeoutId = setTimeout(() => controller.abort(), 60000)
+
+    try {
+        const response = await fetch(
+            `${supabaseUrl}/functions/v1/sheets-sync`,
+            {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${supabaseAnonKey}`,
+                    'Content-Type': 'application/json'
+                },
+                signal: controller.signal
             }
+        )
+
+        clearTimeout(timeoutId)
+
+        if (!response.ok) {
+            const error = await response.json()
+            throw new Error(error.error || 'Sync failed')
         }
-    )
 
-    if (!response.ok) {
-        const error = await response.json()
-        throw new Error(error.error || 'Sync failed')
+        // Invalidate athlete cache since data may have changed
+        invalidateAthleteCache()
+
+        return response.json()
+    } catch (err) {
+        clearTimeout(timeoutId)
+        if (err.name === 'AbortError') {
+            throw new Error('Sync timed out after 60 seconds. Please try again.')
+        }
+        throw err
     }
-
-    // Invalidate athlete cache since data may have changed
-    invalidateAthleteCache()
-
-    return response.json()
 }
 
 // ============================================
