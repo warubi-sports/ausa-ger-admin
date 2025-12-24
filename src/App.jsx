@@ -7,6 +7,7 @@ import { QuickAddAthlete } from './components/QuickAddAthlete'
 import { BulkExport } from './components/BulkExport'
 import { RosterAI } from './components/RosterAI'
 import { getAthleteStats } from './lib/supabase'
+import { Button, Icon } from './components/ui'
 import './index.css'
 
 function AppContent() {
@@ -76,7 +77,7 @@ function AppContent() {
   if (loading) {
     return (
       <div className="loading-container">
-        <div className="loading-spinner"></div>
+        <Icon name="Loader2" size="xl" className="spinner" color="amber" />
         <p>Loading...</p>
       </div>
     )
@@ -94,50 +95,60 @@ function AppContent() {
     <div className="app">
       <header className="header">
         <h1>
-          <span>⚡</span>
-          Athlete Quick View
+          <Icon name="Zap" size="lg" color="amber" />
+          <span>Athlete Quick View</span>
         </h1>
-        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+        <div className="header-actions">
           {stats && (
-            <span style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
+            <span className="header-stat">
+              <Icon name="Users" size="sm" />
               {stats.total} athletes
             </span>
           )}
           {selectedForExport.length > 0 && (
-            <button
-              className="export-selected-btn"
+            <Button
+              variant="secondary"
+              size="sm"
+              leftIcon="FileDown"
               onClick={() => setShowBulkExport(true)}
             >
-              📤 Export Selected ({selectedForExport.length})
-            </button>
+              Export ({selectedForExport.length})
+            </Button>
           )}
-          <button
-            className="ask-ai-btn"
+          <Button
+            variant="ghost"
+            size="sm"
+            leftIcon="Sparkles"
             onClick={() => setShowRosterAI(true)}
             title="Press / to open"
           >
-            🤖 Ask AI
-          </button>
-          <button
-            className="add-athlete-btn"
+            Ask AI
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
+            leftIcon="Plus"
             onClick={() => setShowQuickAdd(true)}
           >
-            ➕ Add Athlete
-          </button>
+            Add Athlete
+          </Button>
 
           {/* User Menu */}
           <div className="user-menu">
             <span className="user-email">
-              {profile?.role === 'admin' && '👑 '}
+              {profile?.role === 'admin' && (
+                <Icon name="Crown" size="sm" color="amber" />
+              )}
               {user.email}
             </span>
-            <button
-              className="logout-btn"
+            <Button
+              variant="ghost"
+              size="sm"
+              leftIcon="LogOut"
               onClick={handleSignOut}
-              title="Sign out"
             >
               Logout
-            </button>
+            </Button>
           </div>
         </div>
       </header>
@@ -155,13 +166,13 @@ function AppContent() {
             <span className="stat-label">Ready to Promote</span>
           </div>
           <div className="stat-item">
-            <span className="stat-value" style={{ color: 'var(--accent-primary)' }}>
+            <span className="stat-value" style={{ color: 'var(--accent-secondary)' }}>
               {stats.byStatus['placed'] || 0}
             </span>
             <span className="stat-label">Placed</span>
           </div>
           <div className="stat-item">
-            <span className="stat-value" style={{ color: 'var(--accent-warning)' }}>
+            <span className="stat-value" style={{ color: 'var(--accent-primary)' }}>
               {stats.byStatus['building profile'] || 0}
             </span>
             <span className="stat-label">Building Profile</span>
@@ -172,13 +183,16 @@ function AppContent() {
       <main className="main main-grid-mode">
         <div style={{ position: 'relative' }}>
           <div className="filters">
-            <input
-              type="text"
-              className="search-input"
-              placeholder="🔍 Search athletes..."
-              value={filters.search}
-              onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-            />
+            <div className="search-wrapper">
+              <Icon name="Search" size="sm" className="search-icon" />
+              <input
+                type="text"
+                className="search-input"
+                placeholder="Search athletes..."
+                value={filters.search}
+                onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+              />
+            </div>
             <select
               className="filter-select"
               value={filters.sport}
@@ -214,7 +228,8 @@ function AppContent() {
 
       {toast && (
         <div className={`toast ${toast.type}`}>
-          {toast.type === 'success' ? '✓' : '⚠'} {toast.message}
+          <Icon name={toast.type === 'success' ? 'Check' : 'AlertTriangle'} size="sm" />
+          {toast.message}
         </div>
       )}
 

@@ -9,9 +9,9 @@ import { AIEvaluation } from './AIEvaluation'
 import { ChangeHistory } from './ChangeHistory'
 import { StatsImport } from './StatsImport'
 import { callGemini, createAthleteContext, AI_PROMPTS, hasApiKey } from '../lib/ai'
+import { Button, IconButton, Card, CardSection, Icon } from './ui'
 
-
-// Score input component
+// Score input component with modern styling
 function ScoreInput({ value, onSave, label }) {
     const [localValue, setLocalValue] = useState(value || '')
     const [saving, setSaving] = useState(false)
@@ -45,7 +45,7 @@ function ScoreInput({ value, onSave, label }) {
     )
 }
 
-// URL field with link
+// URL field with link and icon
 function UrlField({ value, onSave, placeholder }) {
     const [editing, setEditing] = useState(false)
     const [localValue, setLocalValue] = useState(value || '')
@@ -67,17 +67,16 @@ function UrlField({ value, onSave, placeholder }) {
                 onKeyDown={(e) => e.key === 'Enter' && handleSave()}
                 placeholder={placeholder}
                 autoFocus
-                style={{ flex: 1 }}
+                className="url-input-editing"
             />
         )
     }
 
-    // Helper to safely extract hostname from URL
     const getHostname = (url) => {
         try {
             return new URL(url).hostname
         } catch {
-            return url // Return raw value if URL is invalid
+            return url
         }
     }
 
@@ -85,29 +84,36 @@ function UrlField({ value, onSave, placeholder }) {
         <div className="url-field" onClick={() => setEditing(true)}>
             {value ? (
                 <a href={value} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}>
-                    🔗 {getHostname(value)}
+                    <Icon name="Link" size="sm" color="amber" />
+                    <span>{getHostname(value)}</span>
                 </a>
             ) : (
-                <span style={{ color: 'var(--text-muted)', cursor: 'pointer' }}>—</span>
+                <span className="url-placeholder">
+                    <Icon name="Plus" size="sm" />
+                    <span>Add link</span>
+                </span>
             )}
         </div>
     )
 }
 
-// Quick Action Button
+// Quick Action Button with icon
 function QuickActionButton({ action, onClick, loading, disabled }) {
     return (
-        <button
-            className={`quick-action-btn ${loading ? 'loading' : ''}`}
+        <Button
+            variant="ghost"
+            size="sm"
             onClick={onClick}
             disabled={disabled || loading}
+            leftIcon={loading ? 'Loader2' : 'Sparkles'}
+            className={loading ? 'loading' : ''}
         >
-            {loading ? '⏳' : action.label}
-        </button>
+            {action.label}
+        </Button>
     )
 }
 
-// AI Result Modal
+// AI Result Modal with modern styling
 function AIResultModal({ title, content, onClose }) {
     const [copied, setCopied] = useState(false)
 
@@ -121,20 +127,37 @@ function AIResultModal({ title, content, onClose }) {
         <div className="ai-modal-overlay" onClick={onClose}>
             <div className="ai-modal" onClick={e => e.stopPropagation()}>
                 <div className="ai-modal-header">
-                    <h3>{title}</h3>
-                    <button className="close-btn" onClick={onClose}>×</button>
+                    <div className="ai-modal-title">
+                        <Icon name="Sparkles" size="md" color="amber" />
+                        <h3>{title}</h3>
+                    </div>
+                    <IconButton icon="X" label="Close" onClick={onClose} />
                 </div>
                 <div className="ai-modal-content">
                     <pre>{content}</pre>
                 </div>
                 <div className="ai-modal-actions">
-                    <button className="btn-copy" onClick={handleCopy}>
-                        {copied ? '✅ Copied!' : '📋 Copy to Clipboard'}
-                    </button>
-                    <button className="btn-close" onClick={onClose}>Close</button>
+                    <Button
+                        variant={copied ? 'primary' : 'secondary'}
+                        leftIcon={copied ? 'Check' : 'Copy'}
+                        onClick={handleCopy}
+                    >
+                        {copied ? 'Copied!' : 'Copy to Clipboard'}
+                    </Button>
+                    <Button variant="ghost" onClick={onClose}>Close</Button>
                 </div>
             </div>
         </div>
+    )
+}
+
+// Section header component
+function SectionHeader({ icon, children }) {
+    return (
+        <h3 className="section-header">
+            <Icon name={icon} size="md" color="amber" />
+            <span>{children}</span>
+        </h3>
     )
 }
 
@@ -142,7 +165,7 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
     const [data, setData] = useState(athlete)
     const [academics, setAcademics] = useState(null)
     const [loading, setLoading] = useState(true)
-    const [activeTab, setActiveTab] = useState('profile') // 'profile' or 'history'
+    const [activeTab, setActiveTab] = useState('profile')
 
     // AI state
     const [aiLoading, setAiLoading] = useState(null)
@@ -170,7 +193,6 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
 
     const handleUpdate = async (field, value) => {
         try {
-            // Use the enhanced updateAthlete that logs changes
             const updated = await updateAthlete(athlete.id, { [field]: value })
             setData(updated)
             if (onUpdate) onUpdate(updated)
@@ -182,21 +204,17 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
     const handleAcademicUpdate = async (field, value) => {
         try {
             if (academics) {
-                // Update existing record
                 await supabase
                     .from('athlete_academics')
                     .update({ [field]: value })
                     .eq('id', academics.id)
-                // Update local state for existing record
                 setAcademics(prev => ({ ...prev, [field]: value }))
             } else {
-                // Insert new record
                 const { data: newAcademic } = await supabase
                     .from('athlete_academics')
                     .insert({ athlete_id: athlete.id, [field]: value })
                     .select()
                     .single()
-                // Set state to the newly created record (includes all fields)
                 setAcademics(newAcademic)
             }
         } catch (err) {
@@ -245,20 +263,30 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
     return (
         <div className="detail-overlay" onClick={onClose}>
             <div className="detail-panel" onClick={e => e.stopPropagation()}>
+                {/* Header */}
                 <div className="detail-header">
-                    <div>
+                    <div className="detail-header-info">
                         <h2>{data.first_name} {data.last_name}</h2>
-                        <span className="detail-id">{data.athlete_id}</span>
+                        <span className="detail-id">
+                            <Icon name="User" size="sm" />
+                            {data.athlete_id}
+                        </span>
                     </div>
                     <div className="header-actions">
-                        <button
-                            className="export-btn"
+                        <Button
+                            variant="secondary"
+                            size="sm"
+                            leftIcon="FileDown"
                             onClick={() => setShowExport(true)}
-                            title="Export for Coach"
                         >
-                            📤 Export
-                        </button>
-                        <button className="close-btn" onClick={onClose}>×</button>
+                            Export
+                        </Button>
+                        <IconButton
+                            icon="X"
+                            label="Close"
+                            size="md"
+                            onClick={onClose}
+                        />
                     </div>
                 </div>
 
@@ -268,13 +296,15 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
                         className={`tab-btn ${activeTab === 'profile' ? 'active' : ''}`}
                         onClick={() => setActiveTab('profile')}
                     >
-                        📋 Profile
+                        <Icon name="User" size="sm" />
+                        <span>Profile</span>
                     </button>
                     <button
                         className={`tab-btn ${activeTab === 'history' ? 'active' : ''}`}
                         onClick={() => setActiveTab('history')}
                     >
-                        🕐 History
+                        <Icon name="History" size="sm" />
+                        <span>History</span>
                     </button>
                 </div>
 
@@ -283,7 +313,6 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
                     <ChangeHistory
                         athleteId={athlete.id}
                         onRestore={async () => {
-                            // Refresh data after restore
                             const { data: refreshed } = await supabase
                                 .from('athletes')
                                 .select('*')
@@ -296,10 +325,16 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
                 ) : (
                     <>
                         {/* AI Quick Actions */}
-                        <div className="ai-quick-actions">
+                        <Card className="ai-quick-actions-card">
                             <div className="ai-quick-header">
-                                <span>🤖 AI Quick Actions</span>
-                                {!hasApiKey() && <span className="no-api-hint">Add VITE_GEMINI_API_KEY</span>}
+                                <Icon name="Sparkles" size="md" color="amber" />
+                                <span>AI Quick Actions</span>
+                                {!hasApiKey() && (
+                                    <span className="no-api-hint">
+                                        <Icon name="AlertCircle" size="sm" />
+                                        Add VITE_GEMINI_API_KEY
+                                    </span>
+                                )}
                             </div>
                             <div className="ai-quick-buttons">
                                 {Object.entries(AI_PROMPTS)
@@ -314,7 +349,7 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
                                         />
                                     ))}
                             </div>
-                        </div>
+                        </Card>
 
                         {/* AI Evaluation Section */}
                         <AIEvaluation
@@ -327,9 +362,9 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
                         />
 
                         <div className="detail-content">
-                            {/* ==================== PIPELINE STATUS ==================== */}
-                            <div className="detail-section">
-                                <h3>📊 Pipeline Status</h3>
+                            {/* Pipeline Status */}
+                            <Card className="detail-card" hover>
+                                <SectionHeader icon="TrendingUp">Pipeline Status</SectionHeader>
                                 <div className="detail-row">
                                     <label>Status</label>
                                     <StatusBadge
@@ -341,54 +376,54 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
                                 <Select label="Transfer Status" field="transfer_status" value={data.transfer_status} />
                                 <Field label="Season" value={data.placement_season} onSave={(v) => handleUpdate('placement_season', v)} />
                                 <Field label="Academic Year" value={data.academic_year} onSave={(v) => handleUpdate('academic_year', v)} />
-                            </div>
+                            </Card>
 
-                            {/* ==================== PERSONAL INFO ==================== */}
-                            <div className="detail-section">
-                                <h3>👤 Personal Information</h3>
+                            {/* Personal Info */}
+                            <Card className="detail-card" hover>
+                                <SectionHeader icon="User">Personal Information</SectionHeader>
                                 <Field label="First Name" value={data.first_name} onSave={(v) => handleUpdate('first_name', v)} />
                                 <Field label="Last Name" value={data.last_name} onSave={(v) => handleUpdate('last_name', v)} />
                                 <Select label="Gender" field="gender" value={data.gender} />
                                 <Field label="Date of Birth" value={data.date_of_birth} onSave={(v) => handleUpdate('date_of_birth', v)} />
-                            </div>
+                            </Card>
 
-                            {/* ==================== CONTACT ==================== */}
-                            <div className="detail-section">
-                                <h3>📧 Contact</h3>
+                            {/* Contact */}
+                            <Card className="detail-card" hover>
+                                <SectionHeader icon="Mail">Contact</SectionHeader>
                                 <Field label="Email" value={data.email} onSave={(v) => handleUpdate('email', v)} />
                                 <Field label="Phone" value={data.phone} onSave={(v) => handleUpdate('phone', v)} />
-                            </div>
+                            </Card>
 
-                            {/* ==================== LOCATION ==================== */}
-                            <div className="detail-section">
-                                <h3>📍 Location</h3>
+                            {/* Location */}
+                            <Card className="detail-card" hover>
+                                <SectionHeader icon="MapPin">Location</SectionHeader>
                                 <Field label="Citizenship" value={data.citizenship} onSave={(v) => handleUpdate('citizenship', v)} />
                                 <Field label="Country" value={data.country_residence} onSave={(v) => handleUpdate('country_residence', v)} />
                                 <Field label="City" value={data.address_city} onSave={(v) => handleUpdate('address_city', v)} />
                                 <Field label="State" value={data.address_state} onSave={(v) => handleUpdate('address_state', v)} />
                                 <Field label="Street" value={data.address_street} onSave={(v) => handleUpdate('address_street', v)} />
-                            </div>
+                            </Card>
 
-                            {/* ==================== SPORT & POSITION ==================== */}
-                            <div className="detail-section">
-                                <h3>⚽ Sport & Position</h3>
+                            {/* Sport & Position */}
+                            <Card className="detail-card" hover>
+                                <SectionHeader icon="Target">Sport & Position</SectionHeader>
                                 <Select label="Sport" field="sport" value={data.sport} />
                                 <Field label="Primary Position" value={data.position_primary} onSave={(v) => handleUpdate('position_primary', v)} />
                                 <Field label="Secondary" value={data.position_secondary} onSave={(v) => handleUpdate('position_secondary', v)} />
                                 <Field label="Tertiary" value={data.position_tertiary} onSave={(v) => handleUpdate('position_tertiary', v)} />
                                 <Select label="Strong Foot" field="strong_foot" value={data.strong_foot} />
-                            </div>
+                            </Card>
 
-                            {/* ==================== PHYSICAL ==================== */}
-                            <div className="detail-section">
-                                <h3>📏 Physical</h3>
+                            {/* Physical */}
+                            <Card className="detail-card" hover>
+                                <SectionHeader icon="Activity">Physical</SectionHeader>
                                 <Field label="Height (cm)" value={data.height_cm} onSave={(v) => handleUpdate('height_cm', v)} />
                                 <Field label="Weight (kg)" value={data.weight_kg} onSave={(v) => handleUpdate('weight_kg', v)} />
-                            </div>
+                            </Card>
 
-                            {/* ==================== EVALUATION SCORES ==================== */}
-                            <div className="detail-section">
-                                <h3>⭐ Evaluation Scores</h3>
+                            {/* Evaluation Scores */}
+                            <Card className="detail-card" hover>
+                                <SectionHeader icon="Star">Evaluation Scores</SectionHeader>
                                 <div className="detail-row">
                                     <label>Athletic</label>
                                     <ScoreInput value={data.athletic_score} onSave={(v) => handleUpdate('athletic_score', v)} />
@@ -406,40 +441,39 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
                                     <ScoreInput value={data.responsive_score} onSave={(v) => handleUpdate('responsive_score', v)} />
                                 </div>
                                 <Field label="Eval Notes" value={data.eval_notes} onSave={(v) => handleUpdate('eval_notes', v)} />
-                            </div>
+                            </Card>
 
-                            {/* ==================== DIVISION PREDICTIONS ==================== */}
-                            <div className="detail-section">
-                                <h3>🎯 Division Predictions</h3>
+                            {/* Division Predictions */}
+                            <Card className="detail-card" hover>
+                                <SectionHeader icon="Trophy">Division Predictions</SectionHeader>
                                 <Select label="NCAA D1" field="pred_ncaa_d1" value={data.pred_ncaa_d1} />
                                 <Select label="NCAA D2" field="pred_ncaa_d2" value={data.pred_ncaa_d2} />
                                 <Select label="NCAA D3" field="pred_ncaa_d3" value={data.pred_ncaa_d3} />
                                 <Select label="NAIA" field="pred_naia" value={data.pred_naia} />
                                 <Select label="NJCAA" field="pred_njcaa" value={data.pred_njcaa} />
-                            </div>
+                            </Card>
 
-                            {/* ==================== ACADEMICS ==================== */}
-                            <div className="detail-section">
-                                <h3>🎓 Academics</h3>
+                            {/* Academics */}
+                            <Card className="detail-card" hover>
+                                <SectionHeader icon="GraduationCap">Academics</SectionHeader>
                                 {loading ? (
-                                    <div className="loading"><div className="spinner"></div></div>
+                                    <div className="loading">
+                                        <Icon name="Loader2" size="lg" className="spinner" />
+                                    </div>
                                 ) : (
                                     <>
-                                        <div className="detail-subsection">
-                                            <h4>Test Scores</h4>
+                                        <CardSection title="Test Scores">
                                             <Field label="SAT" value={academics?.sat_score} onSave={(v) => handleAcademicUpdate('sat_score', v)} />
                                             <Field label="TOEFL" value={academics?.toefl_score} onSave={(v) => handleAcademicUpdate('toefl_score', v)} />
                                             <Field label="Duolingo" value={academics?.duolingo_score} onSave={(v) => handleAcademicUpdate('duolingo_score', v)} />
                                             <Field label="IELTS" value={academics?.ielts_score} onSave={(v) => handleAcademicUpdate('ielts_score', v)} />
-                                        </div>
-                                        <div className="detail-subsection">
-                                            <h4>GPA</h4>
+                                        </CardSection>
+                                        <CardSection title="GPA">
                                             <Field label="GPA Overall" value={academics?.gpa_overall} onSave={(v) => handleAcademicUpdate('gpa_overall', v)} />
                                             <Field label="GPA (Home)" value={academics?.gpa_home_country} onSave={(v) => handleAcademicUpdate('gpa_home_country', v)} />
                                             <Field label="GPA (US)" value={academics?.gpa_us_equivalent} onSave={(v) => handleAcademicUpdate('gpa_us_equivalent', v)} />
-                                        </div>
-                                        <div className="detail-subsection">
-                                            <h4>Status</h4>
+                                        </CardSection>
+                                        <CardSection title="Status">
                                             <Field label="Major" value={academics?.intended_major} onSave={(v) => handleAcademicUpdate('intended_major', v)} />
                                             <Field label="HS Grad" value={academics?.high_school_grad_date} onSave={(v) => handleAcademicUpdate('high_school_grad_date', v)} />
                                             <div className="detail-row">
@@ -458,14 +492,14 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
                                                     onSave={(v) => handleAcademicUpdate('eligibility_status', v)}
                                                 />
                                             </div>
-                                        </div>
+                                        </CardSection>
                                     </>
                                 )}
-                            </div>
+                            </Card>
 
-                            {/* ==================== MEDIA & LINKS ==================== */}
-                            <div className="detail-section">
-                                <h3>🎥 Media & Links</h3>
+                            {/* Media & Links */}
+                            <Card className="detail-card" hover>
+                                <SectionHeader icon="Video">Media & Links</SectionHeader>
                                 <div className="detail-row">
                                     <label>Highlight Video</label>
                                     <UrlField value={data.highlight_video_url} onSave={(v) => handleUpdate('highlight_video_url', v)} placeholder="YouTube/Vimeo URL" />
@@ -486,22 +520,21 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
                                     <label>Instagram</label>
                                     <UrlField value={data.instagram_url} onSave={(v) => handleUpdate('instagram_url', v)} placeholder="Instagram URL" />
                                 </div>
-                            </div>
+                            </Card>
 
-                            {/* ==================== CAREER TIMELINE ==================== */}
-                            <div className="detail-section">
-                                <h3>📈 Career Timeline</h3>
+                            {/* Career Timeline */}
+                            <Card className="detail-card" hover>
+                                <SectionHeader icon="TrendingUp">Career Timeline</SectionHeader>
                                 <CareerTimeline
                                     athlete={data}
                                     onEdit={(field) => {
-                                        // Focus on the field in the grid - for now just log
                                         console.log('Edit field:', field)
                                     }}
                                 />
-                            </div>
+                            </Card>
 
-                            {/* ==================== STATS IMPORT ==================== */}
-                            <div className="detail-section">
+                            {/* Stats Import */}
+                            <Card className="detail-card" hover>
                                 <StatsImport
                                     athlete={data}
                                     onUpdate={(updated) => {
@@ -509,27 +542,27 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
                                         if (onUpdate) onUpdate(updated)
                                     }}
                                 />
-                            </div>
+                            </Card>
 
-                            {/* ==================== PLACEMENT ==================== */}
-                            <div className="detail-section">
-                                <h3>🏫 Placement</h3>
+                            {/* Placement */}
+                            <Card className="detail-card" hover>
+                                <SectionHeader icon="Building">Placement</SectionHeader>
                                 <Field label="University" value={data.university_committed} onSave={(v) => handleUpdate('university_committed', v)} />
                                 <Select label="Division" field="university_division" value={data.university_division} />
                                 <Select label="Year" field="commitment_year" value={data.commitment_year} />
-                            </div>
+                            </Card>
 
-                            {/* ==================== BUDGET ==================== */}
-                            <div className="detail-section">
-                                <h3>💰 Budget</h3>
+                            {/* Budget */}
+                            <Card className="detail-card" hover>
+                                <SectionHeader icon="DollarSign">Budget</SectionHeader>
                                 <Field label="Min ($)" value={data.budget_min} onSave={(v) => handleUpdate('budget_min', v)} />
                                 <Field label="Max ($)" value={data.budget_max} onSave={(v) => handleUpdate('budget_max', v)} />
                                 <Field label="Notes" value={data.budget_notes} onSave={(v) => handleUpdate('budget_notes', v)} />
-                            </div>
+                            </Card>
 
-                            {/* ==================== TIMESTAMPS ==================== */}
-                            <div className="detail-section">
-                                <h3>🕐 Record</h3>
+                            {/* Record Timestamps */}
+                            <Card className="detail-card">
+                                <SectionHeader icon="Clock">Record</SectionHeader>
                                 <div className="detail-row readonly">
                                     <label>Created</label>
                                     <span className="readonly-value">
@@ -542,7 +575,7 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
                                         {data.updated_at ? new Date(data.updated_at).toLocaleDateString() : '—'}
                                     </span>
                                 </div>
-                            </div>
+                            </Card>
                         </div>
                     </>
                 )}

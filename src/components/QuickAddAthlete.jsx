@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
+import { Button, IconButton, Icon } from './ui'
 
 // Common countries (most common at top)
 const COUNTRIES = [
@@ -126,8 +127,14 @@ export function QuickAddAthlete({ onClose, onSuccess }) {
         <div className="quick-add-overlay" onClick={onClose}>
             <div className="quick-add-modal" onClick={e => e.stopPropagation()}>
                 <div className="quick-add-header">
-                    <h3>➕ Quick Add Athlete</h3>
-                    <button className="close-btn" onClick={onClose}>×</button>
+                    <Icon name="UserPlus" size="lg" color="amber" />
+                    <h3>Quick Add Athlete</h3>
+                    <IconButton
+                        icon="X"
+                        label="Close"
+                        size="md"
+                        onClick={onClose}
+                    />
                 </div>
 
                 <form onSubmit={handleSubmit}>
@@ -242,12 +249,22 @@ export function QuickAddAthlete({ onClose, onSuccess }) {
                     </div>
 
                     <div className="quick-add-actions">
-                        <button type="button" className="btn-cancel" onClick={onClose}>
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={onClose}
+                        >
                             Cancel
-                        </button>
-                        <button type="submit" className="btn-submit" disabled={loading}>
-                            {loading ? '⏳ Adding...' : '✓ Add Athlete'}
-                        </button>
+                        </Button>
+                        <Button
+                            type="submit"
+                            variant="primary"
+                            disabled={loading}
+                            loading={loading}
+                            leftIcon={loading ? 'Loader2' : 'Check'}
+                        >
+                            {loading ? 'Adding...' : 'Add Athlete'}
+                        </Button>
                     </div>
                 </form>
             </div>

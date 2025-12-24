@@ -2,6 +2,31 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { getAthletes, updateAthlete } from '../lib/supabase'
 import { COLUMNS, COLUMN_GROUPS, SAVED_VIEWS, getColumnsForView, calculateCompleteness } from '../lib/columnConfig'
 import { GridCell } from './GridCell'
+import { Button, IconButton, Icon } from './ui'
+
+// Map view keys to icons
+const VIEW_ICONS = {
+    recruiting: 'Target',
+    academic: 'GraduationCap',
+    placement: 'Building',
+    contact: 'Mail',
+    physical: 'Activity',
+    stats: 'TrendingUp',
+    all: 'LayoutGrid'
+}
+
+// Map column group keys to icons
+const GROUP_ICONS = {
+    identity: 'User',
+    pipeline: 'TrendingUp',
+    athletic: 'Target',
+    academic: 'GraduationCap',
+    contact: 'Mail',
+    placement: 'Building',
+    media: 'Video',
+    stats: 'BarChart3',
+    meta: 'Clock'
+}
 
 export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport = [], onSelectionChange }) {
     const [athletes, setAthletes] = useState([])
@@ -12,7 +37,7 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
         const saved = localStorage.getItem('dataGridColumns')
         return saved ? JSON.parse(saved) : getColumnsForView('recruiting').map(c => c.key)
     })
-    const [editingCell, setEditingCell] = useState(null) // {athleteId, columnKey}
+    const [editingCell, setEditingCell] = useState(null)
     const [showColumnPicker, setShowColumnPicker] = useState(false)
     const gridRef = useRef(null)
 
@@ -134,7 +159,7 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
     if (loading) {
         return (
             <div className="loading">
-                <div className="spinner"></div>
+                <Icon name="Loader2" size="xl" className="spinner" color="amber" />
             </div>
         )
     }
@@ -142,10 +167,11 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
     if (error) {
         return (
             <div className="empty-state">
-                <p>⚠️ {error}</p>
-                <button onClick={loadAthletes} style={{ marginTop: '1rem' }}>
+                <Icon name="AlertTriangle" size="xl" color="warning" />
+                <p>{error}</p>
+                <Button variant="secondary" leftIcon="RefreshCw" onClick={loadAthletes}>
                     Retry
-                </button>
+                </Button>
             </div>
         )
     }
@@ -161,19 +187,24 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
                             className={`view-tab ${currentView === key ? 'active' : ''}`}
                             onClick={() => handleViewChange(key)}
                         >
-                            {view.icon} {view.label}
+                            <Icon name={VIEW_ICONS[key] || 'LayoutGrid'} size="sm" />
+                            <span>{view.label.replace(' View', '')}</span>
                         </button>
                     ))}
                 </div>
                 <div className="toolbar-actions">
-                    <span className="column-count">{columns.length} columns</span>
-                    <button
-                        className="btn-icon"
+                    <span className="column-count">
+                        <Icon name="Columns" size="sm" />
+                        {columns.length}
+                    </span>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        leftIcon="Settings"
                         onClick={() => setShowColumnPicker(!showColumnPicker)}
-                        title="Toggle columns"
                     >
-                        ⚙️ Columns
-                    </button>
+                        Columns
+                    </Button>
                 </div>
             </div>
 
@@ -181,14 +212,23 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
             {showColumnPicker && (
                 <div className="column-picker">
                     <div className="column-picker-header">
-                        <strong>Show/Hide Columns</strong>
-                        <button onClick={() => setShowColumnPicker(false)}>✕</button>
+                        <div className="column-picker-title">
+                            <Icon name="Columns" size="md" color="amber" />
+                            <strong>Show/Hide Columns</strong>
+                        </div>
+                        <IconButton
+                            icon="X"
+                            label="Close"
+                            size="sm"
+                            onClick={() => setShowColumnPicker(false)}
+                        />
                     </div>
                     <div className="column-groups">
                         {Object.entries(COLUMN_GROUPS).map(([groupKey, group]) => (
                             <div key={groupKey} className="column-group">
                                 <div className="group-header" style={{ borderLeftColor: group.color }}>
-                                    {group.icon} {group.label}
+                                    <Icon name={GROUP_ICONS[groupKey] || 'Folder'} size="sm" />
+                                    <span>{group.label}</span>
                                 </div>
                                 <div className="group-columns">
                                     {COLUMNS.filter(c => c.group === groupKey).map(col => (
@@ -263,16 +303,15 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
                                         </div>
                                     </td>
                                     <td className="sticky-col-3 view-col">
-                                        <button
-                                            className="btn-view-details"
+                                        <IconButton
+                                            icon="Eye"
+                                            label="View details"
+                                            size="sm"
                                             onClick={(e) => {
                                                 e.stopPropagation();
                                                 onSelectAthlete?.(athlete);
                                             }}
-                                            title="View details"
-                                        >
-                                            👁
-                                        </button>
+                                        />
                                     </td>
                                     {columns.map(col => (
                                         <td key={col.key} style={{ minWidth: col.width }}>
@@ -295,6 +334,7 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
 
             {athletes.length === 0 && (
                 <div className="empty-state">
+                    <Icon name="Users" size="xl" color="muted" />
                     <p>No athletes found</p>
                 </div>
             )}

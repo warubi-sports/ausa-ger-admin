@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { callGemini, hasApiKey } from '../lib/ai'
 import { getAthletes } from '../lib/supabase'
+import { Button, IconButton, Icon } from './ui'
 
 // Build roster summary for AI context
 function buildRosterContext(athletes) {
@@ -85,12 +86,12 @@ MISSING DATA:
 
 // Quick prompts for common questions
 const QUICK_PROMPTS = [
-    { label: '🎯 Ready to promote', query: 'List all athletes who are ready to promote, grouped by sport. Include their position and scores.' },
-    { label: '📝 Missing data', query: 'Give me a detailed report of athletes with missing critical data (SAT, videos, evaluations). Prioritize by importance.' },
-    { label: '🏆 D1 candidates', query: 'Who are the best D1 candidates? Rank them by likelihood of D1 placement.' },
-    { label: '📊 Roster summary', query: 'Give me a high-level summary of the roster status, key metrics, and priority actions for this week.' },
-    { label: '⚠️ Unresponsive', query: 'Which athletes are unresponsive? What should we do about them?' },
-    { label: '🎓 Need SAT', query: 'Which athletes are missing SAT scores and are close to being ready to promote?' }
+    { label: 'Ready to promote', icon: 'Target', query: 'List all athletes who are ready to promote, grouped by sport. Include their position and scores.' },
+    { label: 'Missing data', icon: 'FileWarning', query: 'Give me a detailed report of athletes with missing critical data (SAT, videos, evaluations). Prioritize by importance.' },
+    { label: 'D1 candidates', icon: 'Trophy', query: 'Who are the best D1 candidates? Rank them by likelihood of D1 placement.' },
+    { label: 'Roster summary', icon: 'BarChart3', query: 'Give me a high-level summary of the roster status, key metrics, and priority actions for this week.' },
+    { label: 'Unresponsive', icon: 'AlertTriangle', query: 'Which athletes are unresponsive? What should we do about them?' },
+    { label: 'Need SAT', icon: 'GraduationCap', query: 'Which athletes are missing SAT scores and are close to being ready to promote?' }
 ]
 
 export function RosterAI({ isOpen, onClose }) {
@@ -162,9 +163,18 @@ ${rosterContext}`
         <div className="roster-ai-overlay" onClick={onClose}>
             <div className="roster-ai-modal" onClick={e => e.stopPropagation()}>
                 <div className="roster-ai-header">
-                    <h3>🤖 Ask AI About Your Roster</h3>
-                    <span className="roster-count">{athletes.length} athletes loaded</span>
-                    <button className="close-btn" onClick={onClose}>×</button>
+                    <Icon name="Sparkles" size="lg" color="amber" />
+                    <h3>Ask AI About Your Roster</h3>
+                    <span className="roster-count">
+                        <Icon name="Users" size="xs" />
+                        {athletes.length} loaded
+                    </span>
+                    <IconButton
+                        icon="X"
+                        label="Close"
+                        size="md"
+                        onClick={onClose}
+                    />
                 </div>
 
                 {/* Quick Prompts */}
@@ -179,6 +189,7 @@ ${rosterContext}`
                             }}
                             disabled={loading}
                         >
+                            <Icon name={prompt.icon} size="xs" />
                             {prompt.label}
                         </button>
                     ))}
@@ -196,13 +207,13 @@ ${rosterContext}`
                         rows={2}
                         disabled={loading}
                     />
-                    <button
-                        className="send-btn"
+                    <Button
+                        variant="primary"
                         onClick={() => handleAsk()}
                         disabled={loading || !query.trim()}
-                    >
-                        {loading ? '⏳' : '→'}
-                    </button>
+                        leftIcon={loading ? 'Loader2' : 'Send'}
+                        loading={loading}
+                    />
                 </div>
 
                 {/* Response */}
@@ -210,7 +221,7 @@ ${rosterContext}`
                     <div className="ai-response">
                         {loading ? (
                             <div className="loading-indicator">
-                                <span className="spinner-small"></span>
+                                <Icon name="Loader2" size="sm" className="spinner" color="amber" />
                                 Analyzing roster...
                             </div>
                         ) : (
@@ -223,7 +234,8 @@ ${rosterContext}`
 
                 {!hasApiKey() && (
                     <div className="api-warning-bar">
-                        ⚠️ Add VITE_GEMINI_API_KEY to your .env file
+                        <Icon name="AlertTriangle" size="sm" color="warning" />
+                        Add VITE_GEMINI_API_KEY to your .env file
                     </div>
                 )}
             </div>

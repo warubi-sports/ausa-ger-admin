@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Button, IconButton, Icon } from './ui'
 
 // Generate comprehensive coach profile for an athlete
 function generateCoachProfile(athlete) {
@@ -148,13 +149,20 @@ export function BulkExport({ athletes, onClose }) {
         <div className="bulk-export-overlay" onClick={onClose}>
             <div className="bulk-export-modal" onClick={e => e.stopPropagation()}>
                 <div className="bulk-export-header">
-                    <h3>📤 Export {athletes.length} Athletes</h3>
-                    <button className="close-btn" onClick={onClose}>×</button>
+                    <Icon name="FileDown" size="lg" color="amber" />
+                    <h3>Export {athletes.length} Athletes</h3>
+                    <IconButton
+                        icon="X"
+                        label="Close"
+                        size="md"
+                        onClick={onClose}
+                    />
                 </div>
 
                 <div className="bulk-export-list">
                     {athletes.map(athlete => (
                         <div key={athlete.id} className="export-item">
+                            <Icon name="User" size="sm" color="muted" />
                             <span className="export-name">
                                 {athlete.first_name} {athlete.last_name}
                             </span>
@@ -167,25 +175,29 @@ export function BulkExport({ athletes, onClose }) {
 
                 {downloading && (
                     <div className="download-progress">
+                        <Icon name="Loader2" size="sm" className="spinner" color="amber" />
                         Downloading {downloaded}/{athletes.length}...
                     </div>
                 )}
 
                 <div className="bulk-export-actions">
-                    <button
-                        className="btn-download-all"
+                    <Button
+                        variant="primary"
                         onClick={handleDownloadAll}
                         disabled={downloading}
+                        loading={downloading}
+                        leftIcon={downloading ? 'Loader2' : 'Download'}
                     >
-                        {downloading ? `⏳ ${downloaded}/${athletes.length}` : '💾 Download All Files'}
-                    </button>
-                    <button
-                        className="btn-copy-all"
+                        {downloading ? `${downloaded}/${athletes.length}` : 'Download All Files'}
+                    </Button>
+                    <Button
+                        variant="secondary"
                         onClick={handleCopyAll}
                         disabled={downloading}
+                        leftIcon="Clipboard"
                     >
-                        📋 Copy All to Clipboard
-                    </button>
+                        Copy All to Clipboard
+                    </Button>
                 </div>
             </div>
         </div>
