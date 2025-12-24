@@ -250,6 +250,69 @@ export async function getVersionSnapshots(athleteId) {
     return data || []
 }
 
+// ============================================
+// Sync Status Functions
+// ============================================
+
+/**
+ * Get the latest sync log entry
+ */
+export async function getSyncStatus() {
+    const { data, error } = await supabase
+        .from('sync_logs')
+        .select('*')
+        .order('started_at', { ascending: false })
+        .limit(1)
+        .single()
+
+    if (error && error.code !== 'PGRST116') throw error // PGRST116 = no rows
+    return data || null
+}
+
+/**
+ * Get recent sync history
+ */
+export async function getSyncHistory(limit = 10) {
+    const { data, error } = await supabase
+        .from('sync_logs')
+        .select('*')
+        .order('started_at', { ascending: false })
+        .limit(limit)
+
+    if (error) throw error
+    return data || []
+}
+
+/**
+ * Trigger a manual sync via Edge Function
+ */
+export async function triggerSync() {
+    const response = await fetch(
+        `${supabaseUrl}/functions/v1/sheets-sync`,
+        {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${supabaseAnonKey}`,
+                'Content-Type': 'application/json'
+            }
+        }
+    )
+
+    if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.error || 'Sync failed')
+    }
+
+    // Invalidate athlete cache since data may have changed
+    invalidateAthleteCache()
+
+    return response.json()
+}
+
+// ============================================
+// Version Control Functions
+// ============================================
+
 /**
  * Restore an athlete to a previous version
  */

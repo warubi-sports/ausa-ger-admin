@@ -6,6 +6,7 @@ import { DataGrid } from './components/DataGrid'
 import { QuickAddAthlete } from './components/QuickAddAthlete'
 import { BulkExport } from './components/BulkExport'
 import { RosterAI } from './components/RosterAI'
+import { SyncStatus } from './components/SyncStatus'
 import { getAthleteStats } from './lib/supabase'
 import { Button, Icon } from './components/ui'
 import './index.css'
@@ -105,6 +106,12 @@ function AppContent() {
               {stats.total} athletes
             </span>
           )}
+          <SyncStatus
+            onSyncComplete={() => {
+              loadStats()
+              setRefreshKey(k => k + 1)
+            }}
+          />
           {selectedForExport.length > 0 && (
             <Button
               variant="secondary"
