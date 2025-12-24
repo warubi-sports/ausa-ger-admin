@@ -77,11 +77,16 @@ export async function updateAthlete(id, updates) {
 
     if (error) throw error
 
-    // 3. Log field-level changes (async, don't block)
-    logFieldChanges('athlete', id, currentAthlete, updates).catch(console.error)
-
-    // 4. Create version snapshot
-    createVersionSnapshot(id, currentAthlete, Object.keys(updates)).catch(console.error)
+    // 3. Log field-level changes and create version snapshot (async, don't block)
+    // Grouped together for better error visibility
+    Promise.all([
+        logFieldChanges('athlete', id, currentAthlete, updates),
+        createVersionSnapshot(id, currentAthlete, Object.keys(updates))
+    ]).catch(err => {
+        // Log with more context for debugging
+        console.error('Version logging failed for athlete', id, ':', err.message || err)
+        // Future: Could emit event for UI notification
+    })
 
     return updatedAthlete
 }
@@ -125,7 +130,10 @@ async function logFieldChanges(entityType, entityId, oldData, updates) {
 
         const oldValue = oldData[field]
         // Only log if value actually changed
-        if (String(oldValue ?? '') !== String(newValue ?? '')) {
+        // Normalize: null/undefined → null, everything else → String
+        const oldNorm = oldValue == null ? null : String(oldValue)
+        const newNorm = newValue == null ? null : String(newValue)
+        if (oldNorm !== newNorm) {
             changes.push({
                 entity_type: entityType,
                 entity_id: entityId,

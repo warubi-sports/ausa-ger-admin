@@ -72,11 +72,20 @@ function UrlField({ value, onSave, placeholder }) {
         )
     }
 
+    // Helper to safely extract hostname from URL
+    const getHostname = (url) => {
+        try {
+            return new URL(url).hostname
+        } catch {
+            return url // Return raw value if URL is invalid
+        }
+    }
+
     return (
         <div className="url-field" onClick={() => setEditing(true)}>
             {value ? (
                 <a href={value} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}>
-                    🔗 {new URL(value).hostname}
+                    🔗 {getHostname(value)}
                 </a>
             ) : (
                 <span style={{ color: 'var(--text-muted)', cursor: 'pointer' }}>—</span>
@@ -173,19 +182,23 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
     const handleAcademicUpdate = async (field, value) => {
         try {
             if (academics) {
+                // Update existing record
                 await supabase
                     .from('athlete_academics')
                     .update({ [field]: value })
                     .eq('id', academics.id)
+                // Update local state for existing record
+                setAcademics(prev => ({ ...prev, [field]: value }))
             } else {
+                // Insert new record
                 const { data: newAcademic } = await supabase
                     .from('athlete_academics')
                     .insert({ athlete_id: athlete.id, [field]: value })
                     .select()
                     .single()
+                // Set state to the newly created record (includes all fields)
                 setAcademics(newAcademic)
             }
-            setAcademics(prev => ({ ...prev, [field]: value }))
         } catch (err) {
             console.error('Academic update failed:', err)
         }
