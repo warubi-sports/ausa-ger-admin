@@ -11,7 +11,7 @@
 | Item | Value |
 |------|-------|
 | **Purpose** | Internal admin dashboard for Athletes USA (sports recruitment agency) |
-| **Live URL** | https://quick-view-seven.vercel.app |
+| **Live URL** | https://ausa-ger-admin.vercel.app |
 | **Repo** | https://github.com/warubisports2017/ausa-ger-admin |
 | **Tech Stack** | React 19 + Vite 7 + Supabase + Vercel |
 | **Supabase Project** | `wwomwawpxmkrykybpqok` |
@@ -89,6 +89,10 @@ quick-view/
 │   │   ├── promptTemplates.js  # AI prompts (104 lines)
 │   │   ├── riskAnalyzer.js     # Risk flag calculations (128 lines)
 │   │   ├── rosterAnalyzer.js   # Roster insights (103 lines)
+│   │   ├── taskService.js      # AI task CRUD + generation (180 lines)
+│   │   │
+│   │   │── # Search Services
+│   │   ├── smartSearch.js      # Fuse.js fuzzy search (95 lines)
 │   │   │
 │   │   │── # Scraping Services
 │   │   ├── scrapeClient.js     # Firecrawl API client (78 lines)
@@ -102,6 +106,7 @@ quick-view/
 │   │   ├── statsQueries.js     # Stats hooks (37 lines)
 │   │   ├── versionQueries.js   # Version history hooks (77 lines)
 │   │   ├── syncQueries.js      # Sync status hooks (24 lines)
+│   │   ├── taskQueries.js      # Task CRUD hooks (85 lines)
 │   │   │
 │   │   │── # Config
 │   │   ├── columnConfig.js     # 105 column definitions (308 lines - data)
@@ -129,7 +134,8 @@ quick-view/
 │       │   ├── AcademicSection.jsx # Academics form (107 lines)
 │       │   ├── PlacementSections.jsx # Career/media sections (167 lines)
 │       │   ├── DetailHelpers.jsx   # Shared helpers (126 lines)
-│       │   └── AIResultModal.jsx   # AI result display (43 lines)
+│       │   ├── AIResultModal.jsx   # AI result display (43 lines)
+│       │   └── TasksPanel.jsx      # AI onboarding tasks UI (195 lines)
 │       │
 │       │── # Other Components
 │       ├── GridCell.jsx        # Cell renderer
@@ -168,6 +174,7 @@ quick-view/
 | `change_history` | Field-level audit log | `entity_id`, `field_name`, `old_value`, `new_value` |
 | `athlete_versions` | Full snapshots for restore | `athlete_id`, `version_number`, `snapshot` (JSONB) |
 | `scrape_logs` | Stats scraping debug history | `athlete_id`, `url`, `status`, `stats_found` |
+| `athlete_tasks` | AI-generated onboarding tasks | `athlete_id`, `title`, `status`, `priority`, `category` |
 
 ### Migrations (in `supabase/migrations/`)
 
@@ -177,6 +184,7 @@ quick-view/
 004_college_stats.sql           # 5-year college stats columns
 005_version_control.sql         # change_history + athlete_versions tables
 006_scrape_logs.sql             # Scrape logging + URL columns
+007_athlete_tasks.sql           # AI onboarding tasks table
 ```
 
 ---
@@ -302,6 +310,44 @@ function MyComponent() {
 }
 ```
 
+### Using Smart Search
+
+```javascript
+import { createSmartSearch, highlightMatch } from '../lib/smartSearch'
+
+// Create search instance with athletes data
+const smartSearch = createSmartSearch(athletes)
+
+// Search returns scored results with highlights
+const results = smartSearch.search('john smith')
+// Returns: [{ item: athlete, score: 0.1, matches: [...] }]
+
+// Highlight matching text in UI
+const highlighted = highlightMatch('John Smith', 'john')
+// Returns: '<mark>John</mark> Smith'
+```
+
+### Working with AI Tasks
+
+```javascript
+import { useAthleteTasks, useGenerateTasks } from '../lib/taskQueries'
+
+function TasksComponent({ athleteId }) {
+    const { data: tasks } = useAthleteTasks(athleteId)
+    const generateMutation = useGenerateTasks()
+
+    // Generate AI tasks from athlete profile
+    const handleGenerate = async () => {
+        await generateMutation.mutateAsync({
+            athleteId,
+            athleteData: athlete
+        })
+    }
+
+    // Tasks have: title, status, priority, category, notes
+}
+```
+
 ---
 
 ## Styling Conventions
@@ -412,6 +458,12 @@ VITE_GEMINI_API_KEY may be missing or invalid.
 ### "Stats scraping fails"
 Check `scrape_logs` table for errors. API key is stored in Edge Function secrets.
 
+### "Failed to fetch" on production login
+Environment variables are missing in Vercel. The code falls back to `placeholder.supabase.co` when `VITE_SUPABASE_URL` is not set. Fix:
+1. Go to Vercel Dashboard → Project Settings → Environment Variables
+2. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`
+3. Redeploy with `npx vercel --prod`
+
 ---
 
 ## Recent Changes (Dec 2024)
@@ -426,6 +478,13 @@ Check `scrape_logs` table for errors. API key is stored in Edge Function secrets
 - ✅ TanStack Query for data fetching with caching
 - ✅ Custom hooks extract state from components
 - ✅ Edge Functions for secure API calls (Gemini, Firecrawl)
+- ✅ **Smart Search** - Fuse.js fuzzy search with keyboard navigation (↑↓ arrows, Enter)
+- ✅ **AI Onboarding Flow** - AI-generated tasks for athlete profile completion
+  - TasksPanel with AI Evaluation button
+  - Task count badges in DataGrid rows
+  - InsightsBar task aggregations (pending tasks, priority breakdown)
+  - Inline task completion with notes
+- ✅ **Vercel Consolidation** - Single deployment at `ausa-ger-admin.vercel.app`
 
 ---
 
