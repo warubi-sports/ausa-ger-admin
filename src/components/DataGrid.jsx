@@ -308,16 +308,21 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
                             </th>
                             <th className="sticky-col-2 completeness-col">%</th>
                             <th className="sticky-col-3 view-col"></th>
-                            {columns.map(col => (
-                                <th
-                                    key={col.key}
-                                    style={{ minWidth: col.width }}
-                                    className={col.required === 'critical' ? 'th-critical' : col.required === 'important' ? 'th-important' : ''}
-                                    title={`${col.label} (${col.required})`}
-                                >
-                                    {col.label}
-                                </th>
-                            ))}
+                            {columns.map(col => {
+                                // Determine alignment based on column type
+                                const alignClass = col.type === 'number' ? 'align-center' : col.type === 'url' ? 'align-center' : ''
+                                const requiredClass = col.required === 'critical' ? 'th-critical' : col.required === 'important' ? 'th-important' : ''
+                                return (
+                                    <th
+                                        key={col.key}
+                                        style={{ minWidth: col.width }}
+                                        className={`${requiredClass} ${alignClass}`.trim()}
+                                        title={`${col.label} (${col.required})`}
+                                    >
+                                        {col.label}
+                                    </th>
+                                )
+                            })}
                         </tr>
                     </thead>
                     <tbody
@@ -385,18 +390,21 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
                                             }}
                                         />
                                     </td>
-                                    {columns.map(col => (
-                                        <td key={col.key} style={{ minWidth: col.width }}>
-                                            <GridCell
-                                                value={athlete[col.key]}
-                                                column={col}
-                                                onSave={(value) => handleUpdate(athlete.id, col.key, value)}
-                                                isEditing={editingCell?.athleteId === athlete.id && editingCell?.columnKey === col.key}
-                                                onStartEdit={() => col.editable && setEditingCell({ athleteId: athlete.id, columnKey: col.key })}
-                                                onCancelEdit={() => setEditingCell(null)}
-                                            />
-                                        </td>
-                                    ))}
+                                    {columns.map(col => {
+                                        const alignClass = col.type === 'number' ? 'align-center' : col.type === 'url' ? 'align-center' : ''
+                                        return (
+                                            <td key={col.key} style={{ minWidth: col.width }} className={alignClass}>
+                                                <GridCell
+                                                    value={athlete[col.key]}
+                                                    column={col}
+                                                    onSave={(value) => handleUpdate(athlete.id, col.key, value)}
+                                                    isEditing={editingCell?.athleteId === athlete.id && editingCell?.columnKey === col.key}
+                                                    onStartEdit={() => col.editable && setEditingCell({ athleteId: athlete.id, columnKey: col.key })}
+                                                    onCancelEdit={() => setEditingCell(null)}
+                                                />
+                                            </td>
+                                        )
+                                    })}
                                 </tr>
                             )
                         })}

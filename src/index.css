@@ -1430,26 +1430,30 @@ body {
 
 .data-grid th {
   background: var(--bg-tertiary);
-  padding: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
   text-align: left;
-  font-size: 0.65rem;
+  font-size: 0.7rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.75px;
   color: var(--text-secondary);
   position: sticky;
   top: 0;
   z-index: 10;
   white-space: nowrap;
-  border-right: 1px solid var(--bg-primary);
+  border-right: 1px solid var(--border-subtle);
+  border-bottom: 2px solid var(--bg-primary);
 }
 
 .data-grid th.th-critical {
   color: var(--accent-danger);
+  background: rgba(239, 68, 68, 0.08);
+  font-weight: 700;
 }
 
 .data-grid th.th-important {
   color: var(--accent-warning);
+  background: rgba(245, 158, 11, 0.06);
 }
 
 .data-grid td {
@@ -1517,7 +1521,24 @@ body {
 }
 
 .grid-cell:hover {
-  background: rgba(88, 166, 255, 0.1);
+  background: rgba(245, 158, 11, 0.1); /* Amber accent */
+}
+
+/* Column Alignment */
+.align-center {
+  text-align: center;
+}
+
+.align-center .grid-cell {
+  justify-content: center;
+}
+
+.align-right {
+  text-align: right;
+}
+
+.align-right .grid-cell {
+  justify-content: flex-end;
 }
 
 .grid-cell.cell-critical {

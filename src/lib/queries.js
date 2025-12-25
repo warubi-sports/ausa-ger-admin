@@ -47,7 +47,7 @@ export const queryKeys = {
 export function useAthletes(filters, options = {}) {
   return useQuery({
     queryKey: queryKeys.athletes(filters),
-    queryFn: () => getAthletes(filters, { forceRefresh: true }),
+    queryFn: () => getAthletes(filters),
     staleTime: 30 * 1000,  // 30 seconds
     ...options
   })
