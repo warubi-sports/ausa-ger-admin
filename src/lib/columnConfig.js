@@ -107,7 +107,9 @@ export const COLUMNS = [
     { key: 'stats_total_goals', label: 'Goals', group: 'homeStats', type: 'number', width: 60, editable: false, required: 'optional' },
     { key: 'stats_total_assists', label: 'Assists', group: 'homeStats', type: 'number', width: 65, editable: false, required: 'optional' },
     { key: 'stats_seasons_count', label: 'Seasons', group: 'homeStats', type: 'number', width: 70, editable: false, required: 'optional' },
-    { key: 'stats_freshness', label: 'Stats', group: 'homeStats', type: 'badge', width: 70, editable: false, required: 'optional' },
+    { key: 'stats_freshness', label: 'Fresh', group: 'homeStats', type: 'badge', width: 55, editable: false, required: 'optional' },
+    { key: 'scrape_source', label: 'Source', group: 'homeStats', type: 'source-badge', width: 60, editable: false, required: 'optional' },
+    { key: 'scrape_status', label: 'Status', group: 'homeStats', type: 'scrape-status', width: 55, editable: false, required: 'optional' },
     { key: 'home_statistics_url', label: 'Stats URL', group: 'homeStats', type: 'url', width: 90, editable: true, required: 'optional' },
     { key: 'home_last_4_seasons_summary', label: '4 Season Summary', group: 'homeStats', type: 'text', width: 200, editable: true, required: 'optional' },
     // Season 1
@@ -253,7 +255,7 @@ export const SAVED_VIEWS = {
         label: 'Home Stats',
         icon: '🏠',
         columns: ['athlete_id', 'first_name', 'last_name', 'sport', 'position_primary',
-            'stats_total_games', 'stats_total_goals', 'stats_total_assists', 'stats_seasons_count', 'stats_freshness',
+            'stats_total_games', 'stats_total_goals', 'stats_total_assists', 'stats_seasons_count', 'stats_freshness', 'scrape_source', 'scrape_status',
             'home_statistics_url', 'home_season_1_club_name', 'home_season_1_level_category', 'home_season_1_games_played', 'home_season_1_goals', 'home_season_1_assists',
             'home_season_2_club_name', 'home_season_2_games_played', 'home_season_2_goals', 'home_season_2_assists']
     },

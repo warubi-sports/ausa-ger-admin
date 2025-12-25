@@ -120,6 +120,48 @@ function GridCellComponent({ value, column, onSave, isEditing, onStartEdit, onCa
         )
     }
 
+    // Source badge - shows where stats were scraped from
+    if (column.type === 'source-badge') {
+        const sourceConfig = {
+            fupa: { icon: '⚽', label: 'FuPa', className: 'source-fupa' },
+            transfermarkt: { icon: '📊', label: 'TM', className: 'source-tm' },
+            unknown: { icon: '❓', label: '?', className: 'source-unknown' }
+        }
+        const config = sourceConfig[value] || sourceConfig.unknown
+        if (!value) {
+            return (
+                <div className={`${cellClass} cell-badge badge-none`} title="No source">
+                    —
+                </div>
+            )
+        }
+        return (
+            <div className={`${cellClass} cell-badge ${config.className}`} title={`Source: ${config.label}`}>
+                {config.icon}
+            </div>
+        )
+    }
+
+    // Scrape status badge - shows success/error state
+    if (column.type === 'scrape-status') {
+        if (!value) {
+            return (
+                <div className={`${cellClass} cell-badge badge-none`} title="Not scraped">
+                    —
+                </div>
+            )
+        }
+        const isSuccess = value === 'success'
+        const statusClass = isSuccess ? 'scrape-success' : 'scrape-error'
+        const statusIcon = isSuccess ? '✓' : '⚠️'
+        const statusTitle = isSuccess ? 'Last scrape successful' : 'Last scrape failed'
+        return (
+            <div className={`${cellClass} cell-badge ${statusClass}`} title={statusTitle}>
+                {statusIcon}
+            </div>
+        )
+    }
+
     // URL type - show as clickable link
     if (column.type === 'url' && value) {
         return (

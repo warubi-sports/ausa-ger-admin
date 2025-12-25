@@ -141,19 +141,9 @@ function validateAthleteUpdates(updates) {
 // ============================================
 
 export async function getAthletes(filters = {}) {
-    // Join with athlete_stats_summary view for aggregated stats
     let query = supabase
         .from('athletes')
-        .select(`
-            *,
-            athlete_stats_summary (
-                stats_seasons_count,
-                stats_total_games,
-                stats_total_goals,
-                stats_total_assists,
-                stats_freshness
-            )
-        `)
+        .select('*')
         .order('athlete_id', { ascending: true })
 
     // Standard filters
@@ -239,9 +229,20 @@ export async function getAthletes(filters = {}) {
     const { data, error } = await query
     if (error) throw error
 
-    // Flatten the nested stats data from the view join
+    // Fetch aggregated stats from the view
+    const { data: statsData } = await supabase
+        .from('athlete_stats_summary')
+        .select('*')
+
+    // Create a lookup map for quick access
+    const statsMap = new Map()
+    if (statsData) {
+        statsData.forEach(s => statsMap.set(s.athlete_id, s))
+    }
+
+    // Merge stats with athlete data
     return data.map(athlete => {
-        const stats = athlete.athlete_stats_summary?.[0] || {}
+        const stats = statsMap.get(athlete.id) || {}
         return {
             ...athlete,
             stats_seasons_count: stats.stats_seasons_count || 0,
@@ -249,7 +250,9 @@ export async function getAthletes(filters = {}) {
             stats_total_goals: stats.stats_total_goals || 0,
             stats_total_assists: stats.stats_total_assists || 0,
             stats_freshness: stats.stats_freshness || 'none',
-            athlete_stats_summary: undefined // Remove nested object
+            scrape_source: stats.scrape_source || null,
+            scrape_status: stats.scrape_status || null,
+            scrape_error: stats.scrape_error || null
         }
     })
 }
