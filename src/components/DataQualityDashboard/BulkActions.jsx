@@ -96,15 +96,15 @@ export function BulkActions({ selectedAthletes, onClearSelection }) {
                     title: `Complete profile: ${athlete.first_name} ${athlete.last_name}`,
                     description,
                     priority: missingCritical.length > 0 ? 'high' : 'medium',
-                    source: 'quality_dashboard'
+                    source: 'manual'  // DB constraint only allows 'ai' or 'manual'
                 })
                 successCount++
             }
             toast.success(`Created ${successCount} follow-up task${successCount > 1 ? 's' : ''}`)
             onClearSelection()
         } catch (error) {
-            console.error('Failed to create tasks:', error)
-            toast.error('Failed to create some tasks')
+            console.error('Failed to create tasks:', error?.message || error?.code || JSON.stringify(error))
+            toast.error(`Failed to create tasks: ${error?.message || 'Unknown error'}`)
         } finally {
             setIsProcessing(false)
         }
