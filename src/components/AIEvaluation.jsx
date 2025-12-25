@@ -10,7 +10,7 @@ export function AIEvaluation({ athlete, academics, onUpdate }) {
     const { toast } = useToast()
     const [mode, setMode] = useState('coach') // 'coach' or 'internal'
     const [loading, setLoading] = useState(false)
-    const [evaluation, setEvaluation] = useState(athlete.eval_ai_text || '')
+    const [evaluation, setEvaluation] = useState(athlete.ai_assessment || '')
     const [isGenerated, setIsGenerated] = useState(false)
     const [saving, setSaving] = useState(false)
     const [saved, setSaved] = useState(false)
@@ -50,7 +50,7 @@ export function AIEvaluation({ athlete, academics, onUpdate }) {
         setSaving(true)
         try {
             // Use updateAthlete helper to ensure version logging
-            const updated = await updateAthlete(athlete.id, { eval_ai_text: evaluation })
+            const updated = await updateAthlete(athlete.id, { ai_assessment: evaluation })
 
             setSaved(true)
             if (onUpdate) {
@@ -130,11 +130,11 @@ export function AIEvaluation({ athlete, academics, onUpdate }) {
             )}
 
             {/* Existing Evaluation Display */}
-            {!isGenerated && athlete.eval_ai_text && (
+            {!isGenerated && athlete.ai_assessment && (
                 <div className="existing-eval">
                     <span className="existing-label">📄 Saved Evaluation:</span>
                     <div className="eval-content saved">
-                        {athlete.eval_ai_text}
+                        {athlete.ai_assessment}
                     </div>
                 </div>
             )}
