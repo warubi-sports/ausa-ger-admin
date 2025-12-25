@@ -1,13 +1,14 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { updateAthlete } from '../lib/athleteService'
-import { hasFirecrawlKey } from '../lib/scrapeClient'
+import { hasFirecrawlKey, detectSource } from '../lib/scrapeClient'
 import { scrapeHomeStats, scrapeCollegeStats } from '../lib/statsScraper'
 import { generateStatsSummary } from '../lib/statsSummary'
 
 /**
  * Stats Import Component
  * Allows team to paste URLs and fetch stats from FuPa/college sites
+ * Features auto-scrape when a valid URL is pasted
  */
 export function StatsImport({ athlete, onUpdate }) {
     const [homeUrl, setHomeUrl] = useState(athlete.home_statistics_url || '')
@@ -18,6 +19,14 @@ export function StatsImport({ athlete, onUpdate }) {
     const [error, setError] = useState(null)
     const [success, setSuccess] = useState(null)
     const [scrapeLogs, setScrapeLogs] = useState([])
+    const [autoScrapeEnabled, setAutoScrapeEnabled] = useState(() => {
+        // Load from localStorage, default to true
+        const saved = localStorage.getItem('autoScrapeEnabled')
+        return saved !== null ? saved === 'true' : true
+    })
+
+    // Refs to track pending auto-scrape
+    const pendingAutoScrapeRef = useRef(null)
 
     // Load existing stats and logs on mount
     useEffect(() => {
@@ -54,6 +63,80 @@ export function StatsImport({ athlete, onUpdate }) {
         } catch (err) {
             console.error('Failed to save URL:', err)
         }
+    }
+
+    /**
+     * Validate if a URL is from a supported stats source
+     */
+    const isValidStatsUrl = (url, type) => {
+        if (!url || typeof url !== 'string') return false
+        const source = detectSource(url)
+        if (type === 'home') {
+            return source === 'fupa' || source === 'transfermarkt'
+        }
+        return source === 'college'
+    }
+
+    /**
+     * Handle paste event - detect valid URL and trigger auto-scrape
+     */
+    const handlePaste = async (e, type) => {
+        const pastedText = e.clipboardData?.getData('text')?.trim()
+        if (!pastedText) return
+
+        // Check if it's a valid URL for this type
+        if (!isValidStatsUrl(pastedText, type)) return
+
+        // Clear any pending auto-scrape
+        if (pendingAutoScrapeRef.current) {
+            clearTimeout(pendingAutoScrapeRef.current)
+        }
+
+        // Set the URL immediately
+        if (type === 'home') {
+            setHomeUrl(pastedText)
+        } else {
+            setCollegeUrl(pastedText)
+        }
+
+        // Only auto-scrape if enabled and API key is available
+        if (!autoScrapeEnabled || !hasFirecrawlKey()) return
+
+        // Show feedback
+        setSuccess(`URL detected - auto-scraping in 1s...`)
+
+        // Schedule auto-scrape after a short delay (allows user to cancel)
+        pendingAutoScrapeRef.current = setTimeout(async () => {
+            // Save URL first
+            await handleSaveUrl(type, pastedText)
+
+            // Trigger scrape
+            if (type === 'home') {
+                handleFetchHomeStats()
+            } else {
+                handleFetchCollegeStats()
+            }
+        }, 1000)
+    }
+
+    /**
+     * Cancel pending auto-scrape (e.g., if user manually edits)
+     */
+    const cancelAutoScrape = () => {
+        if (pendingAutoScrapeRef.current) {
+            clearTimeout(pendingAutoScrapeRef.current)
+            pendingAutoScrapeRef.current = null
+            setSuccess(null)
+        }
+    }
+
+    /**
+     * Toggle auto-scrape and persist to localStorage
+     */
+    const toggleAutoScrape = () => {
+        const newValue = !autoScrapeEnabled
+        setAutoScrapeEnabled(newValue)
+        localStorage.setItem('autoScrapeEnabled', String(newValue))
     }
 
     const handleFetchHomeStats = async () => {
@@ -99,19 +182,21 @@ export function StatsImport({ athlete, onUpdate }) {
             // Insert new seasons
             for (let i = 0; i < seasons.length && i < 4; i++) {
                 const s = seasons[i]
+                // Parse season year (e.g., "2025/26" → 2025)
+                const seasonYear = s.seasonYear ? parseInt(s.seasonYear.split('/')[0]) : (new Date().getFullYear() - i)
                 await supabase.from('athlete_season_stats').insert({
                     athlete_id: athlete.id,
-                    season_number: i + 1,
+                    season_year: seasonYear,
                     club_name: s.clubName,
+                    league_name: s.levelCategory,
+                    league_tier: s.tierDivision || null,
                     level_category: s.levelCategory,
-                    tier_division: s.tierDivision,
                     games_total: s.gamesTotal,
                     games_played: s.gamesPlayed,
-                    minutes_played: s.minutesPlayed,
+                    minutes_played: s.minutesPlayed || 0,
                     goals: s.goals,
                     assists: s.assists,
-                    stats_url: homeUrl,
-                    last_4_seasons_summary: generateStatsSummary(seasons, 'home')
+                    stats_url: homeUrl
                 })
             }
 
@@ -224,9 +309,27 @@ export function StatsImport({ athlete, onUpdate }) {
 
     const hasApiKey = hasFirecrawlKey()
 
+    // Generate search URLs for finding player profiles
+    const athleteName = `${athlete.first_name || ''} ${athlete.last_name || ''}`.trim()
+    const encodedName = encodeURIComponent(athleteName)
+    const fupaSearchUrl = `https://www.fupa.net/suche?q=${encodedName}`
+    const transfermarktSearchUrl = `https://www.transfermarkt.com/schnellsuche/ergebnis/schnellsuche?query=${encodedName}`
+
     return (
         <div className="stats-import-section">
-            <h3>📊 Stats Import</h3>
+            <div className="stats-import-header">
+                <h3>📊 Stats Import</h3>
+                {hasApiKey && (
+                    <label className="auto-scrape-toggle">
+                        <input
+                            type="checkbox"
+                            checked={autoScrapeEnabled}
+                            onChange={toggleAutoScrape}
+                        />
+                        <span>Auto-scrape on paste</span>
+                    </label>
+                )}
+            </div>
 
             {!hasApiKey && (
                 <div className="stats-import-warning">
@@ -237,11 +340,30 @@ export function StatsImport({ athlete, onUpdate }) {
             {/* Home Country Stats */}
             <div className="stats-import-group">
                 <label>Home Country Stats (FuPa, Transfermarkt)</label>
+
+                {/* URL Finder Helper */}
+                {!homeUrl && athleteName && (
+                    <div className="url-finder">
+                        <span className="url-finder-label">🔎 Find profile:</span>
+                        <a href={fupaSearchUrl} target="_blank" rel="noopener noreferrer" className="url-finder-link">
+                            FuPa
+                        </a>
+                        <a href={transfermarktSearchUrl} target="_blank" rel="noopener noreferrer" className="url-finder-link">
+                            Transfermarkt
+                        </a>
+                        <span className="url-finder-hint">→ Copy player URL and paste below</span>
+                    </div>
+                )}
+
                 <div className="stats-import-row">
                     <input
                         type="url"
                         value={homeUrl}
-                        onChange={(e) => setHomeUrl(e.target.value)}
+                        onChange={(e) => {
+                            setHomeUrl(e.target.value)
+                            cancelAutoScrape() // Cancel if user manually types
+                        }}
+                        onPaste={(e) => handlePaste(e, 'home')}
                         onBlur={() => homeUrl !== athlete.home_statistics_url && handleSaveUrl('home', homeUrl)}
                         placeholder="https://www.fupa.net/player/..."
                         disabled={scraping === 'home'}
@@ -272,9 +394,9 @@ export function StatsImport({ athlete, onUpdate }) {
                             <tbody>
                                 {homeStats.map((s, i) => (
                                     <tr key={i}>
-                                        <td>{s.season_number}</td>
+                                        <td>{s.season_year || s.season_number || '—'}</td>
                                         <td>{s.club_name || '—'}</td>
-                                        <td>{s.level_category || s.tier_division || '—'}</td>
+                                        <td>{s.level_category || s.league_name || s.league_tier || '—'}</td>
                                         <td>{s.games_played ?? s.games_total ?? '—'}</td>
                                         <td>{s.goals ?? '—'}</td>
                                         <td>{s.assists ?? '—'}</td>
@@ -293,7 +415,11 @@ export function StatsImport({ athlete, onUpdate }) {
                     <input
                         type="url"
                         value={collegeUrl}
-                        onChange={(e) => setCollegeUrl(e.target.value)}
+                        onChange={(e) => {
+                            setCollegeUrl(e.target.value)
+                            cancelAutoScrape() // Cancel if user manually types
+                        }}
+                        onPaste={(e) => handlePaste(e, 'college')}
                         onBlur={() => collegeUrl !== athlete.college_statistics_url && handleSaveUrl('college', collegeUrl)}
                         placeholder="https://gohofstra.com/sports/mens-soccer/roster/..."
                         disabled={scraping === 'college'}

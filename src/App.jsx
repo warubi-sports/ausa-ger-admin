@@ -16,7 +16,9 @@ import './index.css'
 const AthleteDetail = lazy(() => import('./components/AthleteDetail').then(m => ({ default: m.AthleteDetail })))
 const QuickAddAthlete = lazy(() => import('./components/QuickAddAthlete').then(m => ({ default: m.QuickAddAthlete })))
 const BulkExport = lazy(() => import('./components/BulkExport').then(m => ({ default: m.BulkExport })))
+const BatchScrape = lazy(() => import('./components/BatchScrape').then(m => ({ default: m.BatchScrape })))
 const RosterAI = lazy(() => import('./components/RosterAI').then(m => ({ default: m.RosterAI })))
+const DataQualityDashboard = lazy(() => import('./components/DataQualityDashboard').then(m => ({ default: m.DataQualityDashboard })))
 
 function AppContent() {
   const { user, profile, loading, signOut } = useAuth()
@@ -34,7 +36,9 @@ function AppContent() {
   const [refreshKey, setRefreshKey] = useState(0)
   const [selectedForExport, setSelectedForExport] = useState([])
   const [showBulkExport, setShowBulkExport] = useState(false)
+  const [showBatchScrape, setShowBatchScrape] = useState(false)
   const [showRosterAI, setShowRosterAI] = useState(false)
+  const [showDataQuality, setShowDataQuality] = useState(false)
 
   // Smart Search state
   const [smartFilters, setSmartFilters] = useState({})
@@ -182,6 +186,15 @@ function AppContent() {
               {stats.total} athletes
             </span>
           )}
+          <Button
+            variant="ghost"
+            size="sm"
+            leftIcon="BarChart3"
+            onClick={() => setShowDataQuality(true)}
+            title="View data quality metrics"
+          >
+            Quality
+          </Button>
           <SyncStatus
             onSyncComplete={() => {
               invalidateAthletes() // Refresh all athlete-related caches
@@ -189,14 +202,25 @@ function AppContent() {
             }}
           />
           {selectedForExport.length > 0 && (
-            <Button
-              variant="secondary"
-              size="sm"
-              leftIcon="FileDown"
-              onClick={() => setShowBulkExport(true)}
-            >
-              Export ({selectedForExport.length})
-            </Button>
+            <>
+              <Button
+                variant="secondary"
+                size="sm"
+                leftIcon="FileDown"
+                onClick={() => setShowBulkExport(true)}
+              >
+                Export ({selectedForExport.length})
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                leftIcon="RefreshCw"
+                onClick={() => setShowBatchScrape(true)}
+                title="Scrape stats for selected athletes"
+              >
+                Scrape Stats
+              </Button>
+            </>
           )}
           <Button
             variant="ghost"
@@ -395,10 +419,35 @@ function AppContent() {
           />
         )}
 
+        {showBatchScrape && (
+          <BatchScrape
+            athletes={selectedForExport}
+            onClose={() => {
+              setShowBatchScrape(false)
+            }}
+            onComplete={() => {
+              setShowBatchScrape(false)
+              setSelectedForExport([])
+              invalidateAthletes()
+              setRefreshKey(k => k + 1)
+            }}
+          />
+        )}
+
         <RosterAI
           isOpen={showRosterAI}
           onClose={() => setShowRosterAI(false)}
         />
+
+        {showDataQuality && (
+          <DataQualityDashboard
+            onSelectAthlete={(athlete) => {
+              setShowDataQuality(false)
+              setSelectedAthlete(athlete)
+            }}
+            onClose={() => setShowDataQuality(false)}
+          />
+        )}
       </Suspense>
 
       {/* Keyboard shortcuts help modal (press ? to toggle) */}

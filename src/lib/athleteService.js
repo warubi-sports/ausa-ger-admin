@@ -25,6 +25,29 @@ function sanitizeSearchInput(input) {
         .slice(0, 100)
 }
 
+// Valid options for SELECT fields
+const VALID_SPORTS = ['Soccer', 'Volleyball', 'Golf', 'track & field', 'Tennis', 'Basketball']
+const VALID_GENDERS = ['Male', 'Female', 'Other']
+const VALID_STATUSES = [
+    'New', 'Building Profile', 'Ready to Promote', 'In Conversation',
+    'Offer Received', 'Committed', 'Placed', 'On Hold', 'Unresponsive', 'Indecisive', 'Lost'
+]
+const VALID_TRANSFER_STATUSES = ['New', 'Transfer (Junior)', 'Transfer (Senior)', 'Graduate Transfer']
+const VALID_DIVISIONS = ['NCAA D1', 'NCAA D2', 'NCAA D3', 'NAIA', 'NJCAA']
+
+/**
+ * Validate URL format
+ */
+function isValidUrl(string) {
+    if (!string || typeof string !== 'string') return true // Empty is OK
+    try {
+        const url = new URL(string)
+        return ['http:', 'https:'].includes(url.protocol)
+    } catch {
+        return false
+    }
+}
+
 /**
  * Validate and sanitize athlete field updates
  * Prevents invalid data and XSS attacks
@@ -44,8 +67,35 @@ function validateAthleteUpdates(updates) {
         }
     }
 
+    // SAT score (400-1600 range)
+    if ('sat_score' in validated && validated.sat_score != null && validated.sat_score !== '') {
+        const val = parseInt(validated.sat_score)
+        if (isNaN(val) || val < 400 || val > 1600) {
+            throw new Error('Invalid SAT score: must be between 400 and 1600')
+        }
+        validated.sat_score = val
+    }
+
+    // TOEFL score (0-120 range)
+    if ('toefl_score' in validated && validated.toefl_score != null && validated.toefl_score !== '') {
+        const val = parseInt(validated.toefl_score)
+        if (isNaN(val) || val < 0 || val > 120) {
+            throw new Error('Invalid TOEFL score: must be between 0 and 120')
+        }
+        validated.toefl_score = val
+    }
+
+    // GPA (0.0-4.0 range)
+    if ('gpa_overall' in validated && validated.gpa_overall != null && validated.gpa_overall !== '') {
+        const val = parseFloat(validated.gpa_overall)
+        if (isNaN(val) || val < 0 || val > 4.0) {
+            throw new Error('Invalid GPA: must be between 0.0 and 4.0')
+        }
+        validated.gpa_overall = val
+    }
+
     // Non-negative numeric fields
-    const numericFields = ['sat_score', 'toefl_score', 'height_cm', 'weight_kg', 'budget_min', 'budget_max']
+    const numericFields = ['height_cm', 'weight_kg', 'budget_min', 'budget_max']
     for (const field of numericFields) {
         if (field in validated && validated[field] != null && validated[field] !== '') {
             const val = parseFloat(validated[field])
@@ -56,8 +106,27 @@ function validateAthleteUpdates(updates) {
         }
     }
 
+    // SELECT field validation (warn but allow - data may come from sync)
+    if ('sport' in validated && validated.sport && !VALID_SPORTS.includes(validated.sport)) {
+        console.warn(`Unknown sport: ${validated.sport}`)
+    }
+    if ('gender' in validated && validated.gender && !VALID_GENDERS.includes(validated.gender)) {
+        console.warn(`Unknown gender: ${validated.gender}`)
+    }
+    if ('process_status' in validated && validated.process_status && !VALID_STATUSES.includes(validated.process_status)) {
+        console.warn(`Unknown status: ${validated.process_status}`)
+    }
+
+    // URL validation
+    const urlFields = ['highlight_video_url', 'profile_url', 'stats_url', 'instagram_url', 'transfermarkt_url']
+    for (const field of urlFields) {
+        if (field in validated && validated[field] && !isValidUrl(validated[field])) {
+            throw new Error(`Invalid ${field}: must be a valid URL starting with http:// or https://`)
+        }
+    }
+
     // Text field sanitization (trim whitespace, limit length)
-    const textFields = ['first_name', 'last_name', 'email', 'phone', 'notes', 'eval_notes']
+    const textFields = ['first_name', 'last_name', 'email', 'phone', 'notes', 'eval_notes', 'intended_major']
     for (const field of textFields) {
         if (field in validated && typeof validated[field] === 'string') {
             validated[field] = validated[field].trim().slice(0, 500)
@@ -127,20 +196,20 @@ export async function getAthletes(filters = {}) {
 
         // Sport & Position
         if (sf.sport) query = query.ilike('sport', `%${sf.sport}%`)
-        if (sf.position) query = query.ilike('primary_position', `%${sf.position}%`)
+        if (sf.position) query = query.ilike('position_primary', `%${sf.position}%`)
 
         // Location
         if (sf.citizenship) query = query.ilike('citizenship', `%${sf.citizenship}%`)
         if (sf.residence_country) query = query.ilike('country_residence', `%${sf.residence_country}%`)
-        if (sf.state) query = query.ilike('state', `%${sf.state}%`)
-        if (sf.city) query = query.ilike('city', `%${sf.city}%`)
+        if (sf.state) query = query.ilike('address_state', `%${sf.state}%`)
+        if (sf.city) query = query.ilike('address_city', `%${sf.city}%`)
 
         // Class year (AI returns grad_year, DB uses recruiting_class)
         if (sf.grad_year) query = query.eq('recruiting_class', sf.grad_year)
 
         // Academic - GPA
-        if (sf.gpa_min) query = query.gte('gpa', sf.gpa_min)
-        if (sf.gpa_max) query = query.lte('gpa', sf.gpa_max)
+        if (sf.gpa_min) query = query.gte('gpa_overall', sf.gpa_min)
+        if (sf.gpa_max) query = query.lte('gpa_overall', sf.gpa_max)
 
         // Academic - SAT
         if (sf.sat_min) query = query.gte('sat_score', sf.sat_min)
