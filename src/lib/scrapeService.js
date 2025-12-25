@@ -32,10 +32,13 @@ export function hasFirecrawlKey() {
 }
 
 /**
- * Scrape home country stats (e.g., from FuPa)
- * Returns structured season data for 4 seasons
+ * Core Firecrawl scraping helper - handles API call, error handling, response parsing
+ * @param {string} url - URL to scrape
+ * @param {string} prompt - LLM extraction prompt
+ * @param {object} schema - JSON schema for structured extraction
+ * @returns {Promise<{success: boolean, data?: object, error?: string}>}
  */
-export async function scrapeHomeStats(url) {
+async function scrapeWithFirecrawl(url, prompt, schema) {
     if (!FIRECRAWL_API_KEY) {
         return {
             success: false,
@@ -51,56 +54,9 @@ export async function scrapeHomeStats(url) {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-                url: url,
+                url,
                 formats: ['extract'],
-                extract: {
-                    prompt: `Extract the player's career statistics from this page. 
-                   For each season in their career, extract:
-                   - Season/year
-                   - Club/team name  
-                   - League level or category (e.g., "U19 Bundesliga", "Regionalliga")
-                   - Tier/division number
-                   - Total games in roster
-                   - Games actually played (appearances)
-                   - Minutes played
-                   - Goals scored
-                   - Assists
-                   
-                   Also extract:
-                   - Player name
-                   - Position
-                   - Birth date if shown
-                   
-                   Return the most recent 4 seasons, ordered from newest to oldest.
-                   If goalkeeper, also note saves and clean sheets if available.`,
-                    schema: {
-                        type: 'object',
-                        properties: {
-                            playerName: { type: 'string' },
-                            position: { type: 'string' },
-                            birthDate: { type: 'string' },
-                            seasons: {
-                                type: 'array',
-                                items: {
-                                    type: 'object',
-                                    properties: {
-                                        seasonYear: { type: 'string' },
-                                        clubName: { type: 'string' },
-                                        levelCategory: { type: 'string' },
-                                        tierDivision: { type: 'string' },
-                                        gamesTotal: { type: 'integer' },
-                                        gamesPlayed: { type: 'integer' },
-                                        minutesPlayed: { type: 'integer' },
-                                        goals: { type: 'integer' },
-                                        assists: { type: 'integer' },
-                                        saves: { type: 'integer' },
-                                        cleanSheets: { type: 'integer' }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
+                extract: { prompt, schema },
                 timeout: 30000
             })
         });
@@ -116,185 +72,199 @@ export async function scrapeHomeStats(url) {
             throw new Error(result.error || 'Scraping failed');
         }
 
-        const extractedData = result.data?.extract;
-
-        if (!extractedData || !extractedData.seasons || extractedData.seasons.length === 0) {
-            return {
-                success: false,
-                error: 'No season stats found on this page. Make sure the URL points to a player profile with career statistics.'
-            };
-        }
-
-        // Take only first 4 seasons (most recent)
-        const seasons = extractedData.seasons.slice(0, 4);
-
-        return {
-            success: true,
-            data: {
-                source: 'fupa',
-                url: url,
-                playerName: extractedData.playerName,
-                position: extractedData.position,
-                birthDate: extractedData.birthDate,
-                seasons: seasons,
-                scrapedAt: new Date().toISOString()
-            }
-        };
-
+        return { success: true, data: result.data?.extract };
     } catch (error) {
-        console.error('Home stats scrape error:', error);
-        return {
-            success: false,
-            error: error.message || 'Unknown error occurred'
-        };
+        console.error('Firecrawl scrape error:', error);
+        return { success: false, error: error.message || 'Unknown error occurred' };
     }
 }
+
+// Schema for home country stats extraction
+const HOME_STATS_SCHEMA = {
+    type: 'object',
+    properties: {
+        playerName: { type: 'string' },
+        position: { type: 'string' },
+        birthDate: { type: 'string' },
+        seasons: {
+            type: 'array',
+            items: {
+                type: 'object',
+                properties: {
+                    seasonYear: { type: 'string' },
+                    clubName: { type: 'string' },
+                    levelCategory: { type: 'string' },
+                    tierDivision: { type: 'string' },
+                    gamesTotal: { type: 'integer' },
+                    gamesPlayed: { type: 'integer' },
+                    minutesPlayed: { type: 'integer' },
+                    goals: { type: 'integer' },
+                    assists: { type: 'integer' },
+                    saves: { type: 'integer' },
+                    cleanSheets: { type: 'integer' }
+                }
+            }
+        }
+    }
+};
+
+const HOME_STATS_PROMPT = `Extract the player's career statistics from this page.
+For each season in their career, extract:
+- Season/year
+- Club/team name
+- League level or category (e.g., "U19 Bundesliga", "Regionalliga")
+- Tier/division number
+- Total games in roster
+- Games actually played (appearances)
+- Minutes played
+- Goals scored
+- Assists
+
+Also extract:
+- Player name
+- Position
+- Birth date if shown
+
+Return the most recent 4 seasons, ordered from newest to oldest.
+If goalkeeper, also note saves and clean sheets if available.`;
+
+/**
+ * Scrape home country stats (e.g., from FuPa)
+ * Returns structured season data for 4 seasons
+ */
+export async function scrapeHomeStats(url) {
+    const result = await scrapeWithFirecrawl(url, HOME_STATS_PROMPT, HOME_STATS_SCHEMA);
+
+    if (!result.success) return result;
+
+    const extractedData = result.data;
+    if (!extractedData?.seasons?.length) {
+        return {
+            success: false,
+            error: 'No season stats found on this page. Make sure the URL points to a player profile with career statistics.'
+        };
+    }
+
+    return {
+        success: true,
+        data: {
+            source: 'fupa',
+            url,
+            playerName: extractedData.playerName,
+            position: extractedData.position,
+            birthDate: extractedData.birthDate,
+            seasons: extractedData.seasons.slice(0, 4),
+            scrapedAt: new Date().toISOString()
+        }
+    };
+}
+
+// Schema for college stats extraction
+const COLLEGE_STATS_SCHEMA = {
+    type: 'object',
+    properties: {
+        playerName: { type: 'string' },
+        jerseyNumber: { type: 'integer' },
+        position: { type: 'string' },
+        height: { type: 'string' },
+        weight: { type: 'string' },
+        classYear: { type: 'string' },
+        hometown: { type: 'string' },
+        highSchool: { type: 'string' },
+        university: { type: 'string' },
+        conference: { type: 'string' },
+        division: { type: 'string' },
+        seasons: {
+            type: 'array',
+            items: {
+                type: 'object',
+                properties: {
+                    year: { type: 'string' },
+                    gamesPlayed: { type: 'integer' },
+                    gamesStarted: { type: 'integer' },
+                    goals: { type: 'integer' },
+                    assists: { type: 'integer' },
+                    points: { type: 'integer' },
+                    shots: { type: 'integer' },
+                    minutesPlayed: { type: 'integer' },
+                    saves: { type: 'integer' },
+                    goalsAgainst: { type: 'integer' },
+                    cleanSheets: { type: 'integer' },
+                    savePercentage: { type: 'number' }
+                }
+            }
+        }
+    }
+};
+
+const COLLEGE_STATS_PROMPT = `Extract the college athlete's profile and career statistics.
+
+Extract:
+- Player name
+- Jersey number
+- Position
+- Height and weight
+- Class year (Freshman/Sophomore/Junior/Senior/Graduate)
+- Hometown and high school
+- University name
+- Conference
+- Division (D1, D2, D3, NAIA, NJCAA)
+
+For each season/year in college, extract:
+- Year (Freshman, Sophomore, etc.)
+- Games played (GP)
+- Games started (GS)
+- Goals
+- Assists
+- Points
+- Shots
+- Minutes played
+
+For goalkeepers also extract:
+- Saves
+- Goals against
+- Clean sheets/shutouts
+- Save percentage
+
+Return all available seasons from freshman through senior/5th year.`;
 
 /**
  * Scrape college stats (e.g., from Sidearm Sports sites)
  * Returns structured data for up to 5 college years
  */
 export async function scrapeCollegeStats(url) {
-    if (!FIRECRAWL_API_KEY) {
+    const result = await scrapeWithFirecrawl(url, COLLEGE_STATS_PROMPT, COLLEGE_STATS_SCHEMA);
+
+    if (!result.success) return result;
+
+    const extractedData = result.data;
+    if (!extractedData) {
         return {
             success: false,
-            error: 'Firecrawl API key not configured. Add VITE_FIRECRAWL_API_KEY to .env file.'
+            error: 'Could not extract player data from this page.'
         };
     }
 
-    try {
-        const response = await fetch(FIRECRAWL_API_URL, {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${FIRECRAWL_API_KEY}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                url: url,
-                formats: ['extract'],
-                extract: {
-                    prompt: `Extract the college athlete's profile and career statistics.
-                   
-                   Extract:
-                   - Player name
-                   - Jersey number
-                   - Position
-                   - Height and weight
-                   - Class year (Freshman/Sophomore/Junior/Senior/Graduate)
-                   - Hometown and high school
-                   - University name
-                   - Conference
-                   - Division (D1, D2, D3, NAIA, NJCAA)
-                   
-                   For each season/year in college, extract:
-                   - Year (Freshman, Sophomore, etc.)
-                   - Games played (GP)
-                   - Games started (GS)
-                   - Goals
-                   - Assists
-                   - Points
-                   - Shots
-                   - Minutes played
-                   
-                   For goalkeepers also extract:
-                   - Saves
-                   - Goals against
-                   - Clean sheets/shutouts
-                   - Save percentage
-                   
-                   Return all available seasons from freshman through senior/5th year.`,
-                    schema: {
-                        type: 'object',
-                        properties: {
-                            playerName: { type: 'string' },
-                            jerseyNumber: { type: 'integer' },
-                            position: { type: 'string' },
-                            height: { type: 'string' },
-                            weight: { type: 'string' },
-                            classYear: { type: 'string' },
-                            hometown: { type: 'string' },
-                            highSchool: { type: 'string' },
-                            university: { type: 'string' },
-                            conference: { type: 'string' },
-                            division: { type: 'string' },
-                            seasons: {
-                                type: 'array',
-                                items: {
-                                    type: 'object',
-                                    properties: {
-                                        year: { type: 'string' },
-                                        gamesPlayed: { type: 'integer' },
-                                        gamesStarted: { type: 'integer' },
-                                        goals: { type: 'integer' },
-                                        assists: { type: 'integer' },
-                                        points: { type: 'integer' },
-                                        shots: { type: 'integer' },
-                                        minutesPlayed: { type: 'integer' },
-                                        saves: { type: 'integer' },
-                                        goalsAgainst: { type: 'integer' },
-                                        cleanSheets: { type: 'integer' },
-                                        savePercentage: { type: 'number' }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
-                timeout: 30000
-            })
-        });
-
-        if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(`Firecrawl API error: ${response.status} - ${errorText}`);
+    return {
+        success: true,
+        data: {
+            source: 'college',
+            url,
+            playerName: extractedData.playerName,
+            jerseyNumber: extractedData.jerseyNumber,
+            position: extractedData.position,
+            height: extractedData.height,
+            weight: extractedData.weight,
+            classYear: extractedData.classYear,
+            hometown: extractedData.hometown,
+            highSchool: extractedData.highSchool,
+            university: extractedData.university,
+            conference: extractedData.conference,
+            division: extractedData.division,
+            seasons: (extractedData.seasons || []).slice(0, 5),
+            scrapedAt: new Date().toISOString()
         }
-
-        const result = await response.json();
-
-        if (!result.success) {
-            throw new Error(result.error || 'Scraping failed');
-        }
-
-        const extractedData = result.data?.extract;
-
-        if (!extractedData) {
-            return {
-                success: false,
-                error: 'Could not extract player data from this page.'
-            };
-        }
-
-        // Take up to 5 seasons
-        const seasons = (extractedData.seasons || []).slice(0, 5);
-
-        return {
-            success: true,
-            data: {
-                source: 'college',
-                url: url,
-                playerName: extractedData.playerName,
-                jerseyNumber: extractedData.jerseyNumber,
-                position: extractedData.position,
-                height: extractedData.height,
-                weight: extractedData.weight,
-                classYear: extractedData.classYear,
-                hometown: extractedData.hometown,
-                highSchool: extractedData.highSchool,
-                university: extractedData.university,
-                conference: extractedData.conference,
-                division: extractedData.division,
-                seasons: seasons,
-                scrapedAt: new Date().toISOString()
-            }
-        };
-
-    } catch (error) {
-        console.error('College stats scrape error:', error);
-        return {
-            success: false,
-            error: error.message || 'Unknown error occurred'
-        };
-    }
+    };
 }
 
 /**

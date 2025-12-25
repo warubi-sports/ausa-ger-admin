@@ -62,7 +62,7 @@ export function EditableCell({ value, onSave, type = 'text' }) {
 
     return (
         <div className="editable-cell" onClick={handleClick}>
-            {value || <span style={{ color: 'var(--text-muted)' }}>—</span>}
+            {value || <span className="text-muted">—</span>}
         </div>
     )
 }

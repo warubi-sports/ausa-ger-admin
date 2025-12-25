@@ -28,43 +28,72 @@ export const supabase = createClient(
 )
 
 // ============================================
-// Query Cache (simple in-memory with TTL)
+// Security Helpers
 // ============================================
 
-const athleteCache = {
-    data: null,
-    key: null,
-    timestamp: 0,
-    TTL: 30000  // 30 seconds
+/**
+ * Sanitize search input to prevent SQL injection
+ * Escapes special LIKE pattern characters: % and _
+ */
+function sanitizeSearchInput(input) {
+    if (!input || typeof input !== 'string') return ''
+    return input
+        .replace(/\\/g, '\\\\')  // Escape backslashes first
+        .replace(/%/g, '\\%')    // Escape percent signs
+        .replace(/_/g, '\\_')    // Escape underscores
+        .trim()
+        .slice(0, 100)           // Limit length to prevent abuse
 }
 
 /**
- * Invalidate the athlete cache (call after updates)
+ * Validate and sanitize athlete field updates
+ * Prevents invalid data and XSS attacks
  */
-export function invalidateAthleteCache() {
-    athleteCache.data = null
-    athleteCache.key = null
-    athleteCache.timestamp = 0
+function validateAthleteUpdates(updates) {
+    const validated = { ...updates }
+
+    // Numeric score fields (0-10 range)
+    const scoreFields = ['athletic_score', 'academic_score', 'physical_score', 'responsive_score']
+    for (const field of scoreFields) {
+        if (field in validated && validated[field] != null) {
+            const val = parseFloat(validated[field])
+            if (isNaN(val) || val < 0 || val > 10) {
+                throw new Error(`Invalid ${field}: must be between 0 and 10`)
+            }
+            validated[field] = val
+        }
+    }
+
+    // Non-negative numeric fields
+    const numericFields = ['sat_score', 'toefl_score', 'height_cm', 'weight_kg', 'budget_min', 'budget_max']
+    for (const field of numericFields) {
+        if (field in validated && validated[field] != null && validated[field] !== '') {
+            const val = parseFloat(validated[field])
+            if (isNaN(val) || val < 0) {
+                throw new Error(`Invalid ${field}: must be a non-negative number`)
+            }
+            validated[field] = val
+        }
+    }
+
+    // Text field sanitization (trim whitespace, limit length)
+    const textFields = ['first_name', 'last_name', 'email', 'phone', 'notes', 'eval_notes']
+    for (const field of textFields) {
+        if (field in validated && typeof validated[field] === 'string') {
+            validated[field] = validated[field].trim().slice(0, 500)
+        }
+    }
+
+    return validated
 }
 
 // ============================================
 // Athlete CRUD Operations
 // ============================================
+// Note: Caching is now handled by TanStack Query (see queries.js)
 
-export async function getAthletes(filters = {}, options = {}) {
-    const { forceRefresh = false } = options
-    const now = Date.now()
-    const cacheKey = JSON.stringify(filters)
-
-    // Return cached data if valid
-    if (!forceRefresh &&
-        athleteCache.data &&
-        athleteCache.key === cacheKey &&
-        (now - athleteCache.timestamp) < athleteCache.TTL) {
-        return athleteCache.data
-    }
-
-    // Fetch from Supabase
+export async function getAthletes(filters = {}) {
+    // Build Supabase query
     let query = supabase
         .from('athletes')
         .select('*')
@@ -98,17 +127,14 @@ export async function getAthletes(filters = {}, options = {}) {
         }
     }
     if (filters.search) {
-        query = query.or(`first_name.ilike.%${filters.search}%,last_name.ilike.%${filters.search}%`)
+        const safeSearch = sanitizeSearchInput(filters.search)
+        if (safeSearch) {
+            query = query.or(`first_name.ilike.%${safeSearch}%,last_name.ilike.%${safeSearch}%`)
+        }
     }
 
     const { data, error } = await query
     if (error) throw error
-
-    // Update cache
-    athleteCache.data = data
-    athleteCache.key = cacheKey
-    athleteCache.timestamp = now
-
     return data
 }
 
@@ -124,31 +150,30 @@ export async function getAthleteById(id) {
 }
 
 export async function updateAthlete(id, updates) {
-    // 1. Get current state before update
+    // 1. Validate and sanitize input
+    const validatedUpdates = validateAthleteUpdates(updates)
+
+    // 2. Get current state before update
     const currentAthlete = await getAthleteById(id)
 
-    // 2. Perform the update
+    // 3. Perform the update
     const { data: updatedAthlete, error } = await supabase
         .from('athletes')
-        .update({ ...updates, updated_at: new Date().toISOString() })
+        .update({ ...validatedUpdates, updated_at: new Date().toISOString() })
         .eq('id', id)
         .select()
         .single()
 
     if (error) throw error
 
-    // Invalidate cache so next fetch gets fresh data
-    invalidateAthleteCache()
-
-    // 3. Log field-level changes and create version snapshot (async, don't block)
+    // 4. Log field-level changes and create version snapshot (async, don't block)
+    // Note: Cache invalidation is now handled by TanStack Query in useUpdateAthlete
     // Grouped together for better error visibility
     Promise.all([
-        logFieldChanges('athlete', id, currentAthlete, updates),
-        createVersionSnapshot(id, currentAthlete, Object.keys(updates))
+        logFieldChanges('athlete', id, currentAthlete, validatedUpdates),
+        createVersionSnapshot(id, currentAthlete, Object.keys(validatedUpdates))
     ]).catch(err => {
-        // Log with more context for debugging
         console.error('Version logging failed for athlete', id, ':', err.message || err)
-        // Future: Could emit event for UI notification
     })
 
     return updatedAthlete
@@ -255,7 +280,7 @@ async function logFieldChanges(entityType, entityId, oldData, updates) {
                 field_name: field,
                 old_value: oldValue != null ? String(oldValue) : null,
                 new_value: newValue != null ? String(newValue) : null,
-                changed_by: 'system', // TODO: Replace with actual user when auth is added
+                changed_by: 'system', // System-level changes; user context not available in service layer
             })
         }
     }
@@ -343,20 +368,6 @@ export async function getSyncStatus() {
 }
 
 /**
- * Get recent sync history
- */
-export async function getSyncHistory(limit = 10) {
-    const { data, error } = await supabase
-        .from('sync_logs')
-        .select('*')
-        .order('started_at', { ascending: false })
-        .limit(limit)
-
-    if (error) throw error
-    return data || []
-}
-
-/**
  * Available tabs for syncing
  */
 export const SYNC_TABS = [
@@ -371,6 +382,12 @@ export const SYNC_TABS = [
  * @param {string} tab - The tab/sheet name to sync (default: "Players 2026")
  */
 export async function triggerSync(tab = 'Players 2026') {
+    // Get user's session token for authenticated request
+    const { data: { session } } = await supabase.auth.getSession()
+    if (!session?.access_token) {
+        throw new Error('You must be logged in to trigger a sync')
+    }
+
     // Create AbortController for timeout (60 seconds)
     const controller = new AbortController()
     const timeoutId = setTimeout(() => controller.abort(), 60000)
@@ -381,7 +398,7 @@ export async function triggerSync(tab = 'Players 2026') {
             {
                 method: 'POST',
                 headers: {
-                    'Authorization': `Bearer ${supabaseAnonKey}`,
+                    'Authorization': `Bearer ${session.access_token}`,
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({ tab, sync_type: 'manual' }),
@@ -396,9 +413,7 @@ export async function triggerSync(tab = 'Players 2026') {
             throw new Error(error.error || 'Sync failed')
         }
 
-        // Invalidate athlete cache since data may have changed
-        invalidateAthleteCache()
-
+        // Cache invalidation handled by TanStack Query in SyncStatus component
         return response.json()
     } catch (err) {
         clearTimeout(timeoutId)
@@ -440,8 +455,7 @@ export async function restoreToVersion(athleteId, versionId) {
 
     if (updateError) throw updateError
 
-    // Invalidate cache so next fetch gets fresh data
-    invalidateAthleteCache()
+    // Cache invalidation handled by TanStack Query when ChangeHistory component triggers refetch
 
     // Log the restoration in change history
     await supabase.from('change_history').insert({

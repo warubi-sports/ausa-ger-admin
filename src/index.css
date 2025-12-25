@@ -62,6 +62,30 @@
   --border-strong: rgba(255, 255, 255, 0.15);
 }
 
+/* ========================================
+   UTILITY CLASSES
+   ======================================== */
+.flex-row { display: flex; align-items: center; gap: var(--space-sm); }
+.flex-col { display: flex; flex-direction: column; gap: var(--space-sm); }
+.flex-gap-4 { display: flex; gap: 4px; }
+.flex-gap-8 { display: flex; gap: var(--space-sm); }
+.flex-wrap { flex-wrap: wrap; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.text-muted { color: var(--text-muted); }
+.text-secondary { color: var(--text-secondary); }
+.text-success { color: var(--accent-success); }
+.text-warning { color: var(--accent-warning); }
+.text-danger { color: var(--accent-danger); }
+.mt-1 { margin-top: var(--space-xs); }
+.mt-2 { margin-top: var(--space-sm); }
+.mb-2 { margin-bottom: var(--space-sm); }
+.ml-2 { margin-left: var(--space-sm); }
+.p-2 { padding: var(--space-sm); }
+.p-4 { padding: var(--space-md); }
+.w-full { width: 100%; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 * {
   box-sizing: border-box;
   margin: 0;

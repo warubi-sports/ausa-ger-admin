@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { getAthletes, updateAthlete } from '../lib/supabase'
+import { useAthletes, useUpdateAthlete, usePrefetchAthlete } from '../lib/queries'
 import { COLUMNS, COLUMN_GROUPS, SAVED_VIEWS, getColumnsForView, calculateCompleteness } from '../lib/columnConfig'
 import { getHighestSeverityFlag } from '../lib/ai'
 import { GridCell } from './GridCell'
@@ -35,9 +35,11 @@ const GROUP_ICONS = {
 }
 
 export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport = [], onSelectionChange }) {
-    const [athletes, setAthletes] = useState([])
-    const [loading, setLoading] = useState(true)
-    const [error, setError] = useState(null)
+    // TanStack Query for data fetching (automatic caching & deduplication)
+    const { data: athletes = [], isLoading: loading, error, refetch } = useAthletes(filters)
+    const updateMutation = useUpdateAthlete()
+    const prefetchAthlete = usePrefetchAthlete()
+
     const [currentView, setCurrentView] = useState('recruiting')
     const [visibleColumns, setVisibleColumns] = useState(() => {
         const saved = localStorage.getItem('dataGridColumns')
@@ -75,42 +77,23 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
         }
     }
 
-    useEffect(() => {
-        loadAthletes()
-    }, [filters])
-
+    // Persist column visibility to localStorage
     useEffect(() => {
         localStorage.setItem('dataGridColumns', JSON.stringify(visibleColumns))
     }, [visibleColumns])
 
-    const loadAthletes = async () => {
-        try {
-            setLoading(true)
-            const data = await getAthletes(filters)
-            setAthletes(data)
-            setError(null)
-        } catch (err) {
-            console.error('Failed to load athletes:', err)
-            setError('Failed to load athletes')
-        } finally {
-            setLoading(false)
-        }
-    }
-
+    // Handle updates with optimistic UI via mutation
     const handleUpdate = async (athleteId, field, value) => {
+        const athlete = athletes.find(a => a.id === athleteId)
         try {
-            await updateAthlete(athleteId, { [field]: value })
-            setAthletes(prev =>
-                prev.map(a => a.id === athleteId ? { ...a, [field]: value } : a)
-            )
+            await updateMutation.mutateAsync({ id: athleteId, updates: { [field]: value } })
             if (onUpdate) {
-                const athlete = athletes.find(a => a.id === athleteId)
                 onUpdate({ athlete, field, value, success: true })
             }
         } catch (err) {
             console.error('Failed to update:', err)
             if (onUpdate) {
-                onUpdate({ athlete: null, field, value, success: false, error: err })
+                onUpdate({ athlete, field, value, success: false, error: err })
             }
         }
     }
@@ -221,8 +204,8 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
         return (
             <div className="empty-state">
                 <Icon name="AlertTriangle" size="xl" color="warning" />
-                <p>{error}</p>
-                <Button variant="secondary" leftIcon="RefreshCw" onClick={loadAthletes}>
+                <p>{error.message || 'Failed to load athletes'}</p>
+                <Button variant="secondary" leftIcon="RefreshCw" onClick={() => refetch()}>
                     Retry
                 </Button>
             </div>

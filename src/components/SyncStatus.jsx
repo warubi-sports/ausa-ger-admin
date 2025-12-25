@@ -158,7 +158,7 @@ export function SyncStatus({ onSyncComplete, showToast }) {
                                 <span className="sync-stat-label">Processed</span>
                             </div>
                             <div className="sync-stat">
-                                <span className="sync-stat-value" style={{ color: 'var(--accent-success)' }}>
+                                <span className="sync-stat-value text-success">
                                     {status.rows_updated || 0}
                                 </span>
                                 <span className="sync-stat-label">Updated</span>

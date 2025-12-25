@@ -4,7 +4,8 @@ import { Login } from './components/Login'
 import { DataGrid } from './components/DataGrid'
 import { SyncStatus } from './components/SyncStatus'
 import { CycleTabs } from './components/CycleTabs'
-import { getAthleteStats, getCycleCounts, getDefaultCycle } from './lib/supabase'
+import { getDefaultCycle } from './lib/supabase'
+import { useAthleteStats, useCycleCounts, usePrefetchCycles, useInvalidateAthletes } from './lib/queries'
 import { Button, Icon } from './components/ui'
 import './index.css'
 
@@ -23,8 +24,6 @@ function AppContent() {
     recruitingClass: '',
     cycle: ''  // 'fall-2026', 'spring-2026', '2025', 'historical', 'all'
   })
-  const [stats, setStats] = useState(null)
-  const [cycleCounts, setCycleCounts] = useState(null)
   const [toast, setToast] = useState(null)
   const [selectedAthlete, setSelectedAthlete] = useState(null)
   const [showQuickAdd, setShowQuickAdd] = useState(false)
@@ -33,13 +32,13 @@ function AppContent() {
   const [showBulkExport, setShowBulkExport] = useState(false)
   const [showRosterAI, setShowRosterAI] = useState(false)
 
-  // Load stats and cycle counts when user is authenticated
-  useEffect(() => {
-    if (user) {
-      loadStats()
-      loadCycleCounts()
-    }
-  }, [user])
+  // TanStack Query hooks - automatic caching & deduplication
+  const { data: stats } = useAthleteStats({ enabled: !!user })
+  const { data: cycleCounts } = useCycleCounts({ enabled: !!user })
+  const invalidateAthletes = useInvalidateAthletes()
+
+  // Prefetch adjacent cycles for instant tab switching
+  usePrefetchCycles(filters.cycle)
 
   // Auto-detect cycle from URL or system date on mount
   useEffect(() => {
@@ -82,24 +81,6 @@ function AppContent() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [])
 
-  const loadStats = async () => {
-    try {
-      const data = await getAthleteStats()
-      setStats(data)
-    } catch (error) {
-      console.error('Failed to load stats:', error)
-    }
-  }
-
-  const loadCycleCounts = async () => {
-    try {
-      const counts = await getCycleCounts()
-      setCycleCounts(counts)
-    } catch (error) {
-      console.error('Failed to load cycle counts:', error)
-    }
-  }
-
   const showToast = (message, type = 'success') => {
     setToast({ message, type })
     setTimeout(() => setToast(null), 3000)
@@ -109,7 +90,7 @@ function AppContent() {
     if (success) {
       const name = athlete?.first_name || 'Athlete'
       showToast(`Updated ${name}'s ${field}`, 'success')
-      loadStats() // Refresh stats
+      // Stats auto-invalidate via TanStack Query mutation
     } else {
       showToast('Failed to save changes', 'error')
     }
@@ -153,7 +134,7 @@ function AppContent() {
           )}
           <SyncStatus
             onSyncComplete={() => {
-              loadStats()
+              invalidateAthletes() // Refresh all athlete-related caches
               setRefreshKey(k => k + 1)
             }}
             showToast={showToast}
@@ -315,7 +296,7 @@ function AppContent() {
             onClose={() => setSelectedAthlete(null)}
             onUpdate={(updated) => {
               setSelectedAthlete(updated)
-              loadStats()
+              // Stats auto-invalidate via TanStack Query mutation in useUpdateAthlete
             }}
           />
         )}
@@ -325,8 +306,8 @@ function AppContent() {
             onClose={() => setShowQuickAdd(false)}
             onSuccess={(newAthlete, openDetail) => {
               showToast(`Added ${newAthlete.first_name} ${newAthlete.last_name}`, 'success')
-              loadStats()
-              setRefreshKey(k => k + 1) // Refresh lists
+              invalidateAthletes() // Refresh all caches
+              setRefreshKey(k => k + 1) // Trigger DataGrid re-mount
               if (openDetail) {
                 setSelectedAthlete(newAthlete)
               }

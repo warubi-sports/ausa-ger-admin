@@ -1,165 +1,24 @@
+/**
+ * AthleteDetail - Full athlete profile panel
+ * Displays comprehensive athlete information with inline editing
+ */
 import { useState, useEffect } from 'react'
-import { supabase, updateAthlete } from '../lib/supabase'
-import { EditableCell } from './EditableCell'
-import { StatusBadge } from './StatusBadge'
-import { SelectField, FIELD_OPTIONS } from './SelectField'
-import { CareerTimeline } from './CareerTimeline'
-import { CoachExport } from './CoachExport'
-import { AIEvaluation } from './AIEvaluation'
-import { ChangeHistory } from './ChangeHistory'
-import { StatsImport } from './StatsImport'
-import { callGemini, createAthleteContext, AI_PROMPTS, hasApiKey } from '../lib/ai'
-import { Button, IconButton, Card, CardSection, Icon } from './ui'
+import { supabase } from '../../lib/supabase'
+import { useUpdateAthlete } from '../../lib/queries'
+import { EditableCell } from '../EditableCell'
+import { StatusBadge } from '../StatusBadge'
+import { SelectField, FIELD_OPTIONS } from '../SelectField'
+import { CareerTimeline } from '../CareerTimeline'
+import { CoachExport } from '../CoachExport'
+import { AIEvaluation } from '../AIEvaluation'
+import { ChangeHistory } from '../ChangeHistory'
+import { StatsImport } from '../StatsImport'
+import { callGemini, createAthleteContext, AI_PROMPTS, hasApiKey } from '../../lib/ai'
+import { Button, IconButton, Card, CardSection, Icon } from '../ui'
 
-// Score input component with modern styling
-function ScoreInput({ value, onSave, label }) {
-    const [localValue, setLocalValue] = useState(value || '')
-    const [saving, setSaving] = useState(false)
-
-    const handleBlur = async () => {
-        if (localValue !== (value || '')) {
-            setSaving(true)
-            try {
-                await onSave(localValue === '' ? null : parseFloat(localValue))
-            } finally {
-                setSaving(false)
-            }
-        }
-    }
-
-    return (
-        <div className="score-input">
-            <input
-                type="number"
-                min="0"
-                max="10"
-                step="0.5"
-                value={localValue}
-                onChange={(e) => setLocalValue(e.target.value)}
-                onBlur={handleBlur}
-                disabled={saving}
-                placeholder="—"
-            />
-            <span className="score-label">/10</span>
-        </div>
-    )
-}
-
-// URL field with link and icon
-function UrlField({ value, onSave, placeholder }) {
-    const [editing, setEditing] = useState(false)
-    const [localValue, setLocalValue] = useState(value || '')
-
-    const handleSave = async () => {
-        if (localValue !== (value || '')) {
-            await onSave(localValue || null)
-        }
-        setEditing(false)
-    }
-
-    if (editing) {
-        return (
-            <input
-                type="url"
-                value={localValue}
-                onChange={(e) => setLocalValue(e.target.value)}
-                onBlur={handleSave}
-                onKeyDown={(e) => e.key === 'Enter' && handleSave()}
-                placeholder={placeholder}
-                autoFocus
-                className="url-input-editing"
-            />
-        )
-    }
-
-    const getHostname = (url) => {
-        try {
-            return new URL(url).hostname
-        } catch {
-            return url
-        }
-    }
-
-    return (
-        <div className="url-field" onClick={() => setEditing(true)}>
-            {value ? (
-                <a href={value} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}>
-                    <Icon name="Link" size="sm" color="amber" />
-                    <span>{getHostname(value)}</span>
-                </a>
-            ) : (
-                <span className="url-placeholder">
-                    <Icon name="Plus" size="sm" />
-                    <span>Add link</span>
-                </span>
-            )}
-        </div>
-    )
-}
-
-// Quick Action Button with icon
-function QuickActionButton({ action, onClick, loading, disabled }) {
-    return (
-        <Button
-            variant="ghost"
-            size="sm"
-            onClick={onClick}
-            disabled={disabled || loading}
-            leftIcon={loading ? 'Loader2' : 'Sparkles'}
-            className={loading ? 'loading' : ''}
-        >
-            {action.label}
-        </Button>
-    )
-}
-
-// AI Result Modal with modern styling
-function AIResultModal({ title, content, onClose }) {
-    const [copied, setCopied] = useState(false)
-
-    const handleCopy = async () => {
-        await navigator.clipboard.writeText(content)
-        setCopied(true)
-        setTimeout(() => setCopied(false), 2000)
-    }
-
-    return (
-        <div className="ai-modal-overlay" onClick={onClose}>
-            <div className="ai-modal" onClick={e => e.stopPropagation()}>
-                <div className="ai-modal-header">
-                    <div className="ai-modal-title">
-                        <Icon name="Sparkles" size="md" color="amber" />
-                        <h3>{title}</h3>
-                    </div>
-                    <IconButton icon="X" label="Close" onClick={onClose} />
-                </div>
-                <div className="ai-modal-content">
-                    <pre>{content}</pre>
-                </div>
-                <div className="ai-modal-actions">
-                    <Button
-                        variant={copied ? 'primary' : 'secondary'}
-                        leftIcon={copied ? 'Check' : 'Copy'}
-                        onClick={handleCopy}
-                    >
-                        {copied ? 'Copied!' : 'Copy to Clipboard'}
-                    </Button>
-                    <Button variant="ghost" onClick={onClose}>Close</Button>
-                </div>
-            </div>
-        </div>
-    )
-}
-
-// Section header component
-function SectionHeader({ icon, children }) {
-    return (
-        <h3 className="section-header">
-            <Icon name={icon} size="md" color="amber" />
-            <span>{children}</span>
-        </h3>
-    )
-}
+// Local helper components
+import { ScoreInput, UrlField, QuickActionButton, SectionHeader } from './DetailHelpers'
+import { AIResultModal } from './AIResultModal'
 
 export function AthleteDetail({ athlete, onClose, onUpdate }) {
     const [data, setData] = useState(athlete)
@@ -171,6 +30,9 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
     const [aiLoading, setAiLoading] = useState(null)
     const [aiResult, setAiResult] = useState(null)
     const [showExport, setShowExport] = useState(false)
+
+    // TanStack Query mutation for optimistic updates
+    const updateMutation = useUpdateAthlete()
 
     useEffect(() => {
         loadFullData()
@@ -192,12 +54,17 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
     }
 
     const handleUpdate = async (field, value) => {
+        // Optimistically update local state for instant feedback
+        const optimisticData = { ...data, [field]: value }
+        setData(optimisticData)
+
         try {
-            const updated = await updateAthlete(athlete.id, { [field]: value })
-            setData(updated)
-            if (onUpdate) onUpdate(updated)
+            await updateMutation.mutateAsync({ id: athlete.id, updates: { [field]: value } })
+            if (onUpdate) onUpdate(optimisticData)
         } catch (err) {
             console.error('Update failed:', err)
+            // Rollback on error
+            setData(data)
         }
     }
 

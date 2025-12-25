@@ -7,7 +7,7 @@ const STATUS_OPTIONS = [
     { value: 'ready to promote', label: 'Ready to Promote', class: 'ready' },
     { value: 'placed', label: 'Placed', class: 'placed' },
     { value: 'unresponsive', label: 'Unresponsive', class: 'unresponsive' },
-    { value: 'indecicive', label: 'Indecisive', class: 'unresponsive' },
+    { value: 'indecisive', label: 'Indecisive', class: 'unresponsive' },
 ]
 
 export function StatusBadge({ status, onChange }) {
