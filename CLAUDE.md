@@ -485,6 +485,11 @@ Environment variables are missing in Vercel. The code falls back to `placeholder
   - InsightsBar task aggregations (pending tasks, priority breakdown)
   - Inline task completion with notes
 - ✅ **Vercel Consolidation** - Single deployment at `ausa-ger-admin.vercel.app`
+- ✅ **Stats Scraping Improvements** - Grid displays scrape metadata
+  - Source badge (⚽ FuPa / 📊 Transfermarkt) and status badge (✓/⚠️)
+  - Aggregated stats columns (Games, Goals, Assists, Seasons, Freshness)
+  - `athlete_stats_summary` view includes scrape source/status
+  - Bulk scrape queue for batch processing selected athletes
 
 ---
 
