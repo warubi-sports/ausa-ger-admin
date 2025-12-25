@@ -5,12 +5,35 @@ import { AI_PROMPTS } from '../lib/promptTemplates'
 import { updateAthlete } from '../lib/athleteService'
 import { useToast } from './ui'
 
+/**
+ * Get text evaluation from ai_assessment (handles both object and legacy string formats)
+ */
+function getEvaluationText(assessment, mode) {
+    if (!assessment) return ''
+    // Legacy string format
+    if (typeof assessment === 'string') return assessment
+    // Object format: get mode-specific text
+    return mode === 'coach' ? (assessment.coach_text || '') : (assessment.internal_text || '')
+}
+
+/**
+ * Get display text for existing evaluation
+ */
+function getExistingText(assessment) {
+    if (!assessment) return null
+    if (typeof assessment === 'string') return assessment
+    // Show coach text first, then internal
+    return assessment.coach_text || assessment.internal_text || null
+}
+
 // AI Evaluation panel with generate → review → save flow
 export function AIEvaluation({ athlete, academics, onUpdate }) {
     const { toast } = useToast()
     const [mode, setMode] = useState('coach') // 'coach' or 'internal'
     const [loading, setLoading] = useState(false)
-    const [evaluation, setEvaluation] = useState(athlete.ai_assessment || '')
+    const [evaluation, setEvaluation] = useState(() =>
+        getEvaluationText(athlete.ai_assessment, 'coach')
+    )
     const [isGenerated, setIsGenerated] = useState(false)
     const [saving, setSaving] = useState(false)
     const [saved, setSaved] = useState(false)
@@ -49,8 +72,19 @@ export function AIEvaluation({ athlete, academics, onUpdate }) {
     const handleSave = async () => {
         setSaving(true)
         try {
+            // Merge with existing assessment object (preserve qualification data from TasksPanel)
+            const existingAssessment = typeof athlete.ai_assessment === 'object'
+                ? athlete.ai_assessment
+                : {}
+
+            const newAssessment = {
+                ...existingAssessment,
+                [mode === 'coach' ? 'coach_text' : 'internal_text']: evaluation,
+                [`${mode}_generated_at`]: new Date().toISOString()
+            }
+
             // Use updateAthlete helper to ensure version logging
-            const updated = await updateAthlete(athlete.id, { ai_assessment: evaluation })
+            const updated = await updateAthlete(athlete.id, { ai_assessment: newAssessment })
 
             setSaved(true)
             if (onUpdate) {
@@ -130,11 +164,11 @@ export function AIEvaluation({ athlete, academics, onUpdate }) {
             )}
 
             {/* Existing Evaluation Display */}
-            {!isGenerated && athlete.ai_assessment && (
+            {!isGenerated && getExistingText(athlete.ai_assessment) && (
                 <div className="existing-eval">
                     <span className="existing-label">📄 Saved Evaluation:</span>
                     <div className="eval-content saved">
-                        {athlete.ai_assessment}
+                        {getExistingText(athlete.ai_assessment)}
                     </div>
                 </div>
             )}
