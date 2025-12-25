@@ -4310,6 +4310,86 @@ body {
   color: #0c0f12;
 }
 
+/* ========================================
+   CYCLE TABS (Recruiting Period Filter)
+   ======================================== */
+
+.cycle-tabs {
+  display: flex;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-lg);
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cycle-tabs::-webkit-scrollbar {
+  height: 4px;
+}
+
+.cycle-tabs::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 2px;
+}
+
+.cycle-tab {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-lg);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.cycle-tab:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+
+.cycle-tab.active {
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-warning));
+  color: #0c0f12;
+  border-color: transparent;
+  box-shadow: var(--shadow-glow);
+}
+
+.cycle-tab .cycle-count {
+  background: rgba(0, 0, 0, 0.2);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.cycle-tab.active .cycle-count {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Responsive: Stack on mobile */
+@media (max-width: 640px) {
+  .cycle-tabs {
+    padding: var(--space-xs) var(--space-sm);
+  }
+
+  .cycle-tab {
+    padding: var(--space-xs) var(--space-sm);
+    font-size: 0.8125rem;
+  }
+
+  .cycle-tab span:not(.cycle-count) {
+    display: none;
+  }
+}
+
 /* Column count badge */
 .column-count {
   display: flex;

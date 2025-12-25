@@ -3,7 +3,8 @@ import { AuthProvider, useAuth } from './lib/auth'
 import { Login } from './components/Login'
 import { DataGrid } from './components/DataGrid'
 import { SyncStatus } from './components/SyncStatus'
-import { getAthleteStats } from './lib/supabase'
+import { CycleTabs } from './components/CycleTabs'
+import { getAthleteStats, getCycleCounts, getDefaultCycle } from './lib/supabase'
 import { Button, Icon } from './components/ui'
 import './index.css'
 
@@ -19,9 +20,11 @@ function AppContent() {
     search: '',
     sport: '',
     status: '',
-    recruitingClass: ''
+    recruitingClass: '',
+    cycle: ''  // 'fall-2026', 'spring-2026', '2025', 'historical', 'all'
   })
   const [stats, setStats] = useState(null)
+  const [cycleCounts, setCycleCounts] = useState(null)
   const [toast, setToast] = useState(null)
   const [selectedAthlete, setSelectedAthlete] = useState(null)
   const [showQuickAdd, setShowQuickAdd] = useState(false)
@@ -30,19 +33,49 @@ function AppContent() {
   const [showBulkExport, setShowBulkExport] = useState(false)
   const [showRosterAI, setShowRosterAI] = useState(false)
 
+  // Load stats and cycle counts when user is authenticated
   useEffect(() => {
     if (user) {
       loadStats()
+      loadCycleCounts()
     }
   }, [user])
 
-  // Keyboard shortcut for AI
+  // Auto-detect cycle from URL or system date on mount
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const cycleFromUrl = params.get('cycle')
+    const defaultCycle = cycleFromUrl || getDefaultCycle()
+    setFilters(f => ({ ...f, cycle: defaultCycle }))
+  }, [])
+
+  // Sync cycle to URL when it changes
+  useEffect(() => {
+    if (!filters.cycle) return
+    const params = new URLSearchParams(window.location.search)
+    params.set('cycle', filters.cycle)
+    window.history.replaceState({}, '', `?${params.toString()}`)
+  }, [filters.cycle])
+
+  // Keyboard shortcuts: / for AI, 1-5 for cycle tabs
+  useEffect(() => {
+    const cycleMap = { '1': 'fall-2026', '2': 'spring-2026', '3': '2025', '4': 'historical', '5': 'all' }
+
     const handleKeyDown = (e) => {
-      // Check for '/' key when not in an input
-      if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
+      // Ignore when typing in inputs
+      if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return
+
+      // '/' opens AI assistant
+      if (e.key === '/') {
         e.preventDefault()
         setShowRosterAI(true)
+        return
+      }
+
+      // 1-5 switch cycle tabs
+      if (cycleMap[e.key]) {
+        e.preventDefault()
+        setFilters(f => ({ ...f, cycle: cycleMap[e.key] }))
       }
     }
     window.addEventListener('keydown', handleKeyDown)
@@ -55,6 +88,15 @@ function AppContent() {
       setStats(data)
     } catch (error) {
       console.error('Failed to load stats:', error)
+    }
+  }
+
+  const loadCycleCounts = async () => {
+    try {
+      const counts = await getCycleCounts()
+      setCycleCounts(counts)
+    } catch (error) {
+      console.error('Failed to load cycle counts:', error)
     }
   }
 
@@ -190,6 +232,13 @@ function AppContent() {
           </div>
         </div>
       )}
+
+      {/* Cycle Tabs - Semester-based filtering */}
+      <CycleTabs
+        activeCycle={filters.cycle}
+        onCycleChange={(cycle) => setFilters(f => ({ ...f, cycle }))}
+        cycleCounts={cycleCounts}
+      />
 
       <main className="main main-grid-mode">
         <div style={{ position: 'relative' }}>

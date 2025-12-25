@@ -104,6 +104,10 @@ import {
   GraduationCap,
   Building,
   DollarSign,
+
+  // Nature & Seasons (for cycle tabs)
+  Leaf,
+  Sprout,
 } from 'lucide-react'
 
 // Static icon map - only these icons will be in the bundle
@@ -198,6 +202,10 @@ const ICON_MAP = {
   GraduationCap,
   Building,
   DollarSign,
+
+  // Nature & Seasons (for cycle tabs)
+  Leaf,
+  Sprout,
 }
 
 const sizes = {
