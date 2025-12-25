@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense } from 'react'
+import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react'
 import { AuthProvider, useAuth } from './lib/auth'
 import { Login } from './components/Login'
 import { DataGrid } from './components/DataGrid'
@@ -8,6 +8,7 @@ import { KeyboardHelp, useKeyboardHelp } from './components/KeyboardHelp'
 import { getDefaultCycle } from './lib/cycleService'
 import { usePrefetchCycles, useInvalidateAthletes } from './lib/athleteQueries'
 import { useAthleteStats, useCycleCounts } from './lib/statsQueries'
+import { parseSmartQuery, removeFilter } from './lib/smartSearch'
 import { Button, Icon, ToastProvider, useToast } from './components/ui'
 import './index.css'
 
@@ -34,6 +35,12 @@ function AppContent() {
   const [selectedForExport, setSelectedForExport] = useState([])
   const [showBulkExport, setShowBulkExport] = useState(false)
   const [showRosterAI, setShowRosterAI] = useState(false)
+
+  // Smart Search state
+  const [smartFilters, setSmartFilters] = useState({})
+  const [searchChips, setSearchChips] = useState([])
+  const [isSearching, setIsSearching] = useState(false)
+  const searchTimeoutRef = useRef(null)
 
   // TanStack Query hooks - automatic caching & deduplication
   const { data: stats } = useAthleteStats({ enabled: !!user })
@@ -83,6 +90,51 @@ function AppContent() {
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [])
+
+  // Debounced smart search handler
+  const handleSearchChange = useCallback((value) => {
+    // Clear any pending timeout
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current)
+    }
+
+    // Update the search input immediately for responsive UI
+    setFilters(f => ({ ...f, search: value }))
+
+    // If empty, clear smart filters
+    if (!value.trim()) {
+      setSmartFilters({})
+      setSearchChips([])
+      setIsSearching(false)
+      return
+    }
+
+    // Debounce the AI parsing (300ms)
+    searchTimeoutRef.current = setTimeout(async () => {
+      setIsSearching(true)
+      try {
+        const result = await parseSmartQuery(value)
+        if (result.isSmartQuery) {
+          setSmartFilters(result.filters)
+          setSearchChips(result.chips)
+        } else {
+          setSmartFilters({})
+          setSearchChips([])
+        }
+      } catch (err) {
+        console.error('Smart search failed:', err)
+      } finally {
+        setIsSearching(false)
+      }
+    }, 300)
+  }, [])
+
+  // Handle removing a filter chip
+  const handleRemoveChip = useCallback((keyToRemove) => {
+    const { filters: newFilters, chips: newChips } = removeFilter(smartFilters, keyToRemove)
+    setSmartFilters(newFilters)
+    setSearchChips(newChips)
+  }, [smartFilters])
 
   const handleUpdate = ({ athlete, field, success }) => {
     if (success) {
@@ -226,11 +278,38 @@ function AppContent() {
               <input
                 type="text"
                 className="search-input"
-                placeholder="Search athletes..."
+                placeholder="Search athletes or try: D1 soccer from Germany..."
                 value={filters.search}
-                onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+                onChange={(e) => handleSearchChange(e.target.value)}
               />
+              {isSearching && (
+                <Icon name="Sparkles" size="sm" className="search-ai-indicator" color="amber" />
+              )}
             </div>
+
+            {/* Smart Search Filter Chips */}
+            {searchChips.length > 0 && (
+              <div className="search-chips">
+                {searchChips.map(chip => (
+                  <span key={chip.key} className="search-chip">
+                    {chip.display}
+                    <button onClick={() => handleRemoveChip(chip.key)} aria-label={`Remove ${chip.label}`}>
+                      <Icon name="X" size="xs" />
+                    </button>
+                  </span>
+                ))}
+                <button
+                  className="clear-all-chips"
+                  onClick={() => {
+                    setSmartFilters({})
+                    setSearchChips([])
+                    setFilters(f => ({ ...f, search: '' }))
+                  }}
+                >
+                  Clear all
+                </button>
+              </div>
+            )}
             <select
               className="filter-select"
               value={filters.sport}
@@ -269,7 +348,7 @@ function AppContent() {
 
           <DataGrid
             key={refreshKey}
-            filters={filters}
+            filters={{ ...filters, smartFilters }}
             onUpdate={handleUpdate}
             onSelectAthlete={setSelectedAthlete}
             selectedForExport={selectedForExport}

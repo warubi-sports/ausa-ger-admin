@@ -77,6 +77,7 @@ export async function getAthletes(filters = {}) {
         .select('*')
         .order('athlete_id', { ascending: true })
 
+    // Standard filters
     if (filters.sport) {
         query = query.eq('sport', filters.sport)
     }
@@ -102,11 +103,58 @@ export async function getAthletes(filters = {}) {
                 break
         }
     }
-    if (filters.search) {
+
+    // Text search (name matching) - skip if smart filters are active
+    const hasSmartFilters = filters.smartFilters && Object.keys(filters.smartFilters).length > 0
+    if (filters.search && !hasSmartFilters) {
         const safeSearch = sanitizeSearchInput(filters.search)
         if (safeSearch) {
             query = query.or(`first_name.ilike.%${safeSearch}%,last_name.ilike.%${safeSearch}%`)
         }
+    }
+
+    // Smart search filters (from AI parsing)
+    if (filters.smartFilters) {
+        const sf = filters.smartFilters
+
+        // Division predictions
+        if (sf.pred_ncaa_d1 === true) query = query.eq('pred_ncaa_d1', true)
+        if (sf.pred_ncaa_d2 === true) query = query.eq('pred_ncaa_d2', true)
+        if (sf.pred_ncaa_d3 === true) query = query.eq('pred_ncaa_d3', true)
+
+        // Status
+        if (sf.process_status) query = query.eq('process_status', sf.process_status)
+
+        // Sport & Position
+        if (sf.sport) query = query.ilike('sport', `%${sf.sport}%`)
+        if (sf.position) query = query.ilike('primary_position', `%${sf.position}%`)
+
+        // Location
+        if (sf.citizenship) query = query.ilike('citizenship', `%${sf.citizenship}%`)
+        if (sf.residence_country) query = query.ilike('country_residence', `%${sf.residence_country}%`)
+        if (sf.state) query = query.ilike('state', `%${sf.state}%`)
+        if (sf.city) query = query.ilike('city', `%${sf.city}%`)
+
+        // Class year (AI returns grad_year, DB uses recruiting_class)
+        if (sf.grad_year) query = query.eq('recruiting_class', sf.grad_year)
+
+        // Academic - GPA
+        if (sf.gpa_min) query = query.gte('gpa', sf.gpa_min)
+        if (sf.gpa_max) query = query.lte('gpa', sf.gpa_max)
+
+        // Academic - SAT
+        if (sf.sat_min) query = query.gte('sat_score', sf.sat_min)
+        if (sf.sat_max) query = query.lte('sat_score', sf.sat_max)
+
+        // Athletic score
+        if (sf.athletic_score_min) query = query.gte('athletic_score', sf.athletic_score_min)
+
+        // Video
+        if (sf.has_highlight_video === true) query = query.not('highlight_video_url', 'is', null)
+        if (sf.has_highlight_video === false) query = query.is('highlight_video_url', null)
+
+        // Gender
+        if (sf.gender) query = query.eq('gender', sf.gender)
     }
 
     const { data, error } = await query

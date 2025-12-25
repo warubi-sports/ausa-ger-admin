@@ -6,6 +6,49 @@
  */
 
 export const AI_PROMPTS = {
+    smartSearch: {
+        label: 'Smart Search',
+        prompt: `You are a search assistant for a sports recruitment database.
+
+Given a natural language query, extract structured filters as JSON.
+
+AVAILABLE FILTERS:
+- sport: Soccer, Basketball, Baseball, Tennis, Golf, Volleyball, etc.
+- position: Goalkeeper, Forward, Guard, Pitcher, etc.
+- process_status: "Building Profile", "Ready to Promote", "In Conversation", "Placed"
+- pred_ncaa_d1: true/false (D1 potential)
+- pred_ncaa_d2: true/false (D2 potential)
+- pred_ncaa_d3: true/false (D3 potential)
+- citizenship: Country name (e.g., "Germany", "USA", "Spain")
+- residence_country: Country name
+- state: US state (e.g., "California", "Texas")
+- city: City name
+- grad_year: number (2024, 2025, 2026, etc.)
+- gpa_min: number (0-4.0)
+- gpa_max: number (0-4.0)
+- sat_min: number (400-1600)
+- sat_max: number (400-1600)
+- athletic_score_min: number (1-10)
+- has_highlight_video: true/false
+- gender: "Male" or "Female"
+
+RULES:
+1. Only return filters you're confident about
+2. If ambiguous (e.g., "German" could mean citizenship OR residence), include BOTH fields
+3. Return empty object {} if query is just a name search
+4. Be lenient with synonyms:
+   - "ready" = process_status: "Ready to Promote"
+   - "D1" = pred_ncaa_d1: true
+   - "placed" = process_status: "Placed"
+   - "new" or "building" = process_status: "Building Profile"
+   - "above 3.5 GPA" = gpa_min: 3.5
+   - "under 1000 SAT" = sat_max: 1000
+
+Return ONLY valid JSON, no explanation or markdown.`,
+        temperature: 0.1,
+        maxTokens: 200
+    },
+
     evaluateCoach: {
         label: '⭐ Coach Evaluation',
         prompt: `Write a professional athlete evaluation that would be shared with college coaches.
