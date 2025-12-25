@@ -8,7 +8,7 @@ import { SkeletonTable } from './SkeletonRow'
 import { InsightsBar } from './InsightsBar'
 import { Button, IconButton, Icon } from './ui'
 
-const ROW_HEIGHT = 40 // Fixed row height for virtualization
+const ROW_HEIGHT = 44 // Fixed row height for virtualization (increased for better readability)
 
 // Map view keys to icons
 const VIEW_ICONS = {
@@ -192,6 +192,16 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
 
     const columns = COLUMNS.filter(c => visibleColumns.includes(c.key))
 
+    // Generate CSS Grid template columns for consistent header/body alignment
+    // Use fixed widths (not minmax) to ensure perfect alignment
+    const gridTemplateColumns = useMemo(() => {
+        const stickyWidths = '40px 50px 36px' // select, completeness, view
+        const dynamicWidths = columns
+            .map(col => `${col.width}px`)
+            .join(' ')
+        return `${stickyWidths} ${dynamicWidths}`
+    }, [columns])
+
     if (loading) {
         return (
             <div className="data-grid-container">
@@ -289,46 +299,48 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
                 </div>
             )}
 
-            {/* Data Grid with Virtual Scrolling */}
+            {/* Data Grid with Virtual Scrolling - CSS Grid Layout */}
             <div
                 className="grid-scroll-container"
                 ref={parentRef}
-                tabIndex={0} // Allow keyboard focus
+                tabIndex={0}
             >
-                <table className="data-grid">
-                    <thead>
-                        <tr>
-                            <th className="sticky-col select-col">
-                                <input
-                                    type="checkbox"
-                                    checked={selectedForExport.length === athletes.length && athletes.length > 0}
-                                    onChange={toggleAll}
-                                    title="Select all"
-                                />
-                            </th>
-                            <th className="sticky-col-2 completeness-col">%</th>
-                            <th className="sticky-col-3 view-col"></th>
-                            {columns.map(col => {
-                                // Determine alignment based on column type
-                                const alignClass = col.type === 'number' ? 'align-center' : col.type === 'url' ? 'align-center' : ''
-                                const requiredClass = col.required === 'critical' ? 'th-critical' : col.required === 'important' ? 'th-important' : ''
-                                return (
-                                    <th
-                                        key={col.key}
-                                        style={{ minWidth: col.width }}
-                                        className={`${requiredClass} ${alignClass}`.trim()}
-                                        title={`${col.label} (${col.required})`}
-                                    >
-                                        {col.label}
-                                    </th>
-                                )
-                            })}
-                        </tr>
-                    </thead>
-                    <tbody
+                <div
+                    className="data-grid"
+                    style={{ '--grid-columns': gridTemplateColumns }}
+                >
+                    {/* Header Row */}
+                    <div className="grid-header-row">
+                        <div className="grid-header-cell sticky-col select-col">
+                            <input
+                                type="checkbox"
+                                checked={selectedForExport.length === athletes.length && athletes.length > 0}
+                                onChange={toggleAll}
+                                title="Select all"
+                            />
+                        </div>
+                        <div className="grid-header-cell sticky-col-2 completeness-col">%</div>
+                        <div className="grid-header-cell sticky-col-3 view-col"></div>
+                        {columns.map(col => {
+                            const alignClass = col.type === 'number' ? 'align-center' : col.type === 'url' ? 'align-center' : ''
+                            const requiredClass = col.required === 'critical' ? 'th-critical' : col.required === 'important' ? 'th-important' : ''
+                            return (
+                                <div
+                                    key={col.key}
+                                    className={`grid-header-cell ${requiredClass} ${alignClass}`.trim()}
+                                    title={`${col.label} (${col.required})`}
+                                >
+                                    {col.label}
+                                </div>
+                            )
+                        })}
+                    </div>
+
+                    {/* Body Container */}
+                    <div
+                        className="grid-body"
                         style={{
                             height: `${rowVirtualizer.getTotalSize()}px`,
-                            position: 'relative',
                         }}
                     >
                         {rowVirtualizer.getVirtualItems().map(virtualRow => {
@@ -336,14 +348,12 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
                             const completeness = calculateCompleteness(athlete)
                             const riskFlag = getHighestSeverityFlag(athlete)
                             const isKeyboardSelected = selectedRowIndex === virtualRow.index
+                            const isEvenRow = virtualRow.index % 2 === 0
                             return (
-                                <tr
+                                <div
                                     key={athlete.id}
                                     data-index={virtualRow.index}
-                                    className={`
-                                        ${isSelected(athlete) ? 'row-selected' : ''}
-                                        ${isKeyboardSelected ? 'row-keyboard-selected' : ''}
-                                    `.trim()}
+                                    className={`grid-body-row ${isSelected(athlete) ? 'row-selected' : ''} ${isKeyboardSelected ? 'row-keyboard-selected' : ''} ${isEvenRow ? 'row-even' : 'row-odd'}`.trim()}
                                     style={{
                                         position: 'absolute',
                                         top: 0,
@@ -356,14 +366,14 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
                                     onDoubleClick={() => onSelectAthlete?.(athlete)}
                                     title="Click to select • Double-click for details • j/k to navigate"
                                 >
-                                    <td className="sticky-col select-col">
+                                    <div className="grid-body-cell sticky-col select-col">
                                         <input
                                             type="checkbox"
                                             checked={isSelected(athlete)}
                                             onChange={() => toggleSelection(athlete)}
                                         />
-                                    </td>
-                                    <td className="sticky-col-2 completeness-col">
+                                    </div>
+                                    <div className="grid-body-cell sticky-col-2 completeness-col">
                                         <div className="completeness-cell-with-flag">
                                             {riskFlag && (
                                                 <div
@@ -378,8 +388,8 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
                                                 {completeness.overallPercent}%
                                             </div>
                                         </div>
-                                    </td>
-                                    <td className="sticky-col-3 view-col">
+                                    </div>
+                                    <div className="grid-body-cell sticky-col-3 view-col">
                                         <IconButton
                                             icon="Eye"
                                             label="View details"
@@ -389,11 +399,11 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
                                                 onSelectAthlete?.(athlete);
                                             }}
                                         />
-                                    </td>
+                                    </div>
                                     {columns.map(col => {
                                         const alignClass = col.type === 'number' ? 'align-center' : col.type === 'url' ? 'align-center' : ''
                                         return (
-                                            <td key={col.key} style={{ minWidth: col.width }} className={alignClass}>
+                                            <div key={col.key} className={`grid-body-cell ${alignClass}`.trim()}>
                                                 <GridCell
                                                     value={athlete[col.key]}
                                                     column={col}
@@ -402,14 +412,14 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
                                                     onStartEdit={() => col.editable && setEditingCell({ athleteId: athlete.id, columnKey: col.key })}
                                                     onCancelEdit={() => setEditingCell(null)}
                                                 />
-                                            </td>
+                                            </div>
                                         )
                                     })}
-                                </tr>
+                                </div>
                             )
                         })}
-                    </tbody>
-                </table>
+                    </div>
+                </div>
             </div>
 
             {athletes.length === 0 && (
