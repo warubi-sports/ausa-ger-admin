@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { supabase } from '../lib/supabase'
+import { supabase } from '../lib/supabaseClient'
 import { Button, IconButton, Icon, useToast } from './ui'
 
 // Common countries (most common at top)

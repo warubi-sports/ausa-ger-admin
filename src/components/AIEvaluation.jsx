@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { callGemini, createAthleteContext, AI_PROMPTS, hasApiKey } from '../lib/ai'
-import { supabase } from '../lib/supabase'
+import { callGemini, hasApiKey } from '../lib/geminiClient'
+import { createAthleteContext } from '../lib/athleteContext'
+import { AI_PROMPTS } from '../lib/promptTemplates'
+import { updateAthlete } from '../lib/athleteService'
 import { useToast } from './ui'
 
 // AI Evaluation panel with generate → review → save flow
@@ -47,19 +49,12 @@ export function AIEvaluation({ athlete, academics, onUpdate }) {
     const handleSave = async () => {
         setSaving(true)
         try {
-            const { error } = await supabase
-                .from('athletes')
-                .update({
-                    eval_ai_text: evaluation,
-                    updated_at: new Date().toISOString()
-                })
-                .eq('id', athlete.id)
-
-            if (error) throw error
+            // Use updateAthlete helper to ensure version logging
+            const updated = await updateAthlete(athlete.id, { eval_ai_text: evaluation })
 
             setSaved(true)
             if (onUpdate) {
-                onUpdate({ ...athlete, eval_ai_text: evaluation })
+                onUpdate(updated)
             }
 
             // Reset saved indicator after 2s

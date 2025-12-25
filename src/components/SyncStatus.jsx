@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { getSyncStatus, triggerSync, SYNC_TABS } from '../lib/supabase'
+import { getSyncStatus, triggerSync, SYNC_TABS } from '../lib/syncService'
 import { Button, Icon, useToast, useConfirmDialog } from './ui'
 
 /**

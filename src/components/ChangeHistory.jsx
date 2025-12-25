@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
-import { getChangeHistory, getVersionSnapshots, restoreToVersion, getAthleteById } from '../lib/supabase'
+import { getChangeHistory, getVersionSnapshots, restoreToVersion } from '../lib/versionService'
+import { getAthleteById } from '../lib/athleteService'
 import { useAuth } from '../lib/auth'
 import { useToast, useConfirmDialog } from './ui'
 

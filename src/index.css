@@ -1,67 +1,91 @@
-/* Athlete Quick View - Global Styles */
-/* Minimal & Clean Dark Theme - Linear/Notion inspired */
+/* ============================================
+   ATHLETES USA - STADIUM ANALYTICS DESIGN SYSTEM
+   A bold sports broadcast meets data terminal aesthetic
+   ============================================ */
+
 :root {
-  /* Backgrounds - deeper, richer blacks */
-  --bg-primary: #09090b;
-  --bg-secondary: #18181b;
-  --bg-tertiary: #27272a;
-  --bg-elevated: #3f3f46;
-  --bg-hover: rgba(255, 255, 255, 0.05);
+  /* === BACKGROUNDS - Deep blue-black stadium night === */
+  --bg-primary: #0a0e17;
+  --bg-secondary: #0f1623;
+  --bg-tertiary: #1a2235;
+  --bg-elevated: #242f45;
+  --bg-hover: rgba(255, 200, 87, 0.06);
+  --bg-glass: rgba(15, 22, 35, 0.85);
 
-  /* Text - cleaner neutrals */
-  --text-primary: #fafafa;
-  --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
+  /* === TEXT - Crisp stadium display === */
+  --text-primary: #f0f4fc;
+  --text-secondary: #8b9cc4;
+  --text-muted: #5a6a8a;
+  --text-highlight: #ffc857;
 
-  /* Accent - amber-focused for warmth */
-  --accent-primary: #f59e0b;
-  --accent-secondary: #6366f1;
-  --accent-success: #22c55e;
-  --accent-warning: #eab308;
-  --accent-danger: #ef4444;
+  /* === ACCENT - Stadium lights gradient === */
+  --accent-primary: #ffc857;
+  --accent-secondary: #ff6b35;
+  --accent-tertiary: #00d4ff;
+  --accent-success: #00f5a0;
+  --accent-warning: #ffb627;
+  --accent-danger: #ff3366;
   --accent-purple: #a78bfa;
 
-  /* Status Colors */
-  --status-new: #71717a;
-  --status-building: #f59e0b;
-  --status-ready: #22c55e;
-  --status-placed: #6366f1;
-  --status-unresponsive: #ef4444;
+  /* Gradient accents */
+  --gradient-gold: linear-gradient(135deg, #ffc857 0%, #ff9f1c 50%, #ff6b35 100%);
+  --gradient-electric: linear-gradient(135deg, #00d4ff 0%, #00f5a0 100%);
+  --gradient-fire: linear-gradient(135deg, #ff6b35 0%, #ff3366 100%);
+  --gradient-surface: linear-gradient(180deg, rgba(255, 200, 87, 0.03) 0%, transparent 100%);
 
-  /* Spacing */
+  /* === STATUS COLORS - Scoreboard style === */
+  --status-new: #5a6a8a;
+  --status-building: #ffb627;
+  --status-ready: #00f5a0;
+  --status-placed: #00d4ff;
+  --status-unresponsive: #ff3366;
+
+  /* === SPACING === */
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 16px;
   --space-lg: 24px;
   --space-xl: 32px;
+  --space-2xl: 48px;
 
-  /* Border Radius - slightly larger for modern feel */
-  --radius-sm: 6px;
+  /* === BORDER RADIUS === */
+  --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
+  --radius-2xl: 24px;
 
-  /* Transitions */
-  --transition-fast: 150ms ease;
-  --transition-normal: 200ms ease;
-  --transition-spring: 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* === TRANSITIONS - Snappy sports feel === */
+  --transition-fast: 120ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-spring: 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-smooth: 300ms cubic-bezier(0.25, 0.1, 0.25, 1);
 
-  /* Shadows - layered system */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.6);
-  --shadow-glow: 0 0 20px rgba(245, 158, 11, 0.15);
-  --shadow-glow-strong: 0 0 30px rgba(245, 158, 11, 0.25);
-  --shadow-lifted: 0 4px 16px rgba(0, 0, 0, 0.5), 0 2px 4px rgba(0, 0, 0, 0.3);
+  /* === SHADOWS - Dramatic stadium lighting === */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.7);
+  --shadow-glow: 0 0 24px rgba(255, 200, 87, 0.2);
+  --shadow-glow-strong: 0 0 40px rgba(255, 200, 87, 0.35), 0 0 80px rgba(255, 107, 53, 0.15);
+  --shadow-glow-success: 0 0 24px rgba(0, 245, 160, 0.25);
+  --shadow-glow-electric: 0 0 24px rgba(0, 212, 255, 0.25);
+  --shadow-lifted: 0 8px 32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 
-  /* Focus - stronger visibility */
+  /* === FOCUS STATES === */
   --focus-ring: 0 0 0 2px var(--bg-primary), 0 0 0 4px var(--accent-primary);
-  --focus-ring-glow: 0 0 0 2px var(--bg-primary), 0 0 0 4px var(--accent-primary), 0 0 16px rgba(245, 158, 11, 0.3);
+  --focus-ring-glow: 0 0 0 2px var(--bg-primary), 0 0 0 4px var(--accent-primary), var(--shadow-glow);
 
-  /* Borders - more visible */
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-default: rgba(255, 255, 255, 0.12);
-  --border-strong: rgba(255, 255, 255, 0.18);
+  /* === BORDERS === */
+  --border-subtle: rgba(139, 156, 196, 0.1);
+  --border-default: rgba(139, 156, 196, 0.15);
+  --border-strong: rgba(139, 156, 196, 0.25);
+  --border-glow: rgba(255, 200, 87, 0.3);
+
+  /* === TYPOGRAPHY === */
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 /* ========================================
@@ -95,7 +119,7 @@
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-body);
   background: var(--bg-primary);
   color: var(--text-primary);
   line-height: 1.6;
@@ -103,13 +127,37 @@ body {
   font-size: 14px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* Subtle stadium field texture */
+  background-image:
+    linear-gradient(180deg, var(--bg-primary) 0%, rgba(15, 22, 35, 1) 100%),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 100px,
+      rgba(139, 156, 196, 0.02) 100px,
+      rgba(139, 156, 196, 0.02) 101px
+    );
 }
 
-/* Typography - DM Sans for headings */
-h1, h2, h3, h4, h5, h6 {
-  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+/* Typography - Bebas Neue for bold display headings */
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+h4, h5, h6 {
+  font-family: var(--font-body);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
+}
+
+/* Monospace for data/numbers - scoreboard style */
+.font-mono, .stat-value, .completeness-badge, [data-numeric] {
+  font-family: var(--font-mono);
+  font-feature-settings: 'tnum' 1;
+  letter-spacing: 0.02em;
 }
 
 #root {
@@ -125,7 +173,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .header {
   background: var(--bg-secondary);
-  border-bottom: 1px solid var(--bg-tertiary);
+  border-bottom: 1px solid var(--border-subtle);
   padding: var(--space-md) var(--space-lg);
   display: flex;
   align-items: center;
@@ -133,18 +181,45 @@ h1, h2, h3, h4, h5, h6 {
   position: sticky;
   top: 0;
   z-index: 100;
+  /* Subtle top highlight like broadcast bar */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 200, 87, 0.1),
+    0 4px 24px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(12px);
+  background: var(--bg-glass);
 }
 
 .header h1 {
-  font-size: 1.25rem;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
   display: flex;
   align-items: center;
   gap: var(--space-sm);
+  text-transform: uppercase;
+  background: var(--gradient-gold);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .header h1 span {
-  font-size: 1.5rem;
+  font-size: 1.75rem;
+}
+
+/* Header stat badge */
+.header-stat {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
 }
 
 .main {
@@ -168,31 +243,87 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* Stats Bar */
+/* Stats Bar - Scoreboard Style */
 .stats-bar {
   display: flex;
-  gap: var(--space-lg);
-  padding: var(--space-md) var(--space-lg);
-  background: var(--bg-secondary);
-  border-bottom: 1px solid var(--bg-tertiary);
+  gap: var(--space-xl);
+  padding: var(--space-lg) var(--space-lg);
+  background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+  border-bottom: 1px solid var(--border-subtle);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Diagonal stripe accent */
+.stats-bar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 300px;
+  height: 100%;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 10px,
+    rgba(255, 200, 87, 0.02) 10px,
+    rgba(255, 200, 87, 0.02) 20px
+  );
+  pointer-events: none;
 }
 
 .stat-item {
   display: flex;
   flex-direction: column;
+  position: relative;
+  padding-left: var(--space-md);
+}
+
+/* Accent bar on left */
+.stat-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 70%;
+  background: var(--gradient-gold);
+  border-radius: 2px;
+}
+
+.stat-item:first-child::before {
+  background: var(--accent-primary);
+}
+
+.stat-item:nth-child(2)::before {
+  background: var(--accent-success);
+}
+
+.stat-item:nth-child(3)::before {
+  background: var(--accent-tertiary);
+}
+
+.stat-item:nth-child(4)::before {
+  background: var(--accent-secondary);
 }
 
 .stat-value {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--accent-primary);
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1;
+  letter-spacing: 0.02em;
 }
 
 .stat-label {
-  font-size: 0.75rem;
-  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  color: var(--text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.1em;
+  margin-top: var(--space-xs);
 }
 
 /* Filters */
@@ -985,22 +1116,47 @@ h1, h2, h3, h4, h5, h6 {
   gap: var(--space-sm);
 }
 
+/* Quick Action Buttons - Stadium gradient style */
 .quick-action-btn {
   padding: var(--space-sm) var(--space-md);
-  background: var(--bg-secondary);
-  border: 1px solid var(--bg-tertiary);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   color: var(--text-primary);
+  font-family: var(--font-body);
   font-size: 0.75rem;
+  font-weight: 600;
   cursor: pointer;
   transition: all var(--transition-fast);
   text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.quick-action-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--gradient-gold);
+  opacity: 0;
+  transition: opacity var(--transition-fast);
 }
 
 .quick-action-btn:hover:not(:disabled) {
-  background: var(--accent-primary);
   border-color: var(--accent-primary);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glow);
+}
+
+.quick-action-btn:hover:not(:disabled)::before {
+  opacity: 1;
+}
+
+.quick-action-btn:hover:not(:disabled) span,
+.quick-action-btn:hover:not(:disabled) {
+  color: #0c0f12;
+  position: relative;
+  z-index: 1;
 }
 
 .quick-action-btn:disabled {
@@ -1010,7 +1166,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .quick-action-btn.loading {
   background: var(--bg-tertiary);
-  animation: pulse 1s ease-in-out infinite;
+  animation: glow-pulse 1.5s ease-in-out infinite;
 }
 
 .ai-error {
@@ -1214,7 +1370,7 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--accent-primary);
 }
 
-/* Score Input */
+/* Score Input - JetBrains Mono with gold focus */
 .score-input {
   display: flex;
   align-items: center;
@@ -1222,24 +1378,35 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .score-input input[type="number"] {
-  width: 60px;
-  padding: var(--space-xs) var(--space-sm);
+  width: 64px;
+  padding: var(--space-sm);
   background: var(--bg-primary);
-  border: 1px solid var(--bg-tertiary);
-  border-radius: var(--radius-sm);
-  color: var(--text-primary);
-  font-size: 0.85rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--accent-primary);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 600;
   text-align: center;
+  font-variant-numeric: tabular-nums;
+  transition: all var(--transition-fast);
+}
+
+.score-input input[type="number"]:hover {
+  border-color: var(--border-strong);
 }
 
 .score-input input[type="number"]:focus {
   outline: none;
   border-color: var(--accent-primary);
+  box-shadow: var(--focus-ring-glow);
 }
 
 .score-label {
-  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
   color: var(--text-muted);
+  font-weight: 500;
 }
 
 /* URL Field */
@@ -1752,7 +1919,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* ========================================
-   CAREER TIMELINE STYLES
+   CAREER TIMELINE - STADIUM ANALYTICS
+   Sports stats display with scoreboard typography
    ======================================== */
 
 .career-timeline {
@@ -1763,53 +1931,64 @@ h1, h2, h3, h4, h5, h6 {
 
 .timeline-section {
   background: var(--bg-tertiary);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   overflow: hidden;
+  border: 1px solid var(--border-subtle);
 }
 
 .timeline-header {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-md);
-  background: var(--bg-hover);
+  padding: var(--space-md);
+  background: var(--bg-secondary);
   cursor: pointer;
-  transition: background var(--transition-fast);
+  transition: all var(--transition-fast);
+  border-left: 3px solid var(--accent-primary);
 }
 
 .timeline-header:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--bg-hover);
 }
 
 .timeline-header.college {
-  background: rgba(220, 38, 38, 0.2);
+  background: rgba(220, 38, 38, 0.1);
+  border-left-color: #ff3366;
 }
 
 .timeline-icon {
-  font-size: 1.1rem;
+  font-size: 1.25rem;
 }
 
 .timeline-title {
-  font-weight: 600;
-  font-size: 0.85rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   flex: 1;
+  color: var(--text-primary);
 }
 
 .timeline-count {
-  font-size: 0.7rem;
-  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent-primary);
   background: var(--bg-primary);
-  padding: 2px 8px;
-  border-radius: 10px;
+  padding: 4px 10px;
+  border-radius: var(--radius-md);
 }
 
 .timeline-toggle {
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
+  transition: transform var(--transition-fast);
 }
 
 .timeline-content {
   padding: var(--space-md);
+  background: var(--bg-primary);
 }
 
 .stats-link {
@@ -1818,20 +1997,24 @@ h1, h2, h3, h4, h5, h6 {
   gap: var(--space-xs);
   padding: var(--space-xs) var(--space-sm);
   background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   color: var(--accent-primary);
   text-decoration: none;
   font-size: 0.75rem;
   margin-bottom: var(--space-sm);
+  transition: all var(--transition-fast);
 }
 
 .stats-link.transfermarkt {
-  background: rgba(0, 128, 0, 0.15);
-  color: #4ade80;
+  background: rgba(0, 245, 160, 0.1);
+  border-color: rgba(0, 245, 160, 0.3);
+  color: var(--accent-success);
 }
 
 .stats-link:hover {
-  text-decoration: underline;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
 }
 
 .season-cards {
@@ -1843,61 +2026,76 @@ h1, h2, h3, h4, h5, h6 {
 .season-card {
   background: var(--bg-secondary);
   border-radius: var(--radius-md);
-  padding: var(--space-sm) var(--space-md);
-  min-width: 140px;
-  border-left: 3px solid var(--accent-primary);
+  padding: var(--space-md);
+  min-width: 150px;
+  border: 1px solid var(--border-subtle);
+  border-top: 3px solid var(--accent-primary);
+  transition: all var(--transition-fast);
+}
+
+.season-card:hover {
+  border-color: var(--border-glow);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
 }
 
 .season-card.home {
-  border-left-color: #ec4899;
+  border-top-color: #ec4899;
 }
 
 .season-card.college {
-  border-left-color: #dc2626;
+  border-top-color: #ff3366;
 }
 
 .season-year {
-  font-size: 0.65rem;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--text-muted);
-  margin-bottom: 2px;
+  color: var(--accent-primary);
+  margin-bottom: 4px;
 }
 
 .season-club {
   font-weight: 600;
-  font-size: 0.85rem;
-  margin-bottom: 2px;
+  font-size: 0.9rem;
+  margin-bottom: 4px;
+  color: var(--text-primary);
 }
 
 .season-level {
   font-size: 0.7rem;
   color: var(--text-secondary);
-  margin-bottom: var(--space-xs);
+  margin-bottom: var(--space-sm);
 }
 
 .season-stats {
   display: flex;
-  gap: var(--space-sm);
-  font-size: 0.75rem;
-  color: var(--text-secondary);
+  gap: var(--space-xs);
+  flex-wrap: wrap;
 }
 
 .season-stats span {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   background: var(--bg-tertiary);
-  padding: 2px 6px;
+  color: var(--text-highlight);
+  padding: 4px 8px;
   border-radius: var(--radius-sm);
 }
 
 .season-link {
   display: block;
-  margin-top: var(--space-xs);
+  margin-top: var(--space-sm);
   font-size: 0.7rem;
-  color: var(--accent-primary);
+  color: var(--accent-tertiary);
   text-decoration: none;
+  transition: color var(--transition-fast);
 }
 
 .season-link:hover {
-  text-decoration: underline;
+  color: var(--accent-primary);
 }
 
 .empty-message {
@@ -1910,25 +2108,30 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .add-link {
-  padding: var(--space-xs) var(--space-sm);
-  background: var(--accent-primary);
+  padding: var(--space-xs) var(--space-md);
+  background: var(--gradient-gold);
   border: none;
-  border-radius: var(--radius-sm);
-  color: white;
-  font-size: 0.7rem;
+  border-radius: var(--radius-md);
+  color: #0c0f12;
+  font-size: 0.75rem;
+  font-weight: 600;
   cursor: pointer;
+  transition: all var(--transition-fast);
 }
 
 .add-link:hover {
-  filter: brightness(1.1);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-glow);
 }
 
 .career-summary {
+  font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--text-secondary);
-  padding: var(--space-sm) var(--space-md);
-  background: var(--bg-tertiary);
+  padding: var(--space-md);
+  background: var(--bg-secondary);
   border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
 }
 
 /* ========================================
@@ -2954,13 +3157,15 @@ h1, h2, h3, h4, h5, h6 {
   margin-bottom: var(--space-xs);
 }
 
+/* Version Item - Stadium Analytics Style */
 .version-item {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: var(--space-sm);
-  background: var(--bg-tertiary);
-  border: 2px solid transparent;
+  gap: 4px;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid transparent;
   border-radius: var(--radius-md);
   cursor: pointer;
   transition: all var(--transition-fast);
@@ -2969,16 +3174,19 @@ h1, h2, h3, h4, h5, h6 {
 
 .version-item:hover {
   background: var(--bg-hover);
-  border-color: var(--accent-primary);
+  border-left-color: var(--accent-primary);
+  box-shadow: var(--shadow-sm);
 }
 
 .version-item.selected {
   background: var(--bg-hover);
-  border-color: var(--accent-primary);
+  border-left-color: var(--accent-primary);
+  box-shadow: var(--shadow-glow);
 }
 
 .version-item.current {
-  opacity: 0.6;
+  opacity: 0.7;
+  border-left-color: var(--accent-success);
 }
 
 .version-header {
@@ -2988,21 +3196,27 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .version-number {
+  font-family: var(--font-mono);
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--accent-primary);
   font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .current-badge {
-  font-size: 0.65rem;
-  padding: 2px 6px;
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 2px 8px;
   background: var(--accent-success);
-  color: white;
-  border-radius: 10px;
-  font-weight: 500;
+  color: #0c0f12;
+  border-radius: var(--radius-sm);
+  font-weight: 400;
 }
 
 .version-time {
+  font-family: var(--font-mono);
   font-size: 0.7rem;
   color: var(--text-muted);
 }
@@ -3136,33 +3350,38 @@ h1, h2, h3, h4, h5, h6 {
   text-transform: capitalize;
 }
 
+/* Diff Values - Monospace for data comparison */
 .diff-values {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  font-size: 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
 }
 
 .diff-old,
 .diff-new {
   flex: 1;
   word-break: break-word;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
 }
 
 .diff-old.highlight {
   color: var(--accent-danger);
+  background: rgba(255, 51, 102, 0.1);
   text-decoration: line-through;
-  opacity: 0.7;
 }
 
 .diff-new.highlight {
   color: var(--accent-success);
-  font-weight: 500;
+  background: rgba(0, 245, 160, 0.1);
+  font-weight: 600;
 }
 
 .diff-arrow {
-  color: var(--text-muted);
-  font-size: 0.9rem;
+  color: var(--accent-primary);
+  font-size: 1rem;
 }
 
 .diff-values .empty {
@@ -3170,28 +3389,31 @@ h1, h2, h3, h4, h5, h6 {
   font-style: italic;
 }
 
-/* Restore Section */
+/* Restore Section - Stadium Action Button */
 .restore-section {
   padding: var(--space-md);
-  border-top: 1px solid var(--bg-secondary);
+  border-top: 1px solid var(--border-subtle);
   text-align: center;
+  background: var(--bg-secondary);
 }
 
 .restore-btn {
-  padding: var(--space-sm) var(--space-lg);
-  background: var(--accent-primary);
-  color: white;
+  padding: var(--space-sm) var(--space-xl);
+  background: var(--gradient-gold);
+  color: #0c0f12;
   border: none;
   border-radius: var(--radius-md);
+  font-family: var(--font-display);
   font-size: 0.9rem;
-  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   cursor: pointer;
   transition: all var(--transition-fast);
 }
 
 .restore-btn:hover:not(:disabled) {
-  background: #4a90e2;
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glow);
 }
 
 .restore-btn:disabled {
@@ -3780,35 +4002,40 @@ h1, h2, h3, h4, h5, h6 {
   width: 100%;
 }
 
-/* Button Variants - Minimal & Clean */
+/* Button Variants - Stadium Analytics Style */
 .ui-button--primary {
-  background: var(--accent-primary);
-  color: #09090b;
+  background: var(--gradient-gold);
+  color: #0a0e17;
   font-weight: 600;
   border: 1px solid transparent;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
 }
 
 .ui-button--primary:hover:not(:disabled) {
-  background: #fbbf24;
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-lifted);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glow-strong);
 }
 
 .ui-button--primary:active:not(:disabled) {
-  transform: scale(0.98);
-  box-shadow: none;
+  transform: scale(0.98) translateY(0);
+  box-shadow: var(--shadow-glow);
 }
 
 .ui-button--secondary {
   background: var(--bg-tertiary);
   color: var(--text-primary);
   border: 1px solid var(--border-default);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 .ui-button--secondary:hover:not(:disabled) {
   background: var(--bg-elevated);
-  border-color: var(--border-strong);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
   transform: translateY(-1px);
+  box-shadow: 0 0 16px rgba(255, 200, 87, 0.15);
 }
 
 .ui-button--secondary:active:not(:disabled) {
@@ -3823,19 +4050,20 @@ h1, h2, h3, h4, h5, h6 {
 
 .ui-button--ghost:hover:not(:disabled) {
   background: var(--bg-hover);
-  color: var(--text-primary);
+  color: var(--accent-primary);
 }
 
 .ui-button--danger {
-  background: var(--accent-danger);
+  background: var(--gradient-fire);
   color: var(--text-primary);
   border: 1px solid transparent;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 .ui-button--danger:hover:not(:disabled) {
-  background: #f87171;
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-lifted);
+  transform: translateY(-2px);
+  box-shadow: 0 0 24px rgba(255, 51, 102, 0.3);
 }
 
 /* Button Loading State */
@@ -4244,36 +4472,71 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* ========================================
-   ATHLETE DETAIL - MODERNIZED STYLES
+   ATHLETE DETAIL - STADIUM ANALYTICS DESIGN
+   Bold sports broadcast aesthetic for profiles
    ======================================== */
 
-/* Section Header */
+/* Section Header - Bebas Neue with gold accent */
 .section-header {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  font-size: 1rem;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--text-primary);
   margin: 0 0 var(--space-md);
   padding-bottom: var(--space-sm);
+  padding-left: var(--space-sm);
   border-bottom: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent-primary);
+  position: relative;
 }
 
-/* Detail Card overrides */
+.section-header svg,
+.section-header .icon {
+  color: var(--accent-primary);
+}
+
+/* Detail Card - Dark with gold hover glow */
 .detail-card {
   margin-bottom: var(--space-md);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  transition: all var(--transition-normal);
+}
+
+.detail-card:hover {
+  border-color: var(--border-glow);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 200, 87, 0.08);
 }
 
 .detail-card .ui-card__body {
   padding: var(--space-md);
 }
 
-/* AI Quick Actions Card */
+/* AI Quick Actions Card - Premium gradient */
 .ai-quick-actions-card {
   margin: var(--space-md);
   background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-secondary) 100%);
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-glow);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md), 0 0 30px rgba(255, 200, 87, 0.06);
+  overflow: hidden;
+  position: relative;
+}
+
+.ai-quick-actions-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gradient-gold);
 }
 
 .ai-quick-actions-card .ui-card__body {
@@ -4284,9 +4547,17 @@ h1, h2, h3, h4, h5, h6 {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--text-primary);
   margin-bottom: var(--space-md);
+}
+
+.ai-quick-header svg {
+  color: var(--accent-primary);
 }
 
 .ai-quick-buttons {
@@ -4305,20 +4576,29 @@ h1, h2, h3, h4, h5, h6 {
   margin-left: auto;
 }
 
-/* Detail Header improvements */
+/* Detail Header - Glass effect with gold border */
 .detail-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: var(--space-lg);
-  background: var(--bg-secondary);
-  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-glass);
+  backdrop-filter: blur(12px);
+  border-bottom: 2px solid var(--accent-primary);
+  position: sticky;
+  top: 0;
+  z-index: 10;
 }
 
 .detail-header-info h2 {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  background: var(--gradient-gold);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
   margin: 0;
 }
 
@@ -4326,8 +4606,9 @@ h1, h2, h3, h4, h5, h6 {
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
-  font-size: 0.8125rem;
-  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
   margin-top: var(--space-xs);
 }
 
@@ -4337,7 +4618,7 @@ h1, h2, h3, h4, h5, h6 {
   gap: var(--space-sm);
 }
 
-/* Tabs modernization */
+/* Tabs - Gold underline active state */
 .detail-tabs {
   display: flex;
   gap: var(--space-xs);
@@ -4353,22 +4634,28 @@ h1, h2, h3, h4, h5, h6 {
   padding: var(--space-sm) var(--space-md);
   background: transparent;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
   color: var(--text-secondary);
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   cursor: pointer;
   transition: all var(--transition-fast);
 }
 
 .tab-btn:hover {
-  background: var(--bg-tertiary);
   color: var(--text-primary);
+  background: rgba(255, 200, 87, 0.05);
 }
 
 .tab-btn.active {
-  background: var(--accent-primary);
-  color: #0c0f12;
+  color: var(--accent-primary);
+  border-bottom-color: var(--accent-primary);
+  background: transparent;
+  text-shadow: 0 0 20px rgba(255, 200, 87, 0.4);
 }
 
 /* URL Field styling */
@@ -4455,36 +4742,43 @@ h1, h2, h3, h4, h5, h6 {
    DATA GRID - MODERNIZED STYLES
    ======================================== */
 
-/* View tabs modernization */
+/* View tabs - Data category switcher */
 .view-tabs {
   display: flex;
-  gap: var(--space-xs);
+  gap: 2px;
   flex-wrap: wrap;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+  padding: 2px;
 }
 
 .view-tab {
   display: flex;
   align-items: center;
   gap: var(--space-xs);
-  padding: var(--space-sm) var(--space-md);
+  padding: var(--space-xs) var(--space-md);
   background: transparent;
   border: none;
-  border-radius: var(--radius-md);
-  color: var(--text-secondary);
-  font-size: 0.8125rem;
-  font-weight: 500;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
   cursor: pointer;
   transition: all var(--transition-fast);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .view-tab:hover {
-  background: var(--bg-tertiary);
+  background: var(--bg-elevated);
   color: var(--text-primary);
 }
 
 .view-tab.active {
   background: var(--accent-primary);
-  color: #0c0f12;
+  color: #0a0e17;
+  box-shadow: var(--shadow-sm);
 }
 
 /* ========================================
@@ -4493,12 +4787,25 @@ h1, h2, h3, h4, h5, h6 {
 
 .cycle-tabs {
   display: flex;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
   padding: var(--space-sm) var(--space-lg);
   background: var(--bg-secondary);
   border-bottom: 1px solid var(--border-subtle);
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  position: relative;
+}
+
+/* Broadcast channel selector vibe */
+.cycle-tabs::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent-primary), transparent 50%);
+  opacity: 0.3;
 }
 
 .cycle-tabs::-webkit-scrollbar {
@@ -4506,7 +4813,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .cycle-tabs::-webkit-scrollbar-thumb {
-  background: var(--border-subtle);
+  background: var(--border-default);
   border-radius: 2px;
 }
 
@@ -4517,38 +4824,59 @@ h1, h2, h3, h4, h5, h6 {
   padding: var(--space-sm) var(--space-lg);
   background: transparent;
   border: 1px solid transparent;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   color: var(--text-secondary);
-  font-size: 0.9375rem;
-  font-weight: 500;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
   cursor: pointer;
   transition: all var(--transition-fast);
   white-space: nowrap;
+  position: relative;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
 }
 
 .cycle-tab:hover {
   background: var(--bg-tertiary);
   color: var(--text-primary);
   border-color: var(--border-subtle);
+  transform: translateY(-1px);
 }
 
 .cycle-tab.active {
-  background: linear-gradient(135deg, var(--accent-primary), var(--accent-warning));
-  color: #0c0f12;
+  background: var(--gradient-gold);
+  color: #0a0e17;
   border-color: transparent;
-  box-shadow: var(--shadow-glow);
+  box-shadow: var(--shadow-glow-strong);
+  transform: translateY(-2px);
+}
+
+/* Glow effect on active */
+.cycle-tab.active::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: var(--radius-md);
+  background: var(--gradient-gold);
+  opacity: 0.3;
+  filter: blur(8px);
+  z-index: -1;
 }
 
 .cycle-tab .cycle-count {
-  background: rgba(0, 0, 0, 0.2);
+  font-family: var(--font-mono);
+  background: rgba(0, 0, 0, 0.25);
   padding: 2px 8px;
   border-radius: var(--radius-sm);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   font-weight: 600;
+  letter-spacing: 0.05em;
 }
 
 .cycle-tab.active .cycle-count {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(10, 14, 23, 0.3);
+  color: #0a0e17;
 }
 
 /* Responsive: Stack on mobile */
@@ -5657,4 +5985,345 @@ h1, h2, h3, h4, h5, h6 {
   height: 20px;
   font-size: 0.6875rem;
   padding: 0 var(--space-xs);
+}
+
+/* ============================================
+   STADIUM ANALYTICS - ANIMATIONS & MICRO-INTERACTIONS
+   Bold sports broadcast motion design
+   ============================================ */
+
+/* === ENTRANCE ANIMATIONS === */
+
+/* Main page staggered entrance */
+@keyframes stadium-entrance {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes stadium-entrance-left {
+  0% {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes stadium-entrance-right {
+  0% {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Scoreboard number reveal */
+@keyframes score-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) rotateX(-90deg);
+  }
+  60% {
+    transform: translateY(2px) rotateX(5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotateX(0);
+  }
+}
+
+/* Stadium spotlight sweep */
+@keyframes spotlight-sweep {
+  0% {
+    background-position: -100% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* Glow pulse for active elements */
+@keyframes glow-pulse {
+  0%, 100% {
+    box-shadow: var(--shadow-md);
+  }
+  50% {
+    box-shadow: var(--shadow-glow);
+  }
+}
+
+/* Electric glow for success states */
+@keyframes electric-pulse {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(0, 245, 160, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(0, 245, 160, 0.4), 0 0 40px rgba(0, 212, 255, 0.2);
+  }
+}
+
+/* Score update flash */
+@keyframes score-update {
+  0% {
+    background: rgba(255, 200, 87, 0.3);
+    transform: scale(1.02);
+  }
+  100% {
+    background: transparent;
+    transform: scale(1);
+  }
+}
+
+/* === APPLY ENTRANCE ANIMATIONS === */
+
+/* Header entrance */
+.header {
+  animation: stadium-entrance 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Stats bar with staggered entrance */
+.stats-bar {
+  animation: stadium-entrance 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both;
+}
+
+.stat-item {
+  animation: score-reveal 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.stat-item:nth-child(1) { animation-delay: 0.15s; }
+.stat-item:nth-child(2) { animation-delay: 0.2s; }
+.stat-item:nth-child(3) { animation-delay: 0.25s; }
+.stat-item:nth-child(4) { animation-delay: 0.3s; }
+.stat-item:nth-child(5) { animation-delay: 0.35s; }
+.stat-item:nth-child(6) { animation-delay: 0.4s; }
+
+/* Tabs entrance */
+.cycle-tabs {
+  animation: stadium-entrance-left 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both;
+}
+
+.view-tabs {
+  animation: stadium-entrance-right 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s both;
+}
+
+/* Grid entrance */
+.data-grid-wrapper {
+  animation: stadium-entrance 0.6s cubic-bezier(0.25, 0.1, 0.25, 1) 0.3s both;
+}
+
+/* === DETAIL PANEL ANIMATIONS === */
+
+/* Panel slide-in animation */
+@keyframes detail-panel-enter {
+  0% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Detail overlay fade */
+.detail-overlay {
+  animation: fadeIn 0.2s ease-out both;
+}
+
+/* Detail panel slide with spring */
+.detail-panel {
+  animation: detail-panel-enter 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Detail header entrance */
+.detail-header {
+  animation: stadium-entrance 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both;
+}
+
+/* Detail cards staggered entrance */
+.detail-content .detail-card {
+  animation: stadium-entrance 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.detail-content .detail-card:nth-child(1) { animation-delay: 0.15s; }
+.detail-content .detail-card:nth-child(2) { animation-delay: 0.2s; }
+.detail-content .detail-card:nth-child(3) { animation-delay: 0.25s; }
+.detail-content .detail-card:nth-child(4) { animation-delay: 0.3s; }
+.detail-content .detail-card:nth-child(5) { animation-delay: 0.35s; }
+.detail-content .detail-card:nth-child(6) { animation-delay: 0.4s; }
+.detail-content .detail-card:nth-child(7) { animation-delay: 0.45s; }
+.detail-content .detail-card:nth-child(8) { animation-delay: 0.5s; }
+
+/* AI Quick Actions card special entrance */
+.ai-quick-actions-card {
+  animation: stadium-entrance 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both;
+}
+
+/* Season cards staggered */
+.season-card {
+  animation: score-reveal 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.season-card:nth-child(1) { animation-delay: 0.1s; }
+.season-card:nth-child(2) { animation-delay: 0.15s; }
+.season-card:nth-child(3) { animation-delay: 0.2s; }
+.season-card:nth-child(4) { animation-delay: 0.25s; }
+.season-card:nth-child(5) { animation-delay: 0.3s; }
+
+/* Version items stagger */
+.version-item {
+  animation: stadium-entrance-left 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.version-item:nth-child(1) { animation-delay: 0.05s; }
+.version-item:nth-child(2) { animation-delay: 0.1s; }
+.version-item:nth-child(3) { animation-delay: 0.15s; }
+.version-item:nth-child(4) { animation-delay: 0.2s; }
+.version-item:nth-child(5) { animation-delay: 0.25s; }
+
+/* === HOVER MICRO-INTERACTIONS === */
+
+/* Stat item hover glow */
+.stat-item:hover {
+  animation: glow-pulse 1.5s ease-in-out infinite;
+}
+
+/* Active tab glow pulse */
+.cycle-tab--active {
+  animation: glow-pulse 2s ease-in-out infinite;
+}
+
+/* Button hover lift with glow */
+.btn:hover,
+.action-btn:hover,
+.ui-button:hover {
+  transform: translateY(-1px);
+}
+
+.btn:active,
+.action-btn:active,
+.ui-button:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Row hover spotlight effect */
+.data-row:hover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 200, 87, 0.03) 20%,
+    rgba(255, 200, 87, 0.05) 50%,
+    rgba(255, 200, 87, 0.03) 80%,
+    transparent
+  );
+  pointer-events: none;
+  animation: spotlight-sweep 1.5s ease-out;
+}
+
+/* === DATA UPDATE ANIMATIONS === */
+
+/* Cell value update flash */
+.data-cell--updated {
+  animation: score-update 0.6s ease-out;
+}
+
+/* Success state glow */
+.status-badge--placed,
+.status-badge--ready {
+  animation: electric-pulse 3s ease-in-out infinite;
+}
+
+/* === LOADING STATES === */
+
+/* Stadium loader */
+@keyframes stadium-loader {
+  0% {
+    transform: rotate(0deg);
+    filter: hue-rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+    filter: hue-rotate(360deg);
+  }
+}
+
+.loading-spinner,
+.spinner {
+  background: var(--gradient-gold);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* === FOCUS & SELECTION === */
+
+/* Focus ring with glow */
+.data-cell:focus-within,
+.ui-input:focus,
+.ui-select:focus,
+.btn:focus-visible,
+.ui-button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring-glow);
+}
+
+/* Selection highlight */
+.data-row--selected {
+  animation: glow-pulse 2s ease-in-out infinite;
+}
+
+/* === TRANSITIONS FOR SMOOTH STATE CHANGES === */
+
+/* Smooth color transitions */
+.stat-value,
+.score,
+.count,
+.status-badge {
+  transition: color var(--transition-normal),
+              background var(--transition-normal),
+              box-shadow var(--transition-normal);
+}
+
+/* Smooth transform transitions */
+.btn,
+.action-btn,
+.ui-button,
+.cycle-tab,
+.view-tab,
+.stat-item {
+  transition: transform var(--transition-fast),
+              background var(--transition-fast),
+              box-shadow var(--transition-normal),
+              border-color var(--transition-fast);
+}
+
+/* Grid cell transitions */
+.data-cell {
+  transition: background var(--transition-fast),
+              box-shadow var(--transition-fast);
+}
+
+/* === REDUCED MOTION === */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

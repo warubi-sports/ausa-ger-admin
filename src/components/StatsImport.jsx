@@ -1,12 +1,9 @@
 import { useState, useEffect } from 'react'
-import { supabase } from '../lib/supabase'
-import {
-    scrapeHomeStats,
-    scrapeCollegeStats,
-    detectSource,
-    hasFirecrawlKey,
-    generateStatsSummary
-} from '../lib/scrapeService'
+import { supabase } from '../lib/supabaseClient'
+import { updateAthlete } from '../lib/athleteService'
+import { detectSource, hasFirecrawlKey } from '../lib/scrapeClient'
+import { scrapeHomeStats, scrapeCollegeStats } from '../lib/statsScraper'
+import { generateStatsSummary } from '../lib/statsSummary'
 
 /**
  * Stats Import Component
@@ -51,13 +48,8 @@ export function StatsImport({ athlete, onUpdate }) {
     const handleSaveUrl = async (type, url) => {
         const field = type === 'home' ? 'home_statistics_url' : 'college_statistics_url'
         try {
-            const { data } = await supabase
-                .from('athletes')
-                .update({ [field]: url })
-                .eq('id', athlete.id)
-                .select()
-                .single()
-
+            // Use updateAthlete helper to ensure version logging
+            const data = await updateAthlete(athlete.id, { [field]: url })
             if (onUpdate && data) onUpdate(data)
         } catch (err) {
             console.error('Failed to save URL:', err)
@@ -123,11 +115,8 @@ export function StatsImport({ athlete, onUpdate }) {
                 })
             }
 
-            // Update athlete's last scraped timestamp
-            await supabase
-                .from('athletes')
-                .update({ stats_last_scraped_at: new Date().toISOString() })
-                .eq('id', athlete.id)
+            // Update athlete's last scraped timestamp (uses version logging)
+            await updateAthlete(athlete.id, { stats_last_scraped_at: new Date().toISOString() })
 
             setSuccess(`Found ${seasons.length} seasons: ${generateStatsSummary(seasons, 'home')}`)
             loadExistingData() // Refresh data
@@ -189,10 +178,8 @@ export function StatsImport({ athlete, onUpdate }) {
                 }
             })
 
-            await supabase
-                .from('athletes')
-                .update(updates)
-                .eq('id', athlete.id)
+            // Use updateAthlete helper to ensure version logging
+            await updateAthlete(athlete.id, updates)
 
             // Also update athlete_placements if exists
             const { data: placement } = await supabase

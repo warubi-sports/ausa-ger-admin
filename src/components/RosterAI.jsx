@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
-import { callGemini, hasApiKey } from '../lib/ai'
-import { getAthletes } from '../lib/supabase'
+import { callGemini, hasApiKey } from '../lib/geminiClient'
+import { getAthletes } from '../lib/athleteService'
 import { Button, IconButton, Icon } from './ui'
 
 // Build roster summary for AI context

@@ -9,7 +9,7 @@
  */
 
 import { useState, useEffect, useMemo } from 'react'
-import { generateRosterInsights } from '../lib/ai'
+import { generateRosterInsights } from '../lib/rosterAnalyzer'
 import { Icon } from './ui'
 
 const INSIGHT_ICONS = {
@@ -39,13 +39,18 @@ export function InsightsBar({ athletes, onApplyFilter }) {
 
     // Rotate through insights every 5 seconds (unless hovered)
     useEffect(() => {
-        if (insights.length <= 1 || isHovered) return
+        // Early return with explicit undefined cleanup to prevent memory leaks
+        if (insights.length <= 1 || isHovered) {
+            return undefined
+        }
 
         const timer = setInterval(() => {
             setCurrentIndex(prev => (prev + 1) % insights.length)
         }, 5000)
 
-        return () => clearInterval(timer)
+        return () => {
+            clearInterval(timer)
+        }
     }, [insights.length, isHovered])
 
     // Reset index when insights change
