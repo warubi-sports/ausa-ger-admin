@@ -160,11 +160,21 @@ ${rosterContext}`
     if (!isOpen) return null
 
     return (
-        <div className="roster-ai-overlay" onClick={onClose}>
-            <div className="roster-ai-modal" onClick={e => e.stopPropagation()}>
+        <div
+            className="roster-ai-overlay"
+            onClick={onClose}
+            role="presentation"
+        >
+            <div
+                className="roster-ai-modal"
+                onClick={e => e.stopPropagation()}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="roster-ai-title"
+            >
                 <div className="roster-ai-header">
                     <Icon name="Sparkles" size="lg" color="amber" />
-                    <h3>Ask AI About Your Roster</h3>
+                    <h3 id="roster-ai-title">Ask AI About Your Roster</h3>
                     <span className="roster-count">
                         <Icon name="Users" size="xs" />
                         {athletes.length} loaded

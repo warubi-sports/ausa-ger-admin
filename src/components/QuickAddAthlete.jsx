@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
-import { Button, IconButton, Icon } from './ui'
+import { Button, IconButton, Icon, useToast } from './ui'
 
 // Common countries (most common at top)
 const COUNTRIES = [
@@ -32,6 +32,7 @@ const SPORTS = ['Soccer', 'Volleyball', 'Golf', 'Track & Field', 'Other']
 const GENDERS = ['Male', 'Female']
 
 export function QuickAddAthlete({ onClose, onSuccess }) {
+    const { toast } = useToast()
     const [loading, setLoading] = useState(false)
     const [scouts, setScouts] = useState([])
     const [openAfterAdd, setOpenAfterAdd] = useState(true)
@@ -74,7 +75,7 @@ export function QuickAddAthlete({ onClose, onSuccess }) {
         e.preventDefault()
 
         if (!form.first_name.trim() || !form.last_name.trim()) {
-            alert('Please enter first and last name')
+            toast.warning('Please enter first and last name')
             return
         }
 
@@ -117,18 +118,24 @@ export function QuickAddAthlete({ onClose, onSuccess }) {
             onClose()
         } catch (err) {
             console.error('Failed to add athlete:', err)
-            alert('Failed to add athlete: ' + err.message)
+            toast.error('Failed to add athlete: ' + err.message)
         } finally {
             setLoading(false)
         }
     }
 
     return (
-        <div className="quick-add-overlay" onClick={onClose}>
-            <div className="quick-add-modal" onClick={e => e.stopPropagation()}>
+        <div className="quick-add-overlay" onClick={onClose} role="presentation">
+            <div
+                className="quick-add-modal"
+                onClick={e => e.stopPropagation()}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="quick-add-title"
+            >
                 <div className="quick-add-header">
                     <Icon name="UserPlus" size="lg" color="amber" />
-                    <h3>Quick Add Athlete</h3>
+                    <h3 id="quick-add-title">Quick Add Athlete</h3>
                     <IconButton
                         icon="X"
                         label="Close"

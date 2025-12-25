@@ -4,9 +4,10 @@ import { Login } from './components/Login'
 import { DataGrid } from './components/DataGrid'
 import { SyncStatus } from './components/SyncStatus'
 import { CycleTabs } from './components/CycleTabs'
+import { KeyboardHelp, useKeyboardHelp } from './components/KeyboardHelp'
 import { getDefaultCycle } from './lib/supabase'
 import { useAthleteStats, useCycleCounts, usePrefetchCycles, useInvalidateAthletes } from './lib/queries'
-import { Button, Icon } from './components/ui'
+import { Button, Icon, ToastProvider, useToast } from './components/ui'
 import './index.css'
 
 // Lazy load heavy components to improve initial bundle size
@@ -17,6 +18,8 @@ const RosterAI = lazy(() => import('./components/RosterAI').then(m => ({ default
 
 function AppContent() {
   const { user, profile, loading, signOut } = useAuth()
+  const { toast } = useToast()
+  const keyboardHelp = useKeyboardHelp()
   const [filters, setFilters] = useState({
     search: '',
     sport: '',
@@ -24,7 +27,6 @@ function AppContent() {
     recruitingClass: '',
     cycle: ''  // 'fall-2026', 'spring-2026', '2025', 'historical', 'all'
   })
-  const [toast, setToast] = useState(null)
   const [selectedAthlete, setSelectedAthlete] = useState(null)
   const [showQuickAdd, setShowQuickAdd] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
@@ -81,18 +83,13 @@ function AppContent() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [])
 
-  const showToast = (message, type = 'success') => {
-    setToast({ message, type })
-    setTimeout(() => setToast(null), 3000)
-  }
-
   const handleUpdate = ({ athlete, field, success }) => {
     if (success) {
       const name = athlete?.first_name || 'Athlete'
-      showToast(`Updated ${name}'s ${field}`, 'success')
+      toast.success(`Updated ${name}'s ${field}`)
       // Stats auto-invalidate via TanStack Query mutation
     } else {
-      showToast('Failed to save changes', 'error')
+      toast.error('Failed to save changes')
     }
   }
 
@@ -137,7 +134,6 @@ function AppContent() {
               invalidateAthletes() // Refresh all athlete-related caches
               setRefreshKey(k => k + 1)
             }}
-            showToast={showToast}
           />
           {selectedForExport.length > 0 && (
             <Button
@@ -281,12 +277,6 @@ function AppContent() {
         </div>
       </main>
 
-      {toast && (
-        <div className={`toast ${toast.type}`}>
-          <Icon name={toast.type === 'success' ? 'Check' : 'AlertTriangle'} size="sm" />
-          {toast.message}
-        </div>
-      )}
 
       {/* Lazy-loaded components wrapped in Suspense */}
       <Suspense fallback={<div className="loading-overlay"><Icon name="Loader2" size="lg" className="spinner" /></div>}>
@@ -305,7 +295,7 @@ function AppContent() {
           <QuickAddAthlete
             onClose={() => setShowQuickAdd(false)}
             onSuccess={(newAthlete, openDetail) => {
-              showToast(`Added ${newAthlete.first_name} ${newAthlete.last_name}`, 'success')
+              toast.success(`Added ${newAthlete.first_name} ${newAthlete.last_name}`)
               invalidateAthletes() // Refresh all caches
               setRefreshKey(k => k + 1) // Trigger DataGrid re-mount
               if (openDetail) {
@@ -330,15 +320,20 @@ function AppContent() {
           onClose={() => setShowRosterAI(false)}
         />
       </Suspense>
+
+      {/* Keyboard shortcuts help modal (press ? to toggle) */}
+      <KeyboardHelp isOpen={keyboardHelp.isOpen} onClose={keyboardHelp.close} />
     </div>
   )
 }
 
 function App() {
   return (
-    <AuthProvider>
-      <AppContent />
-    </AuthProvider>
+    <ToastProvider>
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
+    </ToastProvider>
   )
 }
 

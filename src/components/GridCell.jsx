@@ -3,6 +3,7 @@ import { useState, useRef, useEffect, memo } from 'react'
 // Smart cell renderer based on column type
 function GridCellComponent({ value, column, onSave, isEditing, onStartEdit, onCancelEdit }) {
     const [editValue, setEditValue] = useState(value ?? '')
+    const [saveState, setSaveState] = useState('idle') // 'idle' | 'saving' | 'success' | 'error'
     const inputRef = useRef(null)
 
     useEffect(() => {
@@ -30,7 +31,16 @@ function GridCellComponent({ value, column, onSave, isEditing, onStartEdit, onCa
 
     const handleSave = async () => {
         if (editValue !== value) {
-            await onSave(editValue)
+            setSaveState('saving')
+            try {
+                await onSave(editValue)
+                setSaveState('success')
+                // Reset to idle after brief flash
+                setTimeout(() => setSaveState('idle'), 800)
+            } catch (err) {
+                setSaveState('error')
+                setTimeout(() => setSaveState('idle'), 1500)
+            }
         }
         onCancelEdit()
     }
@@ -94,8 +104,9 @@ function GridCellComponent({ value, column, onSave, isEditing, onStartEdit, onCa
         )
     }
 
-    // Display mode
-    const cellClass = `grid-cell ${isCritical ? 'cell-critical' : ''} ${isImportant ? 'cell-important' : ''} ${!column.editable ? 'cell-readonly' : ''}`
+    // Display mode - include save state for visual feedback
+    const saveStateClass = saveState === 'saving' ? 'cell-saving' : saveState === 'success' ? 'cell-saved' : saveState === 'error' ? 'cell-error' : ''
+    const cellClass = `grid-cell ${isCritical ? 'cell-critical' : ''} ${isImportant ? 'cell-important' : ''} ${!column.editable ? 'cell-readonly' : ''} ${saveStateClass}`
 
     // URL type - show as clickable link
     if (column.type === 'url' && value) {

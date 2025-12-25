@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { callGemini, createAthleteContext, AI_PROMPTS, hasApiKey } from '../lib/ai'
 import { supabase } from '../lib/supabase'
+import { useToast } from './ui'
 
 // AI Evaluation panel with generate → review → save flow
 export function AIEvaluation({ athlete, academics, onUpdate }) {
+    const { toast } = useToast()
     const [mode, setMode] = useState('coach') // 'coach' or 'internal'
     const [loading, setLoading] = useState(false)
     const [evaluation, setEvaluation] = useState(athlete.eval_ai_text || '')
@@ -13,7 +15,7 @@ export function AIEvaluation({ athlete, academics, onUpdate }) {
 
     const handleGenerate = async () => {
         if (!hasApiKey()) {
-            alert('Please add VITE_GEMINI_API_KEY to your .env file')
+            toast.warning('Please add VITE_GEMINI_API_KEY to your .env file')
             return
         }
 
@@ -36,7 +38,7 @@ export function AIEvaluation({ athlete, academics, onUpdate }) {
             setIsGenerated(true)
         } catch (err) {
             console.error('AI generation failed:', err)
-            alert('Failed to generate evaluation: ' + err.message)
+            toast.error('Failed to generate evaluation: ' + err.message)
         } finally {
             setLoading(false)
         }
@@ -64,7 +66,7 @@ export function AIEvaluation({ athlete, academics, onUpdate }) {
             setTimeout(() => setSaved(false), 2000)
         } catch (err) {
             console.error('Failed to save evaluation:', err)
-            alert('Failed to save: ' + err.message)
+            toast.error('Failed to save: ' + err.message)
         } finally {
             setSaving(false)
         }

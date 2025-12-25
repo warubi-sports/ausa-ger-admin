@@ -12,13 +12,16 @@ const STATUS_OPTIONS = [
 
 export function StatusBadge({ status, onChange }) {
     const [isOpen, setIsOpen] = useState(false)
+    const [focusedIndex, setFocusedIndex] = useState(-1)
     const dropdownRef = useRef(null)
+    const optionRefs = useRef([])
 
     // Close dropdown when clicking outside
     useEffect(() => {
         const handleClickOutside = (e) => {
             if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
                 setIsOpen(false)
+                setFocusedIndex(-1)
             }
         }
         if (isOpen) {
@@ -26,6 +29,67 @@ export function StatusBadge({ status, onChange }) {
         }
         return () => document.removeEventListener('mousedown', handleClickOutside)
     }, [isOpen])
+
+    // Reset focused index when dropdown opens
+    useEffect(() => {
+        if (isOpen) {
+            // Find and focus current selection
+            const currentIdx = STATUS_OPTIONS.findIndex(opt => opt.value === status)
+            setFocusedIndex(currentIdx >= 0 ? currentIdx : 0)
+        }
+    }, [isOpen, status])
+
+    // Focus the option element when focusedIndex changes
+    useEffect(() => {
+        if (isOpen && focusedIndex >= 0 && optionRefs.current[focusedIndex]) {
+            optionRefs.current[focusedIndex].focus()
+        }
+    }, [isOpen, focusedIndex])
+
+    // Keyboard navigation handler
+    const handleKeyDown = (e) => {
+        if (!isOpen) {
+            // Open dropdown on Enter/Space/ArrowDown when closed
+            if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+                e.preventDefault()
+                setIsOpen(true)
+            }
+            return
+        }
+
+        switch (e.key) {
+            case 'ArrowDown':
+                e.preventDefault()
+                setFocusedIndex(prev => Math.min(prev + 1, STATUS_OPTIONS.length - 1))
+                break
+            case 'ArrowUp':
+                e.preventDefault()
+                setFocusedIndex(prev => Math.max(prev - 1, 0))
+                break
+            case 'Enter':
+            case ' ':
+                e.preventDefault()
+                if (focusedIndex >= 0) {
+                    handleSelect(STATUS_OPTIONS[focusedIndex].value)
+                }
+                break
+            case 'Escape':
+                e.preventDefault()
+                setIsOpen(false)
+                setFocusedIndex(-1)
+                break
+            case 'Home':
+                e.preventDefault()
+                setFocusedIndex(0)
+                break
+            case 'End':
+                e.preventDefault()
+                setFocusedIndex(STATUS_OPTIONS.length - 1)
+                break
+            default:
+                break
+        }
+    }
 
     const getStatusClass = (s) => {
         if (!s) return 'new'
@@ -39,14 +103,22 @@ export function StatusBadge({ status, onChange }) {
     const handleSelect = (value) => {
         onChange(value)
         setIsOpen(false)
+        setFocusedIndex(-1)
     }
 
     return (
-        <div className="status-dropdown" ref={dropdownRef}>
+        <div
+            className="status-dropdown"
+            ref={dropdownRef}
+            onKeyDown={handleKeyDown}
+        >
             <button
                 type="button"
                 className={`status-badge ${getStatusClass(status)}`}
                 onClick={() => setIsOpen(!isOpen)}
+                aria-haspopup="listbox"
+                aria-expanded={isOpen}
+                aria-label={`Status: ${status || 'new'}. Press Enter to change.`}
             >
                 <span className="status-badge-text">{status || 'new'}</span>
                 <Icon
@@ -57,13 +129,23 @@ export function StatusBadge({ status, onChange }) {
             </button>
 
             {isOpen && (
-                <div className="status-options">
-                    {STATUS_OPTIONS.map(option => (
+                <div
+                    className="status-options"
+                    role="listbox"
+                    aria-label="Select status"
+                    aria-activedescendant={focusedIndex >= 0 ? `status-option-${focusedIndex}` : undefined}
+                >
+                    {STATUS_OPTIONS.map((option, index) => (
                         <button
                             key={option.value}
+                            id={`status-option-${index}`}
+                            ref={el => optionRefs.current[index] = el}
                             type="button"
-                            className={`status-option ${option.value === status ? 'selected' : ''}`}
+                            role="option"
+                            aria-selected={option.value === status}
+                            className={`status-option ${option.value === status ? 'selected' : ''} ${index === focusedIndex ? 'focused' : ''}`}
                             onClick={() => handleSelect(option.value)}
+                            tabIndex={-1}
                         >
                             <span className={`status-dot ${option.class}`} />
                             <span>{option.label}</span>

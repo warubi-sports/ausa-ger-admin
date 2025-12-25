@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { getSyncStatus, triggerSync, SYNC_TABS } from '../lib/supabase'
-import { Button, Icon } from './ui'
+import { Button, Icon, useToast, useConfirmDialog } from './ui'
 
 /**
  * Displays Google Sheets sync status with manual trigger button.
@@ -8,7 +8,9 @@ import { Button, Icon } from './ui'
  * Supports syncing from multiple tabs (Players 2026, 2025, Historical).
  * Auto-sync runs every 15 minutes via pg_cron for Players 2026.
  */
-export function SyncStatus({ onSyncComplete, showToast }) {
+export function SyncStatus({ onSyncComplete }) {
+    const { toast } = useToast()
+    const { confirm, ConfirmDialogComponent } = useConfirmDialog()
     const [status, setStatus] = useState(null)
     const [loading, setLoading] = useState(true)
     const [syncing, setSyncing] = useState(false)
@@ -38,7 +40,22 @@ export function SyncStatus({ onSyncComplete, showToast }) {
         }
     }
 
-    const handleSync = async (tabToSync = selectedTab) => {
+    const handleSync = async (tabToSync = selectedTab, skipConfirm = false) => {
+        // Confirm sync for large datasets (Historical tab has 1800+ athletes)
+        if (!skipConfirm) {
+            const isLargeSync = tabToSync === 'Historical'
+            const confirmed = await confirm({
+                title: `Sync from "${tabToSync}"?`,
+                message: isLargeSync
+                    ? 'This will sync 1800+ athletes from the Historical tab. This may take a few minutes.'
+                    : `This will update all matching athlete records from the "${tabToSync}" sheet.`,
+                confirmText: 'Start Sync',
+                cancelText: 'Cancel',
+                variant: 'default'
+            })
+            if (!confirmed) return
+        }
+
         setSyncing(true)
         setError(null)
         setShowTabSelector(false)
@@ -47,12 +64,10 @@ export function SyncStatus({ onSyncComplete, showToast }) {
             // Reload status after sync
             await loadStatus()
             // Show toast with results
-            if (showToast) {
-                if (result.errors?.length > 0) {
-                    showToast(`Sync "${tabToSync}" completed with ${result.errors.length} error(s)`, 'warning')
-                } else {
-                    showToast(`Synced ${result.inserted || 0} new, ${result.updated || 0} updated from "${tabToSync}"`, 'success')
-                }
+            if (result.errors?.length > 0) {
+                toast.warning(`Sync "${tabToSync}" completed with ${result.errors.length} error(s)`)
+            } else {
+                toast.success(`Synced ${result.inserted || 0} new, ${result.updated || 0} updated from "${tabToSync}"`)
             }
             // Notify parent to refresh data
             if (onSyncComplete) {
@@ -61,9 +76,7 @@ export function SyncStatus({ onSyncComplete, showToast }) {
         } catch (err) {
             console.error('Sync failed:', err)
             setError(err.message)
-            if (showToast) {
-                showToast('Sync failed: ' + err.message, 'error')
-            }
+            toast.error('Sync failed: ' + err.message)
         } finally {
             setSyncing(false)
         }
@@ -268,6 +281,9 @@ export function SyncStatus({ onSyncComplete, showToast }) {
                     <span>{error}</span>
                 </div>
             )}
+
+            {/* Confirm dialog for sync action */}
+            {ConfirmDialogComponent}
         </div>
     )
 }

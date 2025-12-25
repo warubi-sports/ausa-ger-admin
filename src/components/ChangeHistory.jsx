@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { getChangeHistory, getVersionSnapshots, restoreToVersion, getAthleteById } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
+import { useToast, useConfirmDialog } from './ui'
 
 // Field display names for better readability
 const FIELD_LABELS = {
@@ -96,6 +97,8 @@ function DiffRow({ field, oldValue, newValue, hasChanged }) {
 
 export function ChangeHistory({ athleteId, onRestore }) {
     const { isAdmin } = useAuth()
+    const { toast } = useToast()
+    const { confirm, ConfirmDialogComponent } = useConfirmDialog()
     const [versions, setVersions] = useState([])
     const [recentChanges, setRecentChanges] = useState([])
     const [currentData, setCurrentData] = useState(null)
@@ -128,9 +131,13 @@ export function ChangeHistory({ athleteId, onRestore }) {
     async function handleRestore() {
         if (!selectedVersion || restoring) return
 
-        const confirmed = window.confirm(
-            `Are you sure you want to restore to version ${selectedVersion.version_number}? This will overwrite current data.`
-        )
+        const confirmed = await confirm({
+            title: `Restore to Version ${selectedVersion.version_number}?`,
+            message: 'This will overwrite the current athlete data with this version. This action cannot be undone.',
+            confirmText: 'Restore',
+            cancelText: 'Cancel',
+            variant: 'warning'
+        })
         if (!confirmed) return
 
         setRestoring(true)
@@ -138,10 +145,11 @@ export function ChangeHistory({ athleteId, onRestore }) {
             await restoreToVersion(athleteId, selectedVersion.id)
             await loadData()
             setSelectedVersion(null)
+            toast.success(`Restored to version ${selectedVersion.version_number}`)
             if (onRestore) onRestore()
         } catch (error) {
             console.error('Failed to restore version:', error)
-            alert('Failed to restore version. Please try again.')
+            toast.error('Failed to restore version. Please try again.')
         }
         setRestoring(false)
     }
@@ -316,6 +324,9 @@ export function ChangeHistory({ athleteId, onRestore }) {
                     )}
                 </div>
             )}
+
+            {/* Confirm dialog for restore action */}
+            {ConfirmDialogComponent}
         </div>
     )
 }

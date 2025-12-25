@@ -1,13 +1,25 @@
 import { useState } from 'react'
-import { Button, IconButton, Icon } from './ui'
+import { Button, IconButton, Icon, useToast, useConfirmDialog } from './ui'
 import { generateAthleteProfile } from '../lib/exportUtils'
 
 // Bulk export modal component
 export function BulkExport({ athletes, onClose }) {
+    const { toast } = useToast()
+    const { confirm, ConfirmDialogComponent } = useConfirmDialog()
     const [downloading, setDownloading] = useState(false)
     const [downloaded, setDownloaded] = useState(0)
 
     const handleDownloadAll = async () => {
+        // Confirm bulk download
+        const confirmed = await confirm({
+            title: `Download ${athletes.length} Files?`,
+            message: `This will download ${athletes.length} text files with athlete profiles. Your browser may ask for permission to download multiple files.`,
+            confirmText: 'Download All',
+            cancelText: 'Cancel',
+            variant: 'default'
+        })
+        if (!confirmed) return
+
         setDownloading(true)
         setDownloaded(0)
 
@@ -40,15 +52,21 @@ export function BulkExport({ athletes, onClose }) {
     const handleCopyAll = async () => {
         const allContent = athletes.map(a => generateAthleteProfile(a)).join('\n\n\n')
         await navigator.clipboard.writeText(allContent)
-        alert('All profiles copied to clipboard!')
+        toast.success(`All ${athletes.length} profiles copied to clipboard!`)
     }
 
     return (
-        <div className="bulk-export-overlay" onClick={onClose}>
-            <div className="bulk-export-modal" onClick={e => e.stopPropagation()}>
+        <div className="bulk-export-overlay" onClick={onClose} role="presentation">
+            <div
+                className="bulk-export-modal"
+                onClick={e => e.stopPropagation()}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="bulk-export-title"
+            >
                 <div className="bulk-export-header">
                     <Icon name="FileDown" size="lg" color="amber" />
-                    <h3>Export {athletes.length} Athletes</h3>
+                    <h3 id="bulk-export-title">Export {athletes.length} Athletes</h3>
                     <IconButton
                         icon="X"
                         label="Close"
@@ -97,6 +115,9 @@ export function BulkExport({ athletes, onClose }) {
                         Copy All to Clipboard
                     </Button>
                 </div>
+
+                {/* Confirm dialog for bulk download */}
+                {ConfirmDialogComponent}
             </div>
         </div>
     )
