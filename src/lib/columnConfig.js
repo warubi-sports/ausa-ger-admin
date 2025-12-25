@@ -102,6 +102,12 @@ export const COLUMNS = [
     { key: 'full_game_2_url', label: 'Full Game 2', group: 'academic', type: 'url', width: 90, editable: true, required: 'optional' },
 
     // === HOME STATS ===
+    // Aggregated stats from scraping (read-only computed fields)
+    { key: 'stats_total_games', label: 'Games', group: 'homeStats', type: 'number', width: 65, editable: false, required: 'optional' },
+    { key: 'stats_total_goals', label: 'Goals', group: 'homeStats', type: 'number', width: 60, editable: false, required: 'optional' },
+    { key: 'stats_total_assists', label: 'Assists', group: 'homeStats', type: 'number', width: 65, editable: false, required: 'optional' },
+    { key: 'stats_seasons_count', label: 'Seasons', group: 'homeStats', type: 'number', width: 70, editable: false, required: 'optional' },
+    { key: 'stats_freshness', label: 'Stats', group: 'homeStats', type: 'badge', width: 70, editable: false, required: 'optional' },
     { key: 'home_statistics_url', label: 'Stats URL', group: 'homeStats', type: 'url', width: 90, editable: true, required: 'optional' },
     { key: 'home_last_4_seasons_summary', label: '4 Season Summary', group: 'homeStats', type: 'text', width: 200, editable: true, required: 'optional' },
     // Season 1
@@ -226,8 +232,8 @@ export const SAVED_VIEWS = {
         label: 'Recruiting View',
         icon: '🎯',
         columns: ['athlete_id', 'recruiting_class', 'process_status', 'first_name', 'last_name', 'sport', 'position_primary',
-            'athletic_score', 'academic_score', 'budget_self_reported', 'transfer_status',
-            'placement_season_primary', 'highlight_video_url', 'pipedrive_deal_url']
+            'athletic_score', 'academic_score', 'stats_total_games', 'stats_total_goals', 'stats_total_assists',
+            'budget_self_reported', 'transfer_status', 'placement_season_primary', 'highlight_video_url', 'pipedrive_deal_url']
     },
     academic: {
         label: 'Academic View',
@@ -247,6 +253,7 @@ export const SAVED_VIEWS = {
         label: 'Home Stats',
         icon: '🏠',
         columns: ['athlete_id', 'first_name', 'last_name', 'sport', 'position_primary',
+            'stats_total_games', 'stats_total_goals', 'stats_total_assists', 'stats_seasons_count', 'stats_freshness',
             'home_statistics_url', 'home_season_1_club_name', 'home_season_1_level_category', 'home_season_1_games_played', 'home_season_1_goals', 'home_season_1_assists',
             'home_season_2_club_name', 'home_season_2_games_played', 'home_season_2_goals', 'home_season_2_assists']
     },

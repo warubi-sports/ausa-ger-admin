@@ -108,6 +108,18 @@ function GridCellComponent({ value, column, onSave, isEditing, onStartEdit, onCa
     const saveStateClass = saveState === 'saving' ? 'cell-saving' : saveState === 'success' ? 'cell-saved' : saveState === 'error' ? 'cell-error' : ''
     const cellClass = `grid-cell ${isCritical ? 'cell-critical' : ''} ${isImportant ? 'cell-important' : ''} ${!column.editable ? 'cell-readonly' : ''} ${saveStateClass}`
 
+    // Badge type - for status indicators like stats freshness
+    if (column.type === 'badge') {
+        const badgeClass = value === 'fresh' ? 'badge-fresh' : value === 'stale' ? 'badge-stale' : 'badge-none'
+        const badgeLabel = value === 'fresh' ? '✓' : value === 'stale' ? '⚠️' : '—'
+        const badgeTitle = value === 'fresh' ? 'Stats updated recently' : value === 'stale' ? 'Stats >30 days old' : 'No stats scraped'
+        return (
+            <div className={`${cellClass} cell-badge ${badgeClass}`} title={badgeTitle}>
+                {badgeLabel}
+            </div>
+        )
+    }
+
     // URL type - show as clickable link
     if (column.type === 'url' && value) {
         return (

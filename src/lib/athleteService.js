@@ -141,9 +141,19 @@ function validateAthleteUpdates(updates) {
 // ============================================
 
 export async function getAthletes(filters = {}) {
+    // Join with athlete_stats_summary view for aggregated stats
     let query = supabase
         .from('athletes')
-        .select('*')
+        .select(`
+            *,
+            athlete_stats_summary (
+                stats_seasons_count,
+                stats_total_games,
+                stats_total_goals,
+                stats_total_assists,
+                stats_freshness
+            )
+        `)
         .order('athlete_id', { ascending: true })
 
     // Standard filters
@@ -228,7 +238,20 @@ export async function getAthletes(filters = {}) {
 
     const { data, error } = await query
     if (error) throw error
-    return data
+
+    // Flatten the nested stats data from the view join
+    return data.map(athlete => {
+        const stats = athlete.athlete_stats_summary?.[0] || {}
+        return {
+            ...athlete,
+            stats_seasons_count: stats.stats_seasons_count || 0,
+            stats_total_games: stats.stats_total_games || 0,
+            stats_total_goals: stats.stats_total_goals || 0,
+            stats_total_assists: stats.stats_total_assists || 0,
+            stats_freshness: stats.stats_freshness || 'none',
+            athlete_stats_summary: undefined // Remove nested object
+        }
+    })
 }
 
 export async function getAthleteById(id) {

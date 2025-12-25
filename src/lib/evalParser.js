@@ -1,0 +1,258 @@
+/**
+ * Eval Parser Service
+ *
+ * Extracts structured data from free-text evaluation notes.
+ * Handles various formats: "SAT: 1220", "GPA: 3.9", "Major: Psychology"
+ */
+
+/**
+ * Parse SAT score from text
+ * Handles: "SAT: 1220", "SAT 1220", "SAT:1220", "SAT: tbd"
+ */
+function parseSAT(text) {
+    if (!text) return null
+
+    // Look for SAT followed by a number
+    const patterns = [
+        /SAT[:\s]+(\d{3,4})/i,
+        /SAT\/ACT[:\s]+(\d{3,4})/i,
+    ]
+
+    for (const pattern of patterns) {
+        const match = text.match(pattern)
+        if (match) {
+            const score = parseInt(match[1])
+            if (score >= 400 && score <= 1600) {
+                return score
+            }
+        }
+    }
+
+    return null
+}
+
+/**
+ * Parse TOEFL score from text
+ * Handles: "TOEFL: 95", "TOEFL 100", "TOEFL: tbd"
+ */
+function parseTOEFL(text) {
+    if (!text) return null
+
+    const patterns = [
+        /TOEFL[:\s]+(\d{2,3})/i,
+        /TOEFL[:\s]+iBT[:\s]*(\d{2,3})/i,
+    ]
+
+    for (const pattern of patterns) {
+        const match = text.match(pattern)
+        if (match) {
+            const score = parseInt(match[1])
+            if (score >= 0 && score <= 120) {
+                return score
+            }
+        }
+    }
+
+    return null
+}
+
+/**
+ * Parse GPA from text
+ * Handles: "GPA: 3.9", "GPA 3.5", "GPA: approx. 4.0", "US GPA: 3.8"
+ */
+function parseGPA(text) {
+    if (!text) return null
+
+    const patterns = [
+        /(?:US\s+)?GPA[:\s]+(?:approx\.?\s*)?(\d+[.,]\d+)/i,
+        /(?:US\s+)?GPA[:\s]+(\d+[.,]\d+)/i,
+    ]
+
+    for (const pattern of patterns) {
+        const match = text.match(pattern)
+        if (match) {
+            const gpa = parseFloat(match[1].replace(',', '.'))
+            if (gpa >= 0 && gpa <= 4.0) {
+                return gpa
+            }
+        }
+    }
+
+    return null
+}
+
+/**
+ * Parse Major/Field of Study from text
+ * Handles: "Major: Psychology", "Major: Business/Finance"
+ */
+function parseMajor(text) {
+    if (!text) return null
+
+    const patterns = [
+        /Major[:\s]+([^\n\r]+)/i,
+        /Field of Study[:\s]+([^\n\r]+)/i,
+        /Intended Major[:\s]+([^\n\r]+)/i,
+    ]
+
+    for (const pattern of patterns) {
+        const match = text.match(pattern)
+        if (match) {
+            let major = match[1].trim()
+            // Clean up common suffixes
+            major = major.replace(/Budget.*/i, '').trim()
+            major = major.replace(/\s*,\s*$/, '')
+            if (major && major.toLowerCase() !== 'tbd' && major.toLowerCase() !== 'open') {
+                return major.slice(0, 200) // Limit length
+            }
+        }
+    }
+
+    return null
+}
+
+/**
+ * Parse Budget from text
+ * Handles: "Budget: 10k", "Budget: 15000", "Budget: $20,000"
+ */
+function parseBudget(text) {
+    if (!text) return null
+
+    const patterns = [
+        /Budget[:\s]+\$?(\d+)[kK]/i,  // "10k" or "$10k"
+        /Budget[:\s]+\$?([\d,]+)/i,    // "15000" or "$15,000"
+    ]
+
+    for (const pattern of patterns) {
+        const match = text.match(pattern)
+        if (match) {
+            let value = match[1].replace(/,/g, '')
+            let budget = parseInt(value)
+
+            // Check if original matched "k" suffix
+            if (/Budget[:\s]+\$?\d+[kK]/i.test(text)) {
+                budget = budget * 1000
+            }
+
+            if (budget > 0 && budget <= 100000) {
+                return budget
+            }
+        }
+    }
+
+    return null
+}
+
+/**
+ * Parse Height from text
+ * Handles: "5'8", "5'8\"", "5`8", "175cm", "175 cm"
+ */
+function parseHeight(text) {
+    if (!text) return null
+
+    // Feet and inches format
+    const ftInMatch = text.match(/(\d)[''`](\d{1,2})/i)
+    if (ftInMatch) {
+        const feet = parseInt(ftInMatch[1])
+        const inches = parseInt(ftInMatch[2])
+        if (feet >= 4 && feet <= 7 && inches >= 0 && inches <= 11) {
+            return Math.round(feet * 30.48 + inches * 2.54)
+        }
+    }
+
+    // CM format
+    const cmMatch = text.match(/(\d{3})\s*cm/i)
+    if (cmMatch) {
+        const cm = parseInt(cmMatch[1])
+        if (cm >= 140 && cm <= 220) {
+            return cm
+        }
+    }
+
+    return null
+}
+
+/**
+ * Parse all structured data from eval notes
+ * Returns object with extracted values (null for fields not found)
+ */
+export function parseEvalNotes(evalText, notesText = '') {
+    const combined = `${evalText || ''}\n${notesText || ''}`
+
+    const extracted = {
+        sat_score: parseSAT(combined),
+        toefl_score: parseTOEFL(combined),
+        gpa_overall: parseGPA(combined),
+        intended_major: parseMajor(combined),
+        budget_min: parseBudget(combined),
+        height_cm: parseHeight(combined),
+    }
+
+    // Filter out null values
+    const result = {}
+    let foundCount = 0
+
+    for (const [key, value] of Object.entries(extracted)) {
+        if (value !== null) {
+            result[key] = value
+            foundCount++
+        }
+    }
+
+    return {
+        extracted: result,
+        foundCount,
+        source: combined.slice(0, 500) // Preview of source text
+    }
+}
+
+/**
+ * Get human-readable summary of what was extracted
+ */
+export function getExtractionSummary(result) {
+    const { extracted, foundCount } = result
+
+    if (foundCount === 0) {
+        return 'No structured data found in eval notes'
+    }
+
+    const items = []
+    if (extracted.sat_score) items.push(`SAT: ${extracted.sat_score}`)
+    if (extracted.toefl_score) items.push(`TOEFL: ${extracted.toefl_score}`)
+    if (extracted.gpa_overall) items.push(`GPA: ${extracted.gpa_overall}`)
+    if (extracted.intended_major) items.push(`Major: ${extracted.intended_major}`)
+    if (extracted.budget_min) items.push(`Budget: $${extracted.budget_min.toLocaleString()}`)
+    if (extracted.height_cm) items.push(`Height: ${extracted.height_cm}cm`)
+
+    return `Found ${foundCount} field${foundCount > 1 ? 's' : ''}: ${items.join(', ')}`
+}
+
+/**
+ * Check if athlete already has the extracted values
+ * Returns fields that would be updated (not already set)
+ */
+export function getUpdatableFields(athlete, extracted) {
+    const updates = {}
+
+    for (const [key, value] of Object.entries(extracted)) {
+        const currentValue = athlete[key]
+
+        // Only update if current value is empty/null
+        if (currentValue === null || currentValue === undefined || currentValue === '') {
+            updates[key] = value
+        }
+    }
+
+    return updates
+}
+
+/**
+ * Field labels for display
+ */
+export const FIELD_LABELS = {
+    sat_score: 'SAT Score',
+    toefl_score: 'TOEFL Score',
+    gpa_overall: 'GPA',
+    intended_major: 'Intended Major',
+    budget_min: 'Budget',
+    height_cm: 'Height',
+}
