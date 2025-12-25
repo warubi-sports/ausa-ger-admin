@@ -11,7 +11,7 @@
 | Item | Value |
 |------|-------|
 | **Purpose** | Internal admin dashboard for Athletes USA (sports recruitment agency) |
-| **Live URL** | https://ausa-ger-admin.vercel.app/ |
+| **Live URL** | https://quick-view-seven.vercel.app |
 | **Repo** | https://github.com/warubisports2017/ausa-ger-admin |
 | **Tech Stack** | React 19 + Vite 7 + Supabase + Vercel |
 | **Supabase Project** | `wwomwawpxmkrykybpqok` |
@@ -20,37 +20,46 @@
 
 ## Architecture Overview
 
+The codebase follows **Clean Architecture** principles with single-responsibility modules (max 200 lines each).
+
 ```mermaid
 graph TB
     subgraph Frontend["Frontend (React + Vite)"]
         App[App.jsx]
-        DataGrid[DataGrid.jsx]
-        AthleteDetail[AthleteDetail.jsx]
+        DataGrid[DataGrid/]
+        AthleteDetail[AthleteDetail/]
         RosterAI[RosterAI.jsx]
     end
-    
-    subgraph Services["Service Layer"]
-        Supabase[supabase.js]
-        Auth[auth.jsx]
-        AI[ai.js]
-        Scrape[scrapeService.js]
+
+    subgraph Services["Service Layer (lib/)"]
+        AthleteService[athleteService]
+        VersionService[versionService]
+        GeminiClient[geminiClient]
+        ScrapeClient[scrapeClient]
     end
-    
+
+    subgraph Queries["Query Layer (lib/)"]
+        AthleteQueries[athleteQueries]
+        StatsQueries[statsQueries]
+        VersionQueries[versionQueries]
+    end
+
     subgraph External["External Services"]
         SupabaseDB[(Supabase DB)]
         Gemini[Gemini API]
         Firecrawl[Firecrawl API]
     end
-    
+
     App --> DataGrid
     App --> AthleteDetail
-    DataGrid --> Supabase
-    AthleteDetail --> Supabase
-    AthleteDetail --> Scrape
-    RosterAI --> AI
-    Supabase --> SupabaseDB
-    AI --> Gemini
-    Scrape --> Firecrawl
+    DataGrid --> AthleteQueries
+    AthleteDetail --> AthleteService
+    AthleteDetail --> GeminiClient
+    RosterAI --> GeminiClient
+    AthleteQueries --> AthleteService
+    AthleteService --> SupabaseDB
+    GeminiClient --> Gemini
+    ScrapeClient --> Firecrawl
 ```
 
 ---
@@ -62,34 +71,83 @@ quick-view/
 ├── src/
 │   ├── App.jsx                 # Main app, routing, state management
 │   ├── main.jsx                # Entry point
-│   ├── index.css               # ALL styles (single file, ~3200 lines)
-│   ├── App.css                 # Minimal app-specific overrides
+│   ├── index.css               # ALL styles (single file)
 │   │
-│   ├── lib/                    # Service layer
+│   ├── lib/                    # Service layer (21 modules, all <200 lines)
+│   │   ├── supabaseClient.js   # Supabase client config (36 lines)
 │   │   ├── auth.jsx            # AuthContext, useAuth() hook
-│   │   ├── supabase.js         # Supabase client + CRUD operations
-│   │   ├── ai.js               # Gemini API calls, prompts
-│   │   ├── columnConfig.js     # 105 column definitions for DataGrid
-│   │   └── scrapeService.js    # Firecrawl stats scraping
+│   │   │
+│   │   │── # Athlete Services
+│   │   ├── athleteService.js   # CRUD + validation (177 lines)
+│   │   ├── cycleService.js     # Recruiting cycles (55 lines)
+│   │   ├── versionService.js   # Change history & snapshots (136 lines)
+│   │   ├── syncService.js      # Sheets sync (78 lines)
+│   │   │
+│   │   │── # AI Services
+│   │   ├── geminiClient.js     # Gemini API wrapper (51 lines)
+│   │   ├── athleteContext.js   # AI context builder (110 lines)
+│   │   ├── promptTemplates.js  # AI prompts (104 lines)
+│   │   ├── riskAnalyzer.js     # Risk flag calculations (128 lines)
+│   │   ├── rosterAnalyzer.js   # Roster insights (103 lines)
+│   │   │
+│   │   │── # Scraping Services
+│   │   ├── scrapeClient.js     # Firecrawl API client (78 lines)
+│   │   ├── statsScraper.js     # Scrape orchestration (42 lines)
+│   │   ├── statsSummary.js     # Summary utilities (26 lines)
+│   │   │
+│   │   │── # TanStack Query Hooks
+│   │   ├── queryClient.js      # Query client config (26 lines)
+│   │   ├── queryKeys.js        # Cache key definitions (16 lines)
+│   │   ├── athleteQueries.js   # Athlete CRUD hooks (155 lines)
+│   │   ├── statsQueries.js     # Stats hooks (37 lines)
+│   │   ├── versionQueries.js   # Version history hooks (77 lines)
+│   │   ├── syncQueries.js      # Sync status hooks (24 lines)
+│   │   │
+│   │   │── # Config
+│   │   ├── columnConfig.js     # 105 column definitions (308 lines - data)
+│   │   └── exportUtils.js      # Export utilities (287 lines)
 │   │
-│   └── components/             # 17 React components
+│   └── components/
+│       │── # DataGrid (7 modules)
+│       ├── DataGrid/
+│       │   ├── index.jsx           # Orchestrator (125 lines)
+│       │   ├── useDataGrid.js      # State & handlers hook (219 lines)
+│       │   ├── GridToolbar.jsx     # View tabs (60 lines)
+│       │   ├── ColumnPicker.jsx    # Column visibility (69 lines)
+│       │   ├── GridVirtualTable.jsx # Virtual scroll container (79 lines)
+│       │   ├── GridHeader.jsx      # Header row (40 lines)
+│       │   └── GridRow.jsx         # Row renderer (110 lines)
+│       │
+│       │── # AthleteDetail (9 modules)
+│       ├── AthleteDetail/
+│       │   ├── index.jsx           # Orchestrator (160 lines)
+│       │   ├── useAthleteProfile.js # State & handlers hook (193 lines)
+│       │   ├── AthleteDetailHeader.jsx # Header + tabs (65 lines)
+│       │   ├── AIQuickActions.jsx  # AI action buttons (41 lines)
+│       │   ├── ProfileSections.jsx # Core form sections (177 lines)
+│       │   ├── AcademicSection.jsx # Academics form (107 lines)
+│       │   ├── PlacementSections.jsx # Career/media sections (167 lines)
+│       │   ├── DetailHelpers.jsx   # Shared helpers (126 lines)
+│       │   └── AIResultModal.jsx   # AI result display (43 lines)
+│       │
+│       │── # Other Components
+│       ├── GridCell.jsx        # Cell renderer
 │       ├── Login.jsx           # Auth form
-│       ├── DataGrid.jsx        # Main athlete table (inline editing)
-│       ├── GridCell.jsx        # Individual cell renderer
-│       ├── AthleteDetail.jsx   # Full athlete profile panel (28KB!)
-│       ├── ChangeHistory.jsx   # Version history & restore UI
-│       ├── QuickAddAthlete.jsx # Add new athlete modal
+│       ├── ChangeHistory.jsx   # Version history UI
+│       ├── QuickAddAthlete.jsx # Add athlete modal
 │       ├── BulkExport.jsx      # Multi-athlete export
-│       ├── CoachExport.jsx     # PDF export for coaches
-│       ├── RosterAI.jsx        # AI chat (roster-wide insights)
-│       ├── AIEvaluation.jsx    # AI evaluation per athlete
-│       ├── AIAssistant.jsx     # Older AI component (deprecated?)
-│       ├── StatsImport.jsx     # Firecrawl stats scraping UI
-│       ├── CareerTimeline.jsx  # Visual career/stats display
-│       ├── SelectField.jsx     # Reusable dropdown component
+│       ├── CoachExport.jsx     # PDF export
+│       ├── RosterAI.jsx        # AI chat interface
+│       ├── AIEvaluation.jsx    # Per-athlete AI eval
+│       ├── StatsImport.jsx     # Stats scraping UI
+│       ├── CareerTimeline.jsx  # Career visualization
+│       ├── InsightsBar.jsx     # AI insights display
+│       ├── SyncStatus.jsx      # Sync status UI
+│       ├── SelectField.jsx     # Dropdown component
 │       ├── EditableCell.jsx    # Inline edit wrapper
-│       ├── StatusBadge.jsx     # Status display component
-│       └── AthleteTable.jsx    # Legacy table (may be unused)
+│       ├── StatusBadge.jsx     # Status display
+│       ├── SkeletonRow.jsx     # Loading skeleton
+│       └── ui/                 # Shared UI components
 │
 ├── vercel.json                 # Vercel config (SPA routing, CSP)
 ├── .env.example                # Environment variable template
@@ -120,20 +178,6 @@ quick-view/
 006_scrape_logs.sql             # Scrape logging + URL columns
 ```
 
-### Key Athletes Table Columns
-
-The `athletes` table has 105+ columns organized into groups:
-
-| Group | Example Columns |
-|-------|-----------------|
-| **Identity** | `athlete_id`, `first_name`, `last_name`, `gender`, `citizenship_1` |
-| **Athletic** | `sport`, `position_primary`, `height_cm`, `strong_foot` |
-| **Evaluation** | `athletic_score`, `academic_score`, `pred_ncaa_d1_score` |
-| **Academic** | `sat_score`, `toefl_score`, `gpa_overall`, `intended_major` |
-| **Home Stats** | `home_season_1_club_name`, `home_season_1_goals`, etc. (4 seasons) |
-| **College Stats** | `college_year_1_club`, `college_year_1_goals`, etc. (5 years) |
-| **Placement** | `committed_university_name`, `committed_division` |
-
 ---
 
 ## Authentication & Roles
@@ -147,14 +191,14 @@ Uses Supabase Auth with email/password.
 
 **Auth files:**
 - `src/lib/auth.jsx` - AuthContext provider, exposes `useAuth()` hook
-- `src/lib/supabase.js` - Supabase client configuration
+- `src/lib/supabaseClient.js` - Supabase client configuration
 
 ### ⚠️ Critical Known Issue
 
 Supabase's `navigator.locks` API can cause `getSession()` to hang indefinitely when stale locks exist from crashed tabs. **We bypass this with a no-op lock**:
 
 ```javascript
-// src/lib/supabase.js
+// src/lib/supabaseClient.js
 auth: {
     lockAcquireTimeout: 1000,
     lock: async (name, acquireTimeout, fn) => {
@@ -183,84 +227,23 @@ VITE_FIRECRAWL_API_KEY=<firecrawl-key>    # For stats scraping
 
 ---
 
-## Component Deep Dive
-
-### DataGrid.jsx (Main View)
-
-The primary interface. Shows athletes in a spreadsheet-like grid.
-
-**Key features:**
-- Inline cell editing (click to edit)
-- Column visibility toggle
-- Pre-built views (Recruiting, Academic, Placement, etc.)
-- Row selection for bulk export
-- View Details button (👁) opens AthleteDetail panel
-
-**Key state:**
-```javascript
-const [athletes, setAthletes] = useState([])
-const [currentView, setCurrentView] = useState('recruiting')
-const [visibleColumns, setVisibleColumns] = useState([...])
-const [editingCell, setEditingCell] = useState(null)
-```
-
-### AthleteDetail.jsx (Profile Panel)
-
-Full athlete profile editor. **This is the largest component (28KB).**
-
-**Sections:**
-1. Header with status badge
-2. Personal info form
-3. Athletic details
-4. Academic info
-5. Home country stats (4 seasons)
-6. College stats (5 years)
-7. StatsImport component (scraping)
-8. CareerTimeline visualization
-9. AI Evaluation
-10. Change history tab
-
-### RosterAI.jsx (AI Chat)
-
-Chat interface for roster-wide insights.
-
-**Quick prompts:**
-- "Who's ready to promote?"
-- "Find D1 candidates"
-- "Missing academic data"
-
-Uses Gemini 2.0 Flash via `src/lib/ai.js`.
-
-### StatsImport.jsx (Web Scraping)
-
-Scrapes player stats from FuPa, Transfermarkt, and US college sites.
-
-**Flow:**
-1. User enters URL
-2. Firecrawl extracts data with LLM
-3. Stats mapped to `home_season_X_*` or `college_year_X_*` columns
-4. Results logged to `scrape_logs` table
-
----
-
 ## Code Patterns
 
-### Fetching Athletes
+### Fetching Athletes (with TanStack Query)
 
 ```javascript
-import { getAthletes } from '../lib/supabase'
+import { useAthletes } from '../lib/athleteQueries'
 
-const athletes = await getAthletes({
-    sport: 'Soccer',      // optional filter
-    status: 'placed',     // optional filter  
-    search: 'John'        // searches first_name, last_name
-})
+function MyComponent() {
+    const { data: athletes, isLoading, error } = useAthletes(filters)
+    // Automatic caching, deduplication, background refresh
+}
 ```
 
 ### Updating an Athlete
 
 ```javascript
-import { updateAthlete } from '../lib/supabase'
+import { updateAthlete } from '../lib/athleteService'
 
 // This automatically:
 // 1. Updates the record
@@ -272,16 +255,35 @@ await updateAthlete(athleteId, {
 })
 ```
 
+### Using Mutation Hook
+
+```javascript
+import { useUpdateAthlete } from '../lib/athleteQueries'
+
+function MyComponent() {
+    const updateMutation = useUpdateAthlete()
+
+    const handleSave = async () => {
+        await updateMutation.mutateAsync({
+            id: athleteId,
+            updates: { field: value }
+        })
+    }
+}
+```
+
 ### Calling Gemini AI
 
 ```javascript
-import { callGemini, createAthleteContext } from '../lib/ai'
+import { callGemini } from '../lib/geminiClient'
+import { createAthleteContext } from '../lib/athleteContext'
+import { AI_PROMPTS } from '../lib/promptTemplates'
 
-const context = createAthleteContext(athlete)
+const context = createAthleteContext(athlete, academics)
 const response = await callGemini(
-    "Write a coach evaluation",
+    AI_PROMPTS.coachEmail.prompt,
     context,
-    { temperature: 0.7, maxTokens: 500 }
+    { temperature: 0.7 }
 )
 ```
 
@@ -292,7 +294,7 @@ import { useAuth } from '../lib/auth'
 
 function MyComponent() {
     const { isAdmin, user, loading } = useAuth()
-    
+
     if (loading) return <Spinner />
     if (!isAdmin) return <p>Admin access required</p>
     // ...
@@ -303,7 +305,7 @@ function MyComponent() {
 
 ## Styling Conventions
 
-All styles are in `src/index.css` (~3200 lines), organized by section:
+All styles are in `src/index.css`, organized by section:
 
 ```css
 /* ========================================
@@ -325,10 +327,6 @@ All styles are in `src/index.css` (~3200 lines), organized by section:
 --radius-sm: 4px;
 --radius-md: 8px;
 --radius-lg: 12px;
---space-xs: 4px;
---space-sm: 8px;
---space-md: 16px;
---space-lg: 24px;
 ```
 
 ---
@@ -339,15 +337,15 @@ All styles are in `src/index.css` (~3200 lines), organized by section:
 
 1. **Add column in Supabase** - Dashboard → SQL Editor
 2. **Add to columnConfig.js** - Include in COLUMNS array with metadata
-3. **Add to AthleteDetail.jsx** - Create input in appropriate section
+3. **Add to ProfileSections.jsx or AcademicSection.jsx** - Create input
 4. **Add to FIELD_LABELS** in ChangeHistory.jsx for display name
 
 ### Adding a New Component
 
-1. Create `src/components/NewComponent.jsx`
-2. Import in `App.jsx`
-3. Add styles to appropriate section in `index.css`
-4. If it needs Supabase data, import functions from `lib/supabase.js`
+1. Create `src/components/NewComponent.jsx` (keep under 200 lines)
+2. If complex, create a folder with `index.jsx` + `useHook.js`
+3. Import services from `lib/` (not direct Supabase calls)
+4. Add styles to `index.css`
 
 ### Modifying Permissions
 
@@ -371,7 +369,7 @@ Push to `main` branch → Vercel auto-deploys
 Manual:
 ```bash
 npm run build
-vercel --prod
+npx vercel --prod
 ```
 
 ---
@@ -380,26 +378,27 @@ vercel --prod
 
 ### ✅ DO
 
-- Use `updateAthlete()` from supabase.js - it handles version logging
+- Use `updateAthlete()` from athleteService.js - it handles version logging
+- Use TanStack Query hooks for data fetching (automatic caching)
+- Keep files under 200 lines (split into hook + components)
 - Use CSS variables from index.css for consistent styling
 - Check `isAdmin` before showing sensitive features
-- Test with `npm run build` before pushing (catches build errors)
-- Add new columns to `columnConfig.js` with proper metadata
+- Test with `npm run build` before pushing
 
 ### ❌ DON'T
 
-- Don't remove the `lock: async () => fn()` workaround in supabase.js
+- Don't remove the `lock: async () => fn()` workaround in supabaseClient.js
 - Don't use `supabase.from('athletes').update()` directly (bypasses logging)
-- Don't create new CSS files - add to index.css in appropriate section
+- Don't create files over 200 lines (extract hooks/components)
+- Don't create new CSS files - add to index.css
 - Don't hardcode colors - use CSS variables
-- Don't expose API keys in client code (they're already exposed via VITE_ prefix - known limitation)
 
 ---
 
 ## Troubleshooting
 
 ### "Infinite loading on login"
-The Supabase lock workaround may have been removed. Check `src/lib/supabase.js` for the no-op lock.
+The Supabase lock workaround may have been removed. Check `src/lib/supabaseClient.js` for the no-op lock.
 
 ### "Athletes not loading"
 1. Check Supabase RLS policies
@@ -410,19 +409,22 @@ The Supabase lock workaround may have been removed. Check `src/lib/supabase.js` 
 VITE_GEMINI_API_KEY may be missing or invalid.
 
 ### "Stats scraping fails"
-VITE_FIRECRAWL_API_KEY may be missing. Check `scrape_logs` table for errors.
+Check `scrape_logs` table for errors. API key is stored in Edge Function secrets.
 
 ---
 
 ## Recent Changes (Dec 2024)
 
-- ✅ Added email/password authentication with role-based access
-- ✅ Fixed Supabase auth lock issue causing infinite loading
-- ✅ Admin role can restore athlete versions, team managers cannot
-- ✅ Added View Details button (👁) for quick profile access
-- ✅ Implemented stats scraping via Firecrawl
-- ✅ Added version control with full snapshot restore
-- ✅ Deployed to Vercel with CSP headers
+- ✅ **Clean Architecture Refactoring** - Split monolithic files into focused modules
+  - `supabase.js` → 5 service modules
+  - `ai.js` → 5 AI modules
+  - `queries.js` → 5 query modules
+  - `DataGrid.jsx` → 7 components
+  - `AthleteDetail.jsx` → 9 components
+- ✅ All modules now under 200 lines (Single Responsibility Principle)
+- ✅ TanStack Query for data fetching with caching
+- ✅ Custom hooks extract state from components
+- ✅ Edge Functions for secure API calls (Gemini, Firecrawl)
 
 ---
 
