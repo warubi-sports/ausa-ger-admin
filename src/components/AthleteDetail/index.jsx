@@ -2,7 +2,7 @@
  * AthleteDetail - Full athlete profile panel
  * Displays comprehensive athlete information with inline editing
  */
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { supabase } from '../../lib/supabase'
 import { useUpdateAthlete } from '../../lib/queries'
 import { EditableCell } from '../EditableCell'
@@ -14,7 +14,7 @@ import { AIEvaluation } from '../AIEvaluation'
 import { ChangeHistory } from '../ChangeHistory'
 import { StatsImport } from '../StatsImport'
 import { callGemini, createAthleteContext, AI_PROMPTS, hasApiKey } from '../../lib/ai'
-import { Button, IconButton, Card, CardSection, Icon } from '../ui'
+import { Button, IconButton, Card, CardSection, Icon, useConfirmDialog } from '../ui'
 
 // Local helper components
 import { ScoreInput, UrlField, QuickActionButton, SectionHeader } from './DetailHelpers'
@@ -26,6 +26,10 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
     const [loading, setLoading] = useState(true)
     const [activeTab, setActiveTab] = useState('profile')
 
+    // Track original data snapshot for dirty checking
+    const originalData = useRef(JSON.stringify(athlete))
+    const { confirm, ConfirmDialogComponent } = useConfirmDialog()
+
     // AI state
     const [aiLoading, setAiLoading] = useState(null)
     const [aiResult, setAiResult] = useState(null)
@@ -33,6 +37,38 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
 
     // TanStack Query mutation for optimistic updates
     const updateMutation = useUpdateAthlete()
+
+    // Check if data has changed from original
+    const isDirty = useCallback(() => {
+        return JSON.stringify(data) !== originalData.current
+    }, [data])
+
+    // Handle close with unsaved changes warning
+    const handleClose = useCallback(async () => {
+        if (isDirty()) {
+            const confirmed = await confirm({
+                title: 'Close Profile?',
+                message: 'You have made changes to this profile. All changes have been saved automatically.',
+                confirmText: 'Close',
+                cancelText: 'Keep Editing',
+                variant: 'default'
+            })
+            if (!confirmed) return
+        }
+        onClose()
+    }, [isDirty, confirm, onClose])
+
+    // Handle Escape key to close
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                e.preventDefault()
+                handleClose()
+            }
+        }
+        document.addEventListener('keydown', handleKeyDown)
+        return () => document.removeEventListener('keydown', handleKeyDown)
+    }, [handleClose])
 
     useEffect(() => {
         loadFullData()
@@ -128,12 +164,18 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
     )
 
     return (
-        <div className="detail-overlay" onClick={onClose}>
+        <div
+            className="detail-overlay"
+            onClick={handleClose}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="athlete-detail-title"
+        >
             <div className="detail-panel" onClick={e => e.stopPropagation()}>
                 {/* Header */}
                 <div className="detail-header">
                     <div className="detail-header-info">
-                        <h2>{data.first_name} {data.last_name}</h2>
+                        <h2 id="athlete-detail-title">{data.first_name} {data.last_name}</h2>
                         <span className="detail-id">
                             <Icon name="User" size="sm" />
                             {data.athlete_id}
@@ -152,7 +194,7 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
                             icon="X"
                             label="Close"
                             size="md"
-                            onClick={onClose}
+                            onClick={handleClose}
                         />
                     </div>
                 </div>
@@ -463,6 +505,9 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
                         onClose={() => setShowExport(false)}
                     />
                 )}
+
+                {/* Confirm dialog for unsaved changes */}
+                {ConfirmDialogComponent}
             </div>
         </div>
     )
