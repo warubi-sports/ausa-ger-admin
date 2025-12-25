@@ -7,6 +7,7 @@
 
 import { useState } from 'react'
 import { useUpdateAthlete } from '../../lib/athleteQueries'
+import { createTask } from '../../lib/taskService'
 import { Button, Icon, useToast } from '../ui'
 import { COLUMNS } from '../../lib/columnConfig'
 
@@ -66,11 +67,55 @@ export function BulkActions({ selectedAthletes, onClearSelection }) {
         }
     }
 
-    // Create follow-up tasks (placeholder - integrates with existing task system)
+    // Create follow-up tasks based on missing fields
     const handleCreateTasks = async () => {
-        toast.info('Opening athletes for task creation...')
-        // For now, just show a message - the user can click through to create tasks
-        // Full integration would call taskService.createTask() for each
+        setIsProcessing(true)
+        try {
+            let successCount = 0
+            for (const athlete of selectedAthletes) {
+                const completeness = athlete._completeness || {}
+                const missingCritical = completeness.missingCritical || []
+                const missingImportant = completeness.missingImportant || []
+
+                // Build human-readable missing fields description
+                const missingFields = []
+                if (missingCritical.length > 0) {
+                    missingFields.push(`Critical: ${formatFieldNames(missingCritical).join(', ')}`)
+                }
+                if (missingImportant.length > 0) {
+                    missingFields.push(`Important: ${formatFieldNames(missingImportant).join(', ')}`)
+                }
+
+                const description = missingFields.length > 0
+                    ? `Missing fields:\n${missingFields.join('\n')}`
+                    : 'Review profile for completeness'
+
+                await createTask({
+                    athleteId: athlete.id,
+                    taskType: 'collect_info',
+                    title: `Complete profile: ${athlete.first_name} ${athlete.last_name}`,
+                    description,
+                    priority: missingCritical.length > 0 ? 'high' : 'medium',
+                    source: 'quality_dashboard'
+                })
+                successCount++
+            }
+            toast.success(`Created ${successCount} follow-up task${successCount > 1 ? 's' : ''}`)
+            onClearSelection()
+        } catch (error) {
+            console.error('Failed to create tasks:', error)
+            toast.error('Failed to create some tasks')
+        } finally {
+            setIsProcessing(false)
+        }
+    }
+
+    // Convert field keys to readable labels
+    const formatFieldNames = (fieldKeys) => {
+        return fieldKeys.map(key => {
+            const column = COLUMNS.find(c => c.key === key)
+            return column?.label || key.replace(/_/g, ' ')
+        })
     }
 
     return (
@@ -104,10 +149,12 @@ export function BulkActions({ selectedAthletes, onClearSelection }) {
                     <Button
                         variant="secondary"
                         size="sm"
-                        leftIcon="ListTodo"
+                        leftIcon={isProcessing ? "Loader2" : "ListTodo"}
                         onClick={handleCreateTasks}
+                        disabled={isProcessing}
+                        className={isProcessing ? "btn-loading" : ""}
                     >
-                        Create Tasks
+                        {isProcessing ? 'Creating...' : 'Create Tasks'}
                     </Button>
                 </div>
             </div>
