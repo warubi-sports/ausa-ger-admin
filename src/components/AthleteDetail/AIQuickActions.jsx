@@ -25,7 +25,7 @@ export function AIQuickActions({ onAction, aiLoading, hasApiKey }) {
             </div>
             <div className="ai-quick-buttons">
                 {Object.entries(AI_PROMPTS)
-                    .filter(([key, action]) => !action.isEval)
+                    .filter(([, action]) => !action.isEval)
                     .map(([key, action]) => (
                         <QuickActionButton
                             key={key}

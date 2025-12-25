@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { updateAthlete } from '../lib/athleteService'
-import { detectSource, hasFirecrawlKey } from '../lib/scrapeClient'
+import { hasFirecrawlKey } from '../lib/scrapeClient'
 import { scrapeHomeStats, scrapeCollegeStats } from '../lib/statsScraper'
 import { generateStatsSummary } from '../lib/statsSummary'
 
@@ -13,7 +13,7 @@ export function StatsImport({ athlete, onUpdate }) {
     const [homeUrl, setHomeUrl] = useState(athlete.home_statistics_url || '')
     const [collegeUrl, setCollegeUrl] = useState(athlete.college_statistics_url || '')
     const [homeStats, setHomeStats] = useState([])
-    const [collegeStats, setCollegeStats] = useState([])
+    const [_collegeStats, _setCollegeStats] = useState([])
     const [scraping, setScraping] = useState(null) // 'home' | 'college' | null
     const [error, setError] = useState(null)
     const [success, setSuccess] = useState(null)

@@ -37,7 +37,7 @@ function GridCellComponent({ value, column, onSave, isEditing, onStartEdit, onCa
                 setSaveState('success')
                 // Reset to idle after brief flash
                 setTimeout(() => setSaveState('idle'), 800)
-            } catch (err) {
+            } catch {
                 setSaveState('error')
                 setTimeout(() => setSaveState('idle'), 1500)
             }

@@ -15,6 +15,7 @@ export function GridRow({
     athlete,
     virtualRow,
     columns,
+    taskCount = 0,
     isSelected,
     isKeyboardSelected,
     editingCell,
@@ -54,7 +55,7 @@ export function GridRow({
                 />
             </div>
 
-            {/* Completeness badge with risk flag */}
+            {/* Completeness badge with risk flag and task count */}
             <div className="grid-body-cell sticky-col-2 completeness-col">
                 <div className="completeness-cell-with-flag">
                     {riskFlag && (
@@ -69,6 +70,11 @@ export function GridRow({
                     >
                         {completeness.overallPercent}%
                     </div>
+                    {taskCount > 0 && (
+                        <span className="task-count-badge" title={`${taskCount} pending task${taskCount > 1 ? 's' : ''}`}>
+                            {taskCount}
+                        </span>
+                    )}
                 </div>
             </div>
 

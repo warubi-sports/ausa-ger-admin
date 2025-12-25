@@ -31,6 +31,7 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
         refetch,
         columns,
         gridTemplateColumns,
+        taskCounts,
         currentView,
         visibleColumns,
         editingCell,
@@ -99,6 +100,7 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
                 athletes={athletes}
                 columns={columns}
                 gridTemplateColumns={gridTemplateColumns}
+                taskCounts={taskCounts}
                 parentRef={parentRef}
                 rowVirtualizer={rowVirtualizer}
                 selectedForExport={selectedForExport}

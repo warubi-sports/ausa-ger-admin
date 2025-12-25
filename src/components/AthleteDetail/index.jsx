@@ -7,12 +7,15 @@
  * - Profile sections for form data
  * - AI features and modals
  */
+import { useState, useEffect } from 'react'
 import { ChangeHistory } from '../ChangeHistory'
 import { AIEvaluation } from '../AIEvaluation'
 import { CoachExport } from '../CoachExport'
 
 // Local components
 import { useAthleteProfile } from './useAthleteProfile'
+import { TasksPanel } from './TasksPanel'
+import { getPendingTasks } from '../../lib/taskService'
 import { AthleteDetailHeader, TabNavigation } from './AthleteDetailHeader'
 import { AIQuickActions } from './AIQuickActions'
 import { AIResultModal } from './AIResultModal'
@@ -38,6 +41,7 @@ import {
 
 export function AthleteDetail({ athlete, onClose, onUpdate }) {
     const profile = useAthleteProfile(athlete, onClose, onUpdate)
+    const [taskCount, setTaskCount] = useState(0)
 
     const {
         data,
@@ -59,6 +63,19 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
         hasApiKey,
         ConfirmDialogComponent
     } = profile
+
+    // Load task count for badge
+    useEffect(() => {
+        async function loadTaskCount() {
+            try {
+                const tasks = await getPendingTasks(athlete.id)
+                setTaskCount(tasks.length)
+            } catch {
+                // Ignore errors
+            }
+        }
+        loadTaskCount()
+    }, [athlete.id, activeTab]) // Refresh when switching tabs
 
     // Handler for updating data and notifying parent
     const handleDataUpdate = (updated) => {
@@ -86,6 +103,7 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
                 <TabNavigation
                     activeTab={activeTab}
                     onTabChange={setActiveTab}
+                    taskCount={taskCount}
                 />
 
                 {/* Tab Content */}
@@ -93,6 +111,11 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
                     <ChangeHistory
                         athleteId={athlete.id}
                         onRestore={refreshData}
+                    />
+                ) : activeTab === 'tasks' ? (
+                    <TasksPanel
+                        athlete={data}
+                        onUpdate={handleDataUpdate}
                     />
                 ) : (
                     <>

@@ -10,6 +10,7 @@
 
 import { useState, useEffect, useMemo } from 'react'
 import { generateRosterInsights } from '../lib/rosterAnalyzer'
+import { getTaskStats } from '../lib/taskService'
 import { Icon } from './ui'
 
 const INSIGHT_ICONS = {
@@ -18,7 +19,8 @@ const INSIGHT_ICONS = {
     d1: 'Crown',
     video: 'Video',
     academic: 'GraduationCap',
-    active: 'Users'
+    active: 'Users',
+    tasks: 'CheckSquare'
 }
 
 const INSIGHT_COLORS = {
@@ -30,12 +32,48 @@ const INSIGHT_COLORS = {
 export function InsightsBar({ athletes, onApplyFilter }) {
     const [currentIndex, setCurrentIndex] = useState(0)
     const [isHovered, setIsHovered] = useState(false)
+    const [taskStats, setTaskStats] = useState(null)
 
-    // Generate insights from athlete data
+    // Fetch task stats
+    useEffect(() => {
+        getTaskStats().then(setTaskStats).catch(() => {})
+    }, [athletes]) // Refresh when athletes change
+
+    // Generate insights from athlete data + task stats
     const insights = useMemo(() => {
         if (!athletes || athletes.length === 0) return []
-        return generateRosterInsights(athletes)
-    }, [athletes])
+
+        const rosterInsights = generateRosterInsights(athletes)
+
+        // Add task insights if we have stats
+        if (taskStats && taskStats.total > 0) {
+            const highPriority = taskStats.byPriority?.high || 0
+
+            // High priority tasks need attention
+            if (highPriority > 0) {
+                rosterInsights.push({
+                    type: 'tasks',
+                    priority: 'high',
+                    message: `${highPriority} high-priority task${highPriority > 1 ? 's' : ''} need attention`,
+                    filter: { hasTasks: true }
+                })
+            }
+
+            // Athletes with pending tasks
+            if (taskStats.athleteCount > 0) {
+                rosterInsights.push({
+                    type: 'tasks',
+                    priority: highPriority > 0 ? 'medium' : 'low',
+                    message: `${taskStats.athleteCount} athlete${taskStats.athleteCount > 1 ? 's' : ''} have pending tasks (${taskStats.total} total)`,
+                    filter: { hasTasks: true }
+                })
+            }
+        }
+
+        // Re-sort by priority after adding task insights
+        const priorityOrder = { high: 0, medium: 1, low: 2 }
+        return rosterInsights.sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority])
+    }, [athletes, taskStats])
 
     // Rotate through insights every 5 seconds (unless hovered)
     useEffect(() => {

@@ -110,7 +110,7 @@ export async function restoreToVersion(athleteId, versionId) {
 
     // Extract restorable fields (exclude system fields)
     const snapshot = version.snapshot
-    const { id, created_at, updated_at, full_name, ...restorableFields } = snapshot
+    const { id: _id, created_at: _created_at, updated_at: _updated_at, full_name: _full_name, ...restorableFields } = snapshot
 
     // Update the athlete with the snapshot data
     const { data: restored, error: updateError } = await supabase

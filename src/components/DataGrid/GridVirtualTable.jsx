@@ -13,6 +13,7 @@ export function GridVirtualTable({
     athletes,
     columns,
     gridTemplateColumns,
+    taskCounts = {},
     parentRef,
     rowVirtualizer,
     selectedForExport,
@@ -58,6 +59,7 @@ export function GridVirtualTable({
                                 athlete={athlete}
                                 virtualRow={virtualRow}
                                 columns={columns}
+                                taskCount={taskCounts[athlete.id] || 0}
                                 isSelected={isSelected(athlete)}
                                 isKeyboardSelected={selectedRowIndex === virtualRow.index}
                                 editingCell={editingCell}

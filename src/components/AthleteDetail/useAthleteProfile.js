@@ -83,7 +83,7 @@ export function useAthleteProfile(athlete, onClose, onUpdate) {
                 .eq('athlete_id', athlete.id)
                 .single()
             setAcademics(academicData)
-        } catch (err) {
+        } catch {
             console.log('No academic data found')
         }
         setLoading(false)

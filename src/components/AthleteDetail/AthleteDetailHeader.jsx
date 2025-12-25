@@ -41,9 +41,9 @@ export function AthleteDetailHeader({ data, onClose, onExport }) {
 }
 
 /**
- * Tab navigation for Profile/History
+ * Tab navigation for Profile/Tasks/History
  */
-export function TabNavigation({ activeTab, onTabChange }) {
+export function TabNavigation({ activeTab, onTabChange, taskCount = 0 }) {
     return (
         <div className="detail-tabs">
             <button
@@ -52,6 +52,14 @@ export function TabNavigation({ activeTab, onTabChange }) {
             >
                 <Icon name="User" size="sm" />
                 <span>Profile</span>
+            </button>
+            <button
+                className={`tab-btn ${activeTab === 'tasks' ? 'active' : ''}`}
+                onClick={() => onTabChange('tasks')}
+            >
+                <Icon name="CheckSquare" size="sm" />
+                <span>Tasks</span>
+                {taskCount > 0 && <span className="tab-badge">{taskCount}</span>}
             </button>
             <button
                 className={`tab-btn ${activeTab === 'history' ? 'active' : ''}`}

@@ -9,6 +9,7 @@ import { useVirtualizer } from '@tanstack/react-virtual'
 import { useAthletes, useUpdateAthlete } from '../../lib/athleteQueries'
 import { COLUMNS, SAVED_VIEWS, getColumnsForView } from '../../lib/columnConfig'
 import { useGridKeyboard } from './useGridKeyboard'
+import { getTaskCounts } from '../../lib/taskService'
 
 const ROW_HEIGHT = 44 // Fixed row height for virtualization
 
@@ -29,7 +30,15 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
     const [editingCell, setEditingCell] = useState(null)
     const [showColumnPicker, setShowColumnPicker] = useState(false)
     const [selectedRowIndex, setSelectedRowIndex] = useState(-1)
+    const [taskCounts, setTaskCounts] = useState({})
     const parentRef = useRef(null)
+
+    // Fetch task counts for all athletes
+    useEffect(() => {
+        if (athletes.length === 0) return
+        const ids = athletes.map(a => a.id)
+        getTaskCounts(ids).then(setTaskCounts).catch(() => {})
+    }, [athletes])
 
     // Virtual row renderer for 10K+ athlete support
     const rowVirtualizer = useVirtualizer({
@@ -132,6 +141,7 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
         refetch,
         columns,
         gridTemplateColumns,
+        taskCounts,
 
         // UI State
         currentView,

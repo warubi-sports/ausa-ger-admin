@@ -8,7 +8,7 @@ import { Button, Icon } from '../ui'
 /**
  * Score input with /10 label and validation
  */
-export function ScoreInput({ value, onSave, label }) {
+export function ScoreInput({ value, onSave }) {
     const [localValue, setLocalValue] = useState(value || '')
     const [saving, setSaving] = useState(false)
 

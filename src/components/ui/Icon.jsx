@@ -240,7 +240,7 @@ export function Icon({
   const LucideIcon = ICON_MAP[name]
 
   if (!LucideIcon) {
-    if (process.env.NODE_ENV === 'development') {
+    if (import.meta.env.DEV) {
       console.warn(`Icon "${name}" not found. Add it to ICON_MAP in Icon.jsx`)
     }
     return null
