@@ -108,10 +108,11 @@ quick-view/
 │   │   └── exportUtils.js      # Export utilities (287 lines)
 │   │
 │   └── components/
-│       │── # DataGrid (7 modules)
+│       │── # DataGrid (8 modules)
 │       ├── DataGrid/
 │       │   ├── index.jsx           # Orchestrator (125 lines)
-│       │   ├── useDataGrid.js      # State & handlers hook (219 lines)
+│       │   ├── useDataGrid.js      # State & handlers hook (156 lines)
+│       │   ├── useGridKeyboard.js  # Keyboard navigation hook (103 lines)
 │       │   ├── GridToolbar.jsx     # View tabs (60 lines)
 │       │   ├── ColumnPicker.jsx    # Column visibility (69 lines)
 │       │   ├── GridVirtualTable.jsx # Virtual scroll container (79 lines)
@@ -419,7 +420,7 @@ Check `scrape_logs` table for errors. API key is stored in Edge Function secrets
   - `supabase.js` → 5 service modules
   - `ai.js` → 5 AI modules
   - `queries.js` → 5 query modules
-  - `DataGrid.jsx` → 7 components
+  - `DataGrid.jsx` → 8 components
   - `AthleteDetail.jsx` → 9 components
 - ✅ All modules now under 200 lines (Single Responsibility Principle)
 - ✅ TanStack Query for data fetching with caching
