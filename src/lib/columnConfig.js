@@ -168,6 +168,8 @@ export const COLUMNS = [
     { key: 'home_season_4_assists', label: 'S4 Assists', group: 'homeStats', type: 'number', width: 70, editable: true, required: 'optional' },
 
     // === PLACEMENT ===
+    { key: 'placement_year_num', label: 'Placed', group: 'placement', type: 'number', width: 70, editable: false, required: 'optional' },
+    { key: 'placement_year', label: 'Placed (Full)', group: 'placement', type: 'text', width: 130, editable: false, required: 'optional' },
     { key: 'offers_summary', label: 'Offers', group: 'placement', type: 'text', width: 150, editable: true, required: 'optional' },
     { key: 'target_university_name', label: 'Target Uni', group: 'placement', type: 'text', width: 150, editable: true, required: 'optional' },
     { key: 'out_of_pocket_cost_commitment', label: 'OOP Cost', group: 'placement', type: 'number', width: 90, editable: true, required: 'optional' },
@@ -253,7 +255,7 @@ export const SAVED_VIEWS = {
         icon: '🎯',
         columns: ['athlete_id', 'recruiting_class', 'process_status', 'first_name', 'last_name', 'sport', 'position_primary',
             'athletic_score', 'academic_score', 'stats_total_games', 'stats_total_goals', 'stats_total_assists',
-            'budget_min', 'transfer_status', 'earliest_placement', 'latest_placement', 'highlight_video_url']
+            'budget_min', 'transfer_status', 'earliest_placement', 'latest_placement', 'placement_year_num', 'highlight_video_url']
     },
     academic: {
         label: 'Academic View',
@@ -265,8 +267,8 @@ export const SAVED_VIEWS = {
     placement: {
         label: 'Placement View',
         icon: '🏫',
-        columns: ['athlete_id', 'first_name', 'last_name', 'process_status', 'offers_summary',
-            'target_university_name', 'committed_university_name', 'committed_division',
+        columns: ['athlete_id', 'first_name', 'last_name', 'process_status', 'placement_year_num', 'placement_year',
+            'offers_summary', 'target_university_name', 'committed_university_name', 'committed_division',
             'committed_conference', 'out_of_pocket_cost_commitment', 'placement_fee_status']
     },
     homeStats: {
