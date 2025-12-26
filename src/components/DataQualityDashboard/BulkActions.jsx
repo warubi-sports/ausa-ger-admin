@@ -92,11 +92,11 @@ export function BulkActions({ selectedAthletes, onClearSelection }) {
 
                 await createTask({
                     athleteId: athlete.id,
-                    taskType: 'collect_info',
+                    taskType: 'follow_up',  // DB constraint: missing_data|follow_up|action|review
                     title: `Complete profile: ${athlete.first_name} ${athlete.last_name}`,
                     description,
                     priority: missingCritical.length > 0 ? 'high' : 'medium',
-                    source: 'manual'  // DB constraint only allows 'ai' or 'manual'
+                    source: 'manual'  // DB constraint: ai|manual
                 })
                 successCount++
             }
