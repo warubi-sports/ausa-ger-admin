@@ -92,6 +92,8 @@ const FILTER_LABELS = {
     pred_ncaa_d1: 'D1',
     pred_ncaa_d2: 'D2',
     pred_ncaa_d3: 'D3',
+    pred_naia: 'NAIA',
+    pred_njcaa: 'NJCAA',
     process_status: 'Status',
     sport: 'Sport',
     position: 'Position',
@@ -104,6 +106,8 @@ const FILTER_LABELS = {
     gpa_max: 'GPA <=',
     sat_min: 'SAT >=',
     sat_max: 'SAT <=',
+    toefl_min: 'TOEFL >=',
+    toefl_max: 'TOEFL <=',
     athletic_score_min: 'Athletic >=',
     has_highlight_video: 'Video',
     gender: 'Gender'
@@ -122,8 +126,8 @@ export function filtersToChips(filters) {
             if (value === true) displayValue = 'Yes'
             if (value === false) displayValue = 'No'
 
-            // Format D1/D2/D3 to not show "Yes"
-            if (key.startsWith('pred_ncaa_d') && value === true) {
+            // Format division predictions (D1/D2/D3/NAIA/NJCAA) to not show "Yes"
+            if ((key.startsWith('pred_ncaa_d') || key === 'pred_naia' || key === 'pred_njcaa') && value === true) {
                 return { key, label, value: '', display: label }
             }
 

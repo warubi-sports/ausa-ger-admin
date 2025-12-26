@@ -19,6 +19,8 @@ AVAILABLE FILTERS:
 - pred_ncaa_d1: true/false (D1 potential)
 - pred_ncaa_d2: true/false (D2 potential)
 - pred_ncaa_d3: true/false (D3 potential)
+- pred_naia: true/false (NAIA potential)
+- pred_njcaa: true/false (NJCAA/JUCO potential)
 - citizenship: Country name (e.g., "Germany", "USA", "Spain")
 - residence_country: Country name
 - state: US state (e.g., "California", "Texas")
@@ -28,6 +30,8 @@ AVAILABLE FILTERS:
 - gpa_max: number (0-4.0)
 - sat_min: number (400-1600)
 - sat_max: number (400-1600)
+- toefl_min: number (0-120)
+- toefl_max: number (0-120)
 - athletic_score_min: number (1-10)
 - has_highlight_video: true/false
 - gender: "Male" or "Female"
@@ -39,10 +43,15 @@ RULES:
 4. Be lenient with synonyms:
    - "ready" = process_status: "Ready to Promote"
    - "D1" = pred_ncaa_d1: true
+   - "D2" = pred_ncaa_d2: true
+   - "D3" = pred_ncaa_d3: true
+   - "NAIA" = pred_naia: true
+   - "NJCAA" or "JUCO" or "junior college" = pred_njcaa: true
    - "placed" = process_status: "Placed"
    - "new" or "building" = process_status: "Building Profile"
    - "above 3.5 GPA" = gpa_min: 3.5
    - "under 1000 SAT" = sat_max: 1000
+   - "TOEFL above 80" = toefl_min: 80
 
 Return ONLY valid JSON, no explanation or markdown.`,
         temperature: 0.1,

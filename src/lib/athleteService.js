@@ -186,10 +186,12 @@ export async function getAthletes(filters = {}) {
     if (filters.smartFilters) {
         const sf = filters.smartFilters
 
-        // Division predictions
+        // Division predictions (NCAA + NAIA/NJCAA)
         if (sf.pred_ncaa_d1 === true) query = query.eq('pred_ncaa_d1', true)
         if (sf.pred_ncaa_d2 === true) query = query.eq('pred_ncaa_d2', true)
         if (sf.pred_ncaa_d3 === true) query = query.eq('pred_ncaa_d3', true)
+        if (sf.pred_naia === true) query = query.eq('pred_naia', true)
+        if (sf.pred_njcaa === true) query = query.eq('pred_njcaa', true)
 
         // Status
         if (sf.process_status) query = query.eq('process_status', sf.process_status)
@@ -214,6 +216,10 @@ export async function getAthletes(filters = {}) {
         // Academic - SAT
         if (sf.sat_min) query = query.gte('sat_score', sf.sat_min)
         if (sf.sat_max) query = query.lte('sat_score', sf.sat_max)
+
+        // Academic - TOEFL
+        if (sf.toefl_min) query = query.gte('toefl_score', sf.toefl_min)
+        if (sf.toefl_max) query = query.lte('toefl_score', sf.toefl_max)
 
         // Athletic score
         if (sf.athletic_score_min) query = query.gte('athletic_score', sf.athletic_score_min)
