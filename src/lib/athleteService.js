@@ -186,13 +186,13 @@ export async function getAthletes(filters = {}) {
     if (filters.smartFilters) {
         const sf = filters.smartFilters
 
-        // Division predictions (text fields - filter for non-empty values)
-        // Note: pred_* columns are text with values like "NAIA", "good D1", "low D2"
-        if (sf.pred_ncaa_d1 === true) query = query.neq('pred_ncaa_d1', '').not('pred_ncaa_d1', 'is', null)
-        if (sf.pred_ncaa_d2 === true) query = query.neq('pred_ncaa_d2', '').not('pred_ncaa_d2', 'is', null)
-        if (sf.pred_ncaa_d3 === true) query = query.neq('pred_ncaa_d3', '').not('pred_ncaa_d3', 'is', null)
-        if (sf.pred_naia === true) query = query.neq('pred_naia', '').not('pred_naia', 'is', null)
-        if (sf.pred_njcaa === true) query = query.neq('pred_njcaa', '').not('pred_njcaa', 'is', null)
+        // Division predictions - all stored in pred_ncaa_d1 as combined text
+        // Values like "NCAA D2, NAIA", "NJCAA", "NCAA D1, NCAA D2", etc.
+        if (sf.pred_ncaa_d1 === true) query = query.ilike('pred_ncaa_d1', '%D1%')
+        if (sf.pred_ncaa_d2 === true) query = query.ilike('pred_ncaa_d1', '%D2%')
+        if (sf.pred_ncaa_d3 === true) query = query.ilike('pred_ncaa_d1', '%D3%')
+        if (sf.pred_naia === true) query = query.ilike('pred_ncaa_d1', '%NAIA%')
+        if (sf.pred_njcaa === true) query = query.or('pred_ncaa_d1.ilike.%NJCAA%,pred_ncaa_d1.ilike.%JUCO%')
 
         // Status
         if (sf.process_status) query = query.eq('process_status', sf.process_status)
