@@ -1,6 +1,19 @@
 // Column Configuration for Data Grid
 // All 105 columns organized by group with metadata for editing and gap detection
 
+// Placement cycle options for filtering
+// Format: season-year, chronologically ordered
+export const PLACEMENT_CYCLES = [
+    { value: 'spring-2025', label: 'Spring 2025' },
+    { value: 'fall-2025', label: 'Fall 2025' },
+    { value: 'spring-2026', label: 'Spring 2026' },
+    { value: 'fall-2026', label: 'Fall 2026' },
+    { value: 'spring-2027', label: 'Spring 2027' },
+    { value: 'fall-2027', label: 'Fall 2027' },
+    { value: 'spring-2028', label: 'Spring 2028' },
+    { value: 'fall-2028', label: 'Fall 2028' },
+]
+
 export const COLUMN_GROUPS = {
     identity: { label: 'Identity', icon: '👤', color: '#6366f1' },
     contact: { label: 'Contact', icon: '📍', color: '#8b5cf6' },
@@ -77,7 +90,15 @@ export const COLUMNS = [
     { key: 'budget_min', label: 'Budget Min', group: 'evaluation', type: 'number', width: 90, editable: true, required: 'important' },
     { key: 'budget_max', label: 'Budget Max', group: 'evaluation', type: 'number', width: 90, editable: true, required: 'optional' },
     { key: 'transfer_status', label: 'Transfer', group: 'evaluation', type: 'text', width: 100, editable: true, required: 'important' },
-    { key: 'placement_season', label: 'Season', group: 'evaluation', type: 'text', width: 100, editable: true, required: 'important' },
+    { key: 'placement_season', label: 'Season (old)', group: 'evaluation', type: 'text', width: 100, editable: false, required: 'optional' },
+    {
+        key: 'earliest_placement', label: 'Available From', group: 'evaluation', type: 'select', width: 110, editable: true, required: 'important',
+        options: ['spring-2025', 'fall-2025', 'spring-2026', 'fall-2026', 'spring-2027', 'fall-2027', 'spring-2028', 'fall-2028']
+    },
+    {
+        key: 'latest_placement', label: 'Available Until', group: 'evaluation', type: 'select', width: 110, editable: true, required: 'important',
+        options: ['spring-2025', 'fall-2025', 'spring-2026', 'fall-2026', 'spring-2027', 'fall-2027', 'spring-2028', 'fall-2028']
+    },
 
     // === ACADEMIC ===
     { key: 'high_school_grad_date', label: 'HS Grad', group: 'academic', type: 'text', width: 120, editable: true, required: 'optional' },
@@ -232,7 +253,7 @@ export const SAVED_VIEWS = {
         icon: '🎯',
         columns: ['athlete_id', 'recruiting_class', 'process_status', 'first_name', 'last_name', 'sport', 'position_primary',
             'athletic_score', 'academic_score', 'stats_total_games', 'stats_total_goals', 'stats_total_assists',
-            'budget_min', 'transfer_status', 'placement_season', 'highlight_video_url']
+            'budget_min', 'transfer_status', 'earliest_placement', 'latest_placement', 'highlight_video_url']
     },
     academic: {
         label: 'Academic View',

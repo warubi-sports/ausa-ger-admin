@@ -156,6 +156,18 @@ export async function getAthletes(filters = {}) {
     if (filters.recruitingClass) {
         query = query.eq('recruiting_class', filters.recruitingClass)
     }
+    // Placement cycle filter - uses range-based fields (earliest_placement, latest_placement)
+    // Filter shows athletes where the requested cycle falls within their availability range
+    if (filters.placementCycle) {
+        const cycle = filters.placementCycle
+        // Athletes available for this cycle have:
+        // earliest_placement <= cycle AND latest_placement >= cycle
+        query = query
+            .lte('earliest_placement', cycle)
+            .gte('latest_placement', cycle)
+    }
+
+    // Legacy cycle filter (kept for backwards compatibility)
     if (filters.cycle) {
         switch (filters.cycle) {
             case 'fall-2026':

@@ -43,6 +43,8 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
         setShowColumnPicker,
         showIncompleteOnly,
         setShowIncompleteOnly,
+        placementCycle,
+        setPlacementCycle,
         selectedRowIndex,
         setSelectedRowIndex,
         parentRef,
@@ -77,6 +79,8 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
                     showIncompleteOnly={showIncompleteOnly}
                     onToggleIncomplete={setShowIncompleteOnly}
                     incompleteCount={incompleteCount}
+                    placementCycle={placementCycle}
+                    onPlacementCycleChange={setPlacementCycle}
                 />
                 <div className="columns-loading-overlay">
                     <Icon name="Loader2" size="lg" className="spin" />
@@ -111,6 +115,8 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
                 showIncompleteOnly={showIncompleteOnly}
                 onToggleIncomplete={setShowIncompleteOnly}
                 incompleteCount={incompleteCount}
+                placementCycle={placementCycle}
+                onPlacementCycleChange={setPlacementCycle}
             />
 
             {/* AI Insights Bar */}

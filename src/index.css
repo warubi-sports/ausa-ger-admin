@@ -5972,6 +5972,56 @@ h4, h5, h6 {
   gap: var(--space-sm);
 }
 
+/* Placement Cycle Filter */
+.placement-filter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+}
+
+.placement-filter svg {
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.placement-select {
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding-right: var(--space-sm);
+  min-width: 100px;
+}
+
+.placement-select:focus {
+  outline: none;
+}
+
+.placement-select option {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+/* Active state when filter is applied */
+.placement-filter:has(select:not([value=""])) {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+}
+
+.placement-filter:has(select:not([value=""])) svg {
+  color: white;
+}
+
+.placement-filter:has(select:not([value=""])) .placement-select {
+  color: white;
+}
+
 /* ========================================
    SYNC STATUS COMPONENT
    ======================================== */

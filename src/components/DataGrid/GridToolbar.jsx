@@ -1,9 +1,9 @@
 /**
  * GridToolbar - View tabs and column controls
  *
- * Displays saved views as tabs and column picker toggle.
+ * Displays saved views as tabs, placement cycle filter, and column picker toggle.
  */
-import { SAVED_VIEWS } from '../../lib/columnConfig'
+import { SAVED_VIEWS, PLACEMENT_CYCLES } from '../../lib/columnConfig'
 import { Button, Icon } from '../ui'
 
 // Map view keys to icons
@@ -18,7 +18,7 @@ const VIEW_ICONS = {
 }
 
 /**
- * Toolbar with view tabs and column toggle
+ * Toolbar with view tabs, placement filter, and column toggle
  */
 export function GridToolbar({
     currentView,
@@ -28,7 +28,9 @@ export function GridToolbar({
     onToggleColumnPicker,
     showIncompleteOnly,
     onToggleIncomplete,
-    incompleteCount
+    incompleteCount,
+    placementCycle,
+    onPlacementCycleChange
 }) {
     return (
         <div className="grid-toolbar">
@@ -45,6 +47,22 @@ export function GridToolbar({
                 ))}
             </div>
             <div className="toolbar-actions">
+                {/* Placement Cycle Filter */}
+                <div className="placement-filter">
+                    <Icon name="Calendar" size="sm" />
+                    <select
+                        value={placementCycle}
+                        onChange={(e) => onPlacementCycleChange(e.target.value)}
+                        className="placement-select"
+                    >
+                        <option value="">All Cycles</option>
+                        {PLACEMENT_CYCLES.map(cycle => (
+                            <option key={cycle.value} value={cycle.value}>
+                                {cycle.label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
                 <Button
                     variant={showIncompleteOnly ? 'primary' : 'ghost'}
                     size="sm"

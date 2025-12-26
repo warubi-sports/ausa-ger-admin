@@ -53,6 +53,9 @@ export function GridVirtualTable({
                 >
                     {rowVirtualizer.getVirtualItems().map(virtualRow => {
                         const athlete = athletes[virtualRow.index]
+                        // Safety check: skip rendering if athlete is undefined
+                        // This can happen when filter changes shrink the athlete list
+                        if (!athlete) return null
                         return (
                             <GridRow
                                 key={athlete.id}

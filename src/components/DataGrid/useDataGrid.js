@@ -17,8 +17,21 @@ const ROW_HEIGHT = 44 // Fixed row height for virtualization
  * Custom hook for DataGrid state and handlers
  */
 export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport = [], onSelectionChange }) {
+    // Placement cycle filter state
+    const [placementCycle, setPlacementCycle] = useState('')
+
+    // Merge placement cycle with external filters
+    const mergedFilters = useMemo(() => {
+        if (!placementCycle) return filters
+        return { ...filters, placementCycle }
+    }, [filters, placementCycle])
+
     // TanStack Query for data fetching
-    const { data: athletes = [], isLoading: loading, error, refetch } = useAthletes(filters)
+    // Use both isLoading AND isFetching to show loading during filter changes
+    // isLoading = true only on first load (no cached data)
+    // isFetching = true during any fetch (including background refetch)
+    const { data: athletes = [], isLoading, isFetching, error, refetch } = useAthletes(mergedFilters)
+    const loading = isLoading || isFetching
     const updateMutation = useUpdateAthlete()
 
     // Transition for non-urgent updates (like column changes)
@@ -176,6 +189,8 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
         setShowColumnPicker,
         showIncompleteOnly,
         setShowIncompleteOnly,
+        placementCycle,
+        setPlacementCycle,
         selectedRowIndex,
         setSelectedRowIndex,
         parentRef,
