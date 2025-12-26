@@ -54,7 +54,9 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
         toggleColumn,
         isSelected,
         toggleSelection,
-        toggleAll
+        toggleAll,
+        sortConfig,
+        handleSort
     } = grid
 
     // Loading state - show skeleton during initial data load OR during heavy column transitions
@@ -149,6 +151,8 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
                 onSelectAthlete={onSelectAthlete}
                 handleUpdate={handleUpdate}
                 setEditingCell={setEditingCell}
+                sortConfig={sortConfig}
+                onSort={handleSort}
             />
 
             {/* Empty state */}

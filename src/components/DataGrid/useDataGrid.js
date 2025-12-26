@@ -8,6 +8,7 @@ import { useState, useEffect, useRef, useCallback, useMemo, useTransition } from
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useAthletes, useUpdateAthlete } from '../../lib/athleteQueries'
 import { COLUMNS, SAVED_VIEWS, getColumnsForView, calculateCompleteness } from '../../lib/columnConfig'
+import { applySorting, getNextSortConfig } from '../../lib/sortUtils'
 import { useGridKeyboard } from './useGridKeyboard'
 import { getTaskCounts } from '../../lib/taskService'
 
@@ -50,6 +51,21 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
     const [taskCounts, setTaskCounts] = useState({})
     const parentRef = useRef(null)
 
+    // Sort state - persisted to localStorage
+    const [sortConfig, setSortConfig] = useState(() => {
+        try {
+            const saved = localStorage.getItem('dataGridSort')
+            return saved ? JSON.parse(saved) : { columnKey: null, direction: 'asc' }
+        } catch {
+            return { columnKey: null, direction: 'asc' }
+        }
+    })
+
+    // Persist sort config
+    useEffect(() => {
+        localStorage.setItem('dataGridSort', JSON.stringify(sortConfig))
+    }, [sortConfig])
+
     // Calculate incomplete athletes
     const incompleteAthletes = useMemo(() =>
         athletes.filter(a => !calculateCompleteness(a).isComplete),
@@ -62,6 +78,16 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
         return incompleteAthletes
     }, [athletes, incompleteAthletes, showIncompleteOnly])
 
+    // Apply sorting AFTER filtering
+    const sortedAthletes = useMemo(() => {
+        return applySorting(filteredAthletes, sortConfig)
+    }, [filteredAthletes, sortConfig])
+
+    // Sort handler - toggles direction on same column, starts asc on new column
+    const handleSort = useCallback((columnKey) => {
+        setSortConfig(prev => getNextSortConfig(prev, columnKey))
+    }, [])
+
     // Fetch task counts for all athletes
     useEffect(() => {
         if (athletes.length === 0) return
@@ -71,7 +97,7 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
 
     // Virtual row renderer for 10K+ athlete support
     const rowVirtualizer = useVirtualizer({
-        count: filteredAthletes.length,
+        count: sortedAthletes.length,
         getScrollElement: () => parentRef.current,
         estimateSize: () => ROW_HEIGHT,
         overscan: 10,
@@ -92,7 +118,7 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
 
     // Keyboard navigation (extracted hook)
     useGridKeyboard({
-        athletes: filteredAthletes,
+        athletes: sortedAthletes,
         columns,
         editingCell,
         setEditingCell,
@@ -117,12 +143,12 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
     }, [isSelected, selectedForExport, onSelectionChange])
 
     const toggleAll = useCallback(() => {
-        if (selectedForExport.length === filteredAthletes.length) {
+        if (selectedForExport.length === sortedAthletes.length) {
             onSelectionChange?.([])
         } else {
-            onSelectionChange?.([...filteredAthletes])
+            onSelectionChange?.([...sortedAthletes])
         }
-    }, [selectedForExport, filteredAthletes, onSelectionChange])
+    }, [selectedForExport, sortedAthletes, onSelectionChange])
 
     // Persist column visibility
     useEffect(() => {
@@ -131,7 +157,7 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
 
     // Handle athlete field updates
     const handleUpdate = useCallback(async (athleteId, field, value) => {
-        const athlete = filteredAthletes.find(a => a.id === athleteId)
+        const athlete = sortedAthletes.find(a => a.id === athleteId)
         try {
             await updateMutation.mutateAsync({ id: athleteId, updates: { [field]: value } })
             onUpdate?.({ athlete, field, value, success: true })
@@ -139,7 +165,7 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
             console.error('Failed to update:', err)
             onUpdate?.({ athlete, field, value, success: false, error: err })
         }
-    }, [filteredAthletes, updateMutation, onUpdate])
+    }, [sortedAthletes, updateMutation, onUpdate])
 
     // Handle view switching - use transition for smooth column changes
     const handleViewChange = useCallback((viewKey) => {
@@ -169,7 +195,7 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
 
     return {
         // Data
-        athletes: filteredAthletes,
+        athletes: sortedAthletes,
         totalAthletes: athletes.length,
         incompleteCount: incompleteAthletes.length,
         loading,
@@ -195,6 +221,10 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
         setSelectedRowIndex,
         parentRef,
         rowVirtualizer,
+
+        // Sort state
+        sortConfig,
+        handleSort,
 
         // Handlers
         handleUpdate,

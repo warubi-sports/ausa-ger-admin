@@ -1773,6 +1773,46 @@ h4, h5, h6 {
   background: rgba(245, 158, 11, 0.06);
 }
 
+/* Sortable Column Headers */
+.grid-header-cell.sortable {
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  padding: 4px 16px;
+  text-align: left;
+  width: 100%;
+}
+
+.grid-header-cell.sortable:hover {
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.grid-header-cell.sorted-asc,
+.grid-header-cell.sorted-desc {
+  background-color: rgba(99, 102, 241, 0.15);
+  color: var(--accent-primary);
+}
+
+.sort-indicator {
+  font-size: 0.85em;
+  opacity: 0.9;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.header-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Body Container - sized by virtualizer */
 .grid-body {
   position: relative;

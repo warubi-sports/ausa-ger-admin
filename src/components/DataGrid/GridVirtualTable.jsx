@@ -25,7 +25,9 @@ export function GridVirtualTable({
     setSelectedRowIndex,
     onSelectAthlete,
     handleUpdate,
-    setEditingCell
+    setEditingCell,
+    sortConfig,
+    onSort
 }) {
     const allSelected = selectedForExport.length === athletes.length && athletes.length > 0
 
@@ -44,6 +46,8 @@ export function GridVirtualTable({
                     columns={columns}
                     allSelected={allSelected}
                     onToggleAll={toggleAll}
+                    sortConfig={sortConfig}
+                    onSort={onSort}
                 />
 
                 {/* Body Container */}
