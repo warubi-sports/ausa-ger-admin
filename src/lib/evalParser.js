@@ -83,25 +83,30 @@ function parseGPA(text) {
 
 /**
  * Parse Major/Field of Study from text
- * Handles: "Major: Psychology", "Major: Business/Finance"
+ * Handles: "Major: Psychology", "Major: Business/Finance", "nutrition major"
  */
 function parseMajor(text) {
     if (!text) return null
 
     const patterns = [
-        /Major[:\s]+([^\n\r]+)/i,
-        /Field of Study[:\s]+([^\n\r]+)/i,
-        /Intended Major[:\s]+([^\n\r]+)/i,
+        /Major[:\s]+([^\n\r,]+)/i,           // "Major: Psychology"
+        /Field of Study[:\s]+([^\n\r,]+)/i,  // "Field of Study: Business"
+        /Intended Major[:\s]+([^\n\r,]+)/i,  // "Intended Major: Engineering"
+        /(\w+(?:\s+\w+)?)\s+major\b/i,       // "nutrition major", "business admin major"
     ]
 
     for (const pattern of patterns) {
         const match = text.match(pattern)
         if (match) {
             let major = match[1].trim()
-            // Clean up common suffixes
+            // Clean up common suffixes and noise
             major = major.replace(/Budget.*/i, '').trim()
             major = major.replace(/\s*,\s*$/, '')
-            if (major && major.toLowerCase() !== 'tbd' && major.toLowerCase() !== 'open') {
+            major = major.replace(/^\s*(a|an|the)\s+/i, '') // Remove articles
+
+            // Skip non-major words
+            const skipWords = ['tbd', 'open', 'undecided', 'will', 'do', 'has', 'no', 'very', 'probably']
+            if (major && !skipWords.includes(major.toLowerCase())) {
                 return major.slice(0, 200) // Limit length
             }
         }
@@ -112,14 +117,18 @@ function parseMajor(text) {
 
 /**
  * Parse Budget from text
- * Handles: "Budget: 10k", "Budget: 15000", "Budget: $20,000"
+ * Handles: "Budget: 10k", "Budget: 15000", "budget ~8k", "budget 8k"
  */
 function parseBudget(text) {
     if (!text) return null
 
+    // Match budget followed by optional ~, $, and a number with optional k suffix
+    // Patterns ordered from most specific to least specific
     const patterns = [
-        /Budget[:\s]+\$?(\d+)[kK]/i,  // "10k" or "$10k"
-        /Budget[:\s]+\$?([\d,]+)/i,    // "15000" or "$15,000"
+        /budget[:\s]+~?\s*\$?(\d+)[kK]/i,      // "budget: 10k", "budget ~8k", "budget $10k"
+        /budget[:\s]+~?\s*\$?([\d,]+)/i,       // "budget: 15000", "budget $15,000"
+        /budget\s+~?\s*\$?(\d+)[kK]/i,         // "budget 8k" (no colon)
+        /budget\s+~?\s*\$?([\d,]+)(?:\s|,|$)/i, // "budget 15000," (no colon, followed by space/comma/end)
     ]
 
     for (const pattern of patterns) {
@@ -128,8 +137,9 @@ function parseBudget(text) {
             let value = match[1].replace(/,/g, '')
             let budget = parseInt(value)
 
-            // Check if original matched "k" suffix
-            if (/Budget[:\s]+\$?\d+[kK]/i.test(text)) {
+            // Check if the matched text had a "k" suffix
+            const fullMatch = match[0]
+            if (/\d+[kK]/i.test(fullMatch)) {
                 budget = budget * 1000
             }
 
