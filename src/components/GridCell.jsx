@@ -199,10 +199,15 @@ function GridCellComponent({ value, column, onSave, isEditing, onStartEdit, onCa
         )
     }
 
-    // Default display
+    // Default display - ensure value is always rendered as string
+    // Handle objects (like JSON ai_assessment) that would crash React
+    const displayValue = typeof value === 'object' && value !== null
+        ? JSON.stringify(value).substring(0, 50) + '…'
+        : String(value)
+
     return (
-        <div className={cellClass} onClick={onStartEdit} title={String(value)}>
-            {String(value).length > 20 ? String(value).substring(0, 20) + '…' : value}
+        <div className={cellClass} onClick={onStartEdit} title={displayValue}>
+            {displayValue.length > 20 ? displayValue.substring(0, 20) + '…' : displayValue}
         </div>
     )
 }

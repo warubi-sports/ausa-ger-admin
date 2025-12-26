@@ -4,7 +4,7 @@
  * Manages state and business logic for the DataGrid component.
  * Handles column visibility, view switching, selection, and updates.
  */
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
+import { useState, useEffect, useRef, useCallback, useMemo, useTransition } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useAthletes, useUpdateAthlete } from '../../lib/athleteQueries'
 import { COLUMNS, SAVED_VIEWS, getColumnsForView, calculateCompleteness } from '../../lib/columnConfig'
@@ -20,6 +20,9 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
     // TanStack Query for data fetching
     const { data: athletes = [], isLoading: loading, error, refetch } = useAthletes(filters)
     const updateMutation = useUpdateAthlete()
+
+    // Transition for non-urgent updates (like column changes)
+    const [isPending, startTransition] = useTransition()
 
     // UI State
     const [currentView, setCurrentView] = useState('recruiting')
@@ -125,16 +128,21 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
         }
     }, [filteredAthletes, updateMutation, onUpdate])
 
-    // Handle view switching
+    // Handle view switching - use transition for smooth column changes
     const handleViewChange = useCallback((viewKey) => {
         setCurrentView(viewKey)
         const view = SAVED_VIEWS[viewKey]
-        if (view.columns) {
-            setVisibleColumns(view.columns)
-        } else {
-            setVisibleColumns(COLUMNS.map(c => c.key))
-        }
-    }, [])
+
+        // Wrap column changes in startTransition for non-blocking render
+        // This prevents UI freeze when switching to "All Columns" (105+ columns)
+        startTransition(() => {
+            if (view.columns) {
+                setVisibleColumns(view.columns)
+            } else {
+                setVisibleColumns(COLUMNS.map(c => c.key))
+            }
+        })
+    }, [startTransition])
 
     // Toggle column visibility
     const toggleColumn = useCallback((columnKey) => {
@@ -161,6 +169,7 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
         // UI State
         currentView,
         visibleColumns,
+        isColumnChangePending: isPending, // True during column view transitions
         editingCell,
         setEditingCell,
         showColumnPicker,

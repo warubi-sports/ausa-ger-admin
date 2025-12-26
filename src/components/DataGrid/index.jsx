@@ -36,6 +36,7 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
         taskCounts,
         currentView,
         visibleColumns,
+        isColumnChangePending,
         editingCell,
         setEditingCell,
         showColumnPicker,
@@ -54,11 +55,33 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
         toggleAll
     } = grid
 
-    // Loading state
+    // Loading state - show skeleton during initial data load OR during heavy column transitions
     if (loading) {
         return (
             <div className="data-grid-container">
                 <SkeletonTable rows={12} columns={visibleColumns.length || 8} />
+            </div>
+        )
+    }
+
+    // Show skeleton during "All Columns" transition (105+ columns is heavy)
+    if (isColumnChangePending && visibleColumns.length > 50) {
+        return (
+            <div className="data-grid-container">
+                <GridToolbar
+                    currentView={currentView}
+                    onViewChange={handleViewChange}
+                    columnCount={columns.length}
+                    showColumnPicker={showColumnPicker}
+                    onToggleColumnPicker={setShowColumnPicker}
+                    showIncompleteOnly={showIncompleteOnly}
+                    onToggleIncomplete={setShowIncompleteOnly}
+                    incompleteCount={incompleteCount}
+                />
+                <div className="columns-loading-overlay">
+                    <Icon name="Loader2" size="lg" className="spin" />
+                    <p>Loading {visibleColumns.length} columns...</p>
+                </div>
             </div>
         )
     }
@@ -77,7 +100,7 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
     }
 
     return (
-        <div className="data-grid-container">
+        <div className={`data-grid-container ${isColumnChangePending ? 'columns-loading' : ''}`}>
             {/* Toolbar */}
             <GridToolbar
                 currentView={currentView}

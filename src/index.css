@@ -1505,6 +1505,57 @@ h4, h5, h6 {
   overflow: hidden;
 }
 
+/* Loading state during column view transitions */
+.data-grid-container.columns-loading {
+  opacity: 0.7;
+  pointer-events: none;
+  position: relative;
+}
+
+.data-grid-container.columns-loading::after {
+  content: 'Loading columns...';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  z-index: 10;
+}
+
+/* Loading overlay for heavy column transitions (All Columns view) */
+.columns-loading-overlay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl);
+  gap: var(--space-md);
+  min-height: 400px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  margin-top: var(--space-md);
+}
+
+.columns-loading-overlay p {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+/* Spin animation for loader icon */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
 /* Grid Toolbar */
 .grid-toolbar {
   display: flex;

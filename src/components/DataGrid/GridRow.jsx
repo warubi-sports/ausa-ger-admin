@@ -2,16 +2,18 @@
  * GridRow - Virtual table row
  *
  * Renders a single athlete row with selection, completeness, and editable cells.
+ * Memoized to prevent expensive re-renders when switching views.
  */
+import { memo, useMemo } from 'react'
 import { calculateCompleteness } from '../../lib/columnConfig'
 import { getHighestSeverityFlag } from '../../lib/riskAnalyzer'
 import { GridCell } from '../GridCell'
 import { IconButton } from '../ui'
 
 /**
- * Single grid row component
+ * Single grid row component (internal, will be wrapped with memo)
  */
-export function GridRow({
+function GridRowComponent({
     athlete,
     virtualRow,
     columns,
@@ -26,8 +28,9 @@ export function GridRow({
     onStartEdit,
     onCancelEdit
 }) {
-    const completeness = calculateCompleteness(athlete)
-    const riskFlag = getHighestSeverityFlag(athlete)
+    // Memoize expensive calculations - only recalculate when athlete data changes
+    const completeness = useMemo(() => calculateCompleteness(athlete), [athlete])
+    const riskFlag = useMemo(() => getHighestSeverityFlag(athlete), [athlete])
     const isEvenRow = virtualRow.index % 2 === 0
 
     return (
@@ -114,3 +117,9 @@ export function GridRow({
         </div>
     )
 }
+
+/**
+ * Memoized GridRow - prevents unnecessary re-renders.
+ * Re-renders when: athlete changes, selection changes, columns change, or edit state changes.
+ */
+export const GridRow = memo(GridRowComponent)
