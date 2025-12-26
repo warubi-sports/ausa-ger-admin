@@ -25,7 +25,10 @@ export function GridToolbar({
     onViewChange,
     columnCount,
     showColumnPicker,
-    onToggleColumnPicker
+    onToggleColumnPicker,
+    showIncompleteOnly,
+    onToggleIncomplete,
+    incompleteCount
 }) {
     return (
         <div className="grid-toolbar">
@@ -42,6 +45,14 @@ export function GridToolbar({
                 ))}
             </div>
             <div className="toolbar-actions">
+                <Button
+                    variant={showIncompleteOnly ? 'primary' : 'ghost'}
+                    size="sm"
+                    leftIcon="AlertCircle"
+                    onClick={() => onToggleIncomplete(!showIncompleteOnly)}
+                >
+                    Incomplete {incompleteCount > 0 && `(${incompleteCount})`}
+                </Button>
                 <span className="column-count">
                     <Icon name="Columns" size="sm" />
                     {columnCount}

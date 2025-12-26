@@ -7,7 +7,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useAthletes, useUpdateAthlete } from '../../lib/athleteQueries'
-import { COLUMNS, SAVED_VIEWS, getColumnsForView } from '../../lib/columnConfig'
+import { COLUMNS, SAVED_VIEWS, getColumnsForView, calculateCompleteness } from '../../lib/columnConfig'
 import { useGridKeyboard } from './useGridKeyboard'
 import { getTaskCounts } from '../../lib/taskService'
 
@@ -29,9 +29,22 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
     })
     const [editingCell, setEditingCell] = useState(null)
     const [showColumnPicker, setShowColumnPicker] = useState(false)
+    const [showIncompleteOnly, setShowIncompleteOnly] = useState(false)
     const [selectedRowIndex, setSelectedRowIndex] = useState(-1)
     const [taskCounts, setTaskCounts] = useState({})
     const parentRef = useRef(null)
+
+    // Calculate incomplete athletes
+    const incompleteAthletes = useMemo(() =>
+        athletes.filter(a => !calculateCompleteness(a).isComplete),
+        [athletes]
+    )
+
+    // Filter athletes by completeness if toggle is on
+    const filteredAthletes = useMemo(() => {
+        if (!showIncompleteOnly) return athletes
+        return incompleteAthletes
+    }, [athletes, incompleteAthletes, showIncompleteOnly])
 
     // Fetch task counts for all athletes
     useEffect(() => {
@@ -42,7 +55,7 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
 
     // Virtual row renderer for 10K+ athlete support
     const rowVirtualizer = useVirtualizer({
-        count: athletes.length,
+        count: filteredAthletes.length,
         getScrollElement: () => parentRef.current,
         estimateSize: () => ROW_HEIGHT,
         overscan: 10,
@@ -63,7 +76,7 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
 
     // Keyboard navigation (extracted hook)
     useGridKeyboard({
-        athletes,
+        athletes: filteredAthletes,
         columns,
         editingCell,
         setEditingCell,
@@ -88,12 +101,12 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
     }, [isSelected, selectedForExport, onSelectionChange])
 
     const toggleAll = useCallback(() => {
-        if (selectedForExport.length === athletes.length) {
+        if (selectedForExport.length === filteredAthletes.length) {
             onSelectionChange?.([])
         } else {
-            onSelectionChange?.([...athletes])
+            onSelectionChange?.([...filteredAthletes])
         }
-    }, [selectedForExport, athletes, onSelectionChange])
+    }, [selectedForExport, filteredAthletes, onSelectionChange])
 
     // Persist column visibility
     useEffect(() => {
@@ -102,7 +115,7 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
 
     // Handle athlete field updates
     const handleUpdate = useCallback(async (athleteId, field, value) => {
-        const athlete = athletes.find(a => a.id === athleteId)
+        const athlete = filteredAthletes.find(a => a.id === athleteId)
         try {
             await updateMutation.mutateAsync({ id: athleteId, updates: { [field]: value } })
             onUpdate?.({ athlete, field, value, success: true })
@@ -110,7 +123,7 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
             console.error('Failed to update:', err)
             onUpdate?.({ athlete, field, value, success: false, error: err })
         }
-    }, [athletes, updateMutation, onUpdate])
+    }, [filteredAthletes, updateMutation, onUpdate])
 
     // Handle view switching
     const handleViewChange = useCallback((viewKey) => {
@@ -135,7 +148,9 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
 
     return {
         // Data
-        athletes,
+        athletes: filteredAthletes,
+        totalAthletes: athletes.length,
+        incompleteCount: incompleteAthletes.length,
         loading,
         error,
         refetch,
@@ -150,6 +165,8 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
         setEditingCell,
         showColumnPicker,
         setShowColumnPicker,
+        showIncompleteOnly,
+        setShowIncompleteOnly,
         selectedRowIndex,
         setSelectedRowIndex,
         parentRef,

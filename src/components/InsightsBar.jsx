@@ -98,7 +98,12 @@ export function InsightsBar({ athletes, onApplyFilter }) {
 
     if (insights.length === 0) return null
 
-    const current = insights[currentIndex]
+    // Guard against stale currentIndex when insights array shrinks
+    const safeIndex = Math.min(currentIndex, insights.length - 1)
+    const current = safeIndex >= 0 ? insights[safeIndex] : null
+
+    if (!current) return null
+
     const iconName = INSIGHT_ICONS[current.type] || 'Sparkles'
     const colorClass = INSIGHT_COLORS[current.priority] || 'secondary'
 

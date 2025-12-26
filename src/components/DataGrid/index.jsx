@@ -26,6 +26,8 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
 
     const {
         athletes,
+        totalAthletes,
+        incompleteCount,
         loading,
         error,
         refetch,
@@ -38,6 +40,8 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
         setEditingCell,
         showColumnPicker,
         setShowColumnPicker,
+        showIncompleteOnly,
+        setShowIncompleteOnly,
         selectedRowIndex,
         setSelectedRowIndex,
         parentRef,
@@ -81,6 +85,9 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
                 columnCount={columns.length}
                 showColumnPicker={showColumnPicker}
                 onToggleColumnPicker={setShowColumnPicker}
+                showIncompleteOnly={showIncompleteOnly}
+                onToggleIncomplete={setShowIncompleteOnly}
+                incompleteCount={incompleteCount}
             />
 
             {/* AI Insights Bar */}
