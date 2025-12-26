@@ -64,10 +64,10 @@ Position: ${athlete.position_primary || 'Not specified'}
 Secondary Position: ${athlete.position_secondary || 'None'}
 Gender: ${athlete.gender || 'Not specified'}
 Date of Birth: ${athlete.date_of_birth || 'Not specified'}
-Citizenship: ${athlete.citizenship_1 || athlete.citizenship || 'Not specified'}
+Citizenship: ${athlete.citizenship || 'Not specified'}
 Current Status: ${athlete.process_status || 'Unknown'}
 Academic Year: ${athlete.academic_year || 'Not specified'}
-Placement Season: ${athlete.placement_season_primary || athlete.placement_season || 'Not specified'}
+Placement Season: ${athlete.placement_season || 'Not specified'}
 Transfer Status: ${athlete.transfer_status || 'New recruit'}
 
 PHYSICAL:
@@ -105,6 +105,7 @@ Highlight Video: ${athlete.highlight_video_url || 'None'}
 Profile URL: ${athlete.ausa_profile_url || athlete.profile_url || 'None'}
 
 BUDGET:
-Self-reported: ${athlete.budget_self_reported || 'Not specified'}
+Minimum: ${athlete.budget_min ? '$' + athlete.budget_min.toLocaleString() : 'Not specified'}
+Maximum: ${athlete.budget_max ? '$' + athlete.budget_max.toLocaleString() : 'Not specified'}
 `.trim()
 }

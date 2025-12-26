@@ -256,3 +256,68 @@ export const FIELD_LABELS = {
     budget_min: 'Budget',
     height_cm: 'Height',
 }
+
+/**
+ * Bulk parse all athletes with eval notes
+ * Returns list of athletes with extractable data
+ */
+export function bulkParseAthletes(athletes) {
+    const results = []
+
+    for (const athlete of athletes) {
+        // Skip if no eval_notes
+        if (!athlete.eval_notes && !athlete.notes) continue
+
+        const parseResult = parseEvalNotes(athlete.eval_notes, athlete.notes)
+
+        // Skip if nothing found
+        if (parseResult.foundCount === 0) continue
+
+        // Get only fields that would update (not already set)
+        const updatable = getUpdatableFields(athlete, parseResult.extracted)
+
+        // Skip if all fields already have values
+        if (Object.keys(updatable).length === 0) continue
+
+        results.push({
+            id: athlete.id,
+            athlete_id: athlete.athlete_id,
+            name: `${athlete.first_name} ${athlete.last_name}`,
+            extracted: parseResult.extracted,
+            updatable,
+            updatableCount: Object.keys(updatable).length,
+            sourcePreview: parseResult.source.slice(0, 100)
+        })
+    }
+
+    return results
+}
+
+/**
+ * Get summary stats for bulk parse results
+ */
+export function getBulkParseSummary(results) {
+    const totalAthletes = results.length
+    const fieldCounts = {
+        sat_score: 0,
+        toefl_score: 0,
+        gpa_overall: 0,
+        intended_major: 0,
+        budget_min: 0,
+        height_cm: 0,
+    }
+
+    for (const r of results) {
+        for (const field of Object.keys(r.updatable)) {
+            if (field in fieldCounts) {
+                fieldCounts[field]++
+            }
+        }
+    }
+
+    return {
+        totalAthletes,
+        fieldCounts,
+        totalFields: Object.values(fieldCounts).reduce((a, b) => a + b, 0)
+    }
+}

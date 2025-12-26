@@ -94,7 +94,7 @@ export function QuickAddAthlete({ onClose, onSuccess }) {
                 last_name: form.last_name.trim(),
                 sport: form.sport,
                 gender: form.gender,
-                citizenship_1: country,
+                citizenship: country,
                 country_residence: country,
                 scout_id: form.scout_id || null,
                 pipedrive_deal_url: form.pipedrive_deal_url.trim() || null,

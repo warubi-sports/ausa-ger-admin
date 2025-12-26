@@ -10,6 +10,7 @@ import { SelectField, FIELD_OPTIONS } from '../SelectField'
 import { CareerTimeline } from '../CareerTimeline'
 import { AIEvaluation } from '../AIEvaluation'
 import { StatsImport } from '../StatsImport'
+import { EvalParserButton } from '../EvalParserButton'
 import { Card, CardSection, Icon } from '../ui'
 import { ScoreInput, UrlField, SectionHeader } from './DetailHelpers'
 
@@ -156,6 +157,7 @@ export function ScoresSection({ data, onUpdate }) {
                 <ScoreInput value={data.responsive_score} onSave={(v) => onUpdate('responsive_score', v)} />
             </div>
             <Field label="Eval Notes" value={data.eval_notes} onSave={(v) => onUpdate('eval_notes', v)} />
+            <EvalParserButton athlete={data} onUpdate={onUpdate} />
         </Card>
     )
 }

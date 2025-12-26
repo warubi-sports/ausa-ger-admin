@@ -14,7 +14,7 @@ export function extractAthleteData(athlete) {
     const position = athlete.position_primary || 'N/A'
     const sport = athlete.sport || 'Soccer'
     const height = athlete.height_cm ? `${athlete.height_cm}cm` : 'N/A'
-    const citizenship = athlete.citizenship_1 || athlete.citizenship || 'N/A'
+    const citizenship = athlete.citizenship || 'N/A'
     const foot = athlete.strong_foot || 'N/A'
 
     // Scores
@@ -84,7 +84,7 @@ export function extractAthleteData(athlete) {
     // Placement info
     const placement = {
         status: athlete.transfer_status || null,
-        season: athlete.placement_season_primary || athlete.placement_season || null,
+        season: athlete.placement_season || null,
     }
 
     return {

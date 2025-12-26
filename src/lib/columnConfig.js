@@ -34,7 +34,7 @@ export const COLUMNS = [
         key: 'gender', label: 'Gender', group: 'identity', type: 'select', width: 80, editable: true, required: 'critical',
         options: ['Male', 'Female']
     },
-    { key: 'citizenship_1', label: 'Citizenship', group: 'identity', type: 'text', width: 100, editable: true, required: 'important' },
+    { key: 'citizenship', label: 'Citizenship', group: 'identity', type: 'text', width: 100, editable: true, required: 'important' },
     { key: 'citizenship_dual_flag', label: 'Dual Citizen', group: 'identity', type: 'text', width: 80, editable: true, required: 'optional' },
     { key: 'country_residence', label: 'Residence', group: 'identity', type: 'text', width: 100, editable: true, required: 'optional' },
 
@@ -50,10 +50,9 @@ export const COLUMNS = [
         key: 'sport', label: 'Sport', group: 'athletic', type: 'select', width: 100, editable: true, required: 'critical',
         options: ['Soccer', 'Volleyball', 'Golf', 'track & field']
     },
-    { key: 'position_general', label: 'Position (Gen)', group: 'athletic', type: 'text', width: 100, editable: true, required: 'optional' },
     { key: 'position_primary', label: 'Position', group: 'athletic', type: 'text', width: 80, editable: true, required: 'critical' },
-    { key: 'position_alt_1', label: 'Alt Pos 1', group: 'athletic', type: 'text', width: 70, editable: true, required: 'optional' },
-    { key: 'position_alt_2', label: 'Alt Pos 2', group: 'athletic', type: 'text', width: 70, editable: true, required: 'optional' },
+    { key: 'position_secondary', label: 'Alt Pos 1', group: 'athletic', type: 'text', width: 70, editable: true, required: 'optional' },
+    { key: 'position_tertiary', label: 'Alt Pos 2', group: 'athletic', type: 'text', width: 70, editable: true, required: 'optional' },
     { key: 'height_cm', label: 'Height (cm)', group: 'athletic', type: 'number', width: 80, editable: true, required: 'important' },
     { key: 'height_ft', label: 'Height (ft)', group: 'athletic', type: 'text', width: 80, editable: true, required: 'optional' },
     {
@@ -69,18 +68,16 @@ export const COLUMNS = [
     { key: 'academic_score', label: 'Academic', group: 'evaluation', type: 'number', width: 70, editable: true, required: 'important', min: 0, max: 10 },
     { key: 'physical_score', label: 'Physical', group: 'evaluation', type: 'number', width: 70, editable: true, required: 'optional', min: 0, max: 10 },
     { key: 'responsive_score', label: 'Responsive', group: 'evaluation', type: 'number', width: 80, editable: true, required: 'optional', min: 0, max: 10 },
-    { key: 'eval_ai_text', label: 'AI Summary', group: 'evaluation', type: 'text', width: 200, editable: true, required: 'optional' },
-    { key: 'pred_ncaa_d1_score', label: 'NCAA D1', group: 'evaluation', type: 'text', width: 80, editable: true, required: 'optional' },
-    { key: 'pred_ncaa_d2_score', label: 'NCAA D2', group: 'evaluation', type: 'text', width: 80, editable: true, required: 'optional' },
-    { key: 'pred_ncaa_d3_score', label: 'NCAA D3', group: 'evaluation', type: 'text', width: 80, editable: true, required: 'optional' },
-    { key: 'pred_naia_score', label: 'NAIA', group: 'evaluation', type: 'text', width: 70, editable: true, required: 'optional' },
-    { key: 'pred_njcaa_score', label: 'NJCAA', group: 'evaluation', type: 'text', width: 70, editable: true, required: 'optional' },
-    { key: 'budget_self_reported', label: 'Budget (Self)', group: 'evaluation', type: 'number', width: 100, editable: true, required: 'important' },
-    { key: 'min_budget_estimated', label: 'Budget Min', group: 'evaluation', type: 'number', width: 90, editable: true, required: 'optional' },
-    { key: 'max_budget_estimated', label: 'Budget Max', group: 'evaluation', type: 'number', width: 90, editable: true, required: 'optional' },
+    { key: 'ai_assessment', label: 'AI Summary', group: 'evaluation', type: 'text', width: 200, editable: true, required: 'optional' },
+    { key: 'pred_ncaa_d1', label: 'NCAA D1', group: 'evaluation', type: 'boolean', width: 70, editable: true, required: 'optional' },
+    { key: 'pred_ncaa_d2', label: 'NCAA D2', group: 'evaluation', type: 'boolean', width: 70, editable: true, required: 'optional' },
+    { key: 'pred_ncaa_d3', label: 'NCAA D3', group: 'evaluation', type: 'boolean', width: 70, editable: true, required: 'optional' },
+    { key: 'pred_naia', label: 'NAIA', group: 'evaluation', type: 'boolean', width: 60, editable: true, required: 'optional' },
+    { key: 'pred_njcaa', label: 'NJCAA', group: 'evaluation', type: 'boolean', width: 60, editable: true, required: 'optional' },
+    { key: 'budget_min', label: 'Budget Min', group: 'evaluation', type: 'number', width: 90, editable: true, required: 'important' },
+    { key: 'budget_max', label: 'Budget Max', group: 'evaluation', type: 'number', width: 90, editable: true, required: 'optional' },
     { key: 'transfer_status', label: 'Transfer', group: 'evaluation', type: 'text', width: 100, editable: true, required: 'important' },
-    { key: 'placement_season_primary', label: 'Season', group: 'evaluation', type: 'text', width: 100, editable: true, required: 'important' },
-    { key: 'placement_season_alternative', label: 'Alt Season', group: 'evaluation', type: 'text', width: 100, editable: true, required: 'optional' },
+    { key: 'placement_season', label: 'Season', group: 'evaluation', type: 'text', width: 100, editable: true, required: 'important' },
 
     // === ACADEMIC ===
     { key: 'high_school_grad_date', label: 'HS Grad', group: 'academic', type: 'text', width: 120, editable: true, required: 'optional' },
@@ -235,7 +232,7 @@ export const SAVED_VIEWS = {
         icon: '🎯',
         columns: ['athlete_id', 'recruiting_class', 'process_status', 'first_name', 'last_name', 'sport', 'position_primary',
             'athletic_score', 'academic_score', 'stats_total_games', 'stats_total_goals', 'stats_total_assists',
-            'budget_self_reported', 'transfer_status', 'placement_season_primary', 'highlight_video_url', 'pipedrive_deal_url']
+            'budget_min', 'transfer_status', 'placement_season', 'highlight_video_url']
     },
     academic: {
         label: 'Academic View',
@@ -269,7 +266,7 @@ export const SAVED_VIEWS = {
     minimal: {
         label: 'Minimal',
         icon: '📋',
-        columns: ['athlete_id', 'recruiting_class', 'process_status', 'first_name', 'last_name', 'sport', 'position_primary', 'gender', 'citizenship_1']
+        columns: ['athlete_id', 'recruiting_class', 'process_status', 'first_name', 'last_name', 'sport', 'position_primary', 'gender', 'citizenship']
     },
     full: {
         label: 'All Columns',

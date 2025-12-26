@@ -19,6 +19,7 @@ const BulkExport = lazy(() => import('./components/BulkExport').then(m => ({ def
 const BatchScrape = lazy(() => import('./components/BatchScrape').then(m => ({ default: m.BatchScrape })))
 const RosterAI = lazy(() => import('./components/RosterAI').then(m => ({ default: m.RosterAI })))
 const DataQualityDashboard = lazy(() => import('./components/DataQualityDashboard').then(m => ({ default: m.DataQualityDashboard })))
+const BulkEvalParser = lazy(() => import('./components/BulkEvalParser').then(m => ({ default: m.BulkEvalParser })))
 
 function AppContent() {
   const { user, profile, loading, signOut } = useAuth()
@@ -222,6 +223,9 @@ function AppContent() {
               </Button>
             </>
           )}
+          <Suspense fallback={null}>
+            <BulkEvalParser />
+          </Suspense>
           <Button
             variant="ghost"
             size="sm"

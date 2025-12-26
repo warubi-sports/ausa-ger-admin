@@ -22,7 +22,7 @@ function buildRosterContext(athletes) {
     // Count by country
     const byCountry = {}
     athletes.forEach(a => {
-        const country = a.citizenship_1 || a.citizenship || 'unknown'
+        const country = a.citizenship || 'unknown'
         byCountry[country] = (byCountry[country] || 0) + 1
     })
 
