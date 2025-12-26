@@ -466,8 +466,97 @@ Environment variables are missing in Vercel. The code falls back to `placeholder
 
 ---
 
+## Data Sync (Google Sheets ↔ Supabase)
+
+### Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    DATA SYNC FLOW                           │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│  Google Sheets                         Supabase (Primary)   │
+│  ├── Players 2026                      └── athletes table   │
+│  └── Players 2025                                           │
+│         │                                    │              │
+│         │ ◄─── Import (every 15 min) ───────┤              │
+│         │                                    │              │
+│         ├───── Export (every 15 min) ──────►│              │
+│                                              │              │
+│                                              ▼              │
+│                                    ┌─────────────────┐      │
+│                                    │   Quick View    │      │
+│                                    │   (Frontend)    │      │
+│                                    └─────────────────┘      │
+│                                                             │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Recommended Workflow
+
+**Primary editing:** Quick View app (https://ausa-ger-admin.vercel.app)
+- All changes save instantly to Supabase
+- Full validation, version history, AI features
+- Changes appear in Sheets within 15 minutes
+
+**Sheets as read-only mirror:**
+- Team can view/share data in familiar spreadsheet format
+- Automatically stays in sync with Supabase
+- Emergency backup if frontend is down
+
+### Edge Functions
+
+| Function | Schedule | Direction | Purpose |
+|----------|----------|-----------|---------|
+| `sheets-sync` | Every 15 min | Sheets → Supabase | Import changes from Sheets |
+| `sheets-export` | Every 15 min | Supabase → Sheets | Export changes to Sheets |
+
+### Key Resources
+
+| Resource | Value |
+|----------|-------|
+| Google Sheet ID | `11Z2EsNW_ar3vmLm6yTSIpA5NWCH11zQ2KzW1C1aw-nE` |
+| Service Account | Configured in `GOOGLE_SERVICE_ACCOUNT` secret |
+| Sync Logs | `sync_logs` table in Supabase |
+| Cron Secret | `app_secrets` table, key `CRON_SECRET` |
+
+### Monitoring
+
+Check sync status in Supabase:
+```sql
+SELECT * FROM sync_logs ORDER BY started_at DESC LIMIT 10;
+```
+
+### Conflict Resolution
+
+If the same athlete is edited in both Sheets and Quick View within 15 minutes:
+- **Last write wins** - the most recent change overwrites the other
+- To avoid conflicts, pick ONE primary editing location (recommended: Quick View)
+
+### Emergency: If Frontend Breaks
+
+1. Edit directly in Google Sheets
+2. Changes will sync to Supabase within 15 minutes
+3. Or use Supabase Dashboard: https://supabase.com/dashboard/project/wwomwawpxmkrykybpqok
+
+---
+
 ## Recent Changes (Dec 2024)
 
+- ✅ **Bidirectional Data Sync** - Google Sheets ↔ Supabase
+  - `sheets-sync` Edge Function: Imports from Sheets every 15 min
+  - `sheets-export` Edge Function: Exports to Sheets every 15 min
+  - pg_cron scheduled jobs for automated sync
+  - `sync_logs` table for monitoring
+- ✅ **Bulk Eval Parser** - Extract structured data from eval notes in batch
+  - Parses SAT, TOEFL, GPA, Major, Budget, Height from free-text notes
+  - Preview before apply workflow
+  - Only populates empty fields (preserves existing values)
+- ✅ **Column Name Fixes** - Fixed 12 mismatches between DB and frontend
+  - `citizenship_1` → `citizenship`
+  - `budget_self_reported` → `budget_min`
+  - `pred_ncaa_d1_score` → `pred_ncaa_d1`
+  - And 9 more across columnConfig, QuickAddAthlete, RosterAI, exportUtils
 - ✅ **Clean Architecture Refactoring** - Split monolithic files into focused modules
   - `supabase.js` → 5 service modules
   - `ai.js` → 5 AI modules
