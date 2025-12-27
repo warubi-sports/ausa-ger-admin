@@ -50,7 +50,7 @@ function useScrollReveal() {
 }
 
 // Feature Card Component
-function FeatureCard({ title, description, icon, gifId, delay = 0, reverse = false }) {
+function FeatureCard({ title, description, icon, gifSrc, gifId, delay = 0, reverse = false }) {
   const { ref, isVisible } = useScrollReveal()
 
   return (
@@ -65,9 +65,14 @@ function FeatureCard({ title, description, icon, gifId, delay = 0, reverse = fal
         <p className="showcase-feature-desc">{description}</p>
       </div>
       <div className="showcase-feature-demo" id={gifId}>
-        <div className="showcase-demo-placeholder">
-          <span className="showcase-demo-label">Demo GIF</span>
-        </div>
+        {gifSrc ? (
+          <img src={gifSrc} alt={title} className="showcase-demo-gif" loading="lazy" />
+        ) : (
+          <div className="showcase-demo-placeholder">
+            <div className="showcase-demo-icon">{icon}</div>
+            <span className="showcase-demo-label">Coming Soon</span>
+          </div>
+        )}
       </div>
     </div>
   )
@@ -173,7 +178,26 @@ export function Showcase() {
           <div className="showcase-hero-screen">
             <div className="showcase-hero-demo" id="demo-hero">
               <div className="showcase-demo-placeholder hero">
-                <span className="showcase-demo-label">Main Demo GIF</span>
+                <div className="showcase-hero-mockup">
+                  <div className="showcase-mockup-header">
+                    <span className="showcase-mockup-dot red" />
+                    <span className="showcase-mockup-dot yellow" />
+                    <span className="showcase-mockup-dot green" />
+                    <span className="showcase-mockup-title">Athlete Quick View</span>
+                  </div>
+                  <div className="showcase-mockup-stats">
+                    <span>1,104 Athletes</span>
+                    <span>•</span>
+                    <span>688 Placed</span>
+                    <span>•</span>
+                    <span>91 Ready</span>
+                  </div>
+                  <div className="showcase-mockup-grid">
+                    {[...Array(6)].map((_, i) => (
+                      <div key={i} className="showcase-mockup-row" style={{ opacity: 1 - i * 0.12 }} />
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
