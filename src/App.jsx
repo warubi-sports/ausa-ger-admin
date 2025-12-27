@@ -13,6 +13,7 @@ import { Button, Icon, ToastProvider, useToast } from './components/ui'
 import { useViewport } from './lib/useViewport'
 import { MobileHeader } from './components/MobileHeader'
 import { MobileAthleteList } from './components/MobileAthleteList'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import './index.css'
 
 // Lazy load heavy components to improve initial bundle size
@@ -412,7 +413,8 @@ function AppContent() {
       </main>
 
 
-      {/* Lazy-loaded components wrapped in Suspense */}
+      {/* Lazy-loaded components wrapped in ErrorBoundary + Suspense */}
+      <ErrorBoundary>
       <Suspense fallback={<div className="loading-overlay"><Icon name="Loader2" size="lg" className="spinner" /></div>}>
         {selectedAthlete && (
           <AthleteDetail
@@ -479,6 +481,7 @@ function AppContent() {
           />
         )}
       </Suspense>
+      </ErrorBoundary>
 
       {/* Keyboard shortcuts help modal (press ? to toggle) */}
       <KeyboardHelp isOpen={keyboardHelp.isOpen} onClose={keyboardHelp.close} />

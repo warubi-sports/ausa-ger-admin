@@ -217,7 +217,9 @@ export function SyncStatus({ onSyncComplete }) {
                         )}
 
                         <div className="sync-details-footer">
-                            <div>Last sync: {new Date(status.completed_at || status.started_at).toLocaleString()}</div>
+                            <div>Last sync: {(status.completed_at || status.started_at)
+                                ? new Date(status.completed_at || status.started_at).toLocaleString()
+                                : 'Never'}</div>
                             <div className="sync-auto-status">
                                 <Icon name="Clock" size="xs" />
                                 <span>Auto-sync {getNextSyncTime()}</span>

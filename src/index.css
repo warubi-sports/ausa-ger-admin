@@ -2142,6 +2142,19 @@ h4, h5, h6 {
   max-width: 100%;
 }
 
+/* Mobile Mode - Flex column for mobile views */
+.main-mobile-mode {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 100%;
+}
+
+.main-mobile-mode .mobile-athlete-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
 /* ========================================
    CAREER TIMELINE - STADIUM ANALYTICS
    Sports stats display with scoreboard typography
@@ -8587,7 +8600,8 @@ h4, h5, h6 {
   align-items: center;
   gap: 10px;
   padding-left: 20px; /* Align with identity */
-  flex-wrap: wrap;
+  flex-wrap: nowrap; /* Prevent wrapping on small screens */
+  overflow: hidden;
 }
 
 .athlete-card-status-badge {
@@ -8597,6 +8611,7 @@ h4, h5, h6 {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.02em;
+  flex-shrink: 0; /* Don't shrink badge on small screens */
 }
 
 .athlete-card-status-badge[data-status="ready"] {
@@ -8784,13 +8799,64 @@ h4, h5, h6 {
 @supports (padding: env(safe-area-inset-top)) {
   .header {
     padding-top: max(8px, env(safe-area-inset-top));
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
   }
 
   .mobile-menu {
     padding-top: env(safe-area-inset-top);
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+
+  .detail-panel {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
   }
 
   .detail-content {
     padding-bottom: max(80px, calc(16px + env(safe-area-inset-bottom)));
   }
+}
+
+/* === ERROR BOUNDARY === */
+.error-boundary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  padding: var(--space-xl);
+  text-align: center;
+  gap: var(--space-md);
+}
+
+.error-boundary h2 {
+  color: var(--text-primary);
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.error-boundary .error-message {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  max-width: 400px;
+}
+
+.error-reload-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--accent-primary);
+  color: white;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background 0.2s ease;
+}
+
+.error-reload-btn:hover {
+  background: var(--accent-hover);
 }
