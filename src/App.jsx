@@ -14,6 +14,7 @@ import { useViewport } from './lib/useViewport'
 import { MobileHeader } from './components/MobileHeader'
 import { MobileAthleteList } from './components/MobileAthleteList'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { OnboardingTooltip } from './components/OnboardingTooltip'
 import './index.css'
 
 // Lazy load heavy components to improve initial bundle size
@@ -485,6 +486,9 @@ function AppContent() {
 
       {/* Keyboard shortcuts help modal (press ? to toggle) */}
       <KeyboardHelp isOpen={keyboardHelp.isOpen} onClose={keyboardHelp.close} />
+
+      {/* Onboarding tooltip for new users */}
+      <OnboardingTooltip isMobile={isMobile} />
     </div>
   )
 }
