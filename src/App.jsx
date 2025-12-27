@@ -10,6 +10,9 @@ import { usePrefetchCycles, useInvalidateAthletes } from './lib/athleteQueries'
 import { useAthleteStats, useCycleCounts } from './lib/statsQueries'
 import { parseSmartQuery, removeFilter } from './lib/smartSearch'
 import { Button, Icon, ToastProvider, useToast } from './components/ui'
+import { useViewport } from './lib/useViewport'
+import { MobileHeader } from './components/MobileHeader'
+import { MobileAthleteList } from './components/MobileAthleteList'
 import './index.css'
 
 // Lazy load heavy components to improve initial bundle size
@@ -25,6 +28,7 @@ function AppContent() {
   const { user, profile, loading, signOut } = useAuth()
   const { toast } = useToast()
   const keyboardHelp = useKeyboardHelp()
+  const { isMobile } = useViewport()
   const [filters, setFilters] = useState({
     search: '',
     sport: '',
@@ -174,7 +178,21 @@ function AppContent() {
   const statuses = stats ? Object.keys(stats.byStatus).sort() : []
 
   return (
-    <div className="app">
+    <div className={`app ${isMobile ? 'app-mobile' : ''}`}>
+      {isMobile ? (
+        <MobileHeader
+          user={user}
+          profile={profile}
+          athleteCount={stats?.total || 0}
+          selectedCount={selectedForExport.length}
+          onAddAthlete={() => setShowQuickAdd(true)}
+          onAskAI={() => setShowRosterAI(true)}
+          onQuality={() => setShowDataQuality(true)}
+          onExport={() => setShowBulkExport(true)}
+          onScrape={() => setShowBatchScrape(true)}
+          onLogout={handleSignOut}
+        />
+      ) : (
       <header className="header">
         <h1>
           <Icon name="Zap" size="lg" color="amber" />
@@ -263,8 +281,9 @@ function AppContent() {
           </div>
         </div>
       </header>
+      )}
 
-      {stats && (
+      {stats && !isMobile && (
         <div className="stats-bar">
           <div className="stat-item">
             <span className="stat-value">{stats.total}</span>
@@ -298,7 +317,7 @@ function AppContent() {
         cycleCounts={cycleCounts}
       />
 
-      <main className="main main-grid-mode">
+      <main className={`main ${isMobile ? 'main-mobile-mode' : 'main-grid-mode'}`}>
         <div style={{ position: 'relative' }}>
           <div className="filters">
             <div className="search-wrapper">
@@ -306,7 +325,7 @@ function AppContent() {
               <input
                 type="text"
                 className="search-input"
-                placeholder="Search athletes or try: D1 soccer from Germany..."
+                placeholder={isMobile ? "Search athletes..." : "Search athletes or try: D1 soccer from Germany..."}
                 value={filters.search}
                 onChange={(e) => handleSearchChange(e.target.value)}
               />
@@ -374,14 +393,21 @@ function AppContent() {
             </select>
           </div>
 
-          <DataGrid
-            key={refreshKey}
-            filters={{ ...filters, smartFilters }}
-            onUpdate={handleUpdate}
-            onSelectAthlete={setSelectedAthlete}
-            selectedForExport={selectedForExport}
-            onSelectionChange={setSelectedForExport}
-          />
+          {isMobile ? (
+            <MobileAthleteList
+              filters={{ ...filters, smartFilters }}
+              onSelectAthlete={setSelectedAthlete}
+            />
+          ) : (
+            <DataGrid
+              key={refreshKey}
+              filters={{ ...filters, smartFilters }}
+              onUpdate={handleUpdate}
+              onSelectAthlete={setSelectedAthlete}
+              selectedForExport={selectedForExport}
+              onSelectionChange={setSelectedForExport}
+            />
+          )}
         </div>
       </main>
 
