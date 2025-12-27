@@ -12,26 +12,26 @@ import { queryKeys } from './queryKeys'
 
 /**
  * Fetch roster stats (total, by sport, by status)
- * Cached for 5 minutes since stats change infrequently
+ * Cached for 30 seconds to keep counts accurate
  */
 export function useAthleteStats(options = {}) {
     return useQuery({
         queryKey: queryKeys.athleteStats,
         queryFn: getAthleteStats,
-        staleTime: 5 * 60 * 1000,  // 5 minutes
+        staleTime: 30 * 1000,  // 30 seconds - keep stats fresh
         ...options
     })
 }
 
 /**
  * Fetch cycle tab counts
- * Cached for 5 minutes
+ * Cached for 30 seconds to keep counts accurate
  */
 export function useCycleCounts(options = {}) {
     return useQuery({
         queryKey: queryKeys.cycleCounts,
         queryFn: getCycleCounts,
-        staleTime: 5 * 60 * 1000,  // 5 minutes
+        staleTime: 30 * 1000,  // 30 seconds - keep stats fresh
         ...options
     })
 }
