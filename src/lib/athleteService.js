@@ -316,27 +316,38 @@ export async function updateAthlete(id, updates) {
 }
 
 export async function getAthleteStats() {
-    // Note: Supabase has a default limit of 1000 rows
-    // Use .range() to fetch all athletes for accurate counts
-    const { data, error } = await supabase
+    // Get exact count (bypasses Supabase's 1000 row limit)
+    const { count: total, error: countError } = await supabase
         .from('athletes')
-        .select('sport, process_status, gender')
-        .range(0, 9999)
+        .select('*', { count: 'exact', head: true })
 
-    if (error) throw error
+    if (countError) throw countError
 
-    const stats = {
-        total: data.length,
-        bySport: {},
-        byStatus: {},
-        byGender: {}
+    // Get breakdown by status (most important for stats bar)
+    const { data: statusData, error: statusError } = await supabase
+        .rpc('get_status_counts')
+        .single()
+
+    // Fallback if RPC doesn't exist - use limited data
+    let byStatus = {}
+    if (statusError) {
+        const { data } = await supabase
+            .from('athletes')
+            .select('process_status')
+            .range(0, 9999)
+        if (data) {
+            data.forEach(a => {
+                byStatus[a.process_status] = (byStatus[a.process_status] || 0) + 1
+            })
+        }
+    } else if (statusData) {
+        byStatus = statusData
     }
 
-    data.forEach(a => {
-        stats.bySport[a.sport] = (stats.bySport[a.sport] || 0) + 1
-        stats.byStatus[a.process_status] = (stats.byStatus[a.process_status] || 0) + 1
-        stats.byGender[a.gender] = (stats.byGender[a.gender] || 0) + 1
-    })
-
-    return stats
+    return {
+        total: total || 0,
+        bySport: {},  // Can add RPC for this if needed
+        byStatus,
+        byGender: {}
+    }
 }
