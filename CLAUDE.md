@@ -433,13 +433,30 @@ npm run dev
 
 ### Deploying
 
-Push to `main` branch → Vercel auto-deploys
-
-Manual:
+**Standard Workflow (Always Use This):**
 ```bash
+# 1. Build locally to catch errors
 npm run build
+
+# 2. Commit and push - Vercel auto-deploys from main
+git add -A && git commit -m "Your message" && git push origin main
+```
+
+Vercel auto-deploys when you push to `main`. This is the preferred method because:
+- Changes are tracked in Git history
+- Team can see what changed
+- Easy rollback via Git
+- Vercel shows which commit each deploy is from
+
+**Emergency Direct Deploy (Skip Git):**
+```bash
 npx vercel --prod
 ```
+Only use this if you need an immediate deploy without committing. Changes won't be in Git history.
+
+**Deployment URLs:**
+- Production: https://ausa-ger-admin.vercel.app
+- Vercel Dashboard: https://vercel.com/warubi-sports-projects/ausa-ger-admin
 
 ---
 
