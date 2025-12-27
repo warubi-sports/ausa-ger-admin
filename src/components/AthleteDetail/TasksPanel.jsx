@@ -19,6 +19,9 @@ export function TasksPanel({ athlete, onUpdate }) {
         showAddTask,
         pendingTasks,
         completedTasks,
+        togglingTaskId,
+        deletingTaskId,
+        addingTask,
         setNewTaskTitle,
         setShowAddTask,
         handleRunQualification,
@@ -80,6 +83,8 @@ export function TasksPanel({ athlete, onUpdate }) {
                         completedTasks={completedTasks}
                         onToggle={handleToggleTask}
                         onDelete={handleDeleteTask}
+                        togglingTaskId={togglingTaskId}
+                        deletingTaskId={deletingTaskId}
                     />
                 )}
             </div>
@@ -144,7 +149,7 @@ function AddTaskForm({ value, onChange, onSubmit, onCancel }) {
     )
 }
 
-function TasksList({ pendingTasks, completedTasks, onToggle, onDelete }) {
+function TasksList({ pendingTasks, completedTasks, onToggle, onDelete, togglingTaskId, deletingTaskId }) {
     return (
         <>
             {/* Pending Tasks */}
@@ -155,6 +160,8 @@ function TasksList({ pendingTasks, completedTasks, onToggle, onDelete }) {
                         task={task}
                         onToggle={() => onToggle(task)}
                         onDelete={() => onDelete(task.id)}
+                        isToggling={togglingTaskId === task.id}
+                        isDeleting={deletingTaskId === task.id}
                     />
                 ))}
                 {pendingTasks.length === 0 && (
@@ -173,6 +180,8 @@ function TasksList({ pendingTasks, completedTasks, onToggle, onDelete }) {
                                 task={task}
                                 onToggle={() => onToggle(task)}
                                 onDelete={() => onDelete(task.id)}
+                                isToggling={togglingTaskId === task.id}
+                                isDeleting={deletingTaskId === task.id}
                             />
                         ))}
                     </ul>

@@ -89,49 +89,57 @@ export function Showcase() {
       title: 'Massive Data Grid',
       description: 'Virtual scrolling through 1,100+ athletes with 105 customizable columns. Inline editing, sorting, filtering—all blazing fast.',
       icon: '📊',
-      gifId: 'demo-grid'
+      gifId: 'demo-grid',
+      gifSrc: '/showcase/demo-grid.gif'
     },
     {
       title: 'AI-Powered Smart Search',
       description: 'Type natural language like "D1 soccer from Germany" and watch it parse into smart filters automatically.',
       icon: '🔍',
-      gifId: 'demo-search'
+      gifId: 'demo-search',
+      gifSrc: '/showcase/demo-search.gif'
     },
     {
       title: 'RosterAI Assistant',
       description: 'Ask questions about your entire roster. Get insights on athlete distribution, data gaps, and top performers instantly.',
       icon: '🤖',
-      gifId: 'demo-ai'
+      gifId: 'demo-ai',
+      gifSrc: '/showcase/demo-ai.gif'
     },
     {
       title: 'Complete Athlete Profiles',
       description: 'Every data point you need: academics, athletics, career history, media links. Plus AI-generated evaluations and recruitment strategies.',
       icon: '👤',
-      gifId: 'demo-profile'
+      gifId: 'demo-profile',
+      gifSrc: '/showcase/demo-profile.png'
     },
     {
       title: 'Stats Scraping',
       description: 'Auto-aggregate 4+ seasons of player stats from FuPa and Transfermarkt. One click to refresh the entire roster.',
       icon: '⚡',
-      gifId: 'demo-scrape'
+      gifId: 'demo-scrape',
+      gifSrc: '/showcase/demo-stats.png'
     },
     {
       title: 'Google Sheets Sync',
       description: 'Bidirectional sync every 15 minutes. Your team can work in spreadsheets while everything stays in sync.',
       icon: '🔄',
-      gifId: 'demo-sync'
+      gifId: 'demo-sync',
+      gifSrc: '/showcase/demo-sync.png'
     },
     {
       title: 'Version Control',
       description: 'Full audit trail of every change. Restore any athlete profile to any previous state with one click.',
       icon: '⏱️',
-      gifId: 'demo-version'
+      gifId: 'demo-version',
+      gifSrc: '/showcase/demo-version.png'
     },
     {
       title: 'Mobile Ready',
       description: 'Full functionality on any device. Manage your roster from the sidelines or the office.',
       icon: '📱',
-      gifId: 'demo-mobile'
+      gifId: 'demo-mobile',
+      gifSrc: '/showcase/demo-mobile.png'
     }
   ]
 

@@ -15,12 +15,15 @@ import { Button, Icon, ToastProvider, useToast } from './components/ui'
 import { useViewport } from './lib/useViewport'
 import { MobileHeader } from './components/MobileHeader'
 import { MobileAthleteList } from './components/MobileAthleteList'
+import { MobileBottomNav } from './components/MobileBottomNav'
+import { MobileQuickFilter } from './components/MobileQuickFilter'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { OnboardingTooltip } from './components/OnboardingTooltip'
 import './index.css'
 
 // Lazy load heavy components to improve initial bundle size
 const AthleteDetail = lazy(() => import('./components/AthleteDetail').then(m => ({ default: m.AthleteDetail })))
+const MobileAthleteDetail = lazy(() => import('./components/AthleteDetail/MobileAthleteDetail').then(m => ({ default: m.MobileAthleteDetail })))
 const QuickAddAthlete = lazy(() => import('./components/QuickAddAthlete').then(m => ({ default: m.QuickAddAthlete })))
 const BulkExport = lazy(() => import('./components/BulkExport').then(m => ({ default: m.BulkExport })))
 const BatchScrape = lazy(() => import('./components/BatchScrape').then(m => ({ default: m.BatchScrape })))
@@ -48,6 +51,10 @@ function AppContent() {
   const [showBatchScrape, setShowBatchScrape] = useState(false)
   const [showRosterAI, setShowRosterAI] = useState(false)
   const [showDataQuality, setShowDataQuality] = useState(false)
+
+  // Mobile-specific state
+  const [mobileTab, setMobileTab] = useState('athletes')
+  const [showMobileFilter, setShowMobileFilter] = useState(false)
 
   // Smart Search state
   const [smartFilters, setSmartFilters] = useState({})
@@ -158,6 +165,53 @@ function AppContent() {
       toast.error('Failed to save changes')
     }
   }
+
+  // Mobile navigation handler
+  const handleMobileNav = (tabId) => {
+    switch (tabId) {
+      case 'athletes':
+        setMobileTab('athletes')
+        break
+      case 'filter':
+        setShowMobileFilter(true)
+        break
+      case 'add':
+        setShowQuickAdd(true)
+        break
+      case 'ai':
+        setShowRosterAI(true)
+        break
+      case 'more':
+        // Could show a more menu in future
+        setMobileTab('more')
+        break
+    }
+  }
+
+  // Mobile swipe action handlers
+  const handleCall = (athlete) => {
+    if (athlete.phone) {
+      window.location.href = `tel:${athlete.phone}`
+    } else {
+      toast.error('No phone number available')
+    }
+  }
+
+  const handleEmail = (athlete) => {
+    if (athlete.email) {
+      window.location.href = `mailto:${athlete.email}`
+    } else {
+      toast.error('No email available')
+    }
+  }
+
+  const handleStatusChange = (athlete) => {
+    // Open detail view to tasks tab for status change
+    setSelectedAthlete(athlete)
+  }
+
+  // Count active filters for badge
+  const activeFilterCount = [filters.status, filters.sport, filters.recruitingClass].filter(Boolean).length
 
   const handleSignOut = async () => {
     await signOut()
@@ -401,6 +455,9 @@ function AppContent() {
             <MobileAthleteList
               filters={{ ...filters, smartFilters }}
               onSelectAthlete={setSelectedAthlete}
+              onCall={handleCall}
+              onEmail={handleEmail}
+              onStatusChange={handleStatusChange}
             />
           ) : (
             <DataGrid
@@ -420,14 +477,25 @@ function AppContent() {
       <ErrorBoundary>
       <Suspense fallback={<div className="loading-overlay"><Icon name="Loader2" size="lg" className="spinner" /></div>}>
         {selectedAthlete && (
-          <AthleteDetail
-            athlete={selectedAthlete}
-            onClose={() => setSelectedAthlete(null)}
-            onUpdate={(updated) => {
-              setSelectedAthlete(updated)
-              // Stats auto-invalidate via TanStack Query mutation in useUpdateAthlete
-            }}
-          />
+          isMobile ? (
+            <MobileAthleteDetail
+              athlete={selectedAthlete}
+              onClose={() => setSelectedAthlete(null)}
+              onUpdate={(updated) => {
+                setSelectedAthlete(updated)
+              }}
+              onCall={handleCall}
+              onEmail={handleEmail}
+            />
+          ) : (
+            <AthleteDetail
+              athlete={selectedAthlete}
+              onClose={() => setSelectedAthlete(null)}
+              onUpdate={(updated) => {
+                setSelectedAthlete(updated)
+              }}
+            />
+          )
         )}
 
         {showQuickAdd && (
@@ -491,6 +559,24 @@ function AppContent() {
 
       {/* Onboarding tooltip for new users */}
       <OnboardingTooltip isMobile={isMobile} />
+
+      {/* Mobile-only: Bottom navigation */}
+      {isMobile && !selectedAthlete && (
+        <MobileBottomNav
+          activeTab={mobileTab}
+          onNavigate={handleMobileNav}
+          filterCount={activeFilterCount}
+        />
+      )}
+
+      {/* Mobile-only: Quick filter bottom sheet */}
+      <MobileQuickFilter
+        isOpen={showMobileFilter}
+        onClose={() => setShowMobileFilter(false)}
+        filters={filters}
+        onFilterChange={(newFilters) => setFilters(f => ({ ...f, ...newFilters }))}
+        sports={sports}
+      />
     </div>
   )
 }

@@ -7,7 +7,7 @@
 import { useState, useEffect } from 'react'
 
 const BREAKPOINTS = {
-    mobile: 768,
+    mobile: 769,  // Changed from 768 to align with CSS max-width: 768px
     tablet: 1024
 }
 

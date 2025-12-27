@@ -8,6 +8,7 @@
  */
 import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '../../lib/auth'
+import { useToast } from '../ui'
 import {
     getAthleteTasks,
     completeTask,
@@ -21,11 +22,17 @@ const PRIORITY_ORDER = { high: 0, medium: 1, low: 2 }
 
 export function useTasksPanel(athlete, onUpdate) {
     const { user } = useAuth()
+    const { toast } = useToast()
     const [tasks, setTasks] = useState([])
     const [loading, setLoading] = useState(true)
     const [qualifying, setQualifying] = useState(false)
     const [newTaskTitle, setNewTaskTitle] = useState('')
     const [showAddTask, setShowAddTask] = useState(false)
+
+    // Loading states for individual operations
+    const [togglingTaskId, setTogglingTaskId] = useState(null)
+    const [deletingTaskId, setDeletingTaskId] = useState(null)
+    const [addingTask, setAddingTask] = useState(false)
 
     // Get structured assessment (qualification data)
     const assessment = athlete.ai_assessment
@@ -60,33 +67,45 @@ export function useTasksPanel(athlete, onUpdate) {
                 onUpdate({ ...athlete, ai_assessment: result.assessment })
             }
             await loadTasks()
+            toast.success('AI evaluation complete')
         } catch (err) {
             console.error('Qualification failed:', err)
-            alert('AI qualification failed: ' + err.message)
+            toast.error('AI evaluation failed: ' + err.message)
         } finally {
             setQualifying(false)
         }
     }
 
     async function handleToggleTask(task) {
+        setTogglingTaskId(task.id)
         try {
             if (task.completed_at) {
                 await reopenTask(task.id)
+                toast.success('Task reopened')
             } else {
                 await completeTask(task.id, user?.id)
+                toast.success('Task completed!')
             }
             await loadTasks()
         } catch (err) {
             console.error('Failed to toggle task:', err)
+            toast.error('Failed to update task')
+        } finally {
+            setTogglingTaskId(null)
         }
     }
 
     async function handleDeleteTask(taskId) {
+        setDeletingTaskId(taskId)
         try {
             await deleteTask(taskId)
             await loadTasks()
+            toast.success('Task deleted')
         } catch (err) {
             console.error('Failed to delete task:', err)
+            toast.error('Failed to delete task')
+        } finally {
+            setDeletingTaskId(null)
         }
     }
 
@@ -94,6 +113,7 @@ export function useTasksPanel(athlete, onUpdate) {
         e.preventDefault()
         if (!newTaskTitle.trim()) return
 
+        setAddingTask(true)
         try {
             await createTask({
                 athleteId: athlete.id,
@@ -105,8 +125,12 @@ export function useTasksPanel(athlete, onUpdate) {
             setNewTaskTitle('')
             setShowAddTask(false)
             await loadTasks()
+            toast.success('Task added')
         } catch (err) {
             console.error('Failed to add task:', err)
+            toast.error('Failed to add task')
+        } finally {
+            setAddingTask(false)
         }
     }
 
@@ -123,6 +147,11 @@ export function useTasksPanel(athlete, onUpdate) {
         showAddTask,
         pendingTasks,
         completedTasks,
+
+        // Loading states for individual operations
+        togglingTaskId,
+        deletingTaskId,
+        addingTask,
 
         // Setters
         setNewTaskTitle,
