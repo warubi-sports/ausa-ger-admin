@@ -10,6 +10,12 @@
 - **Hamburger menu** - Clean navigation with filters on mobile
 - **Full-screen detail view** - Athlete profiles expand to use entire screen on mobile
 
+#### Onboarding Tour
+- **Quick tour for new users** - Multi-step walkthrough on first visit
+- **Target-based tooltips** - Points to actual UI elements (stats bar, filters, grid)
+- **Mobile & desktop versions** - Different content optimized for each
+- **One-time only** - Remembers completion in localStorage
+
 #### Enhanced Athlete Cards
 - **Status indicators** - Color-coded dots show athlete status at a glance
   - 🟢 Green = Ready to Promote
