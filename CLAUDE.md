@@ -348,6 +348,28 @@ function TasksComponent({ athleteId }) {
 }
 ```
 
+### Handling Large Datasets (1000+ rows)
+
+Supabase has a server-side limit of 1000 rows per request. Use these patterns:
+
+```javascript
+// For counts - use exact count (no row limit)
+const { count } = await supabase
+    .from('athletes')
+    .select('*', { count: 'exact', head: true })
+
+// For aggregations - use RPC functions
+const { data } = await supabase.rpc('get_status_counts').single()
+
+// For full data - use pagination helper in athleteService.js
+import { getAthletes } from '../lib/athleteService'
+const allAthletes = await getAthletes(filters) // Handles pagination internally
+```
+
+**RPC Functions Available:**
+- `get_status_counts()` - Returns `{ "Placed": 688, "New": 290, ... }`
+- `get_cycle_counts()` - Returns `{ "all": 1104, "fall-2026": 116, ... }`
+
 ---
 
 ## Styling Conventions
@@ -458,6 +480,12 @@ VITE_GEMINI_API_KEY may be missing or invalid.
 ### "Stats scraping fails"
 Check `scrape_logs` table for errors. API key is stored in Edge Function secrets.
 
+### "Stats show wrong numbers" / "Grid missing athletes"
+Supabase has a **1000 row server-side limit**. If you see round numbers like 1000 or stats don't match the database, check:
+1. Queries use `fetchAllRowsPaginated()` helper for large tables
+2. Count queries use `{ count: 'exact', head: true }`
+3. Aggregations use RPC functions (`get_status_counts`, `get_cycle_counts`)
+
 ### "Failed to fetch" on production login
 Environment variables are missing in Vercel. The code falls back to `placeholder.supabase.co` when `VITE_SUPABASE_URL` is not set. Fix:
 1. Go to Vercel Dashboard → Project Settings → Environment Variables
@@ -543,6 +571,11 @@ If the same athlete is edited in both Sheets and Quick View within 15 minutes:
 
 ## Recent Changes (Dec 2024)
 
+- ✅ **Supabase 1000 Row Limit Fix** - All queries now return complete data
+  - `fetchAllRowsPaginated()` helper for large table queries
+  - `get_status_counts()` RPC for accurate status breakdown
+  - `get_cycle_counts()` RPC for accurate cycle tab counts
+  - Stats bar now shows correct totals (1104 athletes, not 1000)
 - ✅ **Bidirectional Data Sync** - Google Sheets ↔ Supabase
   - `sheets-sync` Edge Function: Imports from Sheets every 15 min
   - `sheets-export` Edge Function: Exports to Sheets every 15 min
