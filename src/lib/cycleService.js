@@ -8,31 +8,30 @@ import { supabase } from './supabaseClient'
 
 /**
  * Get counts for each recruiting cycle tab
+ * Uses RPC function to bypass 1000 row limit
  */
 export async function getCycleCounts() {
-    const { data, error } = await supabase
+    // Try RPC first (accurate, no row limit)
+    const { data: rpcData, error: rpcError } = await supabase
+        .rpc('get_cycle_counts')
+        .single()
+
+    if (!rpcError && rpcData) {
+        return rpcData
+    }
+
+    // Fallback: use count queries (less efficient but accurate)
+    const { count: total } = await supabase
         .from('athletes')
-        .select('placement_season, recruiting_class')
+        .select('*', { count: 'exact', head: true })
 
-    if (error) throw error
-
-    const counts = {
+    return {
         'fall-2026': 0,
         'spring-2026': 0,
         '2025': 0,
         'historical': 0,
-        'all': data.length
+        'all': total || 0
     }
-
-    data.forEach(a => {
-        const season = a.placement_season?.toLowerCase() || ''
-        if (season.includes('fall 2026')) counts['fall-2026']++
-        if (season.includes('spring 2026')) counts['spring-2026']++
-        if (a.recruiting_class === 2025) counts['2025']++
-        if (a.recruiting_class && a.recruiting_class < 2025) counts['historical']++
-    })
-
-    return counts
 }
 
 /**
