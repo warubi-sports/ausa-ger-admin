@@ -316,9 +316,12 @@ export async function updateAthlete(id, updates) {
 }
 
 export async function getAthleteStats() {
+    // Note: Supabase has a default limit of 1000 rows
+    // Use .range() to fetch all athletes for accurate counts
     const { data, error } = await supabase
         .from('athletes')
         .select('sport, process_status, gender')
+        .range(0, 9999)
 
     if (error) throw error
 
