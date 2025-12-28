@@ -81,7 +81,6 @@ quick-view/
 │   │   ├── athleteService.js   # CRUD + validation (177 lines)
 │   │   ├── cycleService.js     # Recruiting cycles (55 lines)
 │   │   ├── versionService.js   # Change history & snapshots (136 lines)
-│   │   ├── syncService.js      # Sheets sync (78 lines)
 │   │   │
 │   │   │── # AI Services
 │   │   ├── geminiClient.js     # Gemini API wrapper (51 lines)
@@ -105,7 +104,6 @@ quick-view/
 │   │   ├── athleteQueries.js   # Athlete CRUD hooks (155 lines)
 │   │   ├── statsQueries.js     # Stats hooks (37 lines)
 │   │   ├── versionQueries.js   # Version history hooks (77 lines)
-│   │   ├── syncQueries.js      # Sync status hooks (24 lines)
 │   │   ├── taskQueries.js      # Task CRUD hooks (85 lines)
 │   │   │
 │   │   │── # Config
@@ -149,7 +147,6 @@ quick-view/
 │       ├── StatsImport.jsx     # Stats scraping UI
 │       ├── CareerTimeline.jsx  # Career visualization
 │       ├── InsightsBar.jsx     # AI insights display
-│       ├── SyncStatus.jsx      # Sync status UI
 │       ├── SelectField.jsx     # Dropdown component
 │       ├── EditableCell.jsx    # Inline edit wrapper
 │       ├── StatusBadge.jsx     # Status display
@@ -542,81 +539,6 @@ Environment variables are missing in Vercel. The code falls back to `placeholder
 
 ---
 
-## Data Sync (Google Sheets ↔ Supabase)
-
-### Architecture
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    DATA SYNC FLOW                           │
-├─────────────────────────────────────────────────────────────┤
-│                                                             │
-│  Google Sheets                         Supabase (Primary)   │
-│  ├── Players 2026                      └── athletes table   │
-│  └── Players 2025                                           │
-│         │                                    │              │
-│         │ ◄─── Import (every 15 min) ───────┤              │
-│         │                                    │              │
-│         ├───── Export (every 15 min) ──────►│              │
-│                                              │              │
-│                                              ▼              │
-│                                    ┌─────────────────┐      │
-│                                    │   Quick View    │      │
-│                                    │   (Frontend)    │      │
-│                                    └─────────────────┘      │
-│                                                             │
-└─────────────────────────────────────────────────────────────┘
-```
-
-### Recommended Workflow
-
-**Primary editing:** Quick View app (https://ausa-ger-admin.vercel.app)
-- All changes save instantly to Supabase
-- Full validation, version history, AI features
-- Changes appear in Sheets within 15 minutes
-
-**Sheets as read-only mirror:**
-- Team can view/share data in familiar spreadsheet format
-- Automatically stays in sync with Supabase
-- Emergency backup if frontend is down
-
-### Edge Functions
-
-| Function | Schedule | Direction | Purpose |
-|----------|----------|-----------|---------|
-| `sheets-sync` | Every 15 min | Sheets → Supabase | Import changes from Sheets |
-| `sheets-export` | Every 15 min | Supabase → Sheets | Export changes to Sheets |
-
-### Key Resources
-
-| Resource | Value |
-|----------|-------|
-| Google Sheet ID | `11Z2EsNW_ar3vmLm6yTSIpA5NWCH11zQ2KzW1C1aw-nE` |
-| Service Account | Configured in `GOOGLE_SERVICE_ACCOUNT` secret |
-| Sync Logs | `sync_logs` table in Supabase |
-| Cron Secret | `app_secrets` table, key `CRON_SECRET` |
-
-### Monitoring
-
-Check sync status in Supabase:
-```sql
-SELECT * FROM sync_logs ORDER BY started_at DESC LIMIT 10;
-```
-
-### Conflict Resolution
-
-If the same athlete is edited in both Sheets and Quick View within 15 minutes:
-- **Last write wins** - the most recent change overwrites the other
-- To avoid conflicts, pick ONE primary editing location (recommended: Quick View)
-
-### Emergency: If Frontend Breaks
-
-1. Edit directly in Google Sheets
-2. Changes will sync to Supabase within 15 minutes
-3. Or use Supabase Dashboard: https://supabase.com/dashboard/project/wwomwawpxmkrykybpqok
-
----
-
 ## Recent Changes (Dec 2024)
 
 - ✅ **Supabase 1000 Row Limit Fix** - All queries now return complete data
@@ -624,11 +546,10 @@ If the same athlete is edited in both Sheets and Quick View within 15 minutes:
   - `get_status_counts()` RPC for accurate status breakdown
   - `get_cycle_counts()` RPC for accurate cycle tab counts
   - Stats bar now shows correct totals (1104 athletes, not 1000)
-- ✅ **Bidirectional Data Sync** - Google Sheets ↔ Supabase
-  - `sheets-sync` Edge Function: Imports from Sheets every 15 min
-  - `sheets-export` Edge Function: Exports to Sheets every 15 min
-  - pg_cron scheduled jobs for automated sync
-  - `sync_logs` table for monitoring
+- ✅ **Google Sheets Sync Disabled** - Supabase is now the single source of truth
+  - Cron jobs for `sheets-sync` and `sheets-export` disabled
+  - Frontend sync UI removed
+  - Edge Functions kept dormant (can be re-enabled if needed)
 - ✅ **Bulk Eval Parser** - Extract structured data from eval notes in batch
   - Parses SAT, TOEFL, GPA, Major, Budget, Height from free-text notes
   - Preview before apply workflow
