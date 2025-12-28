@@ -28,8 +28,12 @@ export function StatsImport({ athlete, onUpdate }) {
     // Refs to track pending auto-scrape
     const pendingAutoScrapeRef = useRef(null)
 
-    // Load existing stats and logs on mount
+    // Load existing stats and logs on mount, reset state when athlete changes
     useEffect(() => {
+        // Reset state when switching athletes (prevents stale "Fetching..." state)
+        setScraping(null)
+        setError(null)
+        setSuccess(null)
         loadExistingData()
     }, [athlete.id])
 

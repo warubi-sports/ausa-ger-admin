@@ -135,6 +135,10 @@ export async function scrapeViaEdgeFunction(url, type, options = {}) {
     let lastStatusCode = null
 
     for (let attempt = 0; attempt <= config.maxRetries; attempt++) {
+        // Create timeout controller for this attempt (45 seconds)
+        const controller = new AbortController()
+        const timeoutId = setTimeout(() => controller.abort(), 45000)
+
         try {
             const response = await fetch(
                 `${SUPABASE_URL}/functions/v1/stats-scrape`,
@@ -144,9 +148,11 @@ export async function scrapeViaEdgeFunction(url, type, options = {}) {
                         'Authorization': `Bearer ${session.access_token}`,
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({ url, type })
+                    body: JSON.stringify({ url, type }),
+                    signal: controller.signal
                 }
             )
+            clearTimeout(timeoutId)
 
             lastStatusCode = response.status
 
@@ -189,7 +195,14 @@ export async function scrapeViaEdgeFunction(url, type, options = {}) {
                 await sleep(delay)
             }
         } catch (networkError) {
-            lastError = networkError
+            clearTimeout(timeoutId)
+
+            // Handle timeout abort specifically
+            if (networkError.name === 'AbortError') {
+                lastError = new Error('Request timed out after 45 seconds')
+            } else {
+                lastError = networkError
+            }
             lastStatusCode = null
 
             // Network errors are always retryable
@@ -199,7 +212,7 @@ export async function scrapeViaEdgeFunction(url, type, options = {}) {
                 console.log(`Network error on attempt ${attempt + 1}, retrying in ${delay}ms...`)
 
                 if (onRetry) {
-                    onRetry(attempt + 1, delay, networkError.message)
+                    onRetry(attempt + 1, delay, lastError.message)
                 }
 
                 await sleep(delay)
