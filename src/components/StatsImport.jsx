@@ -157,11 +157,23 @@ export function StatsImport({ athlete, onUpdate }) {
         setError(null)
         setSuccess(null)
 
-        try {
-            // Save URL first
-            await handleSaveUrl('home', homeUrl)
+        // Failsafe timeout - if ANYTHING hangs for 30s, reset UI
+        // This catches ALL possible hang points (save URL, auth, fetch)
+        const failsafeTimeout = setTimeout(() => {
+            console.error('Stats fetch failsafe timeout triggered after 30s')
+            setScraping(null)
+            setError('Request timed out. Please refresh the page and try again.')
+        }, 30000)
 
-            // Scrape stats
+        try {
+            // Save URL first (with timeout protection)
+            const savePromise = handleSaveUrl('home', homeUrl)
+            const saveTimeout = new Promise((_, reject) =>
+                setTimeout(() => reject(new Error('Saving URL timed out')), 10000)
+            )
+            await Promise.race([savePromise, saveTimeout])
+
+            // Scrape stats (already has internal timeout)
             const result = await scrapeHomeStats(homeUrl)
 
             // Log the scrape attempt
@@ -193,6 +205,7 @@ export function StatsImport({ athlete, onUpdate }) {
         } catch (err) {
             setError(err.message)
         } finally {
+            clearTimeout(failsafeTimeout)
             setScraping(null)
         }
     }
@@ -204,11 +217,23 @@ export function StatsImport({ athlete, onUpdate }) {
         setError(null)
         setSuccess(null)
 
-        try {
-            // Save URL first
-            await handleSaveUrl('college', collegeUrl)
+        // Failsafe timeout - if ANYTHING hangs for 30s, reset UI
+        // This catches ALL possible hang points (save URL, auth, fetch)
+        const failsafeTimeout = setTimeout(() => {
+            console.error('College stats fetch failsafe timeout triggered after 30s')
+            setScraping(null)
+            setError('Request timed out. Please refresh the page and try again.')
+        }, 30000)
 
-            // Scrape stats
+        try {
+            // Save URL first (with timeout protection)
+            const savePromise = handleSaveUrl('college', collegeUrl)
+            const saveTimeout = new Promise((_, reject) =>
+                setTimeout(() => reject(new Error('Saving URL timed out')), 10000)
+            )
+            await Promise.race([savePromise, saveTimeout])
+
+            // Scrape stats (already has internal timeout)
             const result = await scrapeCollegeStats(collegeUrl)
 
             // Log the scrape attempt
@@ -240,6 +265,7 @@ export function StatsImport({ athlete, onUpdate }) {
         } catch (err) {
             setError(err.message)
         } finally {
+            clearTimeout(failsafeTimeout)
             setScraping(null)
         }
     }
