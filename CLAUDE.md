@@ -438,8 +438,10 @@ npm run dev
 # 1. Build locally to catch errors
 npm run build
 
-# 2. Commit and push - Vercel auto-deploys from main
-git add -A && git commit -m "Your message" && git push origin main
+# 2. Stage, commit, and push - Vercel auto-deploys from main
+git add -A
+git commit -m "Your message"
+git push origin main
 ```
 
 Vercel auto-deploys when you push to `main`. This is the preferred method because:
@@ -447,6 +449,34 @@ Vercel auto-deploys when you push to `main`. This is the preferred method becaus
 - Team can see what changed
 - Easy rollback via Git
 - Vercel shows which commit each deploy is from
+
+**Verify Deployment:**
+```bash
+# Check latest deployment on GitHub
+gh api repos/warubisports2017/ausa-ger-admin/commits/main --jq '.sha[0:7]'
+
+# Check Vercel deployment status
+gh api repos/warubisports2017/ausa-ger-admin/deployments --jq '.[0] | "\(.sha[0:7]) | \(.environment)"'
+```
+
+**Troubleshooting Git Hangs:**
+If git commands hang/timeout:
+```bash
+# 1. Kill stuck git processes
+pkill -9 -f git
+
+# 2. Remove stale lock files
+rm -f .git/index.lock .git/*.lock
+
+# 3. Verify GitHub auth is working
+gh auth status
+
+# 4. Re-setup git credential helper (if needed)
+gh auth setup-git
+
+# 5. Retry git commands
+git add -A && git commit -m "message" && git push origin main
+```
 
 **Emergency Direct Deploy (Skip Git):**
 ```bash
@@ -457,6 +487,7 @@ Only use this if you need an immediate deploy without committing. Changes won't 
 **Deployment URLs:**
 - Production: https://ausa-ger-admin.vercel.app
 - Vercel Dashboard: https://vercel.com/warubi-sports-projects/ausa-ger-admin
+- GitHub Repo: https://github.com/warubisports2017/ausa-ger-admin
 
 ---
 
