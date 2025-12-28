@@ -181,9 +181,14 @@ export function StatsImport({ athlete, onUpdate }) {
                 return
             }
 
-            // Show preview modal instead of saving immediately
-            setPendingData({ type: 'home', data: result.data, url: homeUrl })
-            setShowPreview(true)
+            // Check for empty results before showing preview
+            if (result.data?.seasons?.length > 0) {
+                setPendingData({ type: 'home', data: result.data, url: homeUrl })
+                setShowPreview(true)
+            } else {
+                setError("No seasons found on this page. Try the 'All seasons' view or add stats manually.")
+                loadExistingData()
+            }
 
         } catch (err) {
             setError(err.message)
@@ -223,9 +228,14 @@ export function StatsImport({ athlete, onUpdate }) {
                 return
             }
 
-            // Show preview modal instead of saving immediately
-            setPendingData({ type: 'college', data: result.data, url: collegeUrl })
-            setShowPreview(true)
+            // Check for empty results before showing preview
+            if (result.data?.seasons?.length > 0) {
+                setPendingData({ type: 'college', data: result.data, url: collegeUrl })
+                setShowPreview(true)
+            } else {
+                setError("No seasons found on this page. Try a different URL or add stats manually.")
+                loadExistingData()
+            }
 
         } catch (err) {
             setError(err.message)
@@ -334,6 +344,7 @@ export function StatsImport({ athlete, onUpdate }) {
         setShowPreview(false)
         setPendingData(null)
         setSuccess(null)
+        setScraping(null)  // Reset button state to prevent stuck "Fetching..."
     }
 
     const formatDate = (dateStr) => {
@@ -516,7 +527,11 @@ export function StatsImport({ athlete, onUpdate }) {
             )}
             {error && (
                 <div className="stats-import-error">
-                    ❌ {error}
+                    {error.includes('timed out') || error.includes('Session timed out')
+                        ? '⏱️ Session timed out - please refresh the page and try again.'
+                        : error.includes('No seasons')
+                        ? `📭 ${error}`
+                        : `❌ ${error}`}
                 </div>
             )}
 
