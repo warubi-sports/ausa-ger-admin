@@ -1,7 +1,9 @@
 import { useState, useRef, useEffect, memo } from 'react'
+import { useToast } from './ui/Toast'
 
 // Smart cell renderer based on column type
 function GridCellComponent({ value, column, onSave, isEditing, onStartEdit, onCancelEdit }) {
+    const { toast } = useToast()
     const [editValue, setEditValue] = useState(value ?? '')
     const [saveState, setSaveState] = useState('idle') // 'idle' | 'saving' | 'success' | 'error'
     const inputRef = useRef(null)
@@ -35,10 +37,12 @@ function GridCellComponent({ value, column, onSave, isEditing, onStartEdit, onCa
             try {
                 await onSave(editValue)
                 setSaveState('success')
+                toast.success('Saved', { duration: 2000 })
                 // Reset to idle after brief flash
                 setTimeout(() => setSaveState('idle'), 800)
             } catch {
                 setSaveState('error')
+                toast.error('Save failed')
                 setTimeout(() => setSaveState('idle'), 1500)
             }
         }

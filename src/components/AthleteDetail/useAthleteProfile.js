@@ -10,7 +10,7 @@ import { useUpdateAthlete } from '../../lib/athleteQueries'
 import { callGemini, hasApiKey } from '../../lib/geminiClient'
 import { createAthleteContext } from '../../lib/athleteContext'
 import { AI_PROMPTS } from '../../lib/promptTemplates'
-import { useConfirmDialog } from '../ui'
+import { useConfirmDialog, useToast } from '../ui'
 
 /**
  * Hook for managing athlete profile state and operations
@@ -28,6 +28,7 @@ export function useAthleteProfile(athlete, onClose, onUpdate) {
     // Track original data snapshot for dirty checking
     const originalData = useRef(JSON.stringify(athlete))
     const { confirm, ConfirmDialogComponent } = useConfirmDialog()
+    const { toast } = useToast()
 
     // AI state
     const [aiLoading, setAiLoading] = useState(null)
@@ -111,9 +112,11 @@ export function useAthleteProfile(athlete, onClose, onUpdate) {
 
         try {
             await updateMutation.mutateAsync({ id: athlete.id, updates: { [field]: value } })
+            toast.success('Saved', { duration: 2000 })
             if (onUpdate) onUpdate(optimisticData)
         } catch (err) {
             console.error('Update failed:', err)
+            toast.error('Save failed')
             // Rollback only the failed field
             setData(prev => ({ ...prev, [field]: previousValue }))
         }
@@ -136,8 +139,10 @@ export function useAthleteProfile(athlete, onClose, onUpdate) {
                     .single()
                 setAcademics(newAcademic)
             }
+            toast.success('Saved', { duration: 2000 })
         } catch (err) {
             console.error('Academic update failed:', err)
+            toast.error('Save failed')
         }
     }
 
