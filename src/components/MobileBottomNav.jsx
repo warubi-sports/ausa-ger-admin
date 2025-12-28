@@ -8,6 +8,7 @@
  * - AI Chat (RosterAI)
  * - More (additional options)
  */
+import { hapticMedium } from '../lib/haptic'
 import { Icon } from './ui'
 
 const NAV_ITEMS = [
@@ -31,7 +32,10 @@ export function MobileBottomNav({ activeTab, onNavigate, filterCount = 0 }) {
                 <button
                     key={item.id}
                     className={`nav-item ${item.isFab ? 'nav-fab' : ''} ${activeTab === item.id ? 'active' : ''}`}
-                    onClick={() => onNavigate(item.id)}
+                    onClick={() => {
+                        hapticMedium()
+                        onNavigate(item.id)
+                    }}
                     aria-label={item.label}
                     aria-current={activeTab === item.id ? 'page' : undefined}
                 >

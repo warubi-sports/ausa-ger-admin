@@ -8,6 +8,7 @@
  */
 import { memo, useMemo } from 'react'
 import { calculateCompleteness } from '../lib/columnConfig'
+import { hapticLight } from '../lib/haptic'
 import { Icon } from './ui'
 
 /**
@@ -38,12 +39,14 @@ function getStatusInfo(status) {
 }
 
 /**
- * Format score for display (handle nulls)
+ * Format score for display (hide nulls and zeros)
  */
 function formatScore(score) {
     if (score === null || score === undefined || score === '') return null
     const num = parseFloat(score)
-    return isNaN(num) ? null : num.toFixed(1)
+    // Hide zeros - a score of 0 means "not rated"
+    if (isNaN(num) || num === 0) return null
+    return num.toFixed(1)
 }
 
 /**
@@ -83,7 +86,10 @@ function AthleteCardComponent({
     return (
         <div
             className={`athlete-card ${isSelected ? 'selected' : ''}`}
-            onClick={() => onSelect?.(athlete)}
+            onClick={() => {
+                hapticLight()
+                onSelect?.(athlete)
+            }}
             role="button"
             tabIndex={0}
             onKeyDown={(e) => {
@@ -139,12 +145,12 @@ function AthleteCardComponent({
                     <div className="athlete-card-scores">
                         {athleticScore && (
                             <span className="score athletic" title="Athletic Score">
-                                {athleticScore}
+                                <span className="score-label">A</span>{athleticScore}
                             </span>
                         )}
                         {academicScore && (
                             <span className="score academic" title="Academic Score">
-                                {academicScore}
+                                <span className="score-label">Ac</span>{academicScore}
                             </span>
                         )}
                     </div>

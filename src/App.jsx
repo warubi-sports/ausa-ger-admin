@@ -8,7 +8,7 @@ import { SyncStatus } from './components/SyncStatus'
 import { CycleTabs } from './components/CycleTabs'
 import { KeyboardHelp, useKeyboardHelp } from './components/KeyboardHelp'
 import { getDefaultCycle } from './lib/cycleService'
-import { usePrefetchCycles, useInvalidateAthletes } from './lib/athleteQueries'
+import { usePrefetchCycles, useInvalidateAthletes, useAthlete } from './lib/athleteQueries'
 import { useAthleteStats, useCycleCounts } from './lib/statsQueries'
 import { parseSmartQuery, removeFilter } from './lib/smartSearch'
 import { Button, Icon, ToastProvider, useToast } from './components/ui'
@@ -70,13 +70,37 @@ function AppContent() {
   // Prefetch adjacent cycles for instant tab switching
   usePrefetchCycles(filters.cycle)
 
-  // Auto-detect cycle from URL or system date on mount
+  // Deep link state for shared athlete URLs
+  const [deepLinkAthleteId, setDeepLinkAthleteId] = useState(null)
+
+  // Fetch deep-linked athlete if ID is in URL
+  const { data: deepLinkedAthlete } = useAthlete(deepLinkAthleteId, {
+    enabled: !!deepLinkAthleteId && !!user
+  })
+
+  // Auto-detect cycle from URL or system date on mount, also handle athlete deep links
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     const cycleFromUrl = params.get('cycle')
     const defaultCycle = cycleFromUrl || getDefaultCycle()
     setFilters(f => ({ ...f, cycle: defaultCycle }))
+
+    // Check for deep-linked athlete
+    const athleteIdFromUrl = params.get('athlete')
+    if (athleteIdFromUrl) {
+      setDeepLinkAthleteId(athleteIdFromUrl)
+      // Clean URL after reading
+      window.history.replaceState({}, '', window.location.pathname)
+    }
   }, [])
+
+  // Open deep-linked athlete when data loads
+  useEffect(() => {
+    if (deepLinkedAthlete && !selectedAthlete) {
+      setSelectedAthlete(deepLinkedAthlete)
+      setDeepLinkAthleteId(null)
+    }
+  }, [deepLinkedAthlete, selectedAthlete])
 
   // Sync cycle to URL when it changes
   useEffect(() => {

@@ -7,11 +7,30 @@
  * - Bottom action bar (Call, Email, AI)
  * - 44px minimum touch targets
  */
-import { useState, useRef } from 'react'
+import { useState, useRef, useCallback, useMemo } from 'react'
 import { Icon } from '../ui'
 import { useAthleteProfile } from './useAthleteProfile'
 import { MobileTasksPanel } from './MobileTasksPanel'
 import { TasksPanel } from './TasksPanel'
+import { MobileActionMenu } from '../MobileActionMenu'
+import { callGemini, hasApiKey } from '../../lib/geminiClient'
+import { createAthleteContext } from '../../lib/athleteContext'
+import { AI_PROMPTS } from '../../lib/promptTemplates'
+import { hapticLight, hapticSuccess } from '../../lib/haptic'
+
+// Status options for dropdown
+const STATUS_OPTIONS = [
+    'New',
+    'Building Profile',
+    'Ready to Promote',
+    'In Conversation',
+    'Placed',
+    'Committed',
+    'On Hold',
+    'Unresponsive',
+    'Indecisive',
+    'Lost'
+]
 
 // Tabs for mobile detail view
 const TABS = [
@@ -46,10 +65,131 @@ function getStatusColor(status) {
  */
 export function MobileAthleteDetail({ athlete, onClose, onUpdate, onCall, onEmail }) {
     const [activeTab, setActiveTab] = useState('profile')
+    const [aiLoading, setAiLoading] = useState(null)
+    const [aiResult, setAiResult] = useState(null)
+    const [showMoreMenu, setShowMoreMenu] = useState(false)
+    const [isClosing, setIsClosing] = useState(false)
     const contentRef = useRef(null)
+
+    // Handle animated close
+    const handleClose = useCallback(() => {
+        hapticLight()
+        setIsClosing(true)
+        // Wait for animation to complete before unmounting
+        setTimeout(() => {
+            onClose()
+        }, 200) // Match slideOutRight duration
+    }, [onClose])
 
     const profile = useAthleteProfile(athlete, onClose, onUpdate)
     const { data, setData, academics, loading, handleUpdate, handleAcademicUpdate, refreshData } = profile
+
+    // Share athlete profile using Web Share API
+    const handleShare = useCallback(async () => {
+        hapticLight()
+        const athleteName = `${data.first_name} ${data.last_name}`
+        const shareUrl = `${window.location.origin}?athlete=${athlete.id}`
+        const shareText = [
+            `${athleteName}`,
+            data.sport && `Sport: ${data.sport}`,
+            data.position_primary && `Position: ${data.position_primary}`,
+            data.recruiting_class && `Class: ${data.recruiting_class}`,
+            data.process_status && `Status: ${data.process_status}`
+        ].filter(Boolean).join('\n')
+
+        // Try native share first
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: `${athleteName} - Athletes USA`,
+                    text: shareText,
+                    url: shareUrl
+                })
+                hapticSuccess()
+            } catch (err) {
+                // User cancelled or error - fall back to clipboard
+                if (err.name !== 'AbortError') {
+                    await copyToClipboard(shareUrl, athleteName)
+                }
+            }
+        } else {
+            // Fallback to clipboard
+            await copyToClipboard(shareUrl, athleteName)
+        }
+        setShowMoreMenu(false)
+    }, [data, athlete.id])
+
+    // Copy to clipboard with feedback
+    const copyToClipboard = async (url, name) => {
+        try {
+            await navigator.clipboard.writeText(url)
+            hapticSuccess()
+            setAiResult({ title: 'Link Copied!', content: `Profile link for ${name} copied to clipboard.` })
+        } catch (err) {
+            console.error('Failed to copy:', err)
+        }
+    }
+
+    // Copy email/phone helpers
+    const copyEmail = useCallback(async () => {
+        if (!data.email) return
+        try {
+            await navigator.clipboard.writeText(data.email)
+            hapticSuccess()
+            setAiResult({ title: 'Email Copied!', content: data.email })
+        } catch (err) {
+            console.error('Failed to copy email:', err)
+        }
+    }, [data.email])
+
+    const copyPhone = useCallback(async () => {
+        if (!data.phone) return
+        try {
+            await navigator.clipboard.writeText(data.phone)
+            hapticSuccess()
+            setAiResult({ title: 'Phone Copied!', content: data.phone })
+        } catch (err) {
+            console.error('Failed to copy phone:', err)
+        }
+    }, [data.phone])
+
+    // More menu actions
+    const menuActions = useMemo(() => [
+        { icon: 'Share2', label: 'Share Profile', onClick: handleShare },
+        { icon: 'Mail', label: 'Copy Email', onClick: copyEmail, disabled: !data.email },
+        { icon: 'Phone', label: 'Copy Phone', onClick: copyPhone, disabled: !data.phone },
+        { icon: 'RefreshCw', label: 'Refresh Data', onClick: refreshData }
+    ], [handleShare, copyEmail, copyPhone, data.email, data.phone, refreshData])
+
+    // Handle status change
+    const handleStatusChange = async (newStatus) => {
+        await handleUpdate('process_status', newStatus)
+    }
+
+    // Handle AI quick action
+    const handleAiAction = async (actionKey) => {
+        if (!hasApiKey()) {
+            setAiResult({ title: 'Error', content: 'Gemini API key not configured.' })
+            return
+        }
+
+        const action = AI_PROMPTS[actionKey]
+        if (!action) return
+
+        setAiLoading(actionKey)
+        try {
+            const context = createAthleteContext(data, academics)
+            const result = await callGemini(action.prompt, context, {
+                temperature: action.temperature
+            })
+            setAiResult({ title: action.label, content: result })
+        } catch (err) {
+            console.error('AI error:', err)
+            setAiResult({ title: 'Error', content: 'Failed to generate content. Please try again.' })
+        } finally {
+            setAiLoading(null)
+        }
+    }
 
     // Scroll to top when switching tabs
     const handleTabChange = (tabId) => {
@@ -69,10 +209,10 @@ export function MobileAthleteDetail({ athlete, onClose, onUpdate, onCall, onEmai
     }
 
     return (
-        <div className="mobile-detail">
+        <div className={`mobile-detail ${isClosing ? 'closing' : ''}`}>
             {/* Sticky Header */}
             <header className="mobile-detail-header">
-                <button className="mobile-back-btn" onClick={onClose} aria-label="Go back">
+                <button className="mobile-back-btn" onClick={handleClose} aria-label="Go back">
                     <Icon name="ChevronLeft" size="md" />
                 </button>
                 <div className="mobile-detail-title">
@@ -86,7 +226,17 @@ export function MobileAthleteDetail({ athlete, onClose, onUpdate, onCall, onEmai
                         {data.sport && ` · ${data.sport}`}
                     </div>
                 </div>
-                <button className="mobile-more-btn" aria-label="More options">
+                <button className="mobile-share-btn" onClick={handleShare} aria-label="Share profile">
+                    <Icon name="Share2" size="md" />
+                </button>
+                <button
+                    className="mobile-more-btn"
+                    onClick={() => {
+                        hapticLight()
+                        setShowMoreMenu(true)
+                    }}
+                    aria-label="More options"
+                >
                     <Icon name="MoreVertical" size="md" />
                 </button>
             </header>
@@ -113,13 +263,19 @@ export function MobileAthleteDetail({ athlete, onClose, onUpdate, onCall, onEmai
                         academics={academics}
                         onUpdate={handleUpdate}
                         onAcademicUpdate={handleAcademicUpdate}
+                        onStatusChange={handleStatusChange}
                     />
                 )}
                 {activeTab === 'tasks' && (
                     <TasksPanel athlete={athlete} onUpdate={onUpdate} />
                 )}
                 {activeTab === 'ai' && (
-                    <MobileAITab athlete={athlete} data={data} />
+                    <MobileAITab
+                        athlete={athlete}
+                        data={data}
+                        onAiAction={handleAiAction}
+                        aiLoading={aiLoading}
+                    />
                 )}
             </div>
 
@@ -150,6 +306,51 @@ export function MobileAthleteDetail({ athlete, onClose, onUpdate, onCall, onEmai
                     <span>AI Draft</span>
                 </button>
             </footer>
+
+            {/* AI Result Modal */}
+            {aiResult && (
+                <div className="mobile-ai-modal" onClick={() => setAiResult(null)}>
+                    <div className="mobile-ai-modal-content" onClick={e => e.stopPropagation()}>
+                        <div className="mobile-ai-modal-header">
+                            <h3>{aiResult.title}</h3>
+                            <button
+                                className="mobile-ai-modal-close"
+                                onClick={() => setAiResult(null)}
+                            >
+                                <Icon name="X" size="sm" />
+                            </button>
+                        </div>
+                        <div className="mobile-ai-modal-body">
+                            {aiResult.content}
+                        </div>
+                        <div className="mobile-ai-modal-footer">
+                            <button
+                                className="mobile-ai-copy-btn"
+                                onClick={() => {
+                                    navigator.clipboard.writeText(aiResult.content)
+                                }}
+                            >
+                                <Icon name="Copy" size="sm" />
+                                Copy
+                            </button>
+                            <button
+                                className="mobile-ai-close-btn"
+                                onClick={() => setAiResult(null)}
+                            >
+                                Done
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* More Actions Menu */}
+            <MobileActionMenu
+                isOpen={showMoreMenu}
+                onClose={() => setShowMoreMenu(false)}
+                actions={menuActions}
+                title="Actions"
+            />
         </div>
     )
 }
@@ -157,9 +358,23 @@ export function MobileAthleteDetail({ athlete, onClose, onUpdate, onCall, onEmai
 /**
  * Mobile Profile Tab - Touch-optimized form sections
  */
-function MobileProfileTab({ data, academics, onUpdate, onAcademicUpdate }) {
+function MobileProfileTab({ data, academics, onUpdate, onAcademicUpdate, onStatusChange }) {
     return (
         <div className="mobile-profile">
+            {/* Status Card - Editable */}
+            <div className="mobile-status-card">
+                <label className="mobile-status-label">Status</label>
+                <select
+                    className="mobile-status-select"
+                    value={data.process_status || 'New'}
+                    onChange={(e) => onStatusChange(e.target.value)}
+                >
+                    {STATUS_OPTIONS.map(status => (
+                        <option key={status} value={status}>{status}</option>
+                    ))}
+                </select>
+            </div>
+
             {/* Quick Info Card */}
             <div className="mobile-info-card">
                 <div className="info-row">
@@ -272,7 +487,14 @@ function MobileProfileTab({ data, academics, onUpdate, onAcademicUpdate }) {
 /**
  * Mobile AI Tab - AI actions and insights
  */
-function MobileAITab({ athlete, data }) {
+function MobileAITab({ athlete, data, onAiAction, aiLoading }) {
+    const actions = [
+        { key: 'draftEmail', icon: 'Mail', label: 'Coach Email' },
+        { key: 'evaluateCoach', icon: 'Star', label: 'Evaluation' },
+        { key: 'coachPitch', icon: 'Target', label: 'Pitch Script' },
+        { key: 'missingDataChecklist', icon: 'CheckSquare', label: 'Checklist' }
+    ]
+
     return (
         <div className="mobile-ai">
             <div className="mobile-ai-card">
@@ -280,22 +502,21 @@ function MobileAITab({ athlete, data }) {
                 <h3>AI Assistant</h3>
                 <p>Generate personalized content for {data.first_name}</p>
                 <div className="ai-actions-grid">
-                    <button className="ai-action-btn">
-                        <Icon name="Mail" size="sm" />
-                        Coach Email
-                    </button>
-                    <button className="ai-action-btn">
-                        <Icon name="FileText" size="sm" />
-                        Bio
-                    </button>
-                    <button className="ai-action-btn">
-                        <Icon name="Target" size="sm" />
-                        Evaluate
-                    </button>
-                    <button className="ai-action-btn">
-                        <Icon name="Trophy" size="sm" />
-                        Strengths
-                    </button>
+                    {actions.map(action => (
+                        <button
+                            key={action.key}
+                            className={`ai-action-btn ${aiLoading === action.key ? 'loading' : ''}`}
+                            onClick={() => onAiAction(action.key)}
+                            disabled={aiLoading}
+                        >
+                            {aiLoading === action.key ? (
+                                <Icon name="Loader2" size="sm" className="spin" />
+                            ) : (
+                                <Icon name={action.icon} size="sm" />
+                            )}
+                            {action.label}
+                        </button>
+                    ))}
                 </div>
             </div>
         </div>

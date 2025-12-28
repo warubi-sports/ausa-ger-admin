@@ -8,6 +8,7 @@
  * - Swipe-to-dismiss gesture
  */
 import { useState, useRef, useEffect } from 'react'
+import { hapticLight, hapticSuccess } from '../lib/haptic'
 import { Icon } from './ui'
 
 // Status chips for quick selection
@@ -115,7 +116,10 @@ export function MobileQuickFilter({ isOpen, onClose, filters, onFilterChange, sp
                             <button
                                 key={opt.value}
                                 className={`filter-chip ${filters.status === opt.value ? 'active' : ''}`}
-                                onClick={() => onFilterChange({ ...filters, status: opt.value })}
+                                onClick={() => {
+                                    hapticLight()
+                                    onFilterChange({ ...filters, status: opt.value })
+                                }}
                             >
                                 <Icon name={opt.icon} size="sm" />
                                 <span>{opt.label}</span>
@@ -130,7 +134,10 @@ export function MobileQuickFilter({ isOpen, onClose, filters, onFilterChange, sp
                     <div className="filter-chips filter-chips-scroll">
                         <button
                             className={`filter-chip ${!filters.sport ? 'active' : ''}`}
-                            onClick={() => onFilterChange({ ...filters, sport: '' })}
+                            onClick={() => {
+                                hapticLight()
+                                onFilterChange({ ...filters, sport: '' })
+                            }}
                         >
                             All Sports
                         </button>
@@ -138,7 +145,10 @@ export function MobileQuickFilter({ isOpen, onClose, filters, onFilterChange, sp
                             <button
                                 key={sport}
                                 className={`filter-chip ${filters.sport === sport ? 'active' : ''}`}
-                                onClick={() => onFilterChange({ ...filters, sport })}
+                                onClick={() => {
+                                    hapticLight()
+                                    onFilterChange({ ...filters, sport })
+                                }}
                             >
                                 {sport}
                             </button>
@@ -154,7 +164,10 @@ export function MobileQuickFilter({ isOpen, onClose, filters, onFilterChange, sp
                             <button
                                 key={opt.value}
                                 className={`filter-chip ${filters.recruitingClass === opt.value ? 'active' : ''}`}
-                                onClick={() => onFilterChange({ ...filters, recruitingClass: opt.value })}
+                                onClick={() => {
+                                    hapticLight()
+                                    onFilterChange({ ...filters, recruitingClass: opt.value })
+                                }}
                             >
                                 {opt.label}
                             </button>
@@ -164,7 +177,10 @@ export function MobileQuickFilter({ isOpen, onClose, filters, onFilterChange, sp
 
                 {/* Apply button */}
                 <div className="filter-sheet-footer">
-                    <button className="btn-primary btn-block" onClick={onClose}>
+                    <button className="btn-primary btn-block" onClick={() => {
+                        hapticSuccess()
+                        onClose()
+                    }}>
                         Show Results
                     </button>
                 </div>
