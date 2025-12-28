@@ -10738,3 +10738,97 @@ h4, h5, h6 {
   font-weight: 600;
   cursor: pointer;
 }
+
+/* ========================================
+   TRASH BIN
+   ======================================== */
+
+.trash-bin-modal {
+  max-width: 700px;
+  max-height: 80vh;
+}
+
+.trash-bin-modal .modal-header h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.trash-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.trash-info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.trash-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.trash-table th,
+.trash-table td {
+  padding: var(--space-sm) var(--space-md);
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.trash-table th {
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.trash-table .name-cell {
+  font-weight: 500;
+}
+
+.trash-table .date-cell {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.trash-table .actions-cell {
+  display: flex;
+  gap: var(--space-sm);
+  justify-content: flex-end;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl);
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.empty-state h3 {
+  margin-top: var(--space-md);
+  color: var(--text-primary);
+}
+
+.empty-state p {
+  margin-top: var(--space-sm);
+}
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl);
+}

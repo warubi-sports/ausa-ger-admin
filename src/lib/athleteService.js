@@ -180,6 +180,11 @@ export async function getAthletes(filters = {}) {
     const buildQuery = () => {
         let query = supabase.from('athletes').select('*')
 
+        // Always filter out soft-deleted records (unless explicitly requesting deleted)
+        if (!filters.includeDeleted) {
+            query = query.is('deleted_at', null)
+        }
+
         // Standard filters
         if (filters.sport) query = query.eq('sport', filters.sport)
         if (filters.status) query = query.eq('process_status', filters.status)
@@ -319,10 +324,11 @@ export async function updateAthlete(id, updates) {
 }
 
 export async function getAthleteStats() {
-    // Get exact count (bypasses Supabase's 1000 row limit)
+    // Get exact count (bypasses Supabase's 1000 row limit) - exclude deleted
     const { count: total, error: countError } = await supabase
         .from('athletes')
         .select('*', { count: 'exact', head: true })
+        .is('deleted_at', null)
 
     if (countError) throw countError
 
@@ -353,4 +359,108 @@ export async function getAthleteStats() {
         byStatus,
         byGender: {}
     }
+}
+
+// ============================================
+// Soft Delete Operations
+// ============================================
+
+/**
+ * Soft delete an athlete (moves to trash, can be restored)
+ * @param {string} id - Athlete UUID
+ * @param {string} userId - User performing the delete (for audit)
+ */
+export async function softDeleteAthlete(id, userId = null) {
+    const { data, error } = await supabase
+        .from('athletes')
+        .update({
+            deleted_at: new Date().toISOString(),
+            deleted_by: userId
+        })
+        .eq('id', id)
+        .select()
+        .single()
+
+    if (error) throw error
+
+    // Log the deletion in change_history
+    await supabase.from('change_history').insert({
+        entity_type: 'athlete',
+        entity_id: id,
+        field_name: 'deleted_at',
+        old_value: null,
+        new_value: new Date().toISOString(),
+        changed_by: userId || 'system'
+    })
+
+    return data
+}
+
+/**
+ * Restore a soft-deleted athlete
+ * @param {string} id - Athlete UUID
+ */
+export async function restoreAthlete(id) {
+    const { data, error } = await supabase
+        .from('athletes')
+        .update({
+            deleted_at: null,
+            deleted_by: null
+        })
+        .eq('id', id)
+        .select()
+        .single()
+
+    if (error) throw error
+
+    // Log the restoration
+    await supabase.from('change_history').insert({
+        entity_type: 'athlete',
+        entity_id: id,
+        field_name: 'deleted_at',
+        old_value: 'deleted',
+        new_value: null,
+        changed_by: 'system'
+    })
+
+    return data
+}
+
+/**
+ * Get all soft-deleted athletes (admin only)
+ */
+export async function getDeletedAthletes() {
+    const { data, error } = await supabase
+        .from('athletes')
+        .select('id, first_name, last_name, sport, deleted_at, deleted_by')
+        .not('deleted_at', 'is', null)
+        .order('deleted_at', { ascending: false })
+
+    if (error) throw error
+    return data || []
+}
+
+/**
+ * Permanently delete an athlete (irreversible - use with caution)
+ * @param {string} id - Athlete UUID
+ */
+export async function permanentlyDeleteAthlete(id) {
+    // First verify it's already soft-deleted
+    const { data: athlete } = await supabase
+        .from('athletes')
+        .select('deleted_at')
+        .eq('id', id)
+        .single()
+
+    if (!athlete?.deleted_at) {
+        throw new Error('Cannot permanently delete: athlete must be soft-deleted first')
+    }
+
+    const { error } = await supabase
+        .from('athletes')
+        .delete()
+        .eq('id', id)
+
+    if (error) throw error
+    return true
 }

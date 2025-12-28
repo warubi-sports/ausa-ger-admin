@@ -29,6 +29,7 @@ const BatchScrape = lazy(() => import('./components/BatchScrape').then(m => ({ d
 const RosterAI = lazy(() => import('./components/RosterAI').then(m => ({ default: m.RosterAI })))
 const DataQualityDashboard = lazy(() => import('./components/DataQualityDashboard').then(m => ({ default: m.DataQualityDashboard })))
 const BulkEvalParser = lazy(() => import('./components/BulkEvalParser').then(m => ({ default: m.BulkEvalParser })))
+const TrashBin = lazy(() => import('./components/TrashBin').then(m => ({ default: m.TrashBin })))
 
 function AppContent() {
   const { user, profile, loading, signOut } = useAuth()
@@ -50,6 +51,7 @@ function AppContent() {
   const [showBatchScrape, setShowBatchScrape] = useState(false)
   const [showRosterAI, setShowRosterAI] = useState(false)
   const [showDataQuality, setShowDataQuality] = useState(false)
+  const [showTrashBin, setShowTrashBin] = useState(false)
 
   // Mobile-specific state
   const [mobileTab, setMobileTab] = useState('athletes')
@@ -295,6 +297,17 @@ function AppContent() {
           >
             Quality
           </Button>
+          {profile?.role === 'admin' && (
+            <Button
+              variant="ghost"
+              size="sm"
+              leftIcon="Trash2"
+              onClick={() => setShowTrashBin(true)}
+              title="View deleted athletes"
+            >
+              Trash
+            </Button>
+          )}
           {selectedForExport.length > 0 && (
             <>
               <Button
@@ -565,6 +578,16 @@ function AppContent() {
             onClose={() => setShowDataQuality(false)}
           />
         )}
+
+        <TrashBin
+          isOpen={showTrashBin}
+          onClose={() => setShowTrashBin(false)}
+          onRestore={() => {
+            invalidateAthletes()
+            setRefreshKey(k => k + 1)
+            toast.success('Athlete restored')
+          }}
+        />
       </Suspense>
       </ErrorBoundary>
 
