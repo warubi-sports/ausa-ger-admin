@@ -20,11 +20,8 @@ const CARD_HEIGHT = 120 // Updated height for enhanced cards
  * @param {Object} props
  * @param {Object} props.filters - Filter object for athlete query
  * @param {Function} props.onSelectAthlete - Handler when athlete is tapped
- * @param {Function} props.onCall - Handler for call action
- * @param {Function} props.onEmail - Handler for email action
- * @param {Function} props.onStatusChange - Handler for status change action
  */
-export function MobileAthleteList({ filters, onSelectAthlete, onCall, onEmail, onStatusChange }) {
+export function MobileAthleteList({ filters, onSelectAthlete }) {
     const parentRef = useRef(null)
 
     // Fetch athletes using same query hook as DataGrid
@@ -121,9 +118,6 @@ export function MobileAthleteList({ filters, onSelectAthlete, onCall, onEmail, o
                                 athlete={athlete}
                                 onSelect={onSelectAthlete}
                                 taskCount={taskCounts[athlete.id] || 0}
-                                onCall={onCall}
-                                onEmail={onEmail}
-                                onStatusChange={onStatusChange}
                             />
                         </div>
                     )

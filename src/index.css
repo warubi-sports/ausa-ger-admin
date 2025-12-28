@@ -9699,15 +9699,19 @@ h4, h5, h6 {
   background: var(--accent-tertiary);
   color: #000;
   border-radius: 50%;
-  width: 56px;
-  height: 56px;
-  margin-top: -20px;
+  width: 52px;
+  height: 52px;
+  position: relative;
+  top: -10px;
   box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
   flex-direction: row;
+  padding: 0;
+  min-width: 52px;
 }
 
 .nav-fab:active {
   transform: scale(0.95);
+  top: -10px; /* Maintain position when pressed */
 }
 
 /* Pad main content for bottom nav */
@@ -9846,53 +9850,6 @@ h4, h5, h6 {
 
 .btn-block {
   width: 100%;
-}
-
-/* --------------------------------------------
-   ATHLETE CARD SWIPE ACTIONS
-   Reveal actions on swipe left
-   -------------------------------------------- */
-.athlete-card-wrapper {
-  position: relative;
-  overflow: hidden;
-}
-
-.athlete-card-actions {
-  position: absolute;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  display: flex;
-  align-items: stretch;
-}
-
-.swipe-action {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  width: 60px;
-  background: var(--action-color);
-  border: none;
-  color: white;
-  cursor: pointer;
-  transition: background var(--transition-fast);
-}
-
-.swipe-action span {
-  font-size: 0.65rem;
-  font-weight: 600;
-}
-
-.swipe-action:active {
-  filter: brightness(0.9);
-}
-
-/* Card slide effect */
-.athlete-card-wrapper .athlete-card {
-  transition: transform 0.15s ease;
-  will-change: transform;
 }
 
 /* --------------------------------------------

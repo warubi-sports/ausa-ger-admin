@@ -455,9 +455,6 @@ function AppContent() {
             <MobileAthleteList
               filters={{ ...filters, smartFilters }}
               onSelectAthlete={setSelectedAthlete}
-              onCall={handleCall}
-              onEmail={handleEmail}
-              onStatusChange={handleStatusChange}
             />
           ) : (
             <DataGrid
