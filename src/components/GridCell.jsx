@@ -45,7 +45,13 @@ function GridCellComponent({ value, column, onSave, isEditing, onStartEdit, onCa
                 setTimeout(() => setSaveState('idle'), 800)
             } catch {
                 setSaveState('error')
-                toast.error('Save failed')
+                toast.error('Save failed', {
+                    duration: 0,  // Stay visible until dismissed
+                    action: {
+                        label: 'Retry',
+                        onClick: () => handleSave()
+                    }
+                })
                 setTimeout(() => setSaveState('idle'), 1500)
             }
         }

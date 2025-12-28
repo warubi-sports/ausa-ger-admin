@@ -52,6 +52,7 @@ export function ToastProvider({ children }) {
       message,
       variant,
       duration,
+      action: options.action,  // Optional { label, onClick } for retry buttons
       createdAt: Date.now(),
     }
 
@@ -189,6 +190,19 @@ function ToastItem({ toast, index, onDismiss }) {
       <div className="ui-toast__content">
         <span className="ui-toast__message">{toast.message}</span>
       </div>
+
+      {/* Action button (e.g., Retry) */}
+      {toast.action && (
+        <button
+          className="ui-toast__action"
+          onClick={() => {
+            toast.action.onClick()
+            handleDismiss()
+          }}
+        >
+          {toast.action.label}
+        </button>
+      )}
 
       {/* Dismiss button */}
       <button

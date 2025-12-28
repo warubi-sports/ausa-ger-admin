@@ -116,7 +116,13 @@ export function useAthleteProfile(athlete, onClose, onUpdate) {
             if (onUpdate) onUpdate(optimisticData)
         } catch (err) {
             console.error('Update failed:', err)
-            toast.error('Save failed')
+            toast.error('Save failed', {
+                duration: 0,
+                action: {
+                    label: 'Retry',
+                    onClick: () => handleUpdate(field, value)
+                }
+            })
             // Rollback only the failed field
             setData(prev => ({ ...prev, [field]: previousValue }))
         }
@@ -142,7 +148,13 @@ export function useAthleteProfile(athlete, onClose, onUpdate) {
             toast.success('Saved', { duration: 2000 })
         } catch (err) {
             console.error('Academic update failed:', err)
-            toast.error('Save failed')
+            toast.error('Save failed', {
+                duration: 0,
+                action: {
+                    label: 'Retry',
+                    onClick: () => handleAcademicUpdate(field, value)
+                }
+            })
         }
     }
 
