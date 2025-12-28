@@ -2,9 +2,15 @@
  * Stats Preview Modal
  * Displays scraped stats for review before saving to database.
  * Allows inline editing of individual cells.
+ * Includes automatic German league classification (Category + Tier).
  */
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { Button, IconButton, Icon } from './ui'
+import {
+    classifyGermanLeague,
+    getTierClass,
+    getCategoryClass
+} from '../lib/leagueClassifier'
 
 export function StatsPreviewModal({ isOpen, type, scrapedData, url, onSave, onCancel }) {
     const [editableSeasons, setEditableSeasons] = useState([])
@@ -12,13 +18,52 @@ export function StatsPreviewModal({ isOpen, type, scrapedData, url, onSave, onCa
     // Initialize editable data when modal opens
     useEffect(() => {
         if (scrapedData?.seasons) {
-            setEditableSeasons(scrapedData.seasons.map(s => ({ ...s })))
+            // Add classification fields to each season
+            setEditableSeasons(scrapedData.seasons.map(s => {
+                const classification = classifyGermanLeague(s.levelCategory)
+                return {
+                    ...s,
+                    leagueCategory: classification.category,
+                    leagueAgeGroup: classification.ageGroup,
+                    leagueTier: classification.tier
+                }
+            }))
         }
     }, [scrapedData])
+
+    // Compute classifications for display (recomputes when levelCategory changes)
+    const classifications = useMemo(() => {
+        return editableSeasons.map(s => classifyGermanLeague(s.levelCategory))
+    }, [editableSeasons])
+
+    // Find highest tier achieved (lowest number = best)
+    const highestTier = useMemo(() => {
+        const tiers = classifications.map(c => c.tier).filter(t => t !== null)
+        return tiers.length > 0 ? Math.min(...tiers) : null
+    }, [classifications])
 
     if (!isOpen || !scrapedData) return null
 
     const handleCellChange = (index, field, value) => {
+        setEditableSeasons(prev => prev.map((season, i) => {
+            if (i !== index) return season
+
+            const updated = { ...season, [field]: value }
+
+            // When levelCategory changes, re-classify automatically
+            if (field === 'levelCategory') {
+                const classification = classifyGermanLeague(value)
+                updated.leagueCategory = classification.category
+                updated.leagueAgeGroup = classification.ageGroup
+                updated.leagueTier = classification.tier
+            }
+
+            return updated
+        }))
+    }
+
+    // Handle manual category/tier override
+    const handleClassificationChange = (index, field, value) => {
         setEditableSeasons(prev => prev.map((season, i) =>
             i === index ? { ...season, [field]: value } : season
         ))
@@ -64,55 +109,90 @@ export function StatsPreviewModal({ isOpen, type, scrapedData, url, onSave, onCa
                                     <th>Season</th>
                                     <th>Club</th>
                                     <th>Level</th>
+                                    <th>Category</th>
+                                    <th>Tier</th>
                                     <th>GP</th>
-                                    <th>Goals</th>
-                                    <th>Assists</th>
+                                    <th>G</th>
+                                    <th>A</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {editableSeasons.map((s, i) => (
-                                    <tr key={i}>
-                                        <td>
-                                            <input
-                                                value={s.seasonYear || ''}
-                                                onChange={e => handleCellChange(i, 'seasonYear', e.target.value)}
-                                            />
-                                        </td>
-                                        <td>
-                                            <input
-                                                value={s.clubName || ''}
-                                                onChange={e => handleCellChange(i, 'clubName', e.target.value)}
-                                            />
-                                        </td>
-                                        <td>
-                                            <input
-                                                value={s.levelCategory || ''}
-                                                onChange={e => handleCellChange(i, 'levelCategory', e.target.value)}
-                                            />
-                                        </td>
-                                        <td>
-                                            <input
-                                                type="number"
-                                                value={s.gamesPlayed ?? ''}
-                                                onChange={e => handleCellChange(i, 'gamesPlayed', parseNum(e.target.value))}
-                                            />
-                                        </td>
-                                        <td>
-                                            <input
-                                                type="number"
-                                                value={s.goals ?? ''}
-                                                onChange={e => handleCellChange(i, 'goals', parseNum(e.target.value))}
-                                            />
-                                        </td>
-                                        <td>
-                                            <input
-                                                type="number"
-                                                value={s.assists ?? ''}
-                                                onChange={e => handleCellChange(i, 'assists', parseNum(e.target.value))}
-                                            />
-                                        </td>
-                                    </tr>
-                                ))}
+                                {editableSeasons.map((s, i) => {
+                                    const cls = classifications[i] || {}
+                                    return (
+                                        <tr key={i}>
+                                            <td>
+                                                <input
+                                                    value={s.seasonYear || ''}
+                                                    onChange={e => handleCellChange(i, 'seasonYear', e.target.value)}
+                                                />
+                                            </td>
+                                            <td>
+                                                <input
+                                                    value={s.clubName || ''}
+                                                    onChange={e => handleCellChange(i, 'clubName', e.target.value)}
+                                                />
+                                            </td>
+                                            <td>
+                                                <input
+                                                    value={s.levelCategory || ''}
+                                                    onChange={e => handleCellChange(i, 'levelCategory', e.target.value)}
+                                                />
+                                            </td>
+                                            <td className="classification-cell">
+                                                <select
+                                                    className={`classification-badge ${getCategoryClass(s.leagueCategory)}`}
+                                                    value={s.leagueCategory || 'Adult'}
+                                                    onChange={e => handleClassificationChange(i, 'leagueCategory', e.target.value)}
+                                                >
+                                                    <option value="Youth">Youth</option>
+                                                    <option value="Adult">Adult</option>
+                                                </select>
+                                                {s.leagueCategory === 'Youth' && s.leagueAgeGroup && (
+                                                    <span className="age-group-label">{s.leagueAgeGroup}</span>
+                                                )}
+                                            </td>
+                                            <td className="classification-cell">
+                                                <select
+                                                    className={`classification-badge ${getTierClass(s.leagueTier)}`}
+                                                    value={s.leagueTier || ''}
+                                                    onChange={e => handleClassificationChange(i, 'leagueTier', e.target.value ? parseInt(e.target.value) : null)}
+                                                >
+                                                    <option value="">—</option>
+                                                    <option value="1">1st</option>
+                                                    <option value="2">2nd</option>
+                                                    <option value="3">3rd</option>
+                                                    <option value="4">4th</option>
+                                                    <option value="5">5th</option>
+                                                    <option value="6">6th</option>
+                                                    <option value="7">7th</option>
+                                                    <option value="8">8th</option>
+                                                </select>
+                                            </td>
+                                            <td>
+                                                <input
+                                                    type="number"
+                                                    value={s.gamesPlayed ?? ''}
+                                                    onChange={e => handleCellChange(i, 'gamesPlayed', parseNum(e.target.value))}
+                                                />
+                                            </td>
+                                            <td>
+                                                <input
+                                                    type="number"
+                                                    value={s.goals ?? ''}
+                                                    onChange={e => handleCellChange(i, 'goals', parseNum(e.target.value))}
+                                                />
+                                            </td>
+                                            <td>
+                                                <input
+                                                    type="number"
+                                                    value={s.assists ?? ''}
+                                                    onChange={e => handleCellChange(i, 'assists', parseNum(e.target.value))}
+                                                />
+                                            </td>
+                                        </tr>
+                                    )
+                                })}
                             </tbody>
                         </table>
                     ) : (
@@ -173,7 +253,14 @@ export function StatsPreviewModal({ isOpen, type, scrapedData, url, onSave, onCa
                     )}
 
                     <div className="stats-preview-summary">
-                        Summary: {totalGames} games, {totalGoals} goals, {totalAssists} assists
+                        <span>Summary: {totalGames} games, {totalGoals} goals, {totalAssists} assists</span>
+                        {type === 'home' && highestTier && (
+                            <span className="highest-tier">
+                                | Highest: <span className={`classification-badge ${getTierClass(highestTier)}`}>
+                                    {highestTier === 1 ? '1st' : highestTier === 2 ? '2nd' : highestTier === 3 ? '3rd' : `${highestTier}th`} Division
+                                </span>
+                            </span>
+                        )}
                     </div>
                 </div>
 

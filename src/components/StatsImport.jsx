@@ -265,7 +265,11 @@ export function StatsImport({ athlete, onUpdate }) {
                         minutes_played: s.minutesPlayed || 0,
                         goals: s.goals,
                         assists: s.assists,
-                        stats_url: pendingData.url
+                        stats_url: pendingData.url,
+                        // German league classification
+                        league_category: s.leagueCategory || null,
+                        league_age_group: s.leagueAgeGroup || null,
+                        league_tier_computed: s.leagueTier || null
                     })
                 }
 

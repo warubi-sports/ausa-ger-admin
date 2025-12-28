@@ -1325,8 +1325,8 @@ h4, h5, h6 {
 
 /* Stats Preview Modal */
 .stats-preview-modal {
-  max-width: 700px;
-  width: 90vw;
+  max-width: 850px;
+  width: 95vw;
 }
 
 .stats-preview-source {
@@ -1401,12 +1401,91 @@ h4, h5, h6 {
 }
 
 .stats-preview-summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
   padding: var(--space-sm) var(--space-md);
   background: var(--bg-tertiary);
   border-radius: var(--radius-sm);
   font-size: 0.875rem;
   color: var(--text-secondary);
   text-align: center;
+}
+
+.stats-preview-summary .highest-tier {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* Classification badges */
+.classification-cell {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.classification-badge {
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.classification-badge:focus {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 1px;
+}
+
+/* Category badges */
+.category-youth {
+  background: #065f46;
+  color: #6ee7b7;
+}
+
+.category-adult {
+  background: #312e81;
+  color: #a5b4fc;
+}
+
+/* Tier badges */
+.tier-1 {
+  background: linear-gradient(135deg, #fbbf24, #d97706);
+  color: #1f2937;
+}
+
+.tier-2 {
+  background: linear-gradient(135deg, #9ca3af, #6b7280);
+  color: #1f2937;
+}
+
+.tier-3 {
+  background: linear-gradient(135deg, #cd7c32, #a16207);
+  color: #1f2937;
+}
+
+.tier-lower {
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+}
+
+.tier-unknown {
+  background: transparent;
+  border: 1px solid var(--bg-tertiary);
+  color: var(--text-tertiary);
+}
+
+/* Age group label */
+.age-group-label {
+  font-size: 0.65rem;
+  padding: 2px 4px;
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+  border-radius: 2px;
 }
 
 .btn-copy {
