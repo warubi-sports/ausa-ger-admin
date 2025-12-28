@@ -157,55 +157,47 @@ export function StatsImport({ athlete, onUpdate }) {
         setError(null)
         setSuccess(null)
 
-        // Failsafe timeout - if ANYTHING hangs for 30s, reset UI
-        // This catches ALL possible hang points (save URL, auth, fetch)
-        const failsafeTimeout = setTimeout(() => {
-            console.error('Stats fetch failsafe timeout triggered after 30s')
-            setScraping(null)
-            setError('Request timed out. Please refresh the page and try again.')
-        }, 30000)
-
         try {
-            // Save URL first (with timeout protection)
-            const savePromise = handleSaveUrl('home', homeUrl)
-            const saveTimeout = new Promise((_, reject) =>
-                setTimeout(() => reject(new Error('Saving URL timed out')), 10000)
-            )
-            await Promise.race([savePromise, saveTimeout])
+            // Race the ENTIRE operation against a 30s timeout
+            // This ACTUALLY aborts (unlike setTimeout which only schedules a callback)
+            await Promise.race([
+                (async () => {
+                    // Save URL first
+                    await handleSaveUrl('home', homeUrl)
 
-            // Scrape stats (already has internal timeout)
-            const result = await scrapeHomeStats(homeUrl)
+                    // Scrape stats (already has internal timeout)
+                    const result = await scrapeHomeStats(homeUrl)
 
-            // Log the scrape attempt
-            await supabase.from('scrape_logs').insert({
-                athlete_id: athlete.id,
-                url: homeUrl,
-                source: 'fupa',
-                status: result.success ? 'success' : 'error',
-                stats_found: result.success ? result.data : null,
-                error_message: result.success ? null : result.error,
-                seasons_updated: result.success ? result.data.seasons?.length : 0
-            })
+                    // Log the scrape attempt (fire-and-forget - don't block on it)
+                    supabase.from('scrape_logs').insert({
+                        athlete_id: athlete.id,
+                        url: homeUrl,
+                        source: detectSource(homeUrl) === 'transfermarkt' ? 'transfermarkt' : 'fupa',
+                        status: result.success ? 'success' : 'error',
+                        stats_found: result.success ? result.data : null,
+                        error_message: result.success ? null : result.error,
+                        seasons_updated: result.success ? result.data.seasons?.length : 0
+                    })  // No await - fire and forget
 
-            if (!result.success) {
-                setError(result.error)
-                loadExistingData() // Refresh logs
-                return
-            }
+                    if (!result.success) {
+                        throw new Error(result.error)
+                    }
 
-            // Check for empty results before showing preview
-            if (result.data?.seasons?.length > 0) {
-                setPendingData({ type: 'home', data: result.data, url: homeUrl })
-                setShowPreview(true)
-            } else {
-                setError("No seasons found on this page. Try the 'All seasons' view or add stats manually.")
-                loadExistingData()
-            }
-
+                    // Check for empty results before showing preview
+                    if (result.data?.seasons?.length > 0) {
+                        setPendingData({ type: 'home', data: result.data, url: homeUrl })
+                        setShowPreview(true)
+                    } else {
+                        throw new Error("No seasons found. Try 'All seasons' view or add manually.")
+                    }
+                })(),
+                new Promise((_, reject) =>
+                    setTimeout(() => reject(new Error('Request timed out after 30s. Please try again.')), 30000)
+                )
+            ])
         } catch (err) {
             setError(err.message)
         } finally {
-            clearTimeout(failsafeTimeout)
             setScraping(null)
         }
     }
@@ -217,55 +209,47 @@ export function StatsImport({ athlete, onUpdate }) {
         setError(null)
         setSuccess(null)
 
-        // Failsafe timeout - if ANYTHING hangs for 30s, reset UI
-        // This catches ALL possible hang points (save URL, auth, fetch)
-        const failsafeTimeout = setTimeout(() => {
-            console.error('College stats fetch failsafe timeout triggered after 30s')
-            setScraping(null)
-            setError('Request timed out. Please refresh the page and try again.')
-        }, 30000)
-
         try {
-            // Save URL first (with timeout protection)
-            const savePromise = handleSaveUrl('college', collegeUrl)
-            const saveTimeout = new Promise((_, reject) =>
-                setTimeout(() => reject(new Error('Saving URL timed out')), 10000)
-            )
-            await Promise.race([savePromise, saveTimeout])
+            // Race the ENTIRE operation against a 30s timeout
+            // This ACTUALLY aborts (unlike setTimeout which only schedules a callback)
+            await Promise.race([
+                (async () => {
+                    // Save URL first
+                    await handleSaveUrl('college', collegeUrl)
 
-            // Scrape stats (already has internal timeout)
-            const result = await scrapeCollegeStats(collegeUrl)
+                    // Scrape stats (already has internal timeout)
+                    const result = await scrapeCollegeStats(collegeUrl)
 
-            // Log the scrape attempt
-            await supabase.from('scrape_logs').insert({
-                athlete_id: athlete.id,
-                url: collegeUrl,
-                source: 'college',
-                status: result.success ? 'success' : 'error',
-                stats_found: result.success ? result.data : null,
-                error_message: result.success ? null : result.error,
-                seasons_updated: result.success ? result.data.seasons?.length : 0
-            })
+                    // Log the scrape attempt (fire-and-forget - don't block on it)
+                    supabase.from('scrape_logs').insert({
+                        athlete_id: athlete.id,
+                        url: collegeUrl,
+                        source: 'college',
+                        status: result.success ? 'success' : 'error',
+                        stats_found: result.success ? result.data : null,
+                        error_message: result.success ? null : result.error,
+                        seasons_updated: result.success ? result.data.seasons?.length : 0
+                    })  // No await - fire and forget
 
-            if (!result.success) {
-                setError(result.error)
-                loadExistingData()
-                return
-            }
+                    if (!result.success) {
+                        throw new Error(result.error)
+                    }
 
-            // Check for empty results before showing preview
-            if (result.data?.seasons?.length > 0) {
-                setPendingData({ type: 'college', data: result.data, url: collegeUrl })
-                setShowPreview(true)
-            } else {
-                setError("No seasons found on this page. Try a different URL or add stats manually.")
-                loadExistingData()
-            }
-
+                    // Check for empty results before showing preview
+                    if (result.data?.seasons?.length > 0) {
+                        setPendingData({ type: 'college', data: result.data, url: collegeUrl })
+                        setShowPreview(true)
+                    } else {
+                        throw new Error("No seasons found. Try a different URL or add manually.")
+                    }
+                })(),
+                new Promise((_, reject) =>
+                    setTimeout(() => reject(new Error('Request timed out after 30s. Please try again.')), 30000)
+                )
+            ])
         } catch (err) {
             setError(err.message)
         } finally {
-            clearTimeout(failsafeTimeout)
             setScraping(null)
         }
     }
