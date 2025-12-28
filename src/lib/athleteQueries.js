@@ -46,8 +46,9 @@ export function useAthlete(id, options = {}) {
 
 /**
  * Update athlete with optimistic updates
- * - Immediately updates UI
+ * - Immediately updates UI (both single athlete AND list caches)
  * - Rolls back on error
+ * - Shows error toast on failure
  * - Invalidates related queries on success
  */
 export function useUpdateAthlete() {
@@ -57,13 +58,22 @@ export function useUpdateAthlete() {
         mutationFn: ({ id, updates }) => updateAthlete(id, updates),
 
         onMutate: async ({ id, updates }) => {
-            // Cancel any outgoing refetches
+            // Cancel queries for both single athlete and all list queries
             await queryClient.cancelQueries({ queryKey: queryKeys.athlete(id) })
+            await queryClient.cancelQueries({ queryKey: ['athletes'] })
 
-            // Snapshot previous value for rollback
+            // Snapshot previous values for rollback
             const previousAthlete = queryClient.getQueryData(queryKeys.athlete(id))
 
-            // Optimistically update the cache
+            // Snapshot ALL list caches that might contain this athlete
+            const previousLists = []
+            queryClient.getQueriesData({ queryKey: ['athletes'] }).forEach(([key, data]) => {
+                if (Array.isArray(data)) {
+                    previousLists.push({ key, data })
+                }
+            })
+
+            // Optimistically update single athlete cache
             if (previousAthlete) {
                 queryClient.setQueryData(
                     queryKeys.athlete(id),
@@ -71,23 +81,39 @@ export function useUpdateAthlete() {
                 )
             }
 
-            return { previousAthlete }
+            // Optimistically update athlete in ALL list caches
+            // This ensures the grid shows the new value immediately
+            queryClient.setQueriesData(
+                { queryKey: ['athletes'] },
+                (oldData) => {
+                    if (!Array.isArray(oldData)) return oldData
+                    return oldData.map(athlete =>
+                        athlete.id === id ? { ...athlete, ...updates } : athlete
+                    )
+                }
+            )
+
+            return { previousAthlete, previousLists }
         },
 
         onError: (err, { id }, context) => {
-            // Rollback on error
+            // Rollback single athlete cache
             if (context?.previousAthlete) {
                 queryClient.setQueryData(queryKeys.athlete(id), context.previousAthlete)
             }
+            // Rollback all list caches
+            context?.previousLists?.forEach(({ key, data }) => {
+                queryClient.setQueryData(key, data)
+            })
         },
 
         onSettled: (data, error, { id }) => {
             // Only invalidate the specific athlete - NOT the entire list
-            // Stale-while-revalidate will handle showing cached list data
+            // The list was already optimistically updated in onMutate
             queryClient.invalidateQueries({ queryKey: queryKeys.athlete(id) })
 
             // DON'T invalidate all athletes - this causes full grid reload
-            // The list will show slightly stale data (optimistic update) until next navigation
+            // List caches were optimistically updated and will stay in sync
             // queryClient.invalidateQueries({ queryKey: ['athletes'] })
 
             // Stats still need refresh (counts may have changed)

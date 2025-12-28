@@ -11,6 +11,7 @@ import { COLUMNS, SAVED_VIEWS, getColumnsForView, calculateCompleteness } from '
 import { applySorting, getNextSortConfig } from '../../lib/sortUtils'
 import { useGridKeyboard } from './useGridKeyboard'
 import { getTaskCounts } from '../../lib/taskService'
+import { useToast } from '../ui/Toast'
 
 const ROW_HEIGHT = 44 // Fixed row height for virtualization
 
@@ -18,6 +19,9 @@ const ROW_HEIGHT = 44 // Fixed row height for virtualization
  * Custom hook for DataGrid state and handlers
  */
 export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport = [], onSelectionChange }) {
+    // Toast for error notifications
+    const { toast } = useToast()
+
     // Placement cycle filter state
     const [placementCycle, setPlacementCycle] = useState('')
 
@@ -163,9 +167,11 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
             onUpdate?.({ athlete, field, value, success: true })
         } catch (err) {
             console.error('Failed to update:', err)
+            // Show error toast - value was rolled back automatically by optimistic update
+            toast.error(`Failed to save ${field}. Changes reverted.`)
             onUpdate?.({ athlete, field, value, success: false, error: err })
         }
-    }, [sortedAthletes, updateMutation, onUpdate])
+    }, [sortedAthletes, updateMutation, onUpdate, toast])
 
     // Handle view switching - use transition for smooth column changes
     const handleViewChange = useCallback((viewKey) => {
