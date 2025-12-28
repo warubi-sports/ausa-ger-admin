@@ -4,6 +4,7 @@ import { updateAthlete } from '../lib/athleteService'
 import { hasFirecrawlKey, detectSource } from '../lib/scrapeClient'
 import { scrapeHomeStats, scrapeCollegeStats } from '../lib/statsScraper'
 import { generateStatsSummary } from '../lib/statsSummary'
+import { StatsPreviewModal } from './StatsPreviewModal'
 
 /**
  * Stats Import Component

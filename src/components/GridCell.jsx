@@ -40,6 +40,7 @@ function GridCellComponent({ value, column, onSave, isEditing, onStartEdit, onCa
             try {
                 await onSave(editValue)
                 setSaveState('success')
+                console.log('[GridCell] Calling toast.success, toast object:', toast)
                 toast.success('Saved', { duration: 2000 })
                 // Reset to idle after brief flash
                 setTimeout(() => setSaveState('idle'), 800)
