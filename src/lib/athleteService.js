@@ -293,10 +293,14 @@ export async function updateAthlete(id, updates) {
     // 2. Get current state before update
     const currentAthlete = await getAthleteById(id)
 
-    // 3. Perform the update
+    // 3. Perform the update (mark as Quick View edit for sync conflict protection)
     const { data: updatedAthlete, error } = await supabase
         .from('athletes')
-        .update({ ...validatedUpdates, updated_at: new Date().toISOString() })
+        .update({
+            ...validatedUpdates,
+            updated_at: new Date().toISOString(),
+            last_edit_source: 'quick_view'  // Protects this edit from being overwritten by Sheets sync
+        })
         .eq('id', id)
         .select()
         .single()
