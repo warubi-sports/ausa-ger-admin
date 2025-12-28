@@ -4,7 +4,6 @@ import { AuthProvider, useAuth } from './lib/auth'
 import { Login } from './components/Login'
 import { Showcase } from './components/Showcase'
 import { DataGrid } from './components/DataGrid'
-import { SyncStatus } from './components/SyncStatus'
 import { CycleTabs } from './components/CycleTabs'
 import { KeyboardHelp, useKeyboardHelp } from './components/KeyboardHelp'
 import { getDefaultCycle } from './lib/cycleService'
@@ -296,12 +295,6 @@ function AppContent() {
           >
             Quality
           </Button>
-          <SyncStatus
-            onSyncComplete={() => {
-              invalidateAthletes() // Refresh all athlete-related caches
-              setRefreshKey(k => k + 1)
-            }}
-          />
           {selectedForExport.length > 0 && (
             <>
               <Button

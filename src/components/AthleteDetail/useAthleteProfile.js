@@ -77,6 +77,18 @@ export function useAthleteProfile(athlete, onClose, onUpdate) {
     const loadFullData = async () => {
         setLoading(true)
         try {
+            // Fetch fresh athlete data from database (fixes stale data issue)
+            const { data: freshAthlete } = await supabase
+                .from('athletes')
+                .select('*')
+                .eq('id', athlete.id)
+                .single()
+            if (freshAthlete) {
+                setData(freshAthlete)
+                originalData.current = JSON.stringify(freshAthlete)
+            }
+
+            // Fetch academic data
             const { data: academicData } = await supabase
                 .from('athlete_academics')
                 .select('*')

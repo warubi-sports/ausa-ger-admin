@@ -11,6 +11,5 @@ export const queryKeys = {
     athleteStats: ['athleteStats'],
     cycleCounts: ['cycleCounts'],
     changeHistory: (id) => ['changeHistory', id],
-    versions: (id) => ['versions', id],
-    syncStatus: ['syncStatus']
+    versions: (id) => ['versions', id]
 }
