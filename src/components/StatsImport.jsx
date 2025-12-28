@@ -26,6 +26,10 @@ export function StatsImport({ athlete, onUpdate }) {
         return saved !== null ? saved === 'true' : true
     })
 
+    // Preview modal state
+    const [showPreview, setShowPreview] = useState(false)
+    const [pendingData, setPendingData] = useState(null) // { type, data, url }
+
     // Refs to track pending auto-scrape
     const pendingAutoScrapeRef = useRef(null)
 
@@ -35,6 +39,8 @@ export function StatsImport({ athlete, onUpdate }) {
         setScraping(null)
         setError(null)
         setSuccess(null)
+        setShowPreview(false)
+        setPendingData(null)
         loadExistingData()
     }, [athlete.id])
 
@@ -175,41 +181,9 @@ export function StatsImport({ athlete, onUpdate }) {
                 return
             }
 
-            // Save seasons to database
-            const seasons = result.data.seasons || []
-
-            // Delete existing seasons for this athlete (we're replacing them)
-            await supabase
-                .from('athlete_season_stats')
-                .delete()
-                .eq('athlete_id', athlete.id)
-
-            // Insert new seasons
-            for (let i = 0; i < seasons.length && i < 4; i++) {
-                const s = seasons[i]
-                // Parse season year (e.g., "2025/26" → 2025)
-                const seasonYear = s.seasonYear ? parseInt(s.seasonYear.split('/')[0]) : (new Date().getFullYear() - i)
-                await supabase.from('athlete_season_stats').insert({
-                    athlete_id: athlete.id,
-                    season_year: seasonYear,
-                    club_name: s.clubName,
-                    league_name: s.levelCategory,
-                    league_tier: s.tierDivision || null,
-                    level_category: s.levelCategory,
-                    games_total: s.gamesTotal,
-                    games_played: s.gamesPlayed,
-                    minutes_played: s.minutesPlayed || 0,
-                    goals: s.goals,
-                    assists: s.assists,
-                    stats_url: homeUrl
-                })
-            }
-
-            // Update athlete's last scraped timestamp (uses version logging)
-            await updateAthlete(athlete.id, { stats_last_scraped_at: new Date().toISOString() })
-
-            setSuccess(`Found ${seasons.length} seasons: ${generateStatsSummary(seasons, 'home')}`)
-            loadExistingData() // Refresh data
+            // Show preview modal instead of saving immediately
+            setPendingData({ type: 'home', data: result.data, url: homeUrl })
+            setShowPreview(true)
 
         } catch (err) {
             setError(err.message)
@@ -249,56 +223,113 @@ export function StatsImport({ athlete, onUpdate }) {
                 return
             }
 
-            // Map seasons to college year columns
-            const seasons = result.data.seasons || []
-            const updates = {
-                stats_last_scraped_at: new Date().toISOString()
-            }
-
-            // Map first 5 seasons to college_year_X columns
-            seasons.forEach((s, i) => {
-                if (i < 5) {
-                    const yearNum = i + 1
-                    updates[`college_year_${yearNum}_club`] = result.data.university
-                    updates[`college_year_${yearNum}_division`] = result.data.division
-                    updates[`college_year_${yearNum}_games`] = s.gamesPlayed
-                    updates[`college_year_${yearNum}_goals`] = s.goals
-                    updates[`college_year_${yearNum}_assists`] = s.assists
-                    updates[`college_year_${yearNum}_minutes`] = s.minutesPlayed
-                }
-            })
-
-            // Use updateAthlete helper to ensure version logging
-            await updateAthlete(athlete.id, updates)
-
-            // Also update athlete_placements if exists
-            const { data: placement } = await supabase
-                .from('athlete_placements')
-                .select('id')
-                .eq('athlete_id', athlete.id)
-                .single()
-
-            if (placement) {
-                await supabase
-                    .from('athlete_placements')
-                    .update({
-                        university_name: result.data.university,
-                        division: result.data.division,
-                        conference: result.data.conference,
-                        college_stats_profile_url: collegeUrl,
-                        college_stats_summary: generateStatsSummary(seasons, 'college')
-                    })
-                    .eq('id', placement.id)
-            }
-
-            setSuccess(`Found ${seasons.length} college seasons: ${generateStatsSummary(seasons, 'college')}`)
-            loadExistingData()
+            // Show preview modal instead of saving immediately
+            setPendingData({ type: 'college', data: result.data, url: collegeUrl })
+            setShowPreview(true)
 
         } catch (err) {
             setError(err.message)
         } finally {
             setScraping(null)
         }
+    }
+
+    /**
+     * Save confirmed seasons from preview modal
+     */
+    const handleConfirmSave = async (editedSeasons) => {
+        setShowPreview(false)
+        setError(null)
+
+        try {
+            if (pendingData.type === 'home') {
+                // Delete existing seasons for this athlete (we're replacing them)
+                await supabase
+                    .from('athlete_season_stats')
+                    .delete()
+                    .eq('athlete_id', athlete.id)
+
+                // Insert new seasons (using edited data from modal)
+                for (let i = 0; i < editedSeasons.length && i < 4; i++) {
+                    const s = editedSeasons[i]
+                    const seasonYear = s.seasonYear ? parseInt(s.seasonYear.split('/')[0]) : (new Date().getFullYear() - i)
+                    await supabase.from('athlete_season_stats').insert({
+                        athlete_id: athlete.id,
+                        season_year: seasonYear,
+                        club_name: s.clubName,
+                        league_name: s.levelCategory,
+                        league_tier: s.tierDivision || null,
+                        level_category: s.levelCategory,
+                        games_total: s.gamesTotal,
+                        games_played: s.gamesPlayed,
+                        minutes_played: s.minutesPlayed || 0,
+                        goals: s.goals,
+                        assists: s.assists,
+                        stats_url: pendingData.url
+                    })
+                }
+
+                await updateAthlete(athlete.id, { stats_last_scraped_at: new Date().toISOString() })
+                setSuccess(`Saved ${editedSeasons.length} seasons: ${generateStatsSummary(editedSeasons, 'home')}`)
+
+            } else {
+                // College stats - map to athlete columns
+                const updates = {
+                    stats_last_scraped_at: new Date().toISOString()
+                }
+
+                editedSeasons.forEach((s, i) => {
+                    if (i < 5) {
+                        const yearNum = i + 1
+                        updates[`college_year_${yearNum}_club`] = pendingData.data.university
+                        updates[`college_year_${yearNum}_division`] = pendingData.data.division
+                        updates[`college_year_${yearNum}_games`] = s.gamesPlayed
+                        updates[`college_year_${yearNum}_goals`] = s.goals
+                        updates[`college_year_${yearNum}_assists`] = s.assists
+                        updates[`college_year_${yearNum}_minutes`] = s.minutesPlayed
+                    }
+                })
+
+                await updateAthlete(athlete.id, updates)
+
+                // Also update athlete_placements if exists
+                const { data: placement } = await supabase
+                    .from('athlete_placements')
+                    .select('id')
+                    .eq('athlete_id', athlete.id)
+                    .single()
+
+                if (placement) {
+                    await supabase
+                        .from('athlete_placements')
+                        .update({
+                            university_name: pendingData.data.university,
+                            division: pendingData.data.division,
+                            conference: pendingData.data.conference,
+                            college_stats_profile_url: pendingData.url,
+                            college_stats_summary: generateStatsSummary(editedSeasons, 'college')
+                        })
+                        .eq('id', placement.id)
+                }
+
+                setSuccess(`Saved ${editedSeasons.length} college seasons: ${generateStatsSummary(editedSeasons, 'college')}`)
+            }
+
+            loadExistingData()
+        } catch (err) {
+            setError(err.message)
+        } finally {
+            setPendingData(null)
+        }
+    }
+
+    /**
+     * Cancel preview and discard scraped data
+     */
+    const handleCancelPreview = () => {
+        setShowPreview(false)
+        setPendingData(null)
+        setSuccess(null)
     }
 
     const formatDate = (dateStr) => {
@@ -505,6 +536,16 @@ export function StatsImport({ athlete, onUpdate }) {
                     </ul>
                 </div>
             )}
+
+            {/* Preview Modal */}
+            <StatsPreviewModal
+                isOpen={showPreview}
+                type={pendingData?.type}
+                scrapedData={pendingData?.data}
+                url={pendingData?.url}
+                onSave={handleConfirmSave}
+                onCancel={handleCancelPreview}
+            />
         </div>
     )
 }
