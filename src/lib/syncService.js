@@ -10,7 +10,7 @@ import { supabase, supabaseUrl } from './supabaseClient'
  * Available tabs for syncing
  */
 export const SYNC_TABS = [
-    { id: 'Players 2026', label: 'Players 2026', format: 'standard' },
+    { id: 'Kopie von Players 2026', label: 'Players 2026', format: 'standard' },
     { id: 'Players 2025', label: 'Players 2025', format: 'standard' },
     { id: 'Sportstipendium Athleten', label: 'Historical (All Years)', format: 'legacy' },
 ]
@@ -35,7 +35,7 @@ export async function getSyncStatus() {
  * Includes 60-second timeout to prevent UI hanging forever
  * @param {string} tab - The tab/sheet name to sync (default: "Players 2026")
  */
-export async function triggerSync(tab = 'Players 2026') {
+export async function triggerSync(tab = 'Kopie von Players 2026') {
     // Get user's session token for authenticated request
     const { data: { session } } = await supabase.auth.getSession()
     if (!session?.access_token) {
