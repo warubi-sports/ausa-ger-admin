@@ -11,7 +11,10 @@ function GridCellComponent({ value, column, onSave, isEditing, onStartEdit, onCa
     useEffect(() => {
         if (isEditing && inputRef.current) {
             inputRef.current.focus()
-            inputRef.current.select()
+            // Only call select() on input elements (not select dropdowns)
+            if (typeof inputRef.current.select === 'function') {
+                inputRef.current.select()
+            }
         }
     }, [isEditing])
 
