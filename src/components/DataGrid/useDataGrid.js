@@ -28,11 +28,11 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
     }, [filters, placementCycle])
 
     // TanStack Query for data fetching
-    // Use both isLoading AND isFetching to show loading during filter changes
-    // isLoading = true only on first load (no cached data)
-    // isFetching = true during any fetch (including background refetch)
+    // isLoading = true only on first load (no cached data) - show skeleton
+    // isFetching = true during any fetch (including background refetch) - show subtle indicator
+    // Stale-while-revalidate: show cached data immediately, refresh in background
     const { data: athletes = [], isLoading, isFetching, error, refetch } = useAthletes(mergedFilters)
-    const loading = isLoading || isFetching
+    const isBackgroundRefresh = isFetching && !isLoading && athletes.length > 0
     const updateMutation = useUpdateAthlete()
 
     // Transition for non-urgent updates (like column changes)
@@ -198,7 +198,8 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
         athletes: sortedAthletes,
         totalAthletes: athletes.length,
         incompleteCount: incompleteAthletes.length,
-        loading,
+        isLoading,                    // First load (no cached data) - show skeleton
+        isBackgroundRefresh,          // Background refresh (has data) - show subtle indicator
         error,
         refetch,
         columns,

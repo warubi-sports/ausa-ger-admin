@@ -28,7 +28,8 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
         athletes,
         totalAthletes,
         incompleteCount,
-        loading,
+        isLoading,
+        isBackgroundRefresh,
         error,
         refetch,
         columns,
@@ -59,8 +60,9 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
         handleSort
     } = grid
 
-    // Loading state - show skeleton during initial data load OR during heavy column transitions
-    if (loading) {
+    // ONLY show skeleton on first load when there's NO cached data
+    // Stale-while-revalidate: show cached data immediately, refresh in background
+    if (isLoading && athletes.length === 0) {
         return (
             <div className="data-grid-container">
                 <SkeletonTable rows={12} columns={visibleColumns.length || 8} />
@@ -83,6 +85,7 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
                     incompleteCount={incompleteCount}
                     placementCycle={placementCycle}
                     onPlacementCycleChange={setPlacementCycle}
+                    isBackgroundRefresh={false}
                 />
                 <div className="columns-loading-overlay">
                     <Icon name="Loader2" size="lg" className="spin" />
@@ -119,6 +122,7 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
                 incompleteCount={incompleteCount}
                 placementCycle={placementCycle}
                 onPlacementCycleChange={setPlacementCycle}
+                isBackgroundRefresh={isBackgroundRefresh}
             />
 
             {/* AI Insights Bar */}

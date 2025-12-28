@@ -30,7 +30,8 @@ export function GridToolbar({
     onToggleIncomplete,
     incompleteCount,
     placementCycle,
-    onPlacementCycleChange
+    onPlacementCycleChange,
+    isBackgroundRefresh = false
 }) {
     return (
         <div className="grid-toolbar">
@@ -45,6 +46,13 @@ export function GridToolbar({
                         <span>{view.label.replace(' View', '')}</span>
                     </button>
                 ))}
+                {/* Subtle background refresh indicator - non-blocking */}
+                {isBackgroundRefresh && (
+                    <span className="refresh-indicator">
+                        <Icon name="RefreshCw" size="xs" className="spin" />
+                        <span>Syncing...</span>
+                    </span>
+                )}
             </div>
             <div className="toolbar-actions">
                 {/* Placement Cycle Filter */}

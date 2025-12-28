@@ -5758,6 +5758,21 @@ h4, h5, h6 {
   box-shadow: var(--shadow-sm);
 }
 
+/* Background refresh indicator - subtle, non-blocking */
+.refresh-indicator {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  opacity: 0.7;
+}
+
+.refresh-indicator .spin {
+  animation: spin 1s linear infinite;
+}
+
 /* ========================================
    CYCLE TABS (Recruiting Period Filter)
    ======================================== */

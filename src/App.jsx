@@ -7,7 +7,7 @@ import { DataGrid } from './components/DataGrid'
 import { CycleTabs } from './components/CycleTabs'
 import { KeyboardHelp, useKeyboardHelp } from './components/KeyboardHelp'
 import { getDefaultCycle } from './lib/cycleService'
-import { usePrefetchCycles, useInvalidateAthletes, useAthlete } from './lib/athleteQueries'
+import { usePrefetchCycles, usePrefetchAllCycles, useInvalidateAthletes, useAthlete } from './lib/athleteQueries'
 import { useAthleteStats, useCycleCounts } from './lib/statsQueries'
 import { parseSmartQuery, removeFilter } from './lib/smartSearch'
 import { Button, Icon, ToastProvider, useToast } from './components/ui'
@@ -67,8 +67,17 @@ function AppContent() {
   const { data: stats } = useAthleteStats({ enabled: !!user })
   const { data: cycleCounts } = useCycleCounts({ enabled: !!user })
   const invalidateAthletes = useInvalidateAthletes()
+  const prefetchAllCycles = usePrefetchAllCycles()
 
-  // Prefetch adjacent cycles for instant tab switching
+  // Prefetch ALL cycles immediately when user logs in
+  // This ensures instant tab switching with zero loading
+  useEffect(() => {
+    if (user) {
+      prefetchAllCycles()
+    }
+  }, [user, prefetchAllCycles])
+
+  // Also prefetch adjacent cycles on tab change (fallback)
   usePrefetchCycles(filters.cycle)
 
   // Deep link state for shared athlete URLs

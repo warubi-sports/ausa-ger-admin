@@ -16,12 +16,13 @@ import { queryKeys } from './queryKeys'
 /**
  * Fetch athletes with filters
  * Automatically cached and deduplicated
+ * Uses global staleTime (5 min) for instant tab switching
  */
 export function useAthletes(filters, options = {}) {
     return useQuery({
         queryKey: queryKeys.athletes(filters),
         queryFn: () => getAthletes(filters),
-        staleTime: 30 * 1000,  // 30 seconds
+        // Uses global staleTime from queryClient (5 minutes)
         ...options
     })
 }
@@ -34,7 +35,7 @@ export function useAthlete(id, options = {}) {
         queryKey: queryKeys.athlete(id),
         queryFn: () => getAthleteById(id),
         enabled: !!id,
-        staleTime: 30 * 1000,
+        // Uses global staleTime from queryClient (5 minutes)
         ...options
     })
 }
@@ -81,9 +82,15 @@ export function useUpdateAthlete() {
         },
 
         onSettled: (data, error, { id }) => {
-            // Always refetch after mutation to ensure server state
+            // Only invalidate the specific athlete - NOT the entire list
+            // Stale-while-revalidate will handle showing cached list data
             queryClient.invalidateQueries({ queryKey: queryKeys.athlete(id) })
-            queryClient.invalidateQueries({ queryKey: ['athletes'] })
+
+            // DON'T invalidate all athletes - this causes full grid reload
+            // The list will show slightly stale data (optimistic update) until next navigation
+            // queryClient.invalidateQueries({ queryKey: ['athletes'] })
+
+            // Stats still need refresh (counts may have changed)
             queryClient.invalidateQueries({ queryKey: queryKeys.athleteStats })
             queryClient.invalidateQueries({ queryKey: queryKeys.cycleCounts })
         }
@@ -95,7 +102,29 @@ export function useUpdateAthlete() {
 // ============================================
 
 /**
+ * Prefetch ALL cycles immediately on app load
+ * This ensures instant tab switching with zero loading
+ */
+export function usePrefetchAllCycles() {
+    const queryClient = useQueryClient()
+
+    return () => {
+        const allCycles = ['fall-2026', 'spring-2026', '2025', 'historical', 'all']
+        const defaultFilters = { search: '', sport: '', status: '', recruitingClass: '' }
+
+        allCycles.forEach(cycle => {
+            queryClient.prefetchQuery({
+                queryKey: queryKeys.athletes({ ...defaultFilters, cycle }),
+                queryFn: () => getAthletes({ cycle }),
+                // Uses global staleTime (5 minutes)
+            })
+        })
+    }
+}
+
+/**
  * Prefetch adjacent cycles for instant tab switching
+ * (Legacy - kept for backward compatibility, but usePrefetchAllCycles is preferred)
  */
 export function usePrefetchCycles(currentCycle) {
     const queryClient = useQueryClient()
@@ -114,7 +143,7 @@ export function usePrefetchCycles(currentCycle) {
         queryClient.prefetchQuery({
             queryKey: queryKeys.athletes({ cycle }),
             queryFn: () => getAthletes({ cycle }),
-            staleTime: 60 * 1000
+            // Uses global staleTime (5 minutes)
         })
     })
 }

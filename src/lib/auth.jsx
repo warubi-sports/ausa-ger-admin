@@ -12,6 +12,12 @@ export function AuthProvider({ children }) {
     let subscription = null
 
     const initAuth = async () => {
+      // Timeout to prevent infinite loading if auth/network hangs
+      const authTimeout = setTimeout(() => {
+        console.warn('Auth initialization timeout - showing login')
+        setLoading(false)
+      }, 5000)  // 5 seconds max wait
+
       try {
         const { data: { session }, error } = await supabase.auth.getSession()
 
@@ -30,6 +36,8 @@ export function AuthProvider({ children }) {
       } catch (error) {
         console.error('Auth initialization error:', error)
         setLoading(false)
+      } finally {
+        clearTimeout(authTimeout)  // Clear timeout if auth completes normally
       }
     }
 
