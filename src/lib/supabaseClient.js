@@ -28,6 +28,19 @@ export const supabase = createClient(
             autoRefreshToken: true,
             persistSession: true,
             detectSessionInUrl: true
+        },
+        global: {
+            // Add timeout to ALL Supabase requests to prevent infinite hangs
+            // This fixes stale TCP connections after laptop sleep/network switch
+            fetch: (url, options = {}) => {
+                const controller = new AbortController()
+                const timeout = setTimeout(() => controller.abort(), 15000)
+
+                return fetch(url, {
+                    ...options,
+                    signal: controller.signal
+                }).finally(() => clearTimeout(timeout))
+            }
         }
     }
 )

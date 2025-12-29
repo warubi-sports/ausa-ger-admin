@@ -136,135 +136,99 @@ function validateAthleteUpdates(updates) {
     return validated
 }
 
-// ============================================
-// Pagination Helper (bypasses 1000 row limit)
-// ============================================
-
-/**
- * Fetch all rows using pagination
- * Supabase has a server-side limit of 1000 rows per request
- * @param {Function} buildQuery - Function that returns a fresh query builder
- * @param {string} orderColumn - Column to order by for consistent pagination
- */
-async function fetchAllRowsPaginated(buildQuery, orderColumn = 'athlete_id') {
-    const PAGE_SIZE = 1000
-    let allData = []
-    let offset = 0
-    let hasMore = true
-
-    while (hasMore) {
-        // Build fresh query for each page (query builders are immutable)
-        const { data, error } = await buildQuery()
-            .order(orderColumn, { ascending: true })
-            .range(offset, offset + PAGE_SIZE - 1)
-
-        if (error) throw error
-        if (!data || data.length === 0) {
-            hasMore = false
-        } else {
-            allData = allData.concat(data)
-            offset += PAGE_SIZE
-            hasMore = data.length === PAGE_SIZE
-        }
-    }
-
-    return allData
-}
 
 // ============================================
 // CRUD Operations
 // ============================================
 
 export async function getAthletes(filters = {}) {
-    // Build query function that can be called multiple times for pagination
-    const buildQuery = () => {
-        let query = supabase.from('athletes').select('*')
+    // Build athletes query with filters
+    let query = supabase.from('athletes').select('*')
 
-        // Always filter out soft-deleted records (unless explicitly requesting deleted)
-        if (!filters.includeDeleted) {
-            query = query.is('deleted_at', null)
-        }
-
-        // Standard filters
-        if (filters.sport) query = query.eq('sport', filters.sport)
-        if (filters.status) query = query.eq('process_status', filters.status)
-        if (filters.recruitingClass) query = query.eq('recruiting_class', filters.recruitingClass)
-
-        // Placement cycle filter
-        if (filters.placementCycle) {
-            const cycle = filters.placementCycle
-            query = query.lte('earliest_placement', cycle).gte('latest_placement', cycle)
-        }
-
-        // Legacy cycle filter
-        if (filters.cycle) {
-            switch (filters.cycle) {
-                case 'fall-2026': query = query.ilike('placement_season', '%Fall 2026%'); break
-                case 'spring-2026': query = query.ilike('placement_season', '%Spring 2026%'); break
-                case '2025': query = query.eq('recruiting_class', 2025); break
-                case 'historical': query = query.lt('recruiting_class', 2025); break
-            }
-        }
-
-        // Text search (skip if smart filters are active)
-        const hasSmartFilters = filters.smartFilters && Object.keys(filters.smartFilters).length > 0
-        if (filters.search && !hasSmartFilters) {
-            const safeSearch = sanitizeSearchInput(filters.search)
-            if (safeSearch) query = query.or(`first_name.ilike.%${safeSearch}%,last_name.ilike.%${safeSearch}%`)
-        }
-
-        // Smart search filters (from AI parsing)
-        if (filters.smartFilters) {
-            const sf = filters.smartFilters
-            // Division predictions
-            if (sf.pred_ncaa_d1 === true) query = query.ilike('pred_ncaa_d1', '%D1%')
-            if (sf.pred_ncaa_d2 === true) query = query.ilike('pred_ncaa_d1', '%D2%')
-            if (sf.pred_ncaa_d3 === true) query = query.ilike('pred_ncaa_d1', '%D3%')
-            if (sf.pred_naia === true) query = query.ilike('pred_ncaa_d1', '%NAIA%')
-            if (sf.pred_njcaa === true) query = query.or('pred_ncaa_d1.ilike.%NJCAA%,pred_ncaa_d1.ilike.%JUCO%')
-            // Status, Sport, Position
-            if (sf.process_status) query = query.eq('process_status', sf.process_status)
-            if (sf.sport) query = query.ilike('sport', `%${sf.sport}%`)
-            if (sf.position) query = query.ilike('position_primary', `%${sf.position}%`)
-            // Location
-            if (sf.citizenship) query = query.ilike('citizenship', `%${sf.citizenship}%`)
-            if (sf.residence_country) query = query.ilike('country_residence', `%${sf.residence_country}%`)
-            if (sf.state) query = query.ilike('address_state', `%${sf.state}%`)
-            if (sf.city) query = query.ilike('address_city', `%${sf.city}%`)
-            // Class year
-            if (sf.grad_year) query = query.eq('recruiting_class', sf.grad_year)
-            // Academic scores
-            if (sf.gpa_min) query = query.gte('gpa_overall', sf.gpa_min)
-            if (sf.gpa_max) query = query.lte('gpa_overall', sf.gpa_max)
-            if (sf.sat_min) query = query.gte('sat_score', sf.sat_min)
-            if (sf.sat_max) query = query.lte('sat_score', sf.sat_max)
-            if (sf.toefl_min) query = query.gte('toefl_score', sf.toefl_min)
-            if (sf.toefl_max) query = query.lte('toefl_score', sf.toefl_max)
-            // Other filters
-            if (sf.athletic_score_min) query = query.gte('athletic_score', sf.athletic_score_min)
-            if (sf.has_highlight_video === true) query = query.not('highlight_video_url', 'is', null)
-            if (sf.has_highlight_video === false) query = query.is('highlight_video_url', null)
-            if (sf.gender) query = query.eq('gender', sf.gender)
-        }
-
-        return query
+    // Always filter out soft-deleted records (unless explicitly requesting deleted)
+    if (!filters.includeDeleted) {
+        query = query.is('deleted_at', null)
     }
 
-    // Fetch all athletes using pagination (bypasses 1000 row limit)
-    const data = await fetchAllRowsPaginated(buildQuery, 'athlete_id')
+    // Standard filters
+    if (filters.sport) query = query.eq('sport', filters.sport)
+    if (filters.status) query = query.eq('process_status', filters.status)
+    if (filters.recruitingClass) query = query.eq('recruiting_class', filters.recruitingClass)
 
-    // Fetch aggregated stats (also paginated)
-    const statsData = await fetchAllRowsPaginated(
-        () => supabase.from('athlete_stats_summary').select('*'),
-        'athlete_id'
-    )
+    // Placement cycle filter
+    if (filters.placementCycle) {
+        const cycle = filters.placementCycle
+        query = query.lte('earliest_placement', cycle).gte('latest_placement', cycle)
+    }
 
-    // Create a lookup map for quick access
+    // Legacy cycle filter
+    if (filters.cycle) {
+        switch (filters.cycle) {
+            case 'fall-2026': query = query.ilike('placement_season', '%Fall 2026%'); break
+            case 'spring-2026': query = query.ilike('placement_season', '%Spring 2026%'); break
+            case '2025': query = query.eq('recruiting_class', 2025); break
+            case 'historical': query = query.lt('recruiting_class', 2025); break
+        }
+    }
+
+    // Text search (skip if smart filters are active)
+    const hasSmartFilters = filters.smartFilters && Object.keys(filters.smartFilters).length > 0
+    if (filters.search && !hasSmartFilters) {
+        const safeSearch = sanitizeSearchInput(filters.search)
+        if (safeSearch) query = query.or(`first_name.ilike.%${safeSearch}%,last_name.ilike.%${safeSearch}%`)
+    }
+
+    // Smart search filters (from AI parsing)
+    if (filters.smartFilters) {
+        const sf = filters.smartFilters
+        // Division predictions
+        if (sf.pred_ncaa_d1 === true) query = query.ilike('pred_ncaa_d1', '%D1%')
+        if (sf.pred_ncaa_d2 === true) query = query.ilike('pred_ncaa_d1', '%D2%')
+        if (sf.pred_ncaa_d3 === true) query = query.ilike('pred_ncaa_d1', '%D3%')
+        if (sf.pred_naia === true) query = query.ilike('pred_ncaa_d1', '%NAIA%')
+        if (sf.pred_njcaa === true) query = query.or('pred_ncaa_d1.ilike.%NJCAA%,pred_ncaa_d1.ilike.%JUCO%')
+        // Status, Sport, Position
+        if (sf.process_status) query = query.eq('process_status', sf.process_status)
+        if (sf.sport) query = query.ilike('sport', `%${sf.sport}%`)
+        if (sf.position) query = query.ilike('position_primary', `%${sf.position}%`)
+        // Location
+        if (sf.citizenship) query = query.ilike('citizenship', `%${sf.citizenship}%`)
+        if (sf.residence_country) query = query.ilike('country_residence', `%${sf.residence_country}%`)
+        if (sf.state) query = query.ilike('address_state', `%${sf.state}%`)
+        if (sf.city) query = query.ilike('address_city', `%${sf.city}%`)
+        // Class year
+        if (sf.grad_year) query = query.eq('recruiting_class', sf.grad_year)
+        // Academic scores
+        if (sf.gpa_min) query = query.gte('gpa_overall', sf.gpa_min)
+        if (sf.gpa_max) query = query.lte('gpa_overall', sf.gpa_max)
+        if (sf.sat_min) query = query.gte('sat_score', sf.sat_min)
+        if (sf.sat_max) query = query.lte('sat_score', sf.sat_max)
+        if (sf.toefl_min) query = query.gte('toefl_score', sf.toefl_min)
+        if (sf.toefl_max) query = query.lte('toefl_score', sf.toefl_max)
+        // Other filters
+        if (sf.athletic_score_min) query = query.gte('athletic_score', sf.athletic_score_min)
+        if (sf.has_highlight_video === true) query = query.not('highlight_video_url', 'is', null)
+        if (sf.has_highlight_video === false) query = query.is('highlight_video_url', null)
+        if (sf.gender) query = query.eq('gender', sf.gender)
+    }
+
+    // Fetch athletes and stats IN PARALLEL (faster, single point of failure)
+    // No pagination needed - we have ~1000 athletes, under Supabase's limit
+    const [athletesResult, statsResult] = await Promise.all([
+        query,
+        supabase.from('athlete_stats_summary').select('*')
+    ])
+
+    if (athletesResult.error) throw athletesResult.error
+
+    // Create stats lookup map
     const statsMap = new Map()
-    if (statsData) statsData.forEach(s => statsMap.set(s.athlete_id, s))
+    if (statsResult.data) {
+        statsResult.data.forEach(s => statsMap.set(s.athlete_id, s))
+    }
 
     // Merge stats with athlete data
-    return data.map(athlete => {
+    return athletesResult.data.map(athlete => {
         const stats = statsMap.get(athlete.id) || {}
         return {
             ...athlete,
