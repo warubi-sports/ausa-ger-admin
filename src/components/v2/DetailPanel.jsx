@@ -10,12 +10,13 @@
 
 import { useState, useEffect, useCallback, memo, useRef } from 'react'
 import { Icon, Button } from '../ui'
-import { StatusBadge, ScoreIndicator } from './index'
+import { StatusBadge, ScoreIndicator, StatsOverview } from './index'
 import {
   getAllScores,
   getProfileReadiness,
   getDivisionFit,
-  generateDataHash
+  generateDataHash,
+  getPositionCategory
 } from '../../lib/scoringService'
 import { updateAthlete } from '../../lib/athleteService'
 import { fetchAthleteSeasonStats } from '../../lib/athleteStore'
@@ -358,59 +359,24 @@ const OverviewTab = memo(function OverviewTab({
         <InfoRow label="Country" value={country} field="country" onEdit={onEdit} />
       </Section>
 
-      {/* Home Country Stats (Germany, etc.) */}
-      {loadingStats && (
-        <Section title="Home Stats" icon="Flag">
-          <div className="loading-placeholder">Loading stats...</div>
-        </Section>
-      )}
-      {statsError && (
-        <Section title="Home Stats" icon="Flag">
-          <div className="error-state">{statsError}</div>
-        </Section>
-      )}
-      {!loadingStats && !statsError && homeStats.length > 0 && (
-        <Section title="Home Stats" icon="Flag">
-          <div className="home-stats-list">
-            {homeStats.map((season, i) => (
-              <div key={i} className="season-row">
-                <div className="season-header">
-                  <span className="season-year">{season.season_year}</span>
-                  <span className="club-name">{season.club_name}</span>
-                </div>
-                <div className="season-stats">
-                  <span>{season.games_played || 0} games</span>
-                  <span>{season.goals || 0} goals</span>
-                  <span>{season.assists || 0} assists</span>
-                </div>
-                {season.league_name && (
-                  <span className="league-name">{season.league_name}</span>
-                )}
+      {/* Stats Overview - Consolidated stats display with key links */}
+      <StatsOverview
+        athlete={athlete}
+        homeStats={homeStats}
+        loading={loadingStats}
+        error={statsError}
+      />
+
+      {/* Eligibility Red Flags */}
+      {scores.eligibility.redFlags && scores.eligibility.redFlags.length > 0 && (
+        <Section title="Red Flags" icon="AlertTriangle">
+          <div className="red-flags-list">
+            {scores.eligibility.redFlags.map((flag, i) => (
+              <div key={i} className={`red-flag-item severity-${flag.severity}`}>
+                <Icon name="AlertCircle" size="sm" />
+                <span>{flag.message}</span>
               </div>
             ))}
-          </div>
-        </Section>
-      )}
-
-      {/* College Stats (US) */}
-      {hasCollegeStats(athlete) && (
-        <Section title="College Stats" icon="GraduationCap">
-          <div className="college-stats-grid">
-            {[1, 2, 3, 4, 5].map(year => {
-              const games = athlete[`college_year_${year}_games`]
-              const goals = athlete[`college_year_${year}_goals`]
-              const assists = athlete[`college_year_${year}_assists`]
-              const minutes = athlete[`college_year_${year}_minutes`]
-              if (!games && !goals) return null
-              return (
-                <div key={year} className="college-year-row">
-                  <span className="year-label">Year {year}</span>
-                  <span className="stat">{games || 0} GP</span>
-                  <span className="stat">{goals || 0} G</span>
-                  <span className="stat">{assists || 0} A</span>
-                </div>
-              )
-            })}
           </div>
         </Section>
       )}
@@ -674,8 +640,8 @@ export const DetailPanel = memo(function DetailPanel({
     }
   }, [athlete?.id])
 
-  // Calculate all scores
-  const scores = getAllScores(athlete)
+  // Calculate all scores (with home stats for enhanced athletic scoring)
+  const scores = getAllScores(athlete, homeStats)
 
   // Handle field edit - saves to database with timeout protection
   const handleEdit = useCallback(async (field, value) => {

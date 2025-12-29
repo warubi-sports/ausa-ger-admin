@@ -1321,3 +1321,441 @@
     opacity: 1;
   }
 }
+
+/* ============================================
+   STATS OVERVIEW COMPONENT
+   ============================================ */
+
+.stats-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stats-overview.loading,
+.stats-overview.error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  color: var(--text-secondary);
+}
+
+.stats-overview.error {
+  color: var(--accent-danger);
+}
+
+/* Key Links Bar */
+.key-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--bg-tertiary);
+}
+
+.key-links.empty {
+  justify-content: center;
+}
+
+.no-links {
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+}
+
+.key-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  transition: all 0.15s ease;
+}
+
+.key-link:hover {
+  background: var(--accent-primary);
+  transform: translateY(-1px);
+}
+
+.key-link.primary {
+  background: var(--accent-primary);
+}
+
+.key-link.primary:hover {
+  background: var(--accent-primary-hover, #5558eb);
+}
+
+/* No Stats State */
+.no-stats {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.no-stats .hint {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+/* Stats Section */
+.stats-section {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--bg-tertiary);
+  overflow: hidden;
+}
+
+.stats-section .section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  margin: 0;
+  background: var(--bg-tertiary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Stats Table */
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.stats-table th {
+  padding: 8px 10px;
+  text-align: left;
+  font-weight: 500;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.stats-table th:nth-child(n+3) {
+  text-align: center;
+  width: 48px;
+}
+
+.stats-row td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--bg-tertiary);
+}
+
+.stats-row:last-child td {
+  border-bottom: none;
+}
+
+.stats-row .season-year {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.stats-row .club-name {
+  color: var(--text-secondary);
+  max-width: 120px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stats-row .stat-cell {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-row .stat-cell.minutes {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.stats-row .tier-badge {
+  font-size: 0.6875rem;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* Tier Colors */
+.stats-row.tier-pro .tier-badge {
+  background: rgba(99, 102, 241, 0.2);
+  color: var(--accent-primary);
+}
+
+.stats-row.tier-semi .tier-badge {
+  background: rgba(16, 185, 129, 0.2);
+  color: var(--accent-success);
+}
+
+.stats-row.tier-amateur .tier-badge {
+  background: rgba(245, 158, 11, 0.2);
+  color: var(--accent-warning);
+}
+
+/* Stats Totals Row */
+.stats-totals {
+  background: var(--bg-tertiary);
+}
+
+.stats-totals td {
+  padding: 10px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.stats-totals .total-label {
+  text-align: right;
+  padding-right: 16px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.stats-totals .stat-cell {
+  text-align: center;
+}
+
+/* Score Breakdown */
+.score-breakdown {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--bg-tertiary);
+  padding: 14px;
+}
+
+.breakdown-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.position-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  background: var(--accent-primary);
+  color: white;
+  border-radius: var(--radius-sm);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.score-source {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.breakdown-stats {
+  display: flex;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--bg-tertiary);
+  border-bottom: 1px solid var(--bg-tertiary);
+}
+
+.breakdown-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.breakdown-item .label {
+  font-size: 0.6875rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.breakdown-item .value {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.breakdown-item .value.quality-high {
+  color: var(--accent-success);
+}
+
+.breakdown-item .value.quality-medium {
+  color: var(--accent-warning);
+}
+
+.breakdown-item .value.quality-low {
+  color: var(--text-secondary);
+}
+
+.breakdown-bonuses {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.breakdown-bonuses .bonus {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.breakdown-bonuses .bonus.positive {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--accent-success);
+}
+
+.breakdown-bonuses .bonus.negative {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--accent-danger);
+}
+
+/* Compact Mode */
+.stats-overview.compact .stats-section {
+  font-size: 0.75rem;
+}
+
+.stats-overview.compact .stats-table th,
+.stats-overview.compact .stats-row td {
+  padding: 6px 8px;
+}
+
+/* Mobile Adjustments */
+@media (max-width: 480px) {
+  .key-links {
+    gap: 6px;
+  }
+
+  .key-link {
+    padding: 5px 10px;
+    font-size: 0.75rem;
+  }
+
+  .key-link span {
+    display: none;
+  }
+
+  .stats-table {
+    font-size: 0.75rem;
+  }
+
+  .stats-table th,
+  .stats-row td {
+    padding: 6px 8px;
+  }
+
+  .stats-row .club-name {
+    max-width: 80px;
+  }
+
+  .breakdown-stats {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}
+
+/* ============================================
+   RED FLAGS & GREEN FLAGS
+   ============================================ */
+
+.red-flags-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.red-flag-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+}
+
+.red-flag-item.severity-high {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--accent-danger);
+  border-left: 3px solid var(--accent-danger);
+}
+
+.red-flag-item.severity-medium {
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--accent-warning);
+  border-left: 3px solid var(--accent-warning);
+}
+
+.red-flag-item.severity-low {
+  background: rgba(100, 116, 139, 0.15);
+  color: var(--text-secondary);
+  border-left: 3px solid var(--text-secondary);
+}
+
+.green-flags-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.green-flag-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--accent-success);
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* ============================================
+   ENHANCED SCORE DISPLAY
+   ============================================ */
+
+.score-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--bg-tertiary);
+}
+
+.score-detail-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+}
+
+.score-detail-row .label {
+  color: var(--text-secondary);
+}
+
+.score-detail-row .value {
+  font-weight: 500;
+}
+
+.score-detail-row .value.positive {
+  color: var(--accent-success);
+}
+
+.score-detail-row .value.negative {
+  color: var(--accent-danger);
+}
