@@ -53,19 +53,37 @@ async function fetchWithTimeout(queryFn, timeout = FETCH_TIMEOUT) {
 }
 
 /**
- * Fetch all athletes from Supabase
- * Uses .limit(2000) to override Supabase's default 1000-row limit
+ * Fetch all athletes using pagination
+ * Supabase has a 1000-row server-side limit that can't be overridden by .limit()
+ * So we use .range() to fetch in batches
  */
 async function fetchAllAthletes() {
-  const { data, error } = await supabase
-    .from('athletes')
-    .select('*')
-    .is('deleted_at', null)
-    .limit(2000)  // Override 1000-row default - we have ~1019 athletes
-    .order('updated_at', { ascending: false })
+  const PAGE_SIZE = 1000
+  let allData = []
+  let offset = 0
+  let hasMore = true
 
-  if (error) throw error
-  return data || []
+  while (hasMore) {
+    const { data, error } = await supabase
+      .from('athletes')
+      .select('*')
+      .is('deleted_at', null)
+      .order('updated_at', { ascending: false })
+      .range(offset, offset + PAGE_SIZE - 1)
+
+    if (error) throw error
+
+    if (data && data.length > 0) {
+      allData = [...allData, ...data]
+      offset += PAGE_SIZE
+      // If we got fewer rows than PAGE_SIZE, we're done
+      hasMore = data.length === PAGE_SIZE
+    } else {
+      hasMore = false
+    }
+  }
+
+  return allData
 }
 
 /**
