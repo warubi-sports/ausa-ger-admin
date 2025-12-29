@@ -812,6 +812,16 @@
   color: var(--text-primary);
 }
 
+/* Error State */
+.error-state {
+  padding: 12px;
+  text-align: center;
+  color: #f87171;
+  font-size: 0.8125rem;
+  background: rgba(239, 68, 68, 0.08);
+  border-radius: var(--radius-sm);
+}
+
 /* ============================================
    PIPELINE STATUS
    ============================================ */
@@ -1127,6 +1137,34 @@
 
   .info-label {
     min-width: 70px;
+  }
+
+  /* Stats mobile fixes */
+  .season-stats {
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.75rem;
+  }
+
+  .season-header {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .club-name {
+    max-width: 100%;
+    text-align: left;
+  }
+
+  .college-year-row {
+    grid-template-columns: 48px repeat(3, 1fr);
+    gap: 8px;
+    padding: 8px 10px;
+    font-size: 0.75rem;
+  }
+
+  .year-label {
+    font-size: 0.6875rem;
   }
 }
 

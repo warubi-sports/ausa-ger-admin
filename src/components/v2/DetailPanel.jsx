@@ -179,6 +179,7 @@ const Section = memo(function Section({ title, icon, children, actions }) {
  * Check if athlete has any college stats
  */
 function hasCollegeStats(athlete) {
+  if (!athlete) return false
   for (let year = 1; year <= 5; year++) {
     if (athlete[`college_year_${year}_games`] || athlete[`college_year_${year}_goals`]) {
       return true
@@ -190,7 +191,7 @@ function hasCollegeStats(athlete) {
 /**
  * Overview Tab - Key info at a glance
  */
-const OverviewTab = memo(function OverviewTab({ athlete, scores, onEdit, homeStats = [], loadingStats = false }) {
+const OverviewTab = memo(function OverviewTab({ athlete, scores, onEdit, homeStats = [], loadingStats = false, statsError = null }) {
   const {
     first_name, last_name, sport, position_primary, position_secondary,
     height_cm, weight_kg, gender, date_of_birth, city, country,
@@ -262,7 +263,12 @@ const OverviewTab = memo(function OverviewTab({ athlete, scores, onEdit, homeSta
           <div className="loading-placeholder">Loading stats...</div>
         </Section>
       )}
-      {!loadingStats && homeStats.length > 0 && (
+      {statsError && (
+        <Section title="Home Stats" icon="Flag">
+          <div className="error-state">{statsError}</div>
+        </Section>
+      )}
+      {!loadingStats && !statsError && homeStats.length > 0 && (
         <Section title="Home Stats" icon="Flag">
           <div className="home-stats-list">
             {homeStats.map((season, i) => (
@@ -535,18 +541,31 @@ export const DetailPanel = memo(function DetailPanel({
   // Home stats state (from athlete_season_stats table)
   const [homeStats, setHomeStats] = useState([])
   const [loadingStats, setLoadingStats] = useState(false)
+  const [statsError, setStatsError] = useState(null)
 
-  // Fetch home stats when athlete changes
+  // Fetch home stats when athlete changes (with cleanup to prevent memory leaks)
   useEffect(() => {
+    let cancelled = false
+
     if (athlete?.id) {
       setLoadingStats(true)
+      setStatsError(null)
       fetchAthleteSeasonStats(athlete.id)
-        .then(setHomeStats)
-        .catch(console.error)
-        .finally(() => setLoadingStats(false))
+        .then(data => {
+          if (!cancelled) setHomeStats(data)
+        })
+        .catch(err => {
+          if (!cancelled) setStatsError(err.message || 'Failed to load stats')
+        })
+        .finally(() => {
+          if (!cancelled) setLoadingStats(false)
+        })
     }
+
     return () => {
+      cancelled = true
       setHomeStats([])
+      setStatsError(null)
     }
   }, [athlete?.id])
 
@@ -779,6 +798,7 @@ export const DetailPanel = memo(function DetailPanel({
               onEdit={handleEdit}
               homeStats={homeStats}
               loadingStats={loadingStats}
+              statsError={statsError}
             />
           )}
           {activeTab === 'academics' && (
