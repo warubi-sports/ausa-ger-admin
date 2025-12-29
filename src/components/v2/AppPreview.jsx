@@ -258,6 +258,7 @@ export function AppPreview() {
       {/* Athlete Detail Panel */}
       {selectedAthlete && (
         <DetailPanel
+          key={selectedAthlete.id || selectedAthlete.athlete_id}
           athlete={selectedAthlete}
           onClose={() => setSelectedAthlete(null)}
           allAthletes={allAthletes}
