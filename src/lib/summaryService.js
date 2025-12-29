@@ -42,7 +42,7 @@ export async function generateQuickSummary(athlete, academics = null) {
     try {
         const text = await callGemini(QUICK_SUMMARY_PROMPT, athleteContext, {
             temperature: 0.4,
-            maxTokens: 500
+            maxTokens: 1000
         })
 
         // callGemini returns text directly, parse as JSON
@@ -54,12 +54,30 @@ export async function generateQuickSummary(athlete, academics = null) {
             jsonStr = text.split('```')[1].split('```')[0].trim()
         }
 
-        const parsed = JSON.parse(jsonStr)
+        // Try to parse JSON, with fallback for truncated responses
+        try {
+            const parsed = JSON.parse(jsonStr)
+            return {
+                summary: parsed.summary || '',
+                strengths: parsed.strengths || [],
+                gaps: parsed.gaps || []
+            }
+        } catch (parseError) {
+            // If JSON is truncated, try to extract what we can
+            console.warn('JSON parse failed, attempting recovery:', parseError.message)
 
-        return {
-            summary: parsed.summary || '',
-            strengths: parsed.strengths || [],
-            gaps: parsed.gaps || []
+            // Try to extract summary from partial JSON
+            const summaryMatch = jsonStr.match(/"summary"\s*:\s*"([^"]+)"/)
+            const summary = summaryMatch ? summaryMatch[1] : 'Unable to generate summary'
+
+            // Try to extract strengths array
+            const strengthsMatch = jsonStr.match(/"strengths"\s*:\s*\[([^\]]*)\]/)
+            let strengths = []
+            if (strengthsMatch) {
+                strengths = strengthsMatch[1].match(/"([^"]+)"/g)?.map(s => s.replace(/"/g, '')) || []
+            }
+
+            return { summary, strengths, gaps: ['Profile data incomplete'] }
         }
     } catch (error) {
         console.error('Failed to generate summary:', error)
