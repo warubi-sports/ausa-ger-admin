@@ -14,10 +14,12 @@ import { StatusBadge, ScoreIndicator } from './index'
 import {
   getAllScores,
   getProfileReadiness,
-  getDivisionFit
+  getDivisionFit,
+  generateDataHash
 } from '../../lib/scoringService'
 import { updateAthlete } from '../../lib/athleteService'
 import { fetchAthleteSeasonStats } from '../../lib/athleteStore'
+import { generateQuickSummary, saveAthleteSummary } from '../../lib/summaryService'
 import './DetailPanel.css'
 
 // Tab configuration
@@ -191,12 +193,22 @@ function hasCollegeStats(athlete) {
 /**
  * Overview Tab - Key info at a glance
  */
-const OverviewTab = memo(function OverviewTab({ athlete, scores, onEdit, homeStats = [], loadingStats = false, statsError = null }) {
+const OverviewTab = memo(function OverviewTab({
+  athlete,
+  scores,
+  onEdit,
+  homeStats = [],
+  loadingStats = false,
+  statsError = null,
+  summaryLoading = false,
+  summaryError = null,
+  onRegenerateSummary
+}) {
   const {
     first_name, last_name, sport, position_primary, position_secondary,
     height_cm, weight_kg, gender, date_of_birth, city, country,
     process_status, recruiting_class, highlight_video_url,
-    ai_quick_summary, ai_summary_strengths, ai_summary_gaps
+    ai_quick_summary, ai_summary_strengths, ai_summary_gaps, ai_summary_data_hash
   } = athlete
 
   const fullName = `${first_name} ${last_name}`
@@ -225,26 +237,115 @@ const OverviewTab = memo(function OverviewTab({ athlete, scores, onEdit, homeSta
         />
       </div>
 
-      {/* AI Summary */}
-      {ai_quick_summary && (
-        <Section title="AI Summary" icon="Sparkles">
-          <p className="ai-summary-text">{ai_quick_summary}</p>
-          {ai_summary_strengths && (
-            <div className="ai-tags strengths">
-              {ai_summary_strengths.split(',').slice(0, 3).map((s, i) => (
-                <span key={i} className="ai-tag strength">{s.trim()}</span>
-              ))}
-            </div>
-          )}
-          {ai_summary_gaps && (
-            <div className="ai-tags gaps">
-              {ai_summary_gaps.split(',').slice(0, 3).map((g, i) => (
-                <span key={i} className="ai-tag gap">{g.trim()}</span>
-              ))}
-            </div>
-          )}
-        </Section>
-      )}
+      {/* AI Summary - Dynamic */}
+      {(() => {
+        const currentHash = generateDataHash(athlete)
+        const isStale = ai_quick_summary && ai_summary_data_hash !== currentHash
+        const readiness = getProfileReadiness(athlete)
+        const canGenerate = readiness.percent >= 40
+
+        // Loading state
+        if (summaryLoading) {
+          return (
+            <Section title="AI Summary" icon="Sparkles">
+              <div className="ai-summary-loading">
+                <div className="ai-loading-spinner" />
+                <span>Analyzing profile...</span>
+              </div>
+            </Section>
+          )
+        }
+
+        // Error state
+        if (summaryError) {
+          return (
+            <Section title="AI Summary" icon="Sparkles">
+              <div className="ai-summary-error">
+                <span>{summaryError}</span>
+                <button className="ai-retry-btn" onClick={onRegenerateSummary}>
+                  Retry
+                </button>
+              </div>
+            </Section>
+          )
+        }
+
+        // No summary + insufficient data
+        if (!ai_quick_summary && !canGenerate) {
+          return (
+            <Section title="AI Summary" icon="Sparkles">
+              <div className="ai-summary-empty">
+                <p>Add more profile data to generate AI summary</p>
+                <span className="ai-missing-hint">
+                  Missing: {readiness.missingCritical?.slice(0, 3).join(', ')}
+                </span>
+              </div>
+            </Section>
+          )
+        }
+
+        // No summary + can generate
+        if (!ai_quick_summary && canGenerate) {
+          return (
+            <Section
+              title="AI Summary"
+              icon="Sparkles"
+              actions={
+                <button className="ai-generate-btn" onClick={onRegenerateSummary}>
+                  <Icon name="Sparkles" size="sm" />
+                  Generate
+                </button>
+              }
+            >
+              <p className="ai-summary-placeholder">
+                Click Generate to create an AI-powered athlete brief
+              </p>
+            </Section>
+          )
+        }
+
+        // Has summary - display it
+        return (
+          <Section
+            title="AI Summary"
+            icon="Sparkles"
+            actions={
+              <button
+                className={`ai-refresh-btn ${isStale ? 'stale' : ''}`}
+                onClick={onRegenerateSummary}
+                title={isStale ? 'Profile changed - click to refresh' : 'Regenerate summary'}
+              >
+                <Icon name="RefreshCw" size="sm" />
+                {isStale && <span>Refresh</span>}
+              </button>
+            }
+          >
+            <p className="ai-summary-text">{ai_quick_summary}</p>
+
+            {ai_summary_strengths && (
+              <div className="ai-tags strengths">
+                {(Array.isArray(ai_summary_strengths)
+                  ? ai_summary_strengths
+                  : ai_summary_strengths.split(',')
+                ).slice(0, 3).map((s, i) => (
+                  <span key={i} className="ai-tag strength">{s.trim()}</span>
+                ))}
+              </div>
+            )}
+
+            {ai_summary_gaps && (
+              <div className="ai-tags gaps">
+                {(Array.isArray(ai_summary_gaps)
+                  ? ai_summary_gaps
+                  : ai_summary_gaps.split(',')
+                ).slice(0, 3).map((g, i) => (
+                  <span key={i} className="ai-tag gap">{g.trim()}</span>
+                ))}
+              </div>
+            )}
+          </Section>
+        )
+      })()}
 
       {/* Personal Info */}
       <Section title="Personal" icon="User">
@@ -543,6 +644,10 @@ export const DetailPanel = memo(function DetailPanel({
   const [loadingStats, setLoadingStats] = useState(false)
   const [statsError, setStatsError] = useState(null)
 
+  // AI Summary state
+  const [summaryLoading, setSummaryLoading] = useState(false)
+  const [summaryError, setSummaryError] = useState(null)
+
   // Fetch home stats when athlete changes (with cleanup to prevent memory leaks)
   useEffect(() => {
     let cancelled = false
@@ -593,6 +698,43 @@ export const DetailPanel = memo(function DetailPanel({
       console.error('Save error:', err)
     } finally {
       setIsSaving(false)
+    }
+  }, [athlete, onUpdate])
+
+  // Handle AI Summary generation
+  const handleRegenerateSummary = useCallback(async () => {
+    setSummaryLoading(true)
+    setSummaryError(null)
+
+    try {
+      const result = await generateQuickSummary(athlete)
+      const hash = generateDataHash(athlete)
+      await saveAthleteSummary(athlete.id, result, hash)
+
+      // Update local athlete state to show new summary immediately
+      setAthlete(prev => ({
+        ...prev,
+        ai_quick_summary: result.summary,
+        ai_summary_strengths: result.strengths,
+        ai_summary_gaps: result.gaps,
+        ai_summary_data_hash: hash,
+        ai_summary_generated_at: new Date().toISOString()
+      }))
+
+      // Notify parent if provided
+      if (onUpdate) {
+        onUpdate({
+          ...athlete,
+          ai_quick_summary: result.summary,
+          ai_summary_strengths: result.strengths,
+          ai_summary_gaps: result.gaps
+        })
+      }
+    } catch (err) {
+      setSummaryError(err.message || 'Failed to generate summary')
+      console.error('Summary generation failed:', err)
+    } finally {
+      setSummaryLoading(false)
     }
   }, [athlete, onUpdate])
 
@@ -799,6 +941,9 @@ export const DetailPanel = memo(function DetailPanel({
               homeStats={homeStats}
               loadingStats={loadingStats}
               statsError={statsError}
+              summaryLoading={summaryLoading}
+              summaryError={summaryError}
+              onRegenerateSummary={handleRegenerateSummary}
             />
           )}
           {activeTab === 'academics' && (

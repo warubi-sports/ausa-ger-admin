@@ -593,6 +593,131 @@
   border: 1px solid rgba(239, 68, 68, 0.15);
 }
 
+/* AI Summary Dynamic States */
+.ai-summary-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.ai-loading-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--bg-tertiary);
+  border-top-color: var(--accent-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.ai-summary-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  background: rgba(239, 68, 68, 0.08);
+  border-radius: var(--radius-md);
+  color: #f87171;
+  font-size: 0.8125rem;
+}
+
+.ai-retry-btn {
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #f87171;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.ai-retry-btn:hover {
+  background: rgba(239, 68, 68, 0.25);
+}
+
+.ai-summary-empty {
+  padding: 16px 0;
+  text-align: center;
+}
+
+.ai-summary-empty p {
+  margin: 0 0 8px 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.ai-missing-hint {
+  font-size: 0.75rem;
+  color: var(--accent-warning);
+  opacity: 0.8;
+}
+
+.ai-generate-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 200, 87, 0.12);
+  border: 1px solid rgba(255, 200, 87, 0.25);
+  color: var(--accent-primary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.ai-generate-btn:hover {
+  background: rgba(255, 200, 87, 0.2);
+  transform: translateY(-1px);
+}
+
+.ai-summary-placeholder {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  font-style: italic;
+  text-align: center;
+  padding: 12px 0;
+}
+
+.ai-refresh-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  font-size: 0.6875rem;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.ai-refresh-btn:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+}
+
+.ai-refresh-btn.stale {
+  background: rgba(255, 200, 87, 0.08);
+  border-color: rgba(255, 200, 87, 0.2);
+  color: var(--accent-primary);
+}
+
+.ai-refresh-btn.stale:hover {
+  background: rgba(255, 200, 87, 0.15);
+}
+
 /* ============================================
    DIVISION BADGES
    ============================================ */
