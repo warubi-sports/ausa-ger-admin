@@ -195,14 +195,37 @@ quick-view/
 
 Uses Supabase Auth with email/password.
 
-| Role | Permissions |
-|------|-------------|
-| `admin` | Full access, can restore version history |
-| `team_manager` | View & edit athletes, cannot restore versions |
+| Role | Permissions | UI Access |
+|------|-------------|-----------|
+| `admin` | Full access, user management | Trash button, Restore versions, all features |
+| `team_manager` | View & edit athletes | No Trash, no Restore, no destructive actions |
 
 **Auth files:**
 - `src/lib/auth.jsx` - AuthContext provider, exposes `useAuth()` hook
 - `src/lib/supabaseClient.js` - Supabase client configuration
+
+### Creating New Users
+
+Use the `create-user` Edge Function (requires service_role key):
+
+```bash
+curl -X POST https://wwomwawpxmkrykybpqok.supabase.co/functions/v1/create-user \
+  -H "Authorization: Bearer <service_role_key>" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"new@example.com", "password":"SecurePass123", "role":"team_manager"}'
+```
+
+New users are auto-confirmed and get a `user_profiles` entry with the specified role.
+
+### RLS Helper Function
+
+`is_admin_user()` - A `SECURITY DEFINER` function that checks if the current user is an admin. Use this in RLS policies to avoid recursive query issues:
+
+```sql
+-- Example RLS policy using the helper
+CREATE POLICY "admins_can_do_x" ON some_table
+  FOR ALL USING (is_admin_user());
+```
 
 ### ⚠️ Critical Known Issue
 
