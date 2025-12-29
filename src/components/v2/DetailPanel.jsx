@@ -527,10 +527,82 @@ export const DetailPanel = memo(function DetailPanel({
     sport,
     position_primary,
     highlight_video_url,
-    process_status
+    process_status,
+    recruiting_class,
+    email,
+    city,
+    country,
+    gpa_overall,
+    sat_score,
+    toefl_score
   } = athlete
 
   const fullName = `${first_name} ${last_name}`
+
+  // Generate shareable text summary
+  const generateShareText = useCallback(() => {
+    const parts = [`⚽ ${fullName}`]
+    const sportLine = [sport, position_primary, recruiting_class ? `Class of ${recruiting_class}` : null]
+      .filter(Boolean).join(' | ')
+    if (sportLine) parts.push(sportLine)
+    const location = [city, country].filter(Boolean).join(', ')
+    if (location) parts.push(`📍 ${location}`)
+    if (gpa_overall || sat_score) {
+      parts.push('')
+      parts.push('📚 Academics')
+      if (gpa_overall) parts.push(`GPA: ${gpa_overall}`)
+      if (sat_score) parts.push(`SAT: ${sat_score}`)
+      if (toefl_score) parts.push(`TOEFL: ${toefl_score}`)
+    }
+    if (highlight_video_url) {
+      parts.push('')
+      parts.push('🎥 Highlight Video')
+      parts.push(highlight_video_url)
+    }
+    parts.push('')
+    parts.push('—')
+    parts.push('Athletes USA | www.athletes-usa.de')
+    return parts.join('\n')
+  }, [fullName, sport, position_primary, recruiting_class, city, country, gpa_overall, sat_score, toefl_score, highlight_video_url])
+
+  // Quick Action: Email
+  const handleEmail = useCallback(() => {
+    const subject = encodeURIComponent(`${fullName} - Athlete Profile`)
+    const body = encodeURIComponent(generateShareText())
+    window.open(`mailto:?subject=${subject}&body=${body}`, '_blank')
+  }, [fullName, generateShareText])
+
+  // Quick Action: Share
+  const handleShare = useCallback(async () => {
+    const shareText = generateShareText()
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `${fullName} - Athlete Profile`,
+          text: shareText
+        })
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          // Fallback to copy
+          await navigator.clipboard.writeText(shareText)
+        }
+      }
+    } else {
+      // Fallback: copy to clipboard
+      try {
+        await navigator.clipboard.writeText(shareText)
+        alert('Profile copied to clipboard!')
+      } catch (err) {
+        console.error('Copy failed:', err)
+      }
+    }
+  }, [fullName, generateShareText])
+
+  // Quick Action: Export (opens in new tab for now)
+  const handleExport = useCallback(() => {
+    // Open main app's athlete detail for PDF export
+    window.open(`/?athlete=${athlete.id}`, '_blank')
+  }, [athlete.id])
 
   return (
     <>
@@ -579,15 +651,15 @@ export const DetailPanel = memo(function DetailPanel({
               <span>Video</span>
             </button>
           )}
-          <button className="quick-action">
+          <button className="quick-action" onClick={handleEmail}>
             <Icon name="Mail" size="sm" />
             <span>Email</span>
           </button>
-          <button className="quick-action">
+          <button className="quick-action" onClick={handleShare}>
             <Icon name="Share2" size="sm" />
             <span>Share</span>
           </button>
-          <button className="quick-action">
+          <button className="quick-action" onClick={handleExport}>
             <Icon name="FileText" size="sm" />
             <span>Export</span>
           </button>
