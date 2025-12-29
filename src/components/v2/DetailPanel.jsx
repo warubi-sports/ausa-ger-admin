@@ -204,7 +204,8 @@ const OverviewTab = memo(function OverviewTab({
   summaryLoading = false,
   summaryError = null,
   onRegenerateSummary,
-  allAthletes = []
+  allAthletes = [],
+  onAthleteClick
 }) {
   const {
     first_name, last_name, sport, position_primary, position_secondary,
@@ -412,6 +413,7 @@ const OverviewTab = memo(function OverviewTab({
           <SimilarAthletes
             athlete={athlete}
             allAthletes={allAthletes}
+            onAthleteClick={onAthleteClick}
             compact
           />
         </Section>
@@ -610,7 +612,8 @@ export const DetailPanel = memo(function DetailPanel({
   athlete: initialAthlete,
   onClose,
   onUpdate,
-  allAthletes = []
+  allAthletes = [],
+  onSelectAthlete
 }) {
   const [activeTab, setActiveTab] = useState('overview')
   const [isClosing, setIsClosing] = useState(false)
@@ -933,6 +936,7 @@ export const DetailPanel = memo(function DetailPanel({
               summaryError={summaryError}
               onRegenerateSummary={handleRegenerateSummary}
               allAthletes={allAthletes}
+              onAthleteClick={onSelectAthlete}
             />
           )}
           {activeTab === 'academics' && (

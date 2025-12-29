@@ -261,6 +261,7 @@ export function AppPreview() {
           athlete={selectedAthlete}
           onClose={() => setSelectedAthlete(null)}
           allAthletes={allAthletes}
+          onSelectAthlete={setSelectedAthlete}
         />
       )}
     </div>
