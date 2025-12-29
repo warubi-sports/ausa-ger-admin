@@ -136,7 +136,8 @@ quick-view/
 │       │   ├── PlacementSections.jsx # Career/media sections (167 lines)
 │       │   ├── DetailHelpers.jsx   # Shared helpers (126 lines)
 │       │   ├── AIResultModal.jsx   # AI result display (43 lines)
-│       │   └── TasksPanel.jsx      # AI onboarding tasks UI (195 lines)
+│       │   ├── TasksPanel.jsx      # AI onboarding tasks UI (195 lines)
+│       │   └── MobileAthleteDetail.jsx # Full-screen mobile view (~250 lines)
 │       │
 │       │── # Other Components
 │       ├── GridCell.jsx        # Cell renderer
@@ -145,6 +146,7 @@ quick-view/
 │       ├── QuickAddAthlete.jsx # Add athlete modal
 │       ├── BulkExport.jsx      # Multi-athlete export
 │       ├── CoachExport.jsx     # PDF export
+│       ├── CoachCard.jsx       # Mobile quick-share summary (~280 lines)
 │       ├── RosterAI.jsx        # AI chat interface
 │       ├── AIEvaluation.jsx    # Per-athlete AI eval
 │       ├── StatsImport.jsx     # Stats scraping UI
@@ -626,6 +628,14 @@ Environment variables are missing in Vercel. The code falls back to `placeholder
   - Cached in Supabase (`ai_quick_summary`, `ai_summary_strengths`, `ai_summary_gaps`)
   - Auto-invalidates when profile data changes (hash comparison)
   - `AISummarySection.jsx` displays in AthleteDetail panel
+- ✅ **Mobile UX & CoachCard** - Quick lookup and share for field work (Dec 2024)
+  - `CoachCard.jsx` - Premium summary card with one-tap copy/share
+  - `MobileAthleteDetail.jsx` - Full-screen mobile athlete view
+  - Copy button generates formatted text (name, sport, academics, eligibility, video)
+  - Web Share API integration for native mobile sharing
+  - PDF export access from mobile menu
+  - Enhanced mobile search (16px font prevents iOS zoom, 48px touch targets)
+  - Haptic feedback on interactions
 
 ---
 
