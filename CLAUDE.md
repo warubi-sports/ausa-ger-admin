@@ -636,6 +636,20 @@ Environment variables are missing in Vercel. The code falls back to `placeholder
   - PDF export access from mobile menu
   - Enhanced mobile search (16px font prevents iOS zoom, 48px touch targets)
   - Haptic feedback on interactions
+- ✅ **V2 Redesign** - New athlete management interface at `/v2` route (Dec 2024)
+  - Premium slide-out DetailPanel with animated score rings
+  - Tab navigation (Overview, Academics, Placement)
+  - Responsive AthleteList (table on desktop, cards on mobile)
+  - `useAthleteData` hook with caching and filters
+- ✅ **V2 Bug Fixes** - Critical fixes for V2 stability (Dec 2024)
+  - Fixed 1000-row pagination limit using `.range()` batching in `athleteStore.js`
+  - Fixed mobile rendering by rendering both layouts, CSS controls visibility
+  - Added 10-second timeout protection for inline edits (graceful error handling)
+- ✅ **V2 Cycle Filter Fix** - Added "Unassigned" tab for data quality (Dec 2024)
+  - **690 athletes** have NULL `recruiting_class` and were invisible in cycle tabs
+  - Added "Unassigned" tab to surface these records for cleanup
+  - Fall 2026 now uses `recruiting_class=2026 OR placement_season LIKE '%fall 2026%'`
+  - Filter logic in `src/lib/athleteStore.js` `filterByCycle()` function
 
 ---
 
