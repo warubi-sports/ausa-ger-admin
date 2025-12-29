@@ -2987,6 +2987,40 @@ h4, h5, h6 {
   color: var(--text-secondary);
 }
 
+.user-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.role-badge.role-admin {
+  background: linear-gradient(135deg, var(--accent-warning) 0%, #d97706 100%);
+  color: #000;
+}
+
+.role-badge.role-team_manager {
+  background: var(--accent-primary);
+  color: #fff;
+}
+
+.role-badge.role-viewer {
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+}
+
 .coach-export-modal {
   position: fixed;
   top: 0;

@@ -361,12 +361,13 @@ function AppContent() {
 
           {/* User Menu */}
           <div className="user-menu">
-            <span className="user-email">
-              {profile?.role === 'admin' && (
-                <Icon name="Crown" size="sm" color="amber" />
-              )}
-              {user.email}
-            </span>
+            <div className="user-info">
+              <span className="user-email">{user.email}</span>
+              <span className={`role-badge role-${profile?.role || 'viewer'}`}>
+                {profile?.role === 'admin' && <Icon name="Crown" size="xs" />}
+                {profile?.role === 'admin' ? 'Admin' : profile?.role === 'team_manager' ? 'Team Manager' : 'Viewer'}
+              </span>
+            </div>
             <Button
               variant="ghost"
               size="sm"
