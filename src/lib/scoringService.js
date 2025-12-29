@@ -224,15 +224,20 @@ export function getProfileReadiness(athlete) {
     const earnedWeight = criticalComplete * 2 + importantComplete
     const percent = Math.round((earnedWeight / totalWeight) * 100)
 
+    // Determine readiness level for filtering
+    const isReady = percent >= 80 && criticalComplete === criticalFields.length
+    const level = isReady ? 'ready' : percent >= 40 ? 'partial' : 'incomplete'
+
     return {
         percent,
+        level,
         criticalComplete,
         criticalTotal: criticalFields.length,
         importantComplete,
         importantTotal: importantFields.length,
         missingCritical,
         missingImportant,
-        isReady: percent >= 80 && criticalComplete === criticalFields.length,
+        isReady,
         label: 'Profile'
     }
 }
