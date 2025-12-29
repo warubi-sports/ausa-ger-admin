@@ -37,20 +37,17 @@ ATHLETE DATA:
  * Generate a quick summary for an athlete
  */
 export async function generateQuickSummary(athlete, academics = null) {
-    const context = createAthleteContext(athlete, academics)
-    const prompt = QUICK_SUMMARY_PROMPT + context
+    const athleteContext = createAthleteContext(athlete, academics)
 
     try {
-        const response = await callGemini(prompt, '', {
+        const text = await callGemini(QUICK_SUMMARY_PROMPT, athleteContext, {
             temperature: 0.4,
             maxTokens: 500
         })
 
-        // Parse JSON response
-        const text = response?.candidates?.[0]?.content?.parts?.[0]?.text || ''
-
+        // callGemini returns text directly, parse as JSON
         // Extract JSON from response (handle markdown code blocks)
-        let jsonStr = text
+        let jsonStr = text || ''
         if (text.includes('```json')) {
             jsonStr = text.split('```json')[1].split('```')[0].trim()
         } else if (text.includes('```')) {
@@ -72,23 +69,30 @@ export async function generateQuickSummary(athlete, academics = null) {
 
 /**
  * Save athlete summary to Supabase
+ * @param {string} athleteId - Athlete ID
+ * @param {object} result - Summary result { summary, strengths, gaps }
+ * @param {string} dataHash - Current data hash for cache invalidation
  */
-export async function saveAthleteSummary(athleteId, summaryData) {
+export async function saveAthleteSummary(athleteId, result, dataHash) {
+    const updates = {
+        ai_quick_summary: result.summary,
+        ai_summary_strengths: result.strengths,
+        ai_summary_gaps: result.gaps,
+        ai_summary_generated_at: new Date().toISOString(),
+        ai_summary_data_hash: dataHash
+    }
+
     const { error } = await supabase
         .from('athletes')
-        .update({
-            ai_quick_summary: summaryData.ai_quick_summary,
-            ai_summary_strengths: summaryData.ai_summary_strengths,
-            ai_summary_gaps: summaryData.ai_summary_gaps,
-            ai_summary_generated_at: summaryData.ai_summary_generated_at,
-            ai_summary_data_hash: summaryData.ai_summary_data_hash
-        })
+        .update(updates)
         .eq('id', athleteId)
 
     if (error) {
         console.error('Failed to save summary:', error)
         throw error
     }
+
+    return updates
 }
 
 /**
