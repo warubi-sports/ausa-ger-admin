@@ -1,0 +1,661 @@
+/**
+ * Athlete List v2 - Refined Dark Pro Styles
+ *
+ * Design principles:
+ * - Clean, generous spacing
+ * - Subtle animations
+ * - Clear visual hierarchy
+ * - Professional but engaging
+ */
+
+/* ============================================
+   DESKTOP TABLE
+   ============================================ */
+
+.athlete-list-desktop {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
+.athlete-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+/* Table Header */
+.athlete-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg-tertiary);
+}
+
+.athlete-table th {
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 500;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-default);
+  white-space: nowrap;
+}
+
+/* Table Rows */
+.athlete-row {
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+  animation: fadeSlideIn 0.3s ease-out both;
+  animation-delay: var(--delay, 0ms);
+}
+
+.athlete-row:hover {
+  background: var(--bg-hover);
+}
+
+.athlete-row.selected {
+  background: rgba(255, 200, 87, 0.08);
+  box-shadow: inset 3px 0 0 var(--accent-primary);
+}
+
+.athlete-row td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+/* Column Styles */
+.col-name {
+  min-width: 200px;
+}
+
+.col-sport {
+  min-width: 100px;
+}
+
+.col-status {
+  min-width: 140px;
+}
+
+.col-class {
+  min-width: 80px;
+  text-align: center;
+}
+
+.col-location {
+  min-width: 150px;
+}
+
+.col-scores {
+  min-width: 160px;
+}
+
+.col-actions {
+  width: 80px;
+  text-align: right;
+}
+
+/* Athlete Identity Cell */
+.athlete-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: white;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+
+.name-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.name {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.position {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Sport Badge */
+.sport-badge {
+  display: inline-flex;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-tertiary);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+/* Class Year */
+.class-year {
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+/* Location */
+.location {
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+}
+
+/* Scores Row */
+.scores-row {
+  display: flex;
+  gap: 12px;
+}
+
+/* Quick Actions */
+.quick-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.athlete-row:hover .quick-actions {
+  opacity: 1;
+}
+
+.action-btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.action-btn:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.action-chevron {
+  color: var(--text-muted);
+}
+
+/* ============================================
+   MOBILE CARDS
+   ============================================ */
+
+.athlete-list-mobile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+}
+
+.athlete-card {
+  position: relative;
+  padding: 14px 16px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  animation: fadeSlideIn 0.3s ease-out both;
+  animation-delay: var(--delay, 0ms);
+}
+
+.athlete-card:active {
+  transform: scale(0.98);
+  background: var(--bg-tertiary);
+}
+
+.athlete-card.selected {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 1px var(--accent-primary);
+}
+
+/* Card Header */
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.card-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.card-name-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.card-name {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+}
+
+.card-meta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Card Footer */
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-details {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.detail-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-tertiary);
+  font-size: 0.6875rem;
+  color: var(--text-secondary);
+}
+
+.card-scores {
+  display: flex;
+  gap: 8px;
+}
+
+/* Card Chevron */
+.card-chevron {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  opacity: 0.5;
+}
+
+/* ============================================
+   STATUS BADGE
+   ============================================ */
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 100px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.status-badge-sm {
+  padding: 2px 8px;
+  font-size: 0.6875rem;
+}
+
+.status-badge-md {
+  padding: 4px 10px;
+  font-size: 0.75rem;
+}
+
+.status-badge-lg {
+  padding: 6px 12px;
+  font-size: 0.8125rem;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ============================================
+   SCORE INDICATOR
+   ============================================ */
+
+.score-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.score-indicator-sm {
+  gap: 4px;
+}
+
+.score-indicator-sm .score-label {
+  font-size: 0.625rem;
+}
+
+.score-indicator-sm .score-value {
+  font-size: 0.6875rem;
+}
+
+.score-indicator-sm .score-bar-container {
+  width: 24px;
+  height: 3px;
+}
+
+.score-indicator.no-value {
+  opacity: 0.5;
+}
+
+.score-label {
+  font-size: 0.625rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  min-width: 24px;
+}
+
+.score-bar-container {
+  width: 32px;
+  height: 4px;
+  background: var(--bg-tertiary);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.score-bar {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.3s ease-out;
+}
+
+.score-value {
+  font-size: 0.75rem;
+  font-weight: 600;
+  min-width: 24px;
+}
+
+/* ============================================
+   EMPTY STATE
+   ============================================ */
+
+.empty-state-v2 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 24px;
+  text-align: center;
+}
+
+.empty-icon {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--bg-tertiary);
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.empty-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 8px;
+}
+
+.empty-message {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin: 0;
+  max-width: 300px;
+}
+
+.empty-action {
+  margin-top: 24px;
+}
+
+/* ============================================
+   LOADING STATES
+   ============================================ */
+
+.loading-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  padding: 48px;
+}
+
+.loading-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.loading-spinner {
+  color: var(--accent-primary);
+}
+
+.loading-message {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* Skeleton List */
+.skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+}
+
+.skeleton-list.desktop {
+  gap: 1px;
+  padding: 0;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.skeleton-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--bg-secondary);
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+  animation-delay: var(--delay, 0ms);
+}
+
+.skeleton-list.desktop .skeleton-item {
+  border-radius: 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.skeleton-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-tertiary);
+}
+
+.skeleton-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.skeleton-line {
+  height: 12px;
+  border-radius: 4px;
+  background: var(--bg-tertiary);
+}
+
+.skeleton-name {
+  width: 140px;
+}
+
+.skeleton-meta {
+  width: 80px;
+}
+
+.skeleton-badge {
+  width: 80px;
+  height: 24px;
+  border-radius: 100px;
+  background: var(--bg-tertiary);
+}
+
+/* Error State */
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 24px;
+  text-align: center;
+}
+
+.error-icon {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--accent-danger);
+  margin-bottom: 16px;
+}
+
+.error-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 8px;
+}
+
+.error-message {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin: 0 0 12px;
+  max-width: 300px;
+}
+
+.error-details {
+  display: block;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-tertiary);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--accent-danger);
+  margin-bottom: 16px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.error-retry-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: var(--radius-md);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.error-retry-btn:hover {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+}
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes skeleton-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ============================================
+   RESPONSIVE ADJUSTMENTS
+   ============================================ */
+
+@media (max-width: 768px) {
+  .athlete-list-desktop {
+    display: none;
+  }
+}
+
+@media (min-width: 769px) {
+  .athlete-list-mobile {
+    display: none;
+  }
+}

@@ -21,6 +21,7 @@ import { OnboardingTooltip } from './components/OnboardingTooltip'
 import './index.css'
 
 // Lazy load heavy components to improve initial bundle size
+const AppPreview = lazy(() => import('./components/v2/AppPreview').then(m => ({ default: m.AppPreview })))
 const AthleteDetail = lazy(() => import('./components/AthleteDetail').then(m => ({ default: m.AthleteDetail })))
 const MobileAthleteDetail = lazy(() => import('./components/AthleteDetail/MobileAthleteDetail').then(m => ({ default: m.MobileAthleteDetail })))
 const QuickAddAthlete = lazy(() => import('./components/QuickAddAthlete').then(m => ({ default: m.QuickAddAthlete })))
@@ -635,6 +636,11 @@ function App() {
         <AuthProvider>
           <Routes>
             <Route path="/showcase" element={<Showcase />} />
+            <Route path="/v2" element={
+              <Suspense fallback={<div className="loading-container"><Icon name="Loader2" size="xl" className="spinner" /></div>}>
+                <AppPreview />
+              </Suspense>
+            } />
             <Route path="/*" element={<AppContent />} />
           </Routes>
         </AuthProvider>
