@@ -5,21 +5,18 @@
  * - useAthleteProfile hook for state management
  * - Header and tab navigation
  * - Profile sections for form data
- * - AI features and modals
+ * - AI Command Center (unified AI section)
  */
 import { useState, useEffect } from 'react'
 import { ChangeHistory } from '../ChangeHistory'
-import { AIEvaluation } from '../AIEvaluation'
 import { CoachExport } from '../CoachExport'
+import { AICommandCenter } from '../AICommandCenter'
 
 // Local components
 import { useAthleteProfile } from './useAthleteProfile'
 import { TasksPanel } from './TasksPanel'
 import { getPendingTasks } from '../../lib/taskService'
 import { AthleteDetailHeader, TabNavigation } from './AthleteDetailHeader'
-import { AIQuickActions } from './AIQuickActions'
-import { AISummarySection } from './AISummarySection'
-import { AIResultModal } from './AIResultModal'
 import {
     PipelineSection,
     PersonalSection,
@@ -51,17 +48,12 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
         loading,
         activeTab,
         setActiveTab,
-        aiLoading,
-        aiResult,
         showExport,
         handleClose,
         handleUpdate,
         handleAcademicUpdate,
-        handleQuickAction,
         refreshData,
-        closeAiResult,
         toggleExport,
-        hasApiKey,
         ConfirmDialogComponent
     } = profile
 
@@ -120,21 +112,8 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
                     />
                 ) : (
                     <>
-                        {/* AI Quick Actions */}
-                        <AIQuickActions
-                            onAction={handleQuickAction}
-                            aiLoading={aiLoading}
-                            hasApiKey={hasApiKey()}
-                        />
-
-                        {/* AI Summary with Score Cards */}
-                        <AISummarySection
-                            athlete={data}
-                            onUpdate={handleDataUpdate}
-                        />
-
-                        {/* AI Evaluation */}
-                        <AIEvaluation
+                        {/* AI Command Center - Unified AI section */}
+                        <AICommandCenter
                             athlete={data}
                             academics={academics}
                             onUpdate={handleDataUpdate}
@@ -163,15 +142,6 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
                             <RecordSection data={data} />
                         </div>
                     </>
-                )}
-
-                {/* AI Result Modal */}
-                {aiResult && (
-                    <AIResultModal
-                        title={aiResult.title}
-                        content={aiResult.content}
-                        onClose={closeAiResult}
-                    />
                 )}
 
                 {/* Coach Export Modal */}

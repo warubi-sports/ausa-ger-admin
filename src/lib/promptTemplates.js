@@ -55,7 +55,8 @@ RULES:
 
 Return ONLY valid JSON, no explanation or markdown.`,
         temperature: 0.1,
-        maxTokens: 200
+        maxTokens: 200,
+        hidden: true  // Internal use only - not shown in Quick Actions UI
     },
 
     evaluateCoach: {
@@ -113,44 +114,91 @@ Be honest and direct. This is for internal use only. Total length: 150-200 words
     },
 
     draftEmail: {
-        label: '📧 Email',
-        prompt: `Write a professional, personalized recruiting email to send to US college coaches about this athlete.
+        label: 'Email',
+        icon: 'Mail',
+        prompt: `Write a professional recruiting email to send to US college coaches about this athlete.
 
-Include:
-- A compelling subject line at the top
-- Brief introduction of the athlete
-- Key athletic highlights and achievements
-- Academic standing (if good)
-- Why they'd be a good fit for a college program
-- Professional closing
+FORMAT:
+Subject: [Compelling subject line with athlete name and key highlight]
 
-Keep it concise (under 200 words) and make it feel personalized, not generic.`,
-        temperature: 0.7
+Dear Coach,
+
+[Opening paragraph - introduce athlete, position, and key selling point]
+
+[Athletic highlights - 2-3 sentences about their playing ability, stats if available]
+
+[Academic readiness - 1-2 sentences about eligibility, GPA, test scores if good]
+
+[Call to action - offer to share video, schedule call, or send more info]
+
+Best regards,
+Athletes USA Recruiting Team
+
+RULES:
+- Use the athlete's actual name and data from the profile
+- Do NOT use placeholders like [Coach's Name] or [Your Name] - write it ready to send
+- Keep total length under 200 words
+- Be professional but enthusiastic
+- If data is missing, focus on what IS available`,
+        temperature: 0.7,
+        maxTokens: 800
     },
 
     missingDataChecklist: {
-        label: '📝 Checklist',
-        prompt: `Review this athlete's profile and identify:
+        label: 'Checklist',
+        icon: 'ClipboardList',
+        prompt: `Review this athlete's profile and create a prioritized action checklist.
 
-1. CRITICAL MISSING INFO - Data that must be collected before promoting to coaches
-2. RECOMMENDED TO ADD - Information that would strengthen their profile
-3. NEXT STEPS - Specific action items for the recruiting team
+FORMAT YOUR RESPONSE EXACTLY LIKE THIS:
 
-Be specific and actionable. Format as a checklist.`,
-        temperature: 0.5
+CRITICAL (Must Have)
+• [Specific missing item and why it matters]
+• [Another critical item]
+
+RECOMMENDED (Should Have)
+• [Item that would strengthen profile]
+• [Another recommended item]
+
+NEXT STEPS
+• [Specific action for the team]
+• [Another action item]
+
+RULES:
+- Be specific: "Get TOEFL score" not "Get test scores"
+- Explain WHY each item matters for recruiting
+- Maximum 3 items per category
+- If profile is complete, say so and suggest promotion actions instead`,
+        temperature: 0.5,
+        maxTokens: 600
     },
 
     coachPitch: {
-        label: '🎯 Pitch',
-        prompt: `Write a short phone/video call pitch script (30-60 seconds when spoken) for presenting this athlete to a college coach.
+        label: 'Pitch Script',
+        icon: 'Mic',
+        prompt: `Write a 45-second phone pitch script for presenting this athlete to a college coach.
 
-Include:
-- Strong opening hook
-- Key selling points
-- Academic eligibility summary
-- Call to action
+FORMAT YOUR RESPONSE EXACTLY LIKE THIS:
 
-Make it conversational and enthusiastic but professional.`,
-        temperature: 0.7
+PITCH SCRIPT (45-60 seconds)
+---
+Hi Coach, this is [Your Name] with Athletes USA. I'm calling because I've just started working with [Athlete Name], a [position] from [country/club].
+
+[1-2 sentences about what makes them special - playing style, stats, achievements]
+
+[1 sentence about their academic situation - GPA, eligibility, timeline]
+
+[Closing - offer to send video, ask for best way to share more info]
+
+---
+Time: ~45-60 seconds
+
+RULES:
+- Use the athlete's actual name and real data
+- Write naturally - this will be spoken aloud
+- Include ONE specific stat or achievement if available
+- End with a clear next step
+- Do NOT use brackets for placeholders - fill in real info or say "I'll follow up with those details"`,
+        temperature: 0.7,
+        maxTokens: 600
     }
 }
