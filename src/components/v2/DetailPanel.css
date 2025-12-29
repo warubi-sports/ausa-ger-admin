@@ -1759,3 +1759,222 @@
 .score-detail-row .value.negative {
   color: var(--accent-danger);
 }
+
+/* ============================================
+   SIMILAR ATHLETES COMPONENT
+   ============================================ */
+
+.similar-athletes {
+  padding: 1rem;
+}
+
+.similar-athletes.loading,
+.similar-athletes.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.similar-athletes.empty .hint {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.similar-athletes-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.similar-athletes-header .header-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+}
+
+.similar-athletes-header .header-stats {
+  display: flex;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.similar-athletes-header .stat-count {
+  color: var(--accent-primary);
+  font-weight: 500;
+}
+
+.similar-athletes-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+  background: rgba(99, 102, 241, 0.08);
+  border-radius: var(--radius-md);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.similar-athletes-info svg {
+  color: var(--accent-tertiary);
+  flex-shrink: 0;
+}
+
+.similar-athletes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Individual athlete card */
+.similar-athlete-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.similar-athlete-card:hover {
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateX(4px);
+}
+
+.similar-athlete-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.similar-athlete-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-tertiary), var(--accent-primary));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: white;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.similar-athlete-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.similar-athlete-name {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.similar-athlete-position {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.similar-athlete-score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.375rem 0.625rem;
+  background: rgba(255, 200, 87, 0.15);
+  border-radius: var(--radius-sm);
+}
+
+.similar-athlete-score .score-value {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--accent-primary);
+  line-height: 1;
+}
+
+.similar-athlete-score .score-label {
+  font-size: 0.625rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.similar-athlete-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.match-reason {
+  padding: 0.125rem 0.5rem;
+  background: rgba(99, 102, 241, 0.12);
+  border-radius: 999px;
+  font-size: 0.625rem;
+  font-weight: 500;
+  color: var(--accent-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.similar-athlete-status {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  color: var(--accent-success);
+}
+
+.similar-athlete-status .placed-icon {
+  color: var(--accent-success);
+}
+
+.similar-athlete-status .placement-season {
+  color: var(--text-muted);
+  margin-left: auto;
+}
+
+.similar-athletes-footer {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+/* Compact mode */
+.similar-athletes.compact .similar-athlete-card {
+  padding: 0.5rem;
+}
+
+.similar-athletes.compact .similar-athlete-avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 0.625rem;
+}
+
+.similar-athletes.compact .similar-athlete-name {
+  font-size: 0.8125rem;
+}
+
+.similar-athletes.compact .similar-athlete-reasons {
+  display: none;
+}

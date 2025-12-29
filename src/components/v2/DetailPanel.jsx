@@ -10,7 +10,7 @@
 
 import { useState, useEffect, useCallback, memo, useRef } from 'react'
 import { Icon, Button } from '../ui'
-import { StatusBadge, ScoreIndicator, StatsOverview } from './index'
+import { StatusBadge, ScoreIndicator, StatsOverview, SimilarAthletes } from './index'
 import {
   getAllScores,
   getProfileReadiness,
@@ -203,7 +203,8 @@ const OverviewTab = memo(function OverviewTab({
   statsError = null,
   summaryLoading = false,
   summaryError = null,
-  onRegenerateSummary
+  onRegenerateSummary,
+  allAthletes = []
 }) {
   const {
     first_name, last_name, sport, position_primary, position_secondary,
@@ -404,6 +405,17 @@ const OverviewTab = memo(function OverviewTab({
           </div>
         </Section>
       )}
+
+      {/* Similar Placed Athletes */}
+      {allAthletes.length > 0 && (
+        <Section title="Similar Placed Athletes" icon="Users">
+          <SimilarAthletes
+            athlete={athlete}
+            allAthletes={allAthletes}
+            compact
+          />
+        </Section>
+      )}
     </div>
   )
 })
@@ -597,7 +609,8 @@ const PlacementTab = memo(function PlacementTab({ athlete, scores, onEdit }) {
 export const DetailPanel = memo(function DetailPanel({
   athlete: initialAthlete,
   onClose,
-  onUpdate
+  onUpdate,
+  allAthletes = []
 }) {
   const [activeTab, setActiveTab] = useState('overview')
   const [isClosing, setIsClosing] = useState(false)
@@ -919,6 +932,7 @@ export const DetailPanel = memo(function DetailPanel({
               summaryLoading={summaryLoading}
               summaryError={summaryError}
               onRegenerateSummary={handleRegenerateSummary}
+              allAthletes={allAthletes}
             />
           )}
           {activeTab === 'academics' && (

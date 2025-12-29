@@ -260,6 +260,7 @@ export function AppPreview() {
         <DetailPanel
           athlete={selectedAthlete}
           onClose={() => setSelectedAthlete(null)}
+          allAthletes={allAthletes}
         />
       )}
     </div>

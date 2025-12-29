@@ -12,6 +12,7 @@ export { ScoreIndicator } from './ScoreIndicator'
 export { EmptyState } from './EmptyState'
 export { DetailPanel } from './DetailPanel'
 export { StatsOverview } from './StatsOverview'
+export { SimilarAthletes } from './SimilarAthletes'
 export {
   PageLoading,
   SkeletonList,

@@ -1018,3 +1018,141 @@ export function generateDataHash(athlete) {
     ]
     return keyFields.map(f => String(f || '')).join('|')
 }
+
+// ============================================================================
+// SIMILAR ATHLETES COMPARISON
+// ============================================================================
+
+/**
+ * Find similar placed athletes for comparison
+ * Matches on position category and athletic score range
+ *
+ * @param {Object} athlete - Current athlete to compare
+ * @param {Array} allAthletes - All athletes in database
+ * @param {Object} options - Configuration options
+ * @returns {Array} Similar placed athletes (max 5)
+ */
+export function findSimilarPlacedAthletes(athlete, allAthletes, options = {}) {
+    const {
+        scoreRange = 1.5,    // ±1.5 athletic score points
+        maxResults = 5,       // Maximum similar athletes to return
+        includeNoScore = false // Include placed athletes without scores
+    } = options
+
+    // Get current athlete's position category
+    const currentPosition = getPositionCategory(athlete.position_primary)
+    const currentScore = parseFloat(athlete.athletic_score) || 0
+
+    // Filter to placed athletes only
+    const placedAthletes = allAthletes.filter(a =>
+        a.process_status === 'Placed' &&
+        a.athlete_id !== athlete.athlete_id &&
+        !a.deleted_at
+    )
+
+    // Score each placed athlete for similarity
+    const scored = placedAthletes.map(placed => {
+        let similarity = 0
+        const reasons = []
+
+        // Position match (highest weight)
+        const placedPosition = getPositionCategory(placed.position_primary)
+        if (placedPosition === currentPosition) {
+            similarity += 50
+            reasons.push('Same position')
+        } else if (isRelatedPosition(currentPosition, placedPosition)) {
+            similarity += 25
+            reasons.push('Related position')
+        }
+
+        // Athletic score similarity
+        const placedScore = parseFloat(placed.athletic_score) || 0
+        if (placedScore > 0 && currentScore > 0) {
+            const scoreDiff = Math.abs(currentScore - placedScore)
+            if (scoreDiff <= scoreRange) {
+                // Closer score = higher similarity
+                const scoreBonus = Math.max(0, 30 - (scoreDiff * 20))
+                similarity += scoreBonus
+                if (scoreDiff <= 0.5) {
+                    reasons.push('Very similar athletic level')
+                } else if (scoreDiff <= 1.0) {
+                    reasons.push('Similar athletic level')
+                }
+            }
+        } else if (includeNoScore && placedPosition === currentPosition) {
+            // Still include if position matches and no score filter
+            similarity += 10
+        }
+
+        // Bonus for having placement details
+        if (placed.placement_season) {
+            similarity += 5
+            reasons.push(placed.placement_season)
+        }
+
+        return {
+            ...placed,
+            similarity,
+            matchReasons: reasons
+        }
+    })
+
+    // Filter to minimum similarity and sort
+    return scored
+        .filter(a => a.similarity >= 25) // Minimum threshold
+        .sort((a, b) => b.similarity - a.similarity)
+        .slice(0, maxResults)
+}
+
+/**
+ * Check if two positions are related (attack vs defense)
+ */
+function isRelatedPosition(pos1, pos2) {
+    const attackPositions = ['forward', 'winger']
+    const midPositions = ['midfielder']
+    const defensePositions = ['defender', 'goalkeeper']
+
+    const isAttack1 = attackPositions.includes(pos1)
+    const isAttack2 = attackPositions.includes(pos2)
+    const isMid1 = midPositions.includes(pos1)
+    const isMid2 = midPositions.includes(pos2)
+    const isDef1 = defensePositions.includes(pos1)
+    const isDef2 = defensePositions.includes(pos2)
+
+    // Same general area
+    if (isAttack1 && isAttack2) return true
+    if (isDef1 && isDef2) return true
+    // Mids relate to both attack and non-GK defense
+    if ((isMid1 && (isAttack2 || pos2 === 'defender')) ||
+        (isMid2 && (isAttack1 || pos1 === 'defender'))) return true
+
+    return false
+}
+
+/**
+ * Get comparison summary text for AI
+ */
+export function getComparisonSummary(athlete, similarAthletes) {
+    if (similarAthletes.length === 0) {
+        return null
+    }
+
+    const position = getPositionCategory(athlete.position_primary)
+    const count = similarAthletes.length
+    const avgScore = similarAthletes
+        .filter(a => a.athletic_score)
+        .reduce((sum, a) => sum + parseFloat(a.athletic_score), 0) / count
+
+    return {
+        count,
+        position: position.charAt(0).toUpperCase() + position.slice(1),
+        avgScore: avgScore.toFixed(1),
+        athletes: similarAthletes.map(a => ({
+            name: `${a.first_name} ${a.last_name}`,
+            position: a.position_primary,
+            score: a.athletic_score,
+            season: a.placement_season,
+            reasons: a.matchReasons
+        }))
+    }
+}
