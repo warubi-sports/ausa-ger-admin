@@ -89,6 +89,8 @@ quick-view/
 │   │   ├── riskAnalyzer.js     # Risk flag calculations (128 lines)
 │   │   ├── rosterAnalyzer.js   # Roster insights (103 lines)
 │   │   ├── taskService.js      # AI task CRUD + generation (180 lines)
+│   │   ├── scoringService.js   # Athletic/Academic/Profile scoring (~275 lines)
+│   │   ├── summaryService.js   # AI quick summary generation (~125 lines)
 │   │   │
 │   │   │── # Search Services
 │   │   ├── smartSearch.js      # Fuse.js fuzzy search (95 lines)
@@ -122,12 +124,13 @@ quick-view/
 │       │   ├── GridHeader.jsx      # Header row (40 lines)
 │       │   └── GridRow.jsx         # Row renderer (110 lines)
 │       │
-│       │── # AthleteDetail (9 modules)
+│       │── # AthleteDetail (10 modules)
 │       ├── AthleteDetail/
 │       │   ├── index.jsx           # Orchestrator (160 lines)
 │       │   ├── useAthleteProfile.js # State & handlers hook (193 lines)
 │       │   ├── AthleteDetailHeader.jsx # Header + tabs (65 lines)
 │       │   ├── AIQuickActions.jsx  # AI action buttons (41 lines)
+│       │   ├── AISummarySection.jsx # AI overview with scores (~170 lines)
 │       │   ├── ProfileSections.jsx # Core form sections (177 lines)
 │       │   ├── AcademicSection.jsx # Academics form (107 lines)
 │       │   ├── PlacementSections.jsx # Career/media sections (167 lines)
@@ -147,6 +150,8 @@ quick-view/
 │       ├── StatsImport.jsx     # Stats scraping UI
 │       ├── CareerTimeline.jsx  # Career visualization
 │       ├── InsightsBar.jsx     # AI insights display
+│       ├── SmartFilterBar.jsx  # Division/Budget/Readiness filters
+│       ├── ScoreCard.jsx       # Athletic/Academic score display
 │       ├── SelectField.jsx     # Dropdown component
 │       ├── EditableCell.jsx    # Inline edit wrapper
 │       ├── StatusBadge.jsx     # Status display
@@ -581,6 +586,23 @@ Environment variables are missing in Vercel. The code falls back to `placeholder
   - Aggregated stats columns (Games, Goals, Assists, Seasons, Freshness)
   - `athlete_stats_summary` view includes scrape source/status
   - Bulk scrape queue for batch processing selected athletes
+- ✅ **AI Score Cards** - Visual athlete scoring in DataGrid and AthleteDetail
+  - `scoringService.js` calculates Athletic, Academic, Eligibility scores
+  - `ScoreCard.jsx` displays scores with confidence levels and missing field indicators
+  - Color-coded badges: green (high), amber (medium), red (low confidence)
+  - Profile readiness percentage with critical/important field breakdown
+- ✅ **Smart Filters** - Quick filtering for coach matching workflows
+  - `SmartFilterBar.jsx` with Division, Budget, and Profile Readiness filters
+  - Division: D1, D2, D3, NAIA, NJCAA (checks `eligible_*` fields)
+  - Budget: Min/Max range in thousands (e.g., "20" = $20,000)
+  - Profile Readiness: Ready (80%+), Partial (40-79%), Needs Work (<40%)
+  - Filters combine (AND logic) with match count display
+- ✅ **AI Quick Summary** - Gemini-powered athlete briefs
+  - `summaryService.js` generates summaries via Edge Function
+  - Returns: 2-3 sentence summary, strengths array, gaps array
+  - Cached in Supabase (`ai_quick_summary`, `ai_summary_strengths`, `ai_summary_gaps`)
+  - Auto-invalidates when profile data changes (hash comparison)
+  - `AISummarySection.jsx` displays in AthleteDetail panel
 
 ---
 
