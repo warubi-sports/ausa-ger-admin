@@ -12,6 +12,7 @@ import { applySorting, getNextSortConfig } from '../../lib/sortUtils'
 import { useGridKeyboard } from './useGridKeyboard'
 import { getTaskCounts } from '../../lib/taskService'
 import { useToast } from '../ui/Toast'
+import { getProfileReadiness } from '../../lib/scoringService'
 
 const ROW_HEIGHT = 44 // Fixed row height for virtualization
 
@@ -24,6 +25,14 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
 
     // Placement cycle filter state
     const [placementCycle, setPlacementCycle] = useState('')
+
+    // Smart filter state (division, budget, readiness)
+    const [smartFilters, setSmartFilters] = useState({
+        divisions: [],
+        budgetMin: null,
+        budgetMax: null,
+        readiness: null
+    })
 
     // Merge placement cycle with external filters
     const mergedFilters = useMemo(() => {
@@ -76,11 +85,49 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
         [athletes]
     )
 
+    // Apply smart filters (division, budget, readiness)
+    const smartFilteredAthletes = useMemo(() => {
+        let result = athletes
+
+        // Filter by divisions
+        if (smartFilters.divisions?.length > 0) {
+            result = result.filter(a => {
+                // Check eligible divisions for athlete
+                const eligibleDivs = [
+                    a.eligible_ncaa_d1 && 'D1',
+                    a.eligible_ncaa_d2 && 'D2',
+                    a.eligible_ncaa_d3 && 'D3',
+                    a.eligible_naia && 'NAIA',
+                    a.eligible_njcaa && 'NJCAA'
+                ].filter(Boolean)
+                return smartFilters.divisions.some(d => eligibleDivs.includes(d))
+            })
+        }
+
+        // Filter by budget range
+        if (smartFilters.budgetMin != null) {
+            result = result.filter(a => (a.budget_min || 0) >= smartFilters.budgetMin)
+        }
+        if (smartFilters.budgetMax != null) {
+            result = result.filter(a => (a.budget_min || 0) <= smartFilters.budgetMax)
+        }
+
+        // Filter by profile readiness
+        if (smartFilters.readiness) {
+            result = result.filter(a => {
+                const readiness = getProfileReadiness(a)
+                return readiness.level === smartFilters.readiness
+            })
+        }
+
+        return result
+    }, [athletes, smartFilters])
+
     // Filter athletes by completeness if toggle is on
     const filteredAthletes = useMemo(() => {
-        if (!showIncompleteOnly) return athletes
-        return incompleteAthletes
-    }, [athletes, incompleteAthletes, showIncompleteOnly])
+        if (!showIncompleteOnly) return smartFilteredAthletes
+        return smartFilteredAthletes.filter(a => !calculateCompleteness(a).isComplete)
+    }, [smartFilteredAthletes, showIncompleteOnly])
 
     // Apply sorting AFTER filtering
     const sortedAthletes = useMemo(() => {
@@ -115,7 +162,7 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
 
     // Generate CSS Grid template columns
     const gridTemplateColumns = useMemo(() => {
-        const stickyWidths = '40px 50px 36px' // select, completeness, view
+        const stickyWidths = '40px 50px 36px 180px' // select, completeness, view, scores
         const dynamicWidths = columns.map(col => `${col.width}px`).join(' ')
         return `${stickyWidths} ${dynamicWidths}`
     }, [columns])
@@ -199,9 +246,20 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
         })
     }, [])
 
+    // Clear all smart filters
+    const clearSmartFilters = useCallback(() => {
+        setSmartFilters({
+            divisions: [],
+            budgetMin: null,
+            budgetMax: null,
+            readiness: null
+        })
+    }, [])
+
     return {
         // Data
         athletes: sortedAthletes,
+        filteredCount: filteredAthletes.length,
         totalAthletes: athletes.length,
         incompleteCount: incompleteAthletes.length,
         isLoading,                    // First load (no cached data) - show skeleton
@@ -228,6 +286,11 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
         setSelectedRowIndex,
         parentRef,
         rowVirtualizer,
+
+        // Smart filters
+        smartFilters,
+        setSmartFilters,
+        clearSmartFilters,
 
         // Sort state
         sortConfig,

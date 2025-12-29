@@ -13,6 +13,7 @@ import { ColumnPicker } from './ColumnPicker'
 import { GridVirtualTable } from './GridVirtualTable'
 import { SkeletonTable } from '../SkeletonRow'
 import { InsightsBar } from '../InsightsBar'
+import { SmartFilterBar } from '../SmartFilterBar'
 import { Button, Icon } from '../ui'
 
 export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport = [], onSelectionChange }) {
@@ -26,6 +27,7 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
 
     const {
         athletes,
+        filteredCount,
         totalAthletes,
         incompleteCount,
         isLoading,
@@ -50,6 +52,9 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
         setSelectedRowIndex,
         parentRef,
         rowVirtualizer,
+        smartFilters,
+        setSmartFilters,
+        clearSmartFilters,
         handleUpdate,
         handleViewChange,
         toggleColumn,
@@ -127,6 +132,14 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
 
             {/* AI Insights Bar */}
             <InsightsBar athletes={athletes} />
+
+            {/* Smart Filters (Division, Budget, Readiness) */}
+            <SmartFilterBar
+                filters={smartFilters}
+                onFilterChange={setSmartFilters}
+                onClear={clearSmartFilters}
+                athleteCount={filteredCount}
+            />
 
             {/* Column picker dropdown */}
             {showColumnPicker && (

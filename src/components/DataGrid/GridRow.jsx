@@ -1,13 +1,15 @@
 /**
  * GridRow - Virtual table row
  *
- * Renders a single athlete row with selection, completeness, and editable cells.
+ * Renders a single athlete row with selection, completeness, scores, and editable cells.
  * Memoized to prevent expensive re-renders when switching views.
  */
 import { memo, useMemo } from 'react'
 import { calculateCompleteness } from '../../lib/columnConfig'
 import { getHighestSeverityFlag } from '../../lib/riskAnalyzer'
+import { getAllScores } from '../../lib/scoringService'
 import { GridCell } from '../GridCell'
+import { ScoreCardCompact } from '../ScoreCard'
 import { IconButton } from '../ui'
 
 /**
@@ -31,6 +33,7 @@ function GridRowComponent({
     // Memoize expensive calculations - only recalculate when athlete data changes
     const completeness = useMemo(() => calculateCompleteness(athlete), [athlete])
     const riskFlag = useMemo(() => getHighestSeverityFlag(athlete), [athlete])
+    const scores = useMemo(() => getAllScores(athlete), [athlete])
     const isEvenRow = virtualRow.index % 2 === 0
 
     return (
@@ -92,6 +95,11 @@ function GridRowComponent({
                         onRowDoubleClick()
                     }}
                 />
+            </div>
+
+            {/* Score pills */}
+            <div className="grid-body-cell sticky-col-4 scores-col">
+                <ScoreCardCompact athlete={athlete} />
             </div>
 
             {/* Data cells */}

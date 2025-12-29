@@ -28,6 +28,9 @@ export function GridHeader({ columns, allSelected, onToggleAll, sortConfig, onSo
             </div>
             <div className="grid-header-cell sticky-col-2 completeness-col">%</div>
             <div className="grid-header-cell sticky-col-3 view-col"></div>
+            <div className="grid-header-cell sticky-col-4 scores-col" title="Athletic / Academic / Eligibility / Budget">
+                Scores
+            </div>
 
             {/* Sortable column headers */}
             {columns.map(col => {

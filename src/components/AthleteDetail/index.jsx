@@ -18,6 +18,7 @@ import { TasksPanel } from './TasksPanel'
 import { getPendingTasks } from '../../lib/taskService'
 import { AthleteDetailHeader, TabNavigation } from './AthleteDetailHeader'
 import { AIQuickActions } from './AIQuickActions'
+import { AISummarySection } from './AISummarySection'
 import { AIResultModal } from './AIResultModal'
 import {
     PipelineSection,
@@ -124,6 +125,12 @@ export function AthleteDetail({ athlete, onClose, onUpdate }) {
                             onAction={handleQuickAction}
                             aiLoading={aiLoading}
                             hasApiKey={hasApiKey()}
+                        />
+
+                        {/* AI Summary with Score Cards */}
+                        <AISummarySection
+                            athlete={data}
+                            onUpdate={handleDataUpdate}
                         />
 
                         {/* AI Evaluation */}
