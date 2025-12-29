@@ -250,7 +250,6 @@ export function AppPreview() {
             athletes={athletes}
             onSelectAthlete={setSelectedAthlete}
             selectedId={selectedAthlete?.id}
-            isMobile={isMobile}
           />
         )}
       </main>

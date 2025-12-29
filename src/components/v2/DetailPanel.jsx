@@ -677,16 +677,25 @@ export const DetailPanel = memo(function DetailPanel({
   // Calculate all scores
   const scores = getAllScores(athlete)
 
-  // Handle field edit - saves to database
+  // Handle field edit - saves to database with timeout protection
   const handleEdit = useCallback(async (field, value) => {
     // Optimistic update
     const previousValue = athlete[field]
     setAthlete(prev => ({ ...prev, [field]: value }))
     setSaveError(null)
+    setIsSaving(true)
+
+    // Create timeout promise (10 seconds max)
+    const timeoutPromise = new Promise((_, reject) => {
+      setTimeout(() => reject(new Error('Save timed out. Please try again.')), 10000)
+    })
 
     try {
-      setIsSaving(true)
-      await updateAthlete(athlete.id, { [field]: value })
+      // Race between actual save and timeout
+      await Promise.race([
+        updateAthlete(athlete.id, { [field]: value }),
+        timeoutPromise
+      ])
       // Notify parent if provided
       if (onUpdate) {
         onUpdate({ ...athlete, [field]: value })
@@ -694,7 +703,7 @@ export const DetailPanel = memo(function DetailPanel({
     } catch (err) {
       // Revert on error
       setAthlete(prev => ({ ...prev, [field]: previousValue }))
-      setSaveError(`Failed to save ${field}`)
+      setSaveError(err.message || `Failed to save ${field}`)
       console.error('Save error:', err)
     } finally {
       setIsSaving(false)

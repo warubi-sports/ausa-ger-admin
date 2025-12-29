@@ -18,13 +18,13 @@ import './AthleteList.css'
 
 /**
  * Main athlete list component
- * Automatically switches between table (desktop) and cards (mobile)
+ * Renders BOTH layouts (table and cards) and lets CSS media queries control visibility.
+ * This avoids issues with React state not updating on window resize.
  */
 export const AthleteList = memo(function AthleteList({
   athletes,
   onSelectAthlete,
-  selectedId,
-  isMobile = false
+  selectedId
 }) {
   const handleSelect = useCallback((athlete) => {
     onSelectAthlete?.(athlete)
@@ -34,9 +34,10 @@ export const AthleteList = memo(function AthleteList({
     return <EmptyState />
   }
 
-  // Mobile: Card layout
-  if (isMobile) {
-    return (
+  // Render BOTH layouts - CSS media queries control which one is visible
+  return (
+    <>
+      {/* Mobile: Card layout (CSS hides on desktop) */}
       <div className="athlete-list-mobile">
         {athletes.map((athlete, index) => (
           <AthleteCard
@@ -48,37 +49,35 @@ export const AthleteList = memo(function AthleteList({
           />
         ))}
       </div>
-    )
-  }
 
-  // Desktop: Table layout
-  return (
-    <div className="athlete-list-desktop">
-      <table className="athlete-table">
-        <thead>
-          <tr>
-            <th className="col-name">Athlete</th>
-            <th className="col-sport">Sport</th>
-            <th className="col-status">Status</th>
-            <th className="col-class">Class</th>
-            <th className="col-location">Location</th>
-            <th className="col-scores">Scores</th>
-            <th className="col-actions"></th>
-          </tr>
-        </thead>
-        <tbody>
-          {athletes.map((athlete, index) => (
-            <AthleteRow
-              key={athlete.id}
-              athlete={athlete}
-              onClick={() => handleSelect(athlete)}
-              isSelected={athlete.id === selectedId}
-              style={{ '--delay': `${index * 20}ms` }}
-            />
-          ))}
-        </tbody>
-      </table>
-    </div>
+      {/* Desktop: Table layout (CSS hides on mobile) */}
+      <div className="athlete-list-desktop">
+        <table className="athlete-table">
+          <thead>
+            <tr>
+              <th className="col-name">Athlete</th>
+              <th className="col-sport">Sport</th>
+              <th className="col-status">Status</th>
+              <th className="col-class">Class</th>
+              <th className="col-location">Location</th>
+              <th className="col-scores">Scores</th>
+              <th className="col-actions"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {athletes.map((athlete, index) => (
+              <AthleteRow
+                key={athlete.id}
+                athlete={athlete}
+                onClick={() => handleSelect(athlete)}
+                isSelected={athlete.id === selectedId}
+                style={{ '--delay': `${index * 20}ms` }}
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   )
 })
 
