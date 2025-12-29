@@ -76,20 +76,36 @@ function VersionItem({ version, isSelected, isCurrent, onClick }) {
     )
 }
 
+// Format value for display - handles objects safely
+function formatDisplayValue(value) {
+    if (value === null || value === undefined) return null
+    if (typeof value === 'object') {
+        try {
+            // For JSONB fields like ai_assessment, show a summary
+            return JSON.stringify(value).substring(0, 50) + (JSON.stringify(value).length > 50 ? '…' : '')
+        } catch {
+            return '[Complex data]'
+        }
+    }
+    return String(value)
+}
+
 // Diff row showing old vs new value
 function DiffRow({ field, oldValue, newValue, hasChanged }) {
     const label = FIELD_LABELS[field] || field.replace(/_/g, ' ')
+    const displayOld = formatDisplayValue(oldValue)
+    const displayNew = formatDisplayValue(newValue)
 
     return (
         <div className={`diff-row ${hasChanged ? 'changed' : ''}`}>
             <div className="diff-field">{label}</div>
             <div className="diff-values">
                 <div className={`diff-old ${hasChanged ? 'highlight' : ''}`}>
-                    {oldValue ?? <span className="empty">—</span>}
+                    {displayOld ?? <span className="empty">—</span>}
                 </div>
                 <div className="diff-arrow">{hasChanged ? '→' : ''}</div>
                 <div className={`diff-new ${hasChanged ? 'highlight' : ''}`}>
-                    {newValue ?? <span className="empty">—</span>}
+                    {displayNew ?? <span className="empty">—</span>}
                 </div>
             </div>
         </div>
@@ -155,28 +171,40 @@ export function ChangeHistory({ athleteId, onRestore }) {
         setRestoring(false)
     }
 
-    // Get fields to compare
+    // Get fields to compare - with defensive error handling
     function getComparisonFields() {
-        if (!selectedVersion || !currentData) return []
+        try {
+            if (!selectedVersion || !currentData) return []
 
-        const snapshot = selectedVersion.snapshot
-        const allFields = new Set([
-            ...Object.keys(snapshot || {}),
-            ...Object.keys(currentData || {})
-        ])
+            const snapshot = selectedVersion.snapshot || {}
+            const allFields = new Set([
+                ...Object.keys(snapshot),
+                ...Object.keys(currentData || {})
+            ])
 
-        // Filter out system fields
-        const excludeFields = ['id', 'created_at', 'updated_at', 'full_name']
+            // Filter out system fields
+            const excludeFields = ['id', 'created_at', 'updated_at', 'full_name']
 
-        return Array.from(allFields)
-            .filter(f => !excludeFields.includes(f))
-            .sort()
-            .map(field => ({
-                field,
-                oldValue: snapshot?.[field],
-                newValue: currentData?.[field],
-                hasChanged: String(snapshot?.[field] ?? '') !== String(currentData?.[field] ?? '')
-            }))
+            return Array.from(allFields)
+                .filter(f => !excludeFields.includes(f))
+                .sort()
+                .map(field => {
+                    const oldVal = snapshot[field]
+                    const newVal = currentData?.[field]
+                    // Convert to strings for comparison, handling objects
+                    const oldStr = typeof oldVal === 'object' ? JSON.stringify(oldVal) : String(oldVal ?? '')
+                    const newStr = typeof newVal === 'object' ? JSON.stringify(newVal) : String(newVal ?? '')
+                    return {
+                        field,
+                        oldValue: oldVal,
+                        newValue: newVal,
+                        hasChanged: oldStr !== newStr
+                    }
+                })
+        } catch (error) {
+            console.error('Error comparing versions:', error, { selectedVersion, currentData })
+            return [] // Return empty instead of crashing
+        }
     }
 
     if (loading) {
