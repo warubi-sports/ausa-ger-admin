@@ -3,6 +3,7 @@
  *
  * Touch-optimized detail view with:
  * - Sticky header with back button
+ * - Coach Card for quick sharing (front and center!)
  * - Swipeable tabs (Profile/Tasks/AI)
  * - Bottom action bar (Call, Email, AI)
  * - 44px minimum touch targets
@@ -13,6 +14,8 @@ import { useAthleteProfile } from './useAthleteProfile'
 import { MobileTasksPanel } from './MobileTasksPanel'
 import { TasksPanel } from './TasksPanel'
 import { MobileActionMenu } from '../MobileActionMenu'
+import { CoachCard } from '../CoachCard'
+import { CoachExport } from '../CoachExport'
 import { callGemini, hasApiKey } from '../../lib/geminiClient'
 import { createAthleteContext } from '../../lib/athleteContext'
 import { AI_PROMPTS } from '../../lib/promptTemplates'
@@ -68,6 +71,7 @@ export function MobileAthleteDetail({ athlete, onClose, onUpdate, onCall, onEmai
     const [aiLoading, setAiLoading] = useState(null)
     const [aiResult, setAiResult] = useState(null)
     const [showMoreMenu, setShowMoreMenu] = useState(false)
+    const [showExport, setShowExport] = useState(false)
     const [isClosing, setIsClosing] = useState(false)
     const contentRef = useRef(null)
 
@@ -156,6 +160,7 @@ export function MobileAthleteDetail({ athlete, onClose, onUpdate, onCall, onEmai
     // More menu actions
     const menuActions = useMemo(() => [
         { icon: 'Share2', label: 'Share Profile', onClick: handleShare },
+        { icon: 'FileText', label: 'Export PDF', onClick: () => setShowExport(true) },
         { icon: 'Mail', label: 'Copy Email', onClick: copyEmail, disabled: !data.email },
         { icon: 'Phone', label: 'Copy Phone', onClick: copyPhone, disabled: !data.phone },
         { icon: 'RefreshCw', label: 'Refresh Data', onClick: refreshData }
@@ -264,6 +269,7 @@ export function MobileAthleteDetail({ athlete, onClose, onUpdate, onCall, onEmai
                         onUpdate={handleUpdate}
                         onAcademicUpdate={handleAcademicUpdate}
                         onStatusChange={handleStatusChange}
+                        onExport={() => setShowExport(true)}
                     />
                 )}
                 {activeTab === 'tasks' && (
@@ -351,6 +357,14 @@ export function MobileAthleteDetail({ athlete, onClose, onUpdate, onCall, onEmai
                 actions={menuActions}
                 title="Actions"
             />
+
+            {/* Coach Export Modal */}
+            {showExport && (
+                <CoachExport
+                    athlete={data}
+                    onClose={() => setShowExport(false)}
+                />
+            )}
         </div>
     )
 }
@@ -358,9 +372,17 @@ export function MobileAthleteDetail({ athlete, onClose, onUpdate, onCall, onEmai
 /**
  * Mobile Profile Tab - Touch-optimized form sections
  */
-function MobileProfileTab({ data, academics, onUpdate, onAcademicUpdate, onStatusChange }) {
+function MobileProfileTab({ data, academics, onUpdate, onAcademicUpdate, onStatusChange, onExport }) {
     return (
         <div className="mobile-profile">
+            {/* Coach Card - Front and Center for Quick Sharing */}
+            <CoachCard
+                athlete={data}
+                academics={academics}
+                onExport={onExport}
+                compact={true}
+            />
+
             {/* Status Card - Editable */}
             <div className="mobile-status-card">
                 <label className="mobile-status-label">Status</label>

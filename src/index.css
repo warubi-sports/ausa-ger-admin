@@ -9198,8 +9198,10 @@ h4, h5, h6 {
   /* --- Filters Stack Vertically --- */
   .filters {
     flex-direction: column;
-    gap: 8px;
-    padding: 8px 12px;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-subtle);
   }
 
   .search-wrapper {
@@ -9208,9 +9210,49 @@ h4, h5, h6 {
     order: -1;
   }
 
+  /* Enhanced Mobile Search */
+  .search-input {
+    font-size: 16px; /* Prevents iOS zoom on focus */
+    padding: 14px 16px;
+    padding-left: 44px;
+    min-height: 48px;
+    border-radius: var(--radius-lg);
+    background: var(--bg-tertiary);
+    border: 2px solid transparent;
+  }
+
+  .search-input:focus {
+    border-color: var(--accent-primary);
+    background: var(--bg-secondary);
+    box-shadow: var(--shadow-glow);
+  }
+
+  .search-wrapper .search-icon {
+    left: 14px;
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Mobile Filter Row */
+  .filter-row {
+    display: flex;
+    gap: 8px;
+  }
+
   .filter-select {
     flex: 1;
     min-width: 0;
+    font-size: 14px;
+    padding: 12px 36px 12px 14px;
+    min-height: 44px;
+    border-radius: var(--radius-md);
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .filter-select:focus {
+    border-color: var(--accent-primary);
+    outline: none;
   }
 
   /* --- View Tabs (Recruiting, Academic, etc.) --- */
@@ -11591,6 +11633,290 @@ h4, h5, h6 {
 .ai-action-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* ========================================
+   COACH CARD - Premium Share Summary
+   Designed for quick field sharing to coaches
+   ======================================== */
+.coach-card {
+  background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+  border: 1px solid var(--border-glow);
+  border-radius: var(--radius-lg);
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle glow accent */
+.coach-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gradient-gold);
+}
+
+.coach-card.compact {
+  padding: var(--space-sm) var(--space-md);
+}
+
+/* Header */
+.coach-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+.coach-card.compact .coach-card-header {
+  margin-bottom: var(--space-sm);
+}
+
+.coach-card-title h3 {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  color: var(--text-highlight);
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.coach-card-subtitle {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.coach-card-actions {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.coach-card-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  min-height: 40px;
+}
+
+.coach-card-btn:active {
+  transform: scale(0.97);
+}
+
+.coach-card-btn.copy {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #000;
+  font-weight: 600;
+}
+
+.coach-card-btn.copy:active {
+  background: var(--accent-secondary);
+}
+
+.coach-card-btn.copy.success {
+  background: var(--accent-success);
+  border-color: var(--accent-success);
+}
+
+.coach-card-btn.share {
+  padding: 8px 12px;
+}
+
+/* Stats Grid */
+.coach-card-stats {
+  display: flex;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.coach-stat {
+  flex: 1;
+  min-width: 60px;
+  max-width: 80px;
+  text-align: center;
+  padding: var(--space-sm);
+  background: var(--bg-primary);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+}
+
+.coach-stat .stat-value {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.coach-stat .stat-label {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 2px;
+}
+
+.coach-stat.athletic .stat-value { color: var(--accent-success); }
+.coach-stat.academic .stat-value { color: var(--accent-tertiary); }
+.coach-stat.gpa .stat-value { color: var(--accent-warning); }
+.coach-stat.sat .stat-value { color: var(--accent-purple); }
+
+/* Division Badges */
+.coach-card-divisions {
+  display: flex;
+  gap: 6px;
+  margin-bottom: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.division-badge {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  letter-spacing: 0.03em;
+}
+
+.division-badge.success {
+  background: rgba(0, 245, 160, 0.2);
+  color: var(--accent-success);
+  border: 1px solid rgba(0, 245, 160, 0.3);
+}
+
+.division-badge.primary {
+  background: rgba(0, 212, 255, 0.2);
+  color: var(--accent-tertiary);
+  border: 1px solid rgba(0, 212, 255, 0.3);
+}
+
+.division-badge.purple {
+  background: rgba(167, 139, 250, 0.2);
+  color: var(--accent-purple);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+}
+
+.division-badge.warning {
+  background: rgba(255, 182, 39, 0.2);
+  color: var(--accent-warning);
+  border: 1px solid rgba(255, 182, 39, 0.3);
+}
+
+.division-badge.tertiary {
+  background: rgba(255, 200, 87, 0.15);
+  color: var(--text-highlight);
+  border: 1px solid rgba(255, 200, 87, 0.25);
+}
+
+/* Details Rows */
+.coach-card-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+}
+
+.coach-detail-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) 0;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  border-bottom: 1px solid var(--border-subtle);
+  text-decoration: none;
+}
+
+.coach-detail-row:last-child {
+  border-bottom: none;
+}
+
+.coach-detail-row svg {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.coach-detail-row.video-link {
+  color: var(--accent-tertiary);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  padding: var(--space-sm);
+  margin: 0 calc(-1 * var(--space-sm));
+  border-bottom: none;
+}
+
+.coach-detail-row.video-link:active {
+  background: rgba(0, 212, 255, 0.1);
+}
+
+.coach-detail-row.video-link svg:first-child {
+  color: var(--accent-tertiary);
+}
+
+.coach-detail-row.video-link svg:last-child {
+  margin-left: auto;
+  opacity: 0.5;
+}
+
+/* Toggle Button */
+.coach-card-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  width: 100%;
+  padding: var(--space-sm);
+  background: none;
+  border: none;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  cursor: pointer;
+  margin-top: var(--space-sm);
+}
+
+.coach-card-toggle:active {
+  color: var(--text-primary);
+}
+
+/* Export Button */
+.coach-card-export {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  width: 100%;
+  padding: var(--space-md);
+  background: var(--bg-primary);
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  margin-top: var(--space-sm);
+}
+
+.coach-card-export:active {
+  background: var(--bg-tertiary);
+  border-color: var(--accent-primary);
+  color: var(--text-primary);
 }
 
 /* Mobile Status Dropdown */
