@@ -29,6 +29,7 @@ const CYCLES = [
   { id: 'spring-2026', label: 'Spring 2026', icon: 'Flower2' },
   { id: '2025', label: '2025', icon: 'Calendar' },
   { id: 'historical', label: 'Historical', icon: 'Archive' },
+  { id: 'unassigned', label: 'Unassigned', icon: 'HelpCircle' },
   { id: 'all', label: 'All', icon: 'Users' }
 ]
 

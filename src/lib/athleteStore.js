@@ -144,6 +144,9 @@ export async function loadAthletes(retryCount = 0) {
 /**
  * Filter athletes by cycle
  * This is instant because it's all in memory
+ *
+ * Uses recruiting_class as primary field (more consistently populated)
+ * Falls back to placement_season for 2026 cycles
  */
 export function filterByCycle(athletes, cycle) {
   if (!cycle || cycle === 'all') return athletes
@@ -151,13 +154,19 @@ export function filterByCycle(athletes, cycle) {
   return athletes.filter(athlete => {
     switch (cycle) {
       case 'fall-2026':
-        return athlete.placement_season?.toLowerCase().includes('fall 2026')
+        // Primary: recruiting_class=2026, fallback: placement_season
+        return athlete.recruiting_class === 2026 ||
+               athlete.placement_season?.toLowerCase().includes('fall 2026')
       case 'spring-2026':
+        // Spring is a subset - only those explicitly marked
         return athlete.placement_season?.toLowerCase().includes('spring 2026')
       case '2025':
         return athlete.recruiting_class === 2025
       case 'historical':
         return athlete.recruiting_class && athlete.recruiting_class < 2025
+      case 'unassigned':
+        // Athletes without recruiting_class - need data cleanup
+        return !athlete.recruiting_class
       default:
         return true
     }
