@@ -54,13 +54,14 @@ async function fetchWithTimeout(queryFn, timeout = FETCH_TIMEOUT) {
 
 /**
  * Fetch all athletes from Supabase
- * Simple, single query - no pagination needed for ~1000 rows
+ * Uses .limit(2000) to override Supabase's default 1000-row limit
  */
 async function fetchAllAthletes() {
   const { data, error } = await supabase
     .from('athletes')
     .select('*')
     .is('deleted_at', null)
+    .limit(2000)  // Override 1000-row default - we have ~1019 athletes
     .order('updated_at', { ascending: false })
 
   if (error) throw error
@@ -267,4 +268,22 @@ export async function getAthlete(id) {
 
   if (error) throw error
   return data
+}
+
+/**
+ * Fetch home country stats for a specific athlete
+ * Returns season-by-season stats from athlete_season_stats table
+ */
+export async function fetchAthleteSeasonStats(athleteId) {
+  const { data, error } = await supabase
+    .from('athlete_season_stats')
+    .select('*')
+    .eq('athlete_id', athleteId)
+    .order('season_year', { ascending: false })
+
+  if (error) {
+    console.warn('Could not fetch athlete season stats:', error.message)
+    return []
+  }
+  return data || []
 }

@@ -17,6 +17,7 @@ import {
   getDivisionFit
 } from '../../lib/scoringService'
 import { updateAthlete } from '../../lib/athleteService'
+import { fetchAthleteSeasonStats } from '../../lib/athleteStore'
 import './DetailPanel.css'
 
 // Tab configuration
@@ -175,9 +176,21 @@ const Section = memo(function Section({ title, icon, children, actions }) {
 })
 
 /**
+ * Check if athlete has any college stats
+ */
+function hasCollegeStats(athlete) {
+  for (let year = 1; year <= 5; year++) {
+    if (athlete[`college_year_${year}_games`] || athlete[`college_year_${year}_goals`]) {
+      return true
+    }
+  }
+  return false
+}
+
+/**
  * Overview Tab - Key info at a glance
  */
-const OverviewTab = memo(function OverviewTab({ athlete, scores, onEdit }) {
+const OverviewTab = memo(function OverviewTab({ athlete, scores, onEdit, homeStats = [], loadingStats = false }) {
   const {
     first_name, last_name, sport, position_primary, position_secondary,
     height_cm, weight_kg, gender, date_of_birth, city, country,
@@ -242,6 +255,58 @@ const OverviewTab = memo(function OverviewTab({ athlete, scores, onEdit }) {
         <InfoRow label="City" value={city} icon="MapPin" field="city" onEdit={onEdit} />
         <InfoRow label="Country" value={country} field="country" onEdit={onEdit} />
       </Section>
+
+      {/* Home Country Stats (Germany, etc.) */}
+      {loadingStats && (
+        <Section title="Home Stats" icon="Flag">
+          <div className="loading-placeholder">Loading stats...</div>
+        </Section>
+      )}
+      {!loadingStats && homeStats.length > 0 && (
+        <Section title="Home Stats" icon="Flag">
+          <div className="home-stats-list">
+            {homeStats.map((season, i) => (
+              <div key={i} className="season-row">
+                <div className="season-header">
+                  <span className="season-year">{season.season_year}</span>
+                  <span className="club-name">{season.club_name}</span>
+                </div>
+                <div className="season-stats">
+                  <span>{season.games_played || 0} games</span>
+                  <span>{season.goals || 0} goals</span>
+                  <span>{season.assists || 0} assists</span>
+                </div>
+                {season.league_name && (
+                  <span className="league-name">{season.league_name}</span>
+                )}
+              </div>
+            ))}
+          </div>
+        </Section>
+      )}
+
+      {/* College Stats (US) */}
+      {hasCollegeStats(athlete) && (
+        <Section title="College Stats" icon="GraduationCap">
+          <div className="college-stats-grid">
+            {[1, 2, 3, 4, 5].map(year => {
+              const games = athlete[`college_year_${year}_games`]
+              const goals = athlete[`college_year_${year}_goals`]
+              const assists = athlete[`college_year_${year}_assists`]
+              const minutes = athlete[`college_year_${year}_minutes`]
+              if (!games && !goals) return null
+              return (
+                <div key={year} className="college-year-row">
+                  <span className="year-label">Year {year}</span>
+                  <span className="stat">{games || 0} GP</span>
+                  <span className="stat">{goals || 0} G</span>
+                  <span className="stat">{assists || 0} A</span>
+                </div>
+              )
+            })}
+          </div>
+        </Section>
+      )}
 
       {/* Division Fit */}
       {scores.division.hasPrediction && (
@@ -467,6 +532,24 @@ export const DetailPanel = memo(function DetailPanel({
   const [isSaving, setIsSaving] = useState(false)
   const [saveError, setSaveError] = useState(null)
 
+  // Home stats state (from athlete_season_stats table)
+  const [homeStats, setHomeStats] = useState([])
+  const [loadingStats, setLoadingStats] = useState(false)
+
+  // Fetch home stats when athlete changes
+  useEffect(() => {
+    if (athlete?.id) {
+      setLoadingStats(true)
+      fetchAthleteSeasonStats(athlete.id)
+        .then(setHomeStats)
+        .catch(console.error)
+        .finally(() => setLoadingStats(false))
+    }
+    return () => {
+      setHomeStats([])
+    }
+  }, [athlete?.id])
+
   // Calculate all scores
   const scores = getAllScores(athlete)
 
@@ -690,7 +773,13 @@ export const DetailPanel = memo(function DetailPanel({
           )}
 
           {activeTab === 'overview' && (
-            <OverviewTab athlete={athlete} scores={scores} onEdit={handleEdit} />
+            <OverviewTab
+              athlete={athlete}
+              scores={scores}
+              onEdit={handleEdit}
+              homeStats={homeStats}
+              loadingStats={loadingStats}
+            />
           )}
           {activeTab === 'academics' && (
             <AcademicsTab athlete={athlete} scores={scores} onEdit={handleEdit} />
