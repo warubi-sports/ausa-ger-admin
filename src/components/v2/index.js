@@ -13,6 +13,7 @@ export { EmptyState } from './EmptyState'
 export { DetailPanel } from './DetailPanel'
 export { StatsOverview } from './StatsOverview'
 export { SimilarAthletes } from './SimilarAthletes'
+export { TableView } from './TableView'
 export {
   PageLoading,
   SkeletonList,

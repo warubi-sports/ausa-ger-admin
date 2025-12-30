@@ -16,7 +16,8 @@ import {
   getProfileReadiness,
   getDivisionFit,
   generateDataHash,
-  getPositionCategory
+  getPositionCategory,
+  calculateAthleticScoreV3
 } from '../../lib/scoringService'
 import { updateAthlete } from '../../lib/athleteService'
 import { fetchAthleteSeasonStats } from '../../lib/athleteStore'
@@ -93,6 +94,86 @@ const ScoreRing = memo(function ScoreRing({ value, max = 100, size = 64, label, 
         </span>
         <span className="score-ring-label">{label}</span>
       </div>
+    </div>
+  )
+})
+
+/**
+ * Editable Score Ring - Circular score with click-to-edit
+ */
+const EditableScoreRing = memo(function EditableScoreRing({
+  value,
+  max = 10,
+  label,
+  color,
+  field,
+  onEdit,
+  size = 64
+}) {
+  const [isEditing, setIsEditing] = useState(false)
+  const [editValue, setEditValue] = useState(value ?? '')
+
+  const handleSave = useCallback(() => {
+    if (onEdit && editValue !== value) {
+      const numValue = editValue === '' ? null : Math.min(max, Math.max(1, parseInt(editValue) || 1))
+      onEdit(field, numValue)
+    }
+    setIsEditing(false)
+  }, [field, editValue, value, max, onEdit])
+
+  const handleKeyDown = useCallback((e) => {
+    if (e.key === 'Enter') handleSave()
+    else if (e.key === 'Escape') {
+      setEditValue(value ?? '')
+      setIsEditing(false)
+    }
+  }, [handleSave, value])
+
+  const percentage = value !== null && value !== undefined ? (value / max) * 100 : 0
+  const circumference = 2 * Math.PI * 24
+
+  return (
+    <div
+      className={`score-ring editable ${isEditing ? 'editing' : ''}`}
+      style={{ width: size, height: size }}
+      onClick={() => !isEditing && setIsEditing(true)}
+      title="Click to edit"
+    >
+      <svg viewBox="0 0 56 56" className="score-ring-svg">
+        <circle cx="28" cy="28" r="24" fill="none" stroke="var(--bg-tertiary)" strokeWidth="4" />
+        {value !== null && value !== undefined && (
+          <circle
+            cx="28" cy="28" r="24" fill="none" stroke={color} strokeWidth="4" strokeLinecap="round"
+            strokeDasharray={circumference}
+            strokeDashoffset={circumference - (percentage / 100) * circumference}
+            transform="rotate(-90 28 28)"
+            className="score-ring-progress"
+          />
+        )}
+      </svg>
+      <div className="score-ring-content">
+        {isEditing ? (
+          <input
+            type="number"
+            min="1"
+            max={max}
+            className="score-edit-input"
+            value={editValue}
+            onChange={(e) => setEditValue(e.target.value)}
+            onBlur={handleSave}
+            onKeyDown={handleKeyDown}
+            autoFocus
+          />
+        ) : (
+          <>
+            <span className="score-ring-value" style={{ color }}>
+              {value !== null && value !== undefined ? value : '—'}
+            </span>
+            <span className="score-ring-label">{label}</span>
+          </>
+        )}
+      </div>
+      <Icon name="Edit2" size="xs" className="edit-indicator" />
     </div>
   )
 })
@@ -192,11 +273,110 @@ function hasCollegeStats(athlete) {
 }
 
 /**
+ * V3 Score Breakdown Component - Shows algorithm components
+ */
+const ScoreBreakdown = memo(function ScoreBreakdown({ athleticV3 }) {
+  if (!athleticV3 || !athleticV3.canCalculate) {
+    return null
+  }
+
+  const { components, breakdown, overallConfidence, position, dataQuality } = athleticV3
+
+  // Get confidence badge color
+  const confidenceColor = overallConfidence === 'High' ? 'var(--accent-success)' :
+                         overallConfidence === 'Medium' ? 'var(--accent-warning)' : 'var(--text-secondary)'
+
+  return (
+    <div className="v3-score-breakdown">
+      <div className="breakdown-header">
+        <span className="breakdown-title">Score Breakdown</span>
+        <span className="confidence-badge" style={{ color: confidenceColor }}>
+          {overallConfidence} Confidence
+        </span>
+      </div>
+
+      <div className="breakdown-components">
+        {/* Readiness */}
+        <div className="breakdown-item">
+          <div className="breakdown-label">
+            <Icon name="Target" size="xs" />
+            <span>Readiness</span>
+            <span className="breakdown-weight">30%</span>
+          </div>
+          <div className="breakdown-bar-container">
+            <div
+              className="breakdown-bar readiness"
+              style={{ width: `${(components.readiness / 10) * 100}%` }}
+            />
+          </div>
+          <span className="breakdown-value">{components.readiness}</span>
+        </div>
+
+        {/* Performance */}
+        <div className="breakdown-item">
+          <div className="breakdown-label">
+            <Icon name="Zap" size="xs" />
+            <span>Performance</span>
+            <span className="breakdown-weight">50%</span>
+          </div>
+          <div className="breakdown-bar-container">
+            <div
+              className="breakdown-bar performance"
+              style={{ width: `${(components.performance / 10) * 100}%` }}
+            />
+          </div>
+          <span className="breakdown-value">{components.performance}</span>
+        </div>
+
+        {/* Upside */}
+        <div className="breakdown-item">
+          <div className="breakdown-label">
+            <Icon name="TrendingUp" size="xs" />
+            <span>Upside</span>
+            <span className="breakdown-weight">20%</span>
+          </div>
+          <div className="breakdown-bar-container">
+            <div
+              className="breakdown-bar upside"
+              style={{ width: `${components.upside ? (components.upside / 10) * 100 : 0}%` }}
+            />
+          </div>
+          <span className="breakdown-value">{components.upside ?? '—'}</span>
+        </div>
+      </div>
+
+      {/* Sub-components tooltip hint */}
+      <div className="breakdown-details">
+        <span className="detail-item">
+          <Icon name="MapPin" size="xs" />
+          E: {breakdown.environment?.score ?? '—'}
+        </span>
+        <span className="detail-item">
+          <Icon name="Trophy" size="xs" />
+          M: {breakdown.match?.score ?? '—'}
+        </span>
+        <span className="detail-item">
+          <Icon name="Activity" size="xs" />
+          P: {breakdown.physical?.score ?? '—'}
+        </span>
+        {breakdown.youthBonus?.bonus > 0 && (
+          <span className="detail-item youth-bonus">
+            <Icon name="Sparkles" size="xs" />
+            +{breakdown.youthBonus.bonus}
+          </span>
+        )}
+      </div>
+    </div>
+  )
+})
+
+/**
  * Overview Tab - Key info at a glance
  */
 const OverviewTab = memo(function OverviewTab({
   athlete,
   scores,
+  athleticV3,
   onEdit,
   homeStats = [],
   loadingStats = false,
@@ -211,7 +391,8 @@ const OverviewTab = memo(function OverviewTab({
     first_name, last_name, sport, position_primary, position_secondary,
     height_cm, weight_kg, gender, date_of_birth, city, country,
     process_status, recruiting_class, highlight_video_url,
-    ai_quick_summary, ai_summary_strengths, ai_summary_gaps, ai_summary_data_hash
+    ai_quick_summary, ai_summary_strengths, ai_summary_gaps, ai_summary_data_hash,
+    individual_rating
   } = athlete
 
   const fullName = `${first_name} ${last_name}`
@@ -219,17 +400,22 @@ const OverviewTab = memo(function OverviewTab({
   const height = formatHeight(height_cm)
   const positions = [position_primary, position_secondary].filter(Boolean).join(' / ')
 
+  // Use V3 athletic score if available, fallback to legacy (scaled to 0-10)
+  const athleticScore = athleticV3?.score ?? (scores.athletic.score !== null ? Math.round(scores.athletic.score / 10) : null)
+
   return (
     <div className="tab-content overview-tab">
       {/* Score Cards */}
       <div className="scores-grid">
         <ScoreRing
-          value={scores.athletic.score}
+          value={athleticScore}
+          max={10}
           label="Athletic"
           color="var(--accent-primary)"
         />
         <ScoreRing
-          value={scores.academic.score}
+          value={scores.academic.score !== null ? Math.round(scores.academic.score / 10) : null}
+          max={10}
           label="Academic"
           color="var(--accent-tertiary)"
         />
@@ -238,7 +424,18 @@ const OverviewTab = memo(function OverviewTab({
           label="Profile"
           color={scores.profile.level === 'ready' ? 'var(--accent-success)' : 'var(--accent-warning)'}
         />
+        <EditableScoreRing
+          value={individual_rating}
+          max={10}
+          label="Our Rating"
+          color="var(--accent-warning)"
+          field="individual_rating"
+          onEdit={onEdit}
+        />
       </div>
+
+      {/* V3 Athletic Score Breakdown */}
+      <ScoreBreakdown athleticV3={athleticV3} />
 
       {/* AI Summary - Dynamic */}
       {(() => {
@@ -659,6 +856,9 @@ export const DetailPanel = memo(function DetailPanel({
   // Calculate all scores (with home stats for enhanced athletic scoring)
   const scores = getAllScores(athlete, homeStats)
 
+  // Calculate V3 Athletic Score with detailed breakdown
+  const athleticV3 = calculateAthleticScoreV3(athlete, homeStats)
+
   // Handle field edit - saves to database with timeout protection
   const handleEdit = useCallback(async (field, value) => {
     // Optimistic update
@@ -928,6 +1128,7 @@ export const DetailPanel = memo(function DetailPanel({
             <OverviewTab
               athlete={athlete}
               scores={scores}
+              athleticV3={athleticV3}
               onEdit={handleEdit}
               homeStats={homeStats}
               loadingStats={loadingStats}

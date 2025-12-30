@@ -79,6 +79,7 @@ export const COLUMNS = [
     { key: 'internal_code', label: 'Int. Code', group: 'evaluation', type: 'text', width: 80, editable: true, required: 'optional' },
     { key: 'athletic_score', label: 'Athletic', group: 'evaluation', type: 'number', width: 70, editable: true, required: 'important', min: 0, max: 10 },
     { key: 'academic_score', label: 'Academic', group: 'evaluation', type: 'number', width: 70, editable: true, required: 'important', min: 0, max: 10 },
+    { key: 'individual_rating', label: 'Our Rating', group: 'evaluation', type: 'number', width: 80, editable: true, required: 'important', min: 1, max: 10 },
     { key: 'physical_score', label: 'Physical', group: 'evaluation', type: 'number', width: 70, editable: true, required: 'optional', min: 0, max: 10 },
     { key: 'responsive_score', label: 'Responsive', group: 'evaluation', type: 'number', width: 80, editable: true, required: 'optional', min: 0, max: 10 },
     { key: 'ai_assessment', label: 'AI Summary', group: 'evaluation', type: 'text', width: 200, editable: true, required: 'optional' },

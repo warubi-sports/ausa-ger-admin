@@ -18,10 +18,12 @@ import {
   DetailPanel,
   PageLoading,
   SkeletonList,
-  ErrorState
+  ErrorState,
+  TableView
 } from './index'
 import './AthleteList.css'
 import './AppPreview.css'
+import './TableView.css'
 
 // Cycle configuration
 const CYCLES = [
@@ -50,6 +52,9 @@ export function AppPreview() {
 
   // Mobile detection
   const [isMobile] = useState(() => window.innerWidth < 768)
+
+  // View mode: 'list' (default) or 'table'
+  const [viewMode, setViewMode] = useState('list')
 
   // Load athlete data
   const {
@@ -199,7 +204,7 @@ export function AppPreview() {
           ))}
         </select>
 
-        {/* Result count & refresh */}
+        {/* Result count & view toggle */}
         <div className="filter-meta">
           {status === 'success' && (
             <>
@@ -213,6 +218,25 @@ export function AppPreview() {
               )}
             </>
           )}
+
+          {/* View Toggle */}
+          <div className="view-toggle">
+            <button
+              className={`view-btn ${viewMode === 'list' ? 'active' : ''}`}
+              onClick={() => setViewMode('list')}
+              title="List view"
+            >
+              <Icon name="LayoutList" size="sm" />
+            </button>
+            <button
+              className={`view-btn ${viewMode === 'table' ? 'active' : ''}`}
+              onClick={() => setViewMode('table')}
+              title="Table view"
+            >
+              <Icon name="Table" size="sm" />
+            </button>
+          </div>
+
           <button
             className="refresh-btn"
             onClick={refresh}
@@ -246,8 +270,16 @@ export function AppPreview() {
         )}
 
         {/* Success State */}
-        {status === 'success' && (
+        {status === 'success' && viewMode === 'list' && (
           <AthleteList
+            athletes={athletes}
+            onSelectAthlete={setSelectedAthlete}
+            selectedId={selectedAthlete?.id}
+          />
+        )}
+
+        {status === 'success' && viewMode === 'table' && (
+          <TableView
             athletes={athletes}
             onSelectAthlete={setSelectedAthlete}
             selectedId={selectedAthlete?.id}
