@@ -22,6 +22,8 @@ import {
 import { updateAthlete } from '../../lib/athleteService'
 import { fetchAthleteSeasonStats } from '../../lib/athleteStore'
 import { generateQuickSummary, saveAthleteSummary } from '../../lib/summaryService'
+import { scrapeViaEdgeFunction } from '../../lib/scrapeClient'
+import { supabase } from '../../lib/supabaseClient'
 import './DetailPanel.css'
 
 // Tab configuration
@@ -385,7 +387,9 @@ const OverviewTab = memo(function OverviewTab({
   summaryError = null,
   onRegenerateSummary,
   allAthletes = [],
-  onAthleteClick
+  onAthleteClick,
+  onRefreshStats = null,
+  refreshingStats = false
 }) {
   const {
     first_name, last_name, sport, position_primary, position_secondary,
@@ -405,12 +409,12 @@ const OverviewTab = memo(function OverviewTab({
 
   return (
     <div className="tab-content overview-tab">
-      {/* Score Cards */}
-      <div className="scores-grid">
+      {/* Score Cards - Simplified: Final Score, Academic, Profile */}
+      <div className="scores-grid three-scores">
         <ScoreRing
-          value={athleticScore}
-          max={10}
-          label="Athletic"
+          value={athleticV3?.displayScore ?? null}
+          max={100}
+          label="Final Score"
           color="var(--accent-primary)"
         />
         <ScoreRing
@@ -423,14 +427,6 @@ const OverviewTab = memo(function OverviewTab({
           value={scores.profile.percent}
           label="Profile"
           color={scores.profile.level === 'ready' ? 'var(--accent-success)' : 'var(--accent-warning)'}
-        />
-        <EditableScoreRing
-          value={individual_rating}
-          max={10}
-          label="Our Rating"
-          color="var(--accent-warning)"
-          field="individual_rating"
-          onEdit={onEdit}
         />
       </div>
 
@@ -563,6 +559,8 @@ const OverviewTab = memo(function OverviewTab({
         homeStats={homeStats}
         loading={loadingStats}
         error={statsError}
+        onRefresh={onRefreshStats}
+        refreshing={refreshingStats}
       />
 
       {/* Eligibility Red Flags */}
@@ -821,6 +819,7 @@ export const DetailPanel = memo(function DetailPanel({
   const [homeStats, setHomeStats] = useState([])
   const [loadingStats, setLoadingStats] = useState(false)
   const [statsError, setStatsError] = useState(null)
+  const [refreshingStats, setRefreshingStats] = useState(false)
 
   // AI Summary state
   const [summaryLoading, setSummaryLoading] = useState(false)
@@ -851,6 +850,75 @@ export const DetailPanel = memo(function DetailPanel({
       setStatsError(null)
     }
   }, [athlete?.id])
+
+  // Handle stats refresh (re-scrape from FuPa/Transfermarkt)
+  const handleRefreshStats = useCallback(async () => {
+    const statsUrl = athlete?.home_statistics_url
+    if (!statsUrl || refreshingStats) return
+
+    setRefreshingStats(true)
+    setStatsError(null)
+
+    try {
+      // Scrape fresh data
+      const seasons = await scrapeViaEdgeFunction(statsUrl, 'home')
+
+      if (!seasons || seasons.length === 0) {
+        throw new Error('No stats found')
+      }
+
+      // Delete existing seasons for this athlete
+      await supabase
+        .from('athlete_season_stats')
+        .delete()
+        .eq('athlete_id', athlete.id)
+
+      // Insert new seasons (max 4)
+      for (let i = 0; i < seasons.length && i < 4; i++) {
+        const s = seasons[i]
+        const seasonYear = s.seasonYear
+          ? parseInt(s.seasonYear.split('/')[0])
+          : (new Date().getFullYear() - i)
+
+        await supabase.from('athlete_season_stats').insert({
+          athlete_id: athlete.id,
+          season_year: seasonYear,
+          club_name: s.clubName,
+          league_name: s.levelCategory,
+          league_tier: s.tierDivision || null,
+          level_category: s.levelCategory,
+          games_total: s.gamesTotal,
+          games_played: s.gamesPlayed,
+          goals: s.goals,
+          assists: s.assists,
+          minutes_played: s.minutes,
+          source_url: statsUrl,
+          scraped_at: new Date().toISOString()
+        })
+      }
+
+      // Update athlete's last scraped timestamp
+      await updateAthlete(athlete.id, {
+        stats_last_scraped_at: new Date().toISOString()
+      })
+
+      // Update local athlete state
+      setAthlete(prev => ({
+        ...prev,
+        stats_last_scraped_at: new Date().toISOString()
+      }))
+
+      // Refresh displayed stats
+      const freshStats = await fetchAthleteSeasonStats(athlete.id)
+      setHomeStats(freshStats)
+
+    } catch (err) {
+      console.error('Stats refresh failed:', err)
+      setStatsError(err.message || 'Failed to refresh stats')
+    } finally {
+      setRefreshingStats(false)
+    }
+  }, [athlete?.id, athlete?.home_statistics_url, refreshingStats])
 
   // Calculate all scores (with home stats for enhanced athletic scoring)
   const scores = getAllScores(athlete, homeStats)
@@ -1137,6 +1205,8 @@ export const DetailPanel = memo(function DetailPanel({
               onRegenerateSummary={handleRegenerateSummary}
               allAthletes={allAthletes}
               onAthleteClick={onSelectAthlete}
+              onRefreshStats={handleRefreshStats}
+              refreshingStats={refreshingStats}
             />
           )}
           {activeTab === 'academics' && (

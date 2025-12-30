@@ -409,6 +409,20 @@
   border: 1px solid rgba(255, 255, 255, 0.04);
 }
 
+/* Three score rings - slightly larger with more spacing */
+.scores-grid.three-scores {
+  gap: 40px;
+}
+
+.scores-grid.three-scores .score-ring {
+  width: 72px;
+  height: 72px;
+}
+
+.scores-grid.three-scores .score-ring-value {
+  font-size: 18px;
+}
+
 /* Score Ring */
 .score-ring {
   position: relative;
@@ -1482,6 +1496,102 @@
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--text-primary);
+}
+
+/* Stats Header - Title + Meta Actions */
+.stats-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-tertiary);
+  padding-right: 14px;
+}
+
+.stats-header .section-title {
+  flex: 1;
+}
+
+.stats-meta-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Source Badge */
+.source-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.source-badge.fupa {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--accent-success);
+}
+
+.source-badge.fupa:hover {
+  background: rgba(16, 185, 129, 0.25);
+}
+
+.source-badge.transfermarkt {
+  background: rgba(99, 102, 241, 0.15);
+  color: var(--accent-tertiary);
+}
+
+.source-badge.transfermarkt:hover {
+  background: rgba(99, 102, 241, 0.25);
+}
+
+.source-badge span {
+  letter-spacing: 0.3px;
+}
+
+/* Last Updated */
+.last-updated {
+  font-size: 0.6875rem;
+  color: var(--text-secondary);
+  opacity: 0.7;
+}
+
+/* Refresh Button */
+.refresh-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.refresh-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.refresh-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.refresh-btn.refreshing svg {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 /* Stats Table */

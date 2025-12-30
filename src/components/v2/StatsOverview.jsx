@@ -8,13 +8,32 @@
  * - Score breakdown with position context
  */
 
-import { memo, useMemo } from 'react'
+import { memo, useMemo, useState } from 'react'
 import { Icon } from '../ui'
 import {
   getAthleticScore,
   getPositionCategory,
   calculateStatsScore
 } from '../../lib/scoringService'
+import { detectSource } from '../../lib/scrapeClient'
+
+/**
+ * Format relative time (e.g., "2 days ago", "3 weeks ago")
+ */
+function formatRelativeTime(dateStr) {
+  if (!dateStr) return null
+  const date = new Date(dateStr)
+  const now = new Date()
+  const diffMs = now - date
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24))
+
+  if (diffDays === 0) return 'today'
+  if (diffDays === 1) return 'yesterday'
+  if (diffDays < 7) return `${diffDays}d ago`
+  if (diffDays < 30) return `${Math.floor(diffDays / 7)}w ago`
+  if (diffDays < 365) return `${Math.floor(diffDays / 30)}mo ago`
+  return `${Math.floor(diffDays / 365)}y ago`
+}
 
 /**
  * Format league tier display
@@ -265,8 +284,15 @@ export const StatsOverview = memo(function StatsOverview({
   homeStats = [],
   loading = false,
   error = null,
-  compact = false
+  compact = false,
+  onRefresh = null,
+  refreshing = false
 }) {
+  // Detect source from home_statistics_url
+  const statsUrl = athlete.home_statistics_url
+  const source = statsUrl ? detectSource(statsUrl) : null
+  const lastScraped = athlete.stats_last_scraped_at
+
   // Process college stats from athlete record
   const collegeStats = useMemo(() => {
     const stats = []
@@ -335,10 +361,44 @@ export const StatsOverview = memo(function StatsOverview({
       {/* Home Country Stats (Germany, etc.) */}
       {hasHomeStats && (
         <div className="stats-section home-stats">
-          <h4 className="section-title">
-            <Icon name="Flag" size="sm" />
-            <span>Home Stats ({recentHomeStats.length} seasons)</span>
-          </h4>
+          <div className="stats-header">
+            <h4 className="section-title">
+              <Icon name="Flag" size="sm" />
+              <span>Home Stats ({recentHomeStats.length} seasons)</span>
+            </h4>
+            <div className="stats-meta-actions">
+              {/* Source Link */}
+              {statsUrl && (
+                <a
+                  href={statsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`source-badge ${source}`}
+                  title={`View on ${source === 'fupa' ? 'FuPa' : source === 'transfermarkt' ? 'Transfermarkt' : 'Source'}`}
+                >
+                  {source === 'fupa' ? '⚽' : source === 'transfermarkt' ? '📊' : '🔗'}
+                  <span>{source === 'fupa' ? 'FuPa' : source === 'transfermarkt' ? 'TM' : 'Source'}</span>
+                </a>
+              )}
+              {/* Last Updated */}
+              {lastScraped && (
+                <span className="last-updated" title={new Date(lastScraped).toLocaleString()}>
+                  {formatRelativeTime(lastScraped)}
+                </span>
+              )}
+              {/* Refresh Button */}
+              {onRefresh && (
+                <button
+                  className={`refresh-btn ${refreshing ? 'refreshing' : ''}`}
+                  onClick={onRefresh}
+                  disabled={refreshing}
+                  title="Refresh stats"
+                >
+                  <Icon name={refreshing ? 'Loader' : 'RefreshCw'} size="xs" />
+                </button>
+              )}
+            </div>
+          </div>
           <table className="stats-table">
             <thead>
               <tr>
