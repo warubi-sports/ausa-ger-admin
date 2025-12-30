@@ -17,6 +17,7 @@ import {
   getAcademicScore,
   getProfileReadiness
 } from '../../lib/scoringService'
+import { generateQuickSummary, saveAthleteSummary } from '../../lib/summaryService'
 
 // Score labels
 const getScoreLabel = (score, type) => {
@@ -181,16 +182,48 @@ function SeasonGrid({ athlete }) {
 }
 
 // AISummary component
-function AISummary({ athlete }) {
+function AISummary({ athlete, onRefresh }) {
+  const [isGenerating, setIsGenerating] = useState(false)
+  const [error, setError] = useState(null)
+
   const summary = athlete.ai_quick_summary
   const strengths = athlete.ai_summary_strengths
   const gaps = athlete.ai_summary_gaps
+
+  // Handle generate
+  const handleGenerate = async () => {
+    setIsGenerating(true)
+    setError(null)
+    try {
+      const result = await generateQuickSummary(athlete)
+      await saveAthleteSummary(athlete.id, result, null)
+      if (onRefresh) onRefresh()
+    } catch (err) {
+      setError(err.message || 'Failed to generate summary')
+    } finally {
+      setIsGenerating(false)
+    }
+  }
 
   if (!summary && !strengths && !gaps) {
     return (
       <div className="v3-ai-summary empty">
         <Icon name="Sparkles" size="md" />
         <span>AI summary not generated yet</span>
+        <Button
+          variant="primary"
+          size="sm"
+          onClick={handleGenerate}
+          disabled={isGenerating}
+          style={{ marginTop: '12px' }}
+        >
+          {isGenerating ? (
+            <><Icon name="Loader2" size="sm" className="spinner" /> Generating...</>
+          ) : (
+            <><Icon name="Sparkles" size="sm" /> Generate Summary</>
+          )}
+        </Button>
+        {error && <span className="v3-error-text">{error}</span>}
       </div>
     )
   }
@@ -212,7 +245,17 @@ function AISummary({ athlete }) {
 
   return (
     <div className="v3-ai-summary">
-      <h4><Icon name="Sparkles" size="sm" /> AI Summary</h4>
+      <div className="v3-ai-summary-header">
+        <h4><Icon name="Sparkles" size="sm" /> AI Summary</h4>
+        <button
+          className="v3-regenerate-btn"
+          onClick={handleGenerate}
+          disabled={isGenerating}
+          title="Regenerate summary"
+        >
+          <Icon name={isGenerating ? "Loader2" : "RefreshCw"} size="sm" className={isGenerating ? "spinner" : ""} />
+        </button>
+      </div>
       {summary && <p className="v3-summary-text">{summary}</p>}
 
       <div className="v3-tags">
@@ -227,6 +270,7 @@ function AISummary({ athlete }) {
           </span>
         ))}
       </div>
+      {error && <span className="v3-error-text">{error}</span>}
     </div>
   )
 }
@@ -332,7 +376,7 @@ export function AthletePanel({ athlete, onClose, onRefresh }) {
         <div className="v3-panel-content">
           <ScoreBar athlete={athlete} />
           <SeasonGrid athlete={athlete} />
-          <AISummary athlete={athlete} />
+          <AISummary athlete={athlete} onRefresh={onRefresh} />
           <QuickLinks athlete={athlete} />
           <EligibilityBudget athlete={athlete} />
         </div>

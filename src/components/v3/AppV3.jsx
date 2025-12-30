@@ -10,7 +10,7 @@
  * - AI summary for fast decision making
  */
 
-import { useState, useMemo, useCallback } from 'react'
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react'
 import { useAuth } from '../../lib/auth'
 import { useAthleteData, useFilterOptions } from '../../lib/useAthleteData'
 import { Login } from '../Login'
@@ -28,6 +28,40 @@ const CYCLES = [
   { id: 'all', label: 'All', icon: 'Users' }
 ]
 
+// Column configuration
+const COLUMNS = [
+  { id: 'name', label: 'Name', required: true },
+  { id: 'position', label: 'Position' },
+  { id: 'status', label: 'Status' },
+  { id: 'athletic', label: 'Athletic' },
+  { id: 'academic', label: 'Academic' },
+  { id: 'readiness', label: 'Ready' },
+  { id: 'class', label: 'Class' },
+  { id: 'sport', label: 'Sport' },
+  { id: 'budget', label: 'Budget' },
+  { id: 'eligibility', label: 'Eligible' },
+  { id: 'video', label: 'Video' },
+  { id: 'stats', label: 'Stats' }
+]
+
+// Default visible columns
+const DEFAULT_COLUMNS = ['name', 'position', 'status', 'athletic', 'academic', 'readiness', 'class', 'sport', 'budget', 'eligibility', 'video', 'stats']
+
+// Load saved preferences from localStorage
+const loadPreferences = () => {
+  try {
+    const saved = localStorage.getItem('v3-preferences')
+    return saved ? JSON.parse(saved) : null
+  } catch { return null }
+}
+
+// Save preferences to localStorage
+const savePreferences = (prefs) => {
+  try {
+    localStorage.setItem('v3-preferences', JSON.stringify(prefs))
+  } catch { /* ignore */ }
+}
+
 export function AppV3() {
   const { user, profile, loading: authLoading, signOut } = useAuth()
 
@@ -41,6 +75,19 @@ export function AppV3() {
 
   // Selected athlete for panel
   const [selectedAthleteId, setSelectedAthleteId] = useState(null)
+
+  // Selected row index for keyboard navigation
+  const [selectedIndex, setSelectedIndex] = useState(-1)
+
+  // Column visibility (load from localStorage)
+  const [visibleColumns, setVisibleColumns] = useState(() => {
+    const prefs = loadPreferences()
+    return prefs?.columns || DEFAULT_COLUMNS
+  })
+
+  // Column picker dropdown
+  const [showColumnPicker, setShowColumnPicker] = useState(false)
+  const columnPickerRef = useRef(null)
 
   // Load data using existing hook
   const {
@@ -77,7 +124,120 @@ export function AppV3() {
   const updateFilter = useCallback((key, value) => {
     setFilters(prev => ({ ...prev, [key]: value }))
     setSelectedAthleteId(null) // Close panel when changing filters
+    setSelectedIndex(-1) // Reset keyboard selection
   }, [])
+
+  // Toggle column visibility
+  const toggleColumn = useCallback((columnId) => {
+    setVisibleColumns(prev => {
+      const next = prev.includes(columnId)
+        ? prev.filter(id => id !== columnId)
+        : [...prev, columnId]
+      savePreferences({ columns: next })
+      return next
+    })
+  }, [])
+
+  // Export athletes to CSV
+  const handleExportCSV = useCallback(() => {
+    if (!athletes || athletes.length === 0) return
+
+    const headers = ['Name', 'Position', 'Status', 'Sport', 'Recruiting Class', 'Budget Min', 'Budget Max', 'D1', 'D2', 'D3', 'NAIA', 'Video URL', 'Profile URL', 'Athlete ID']
+    const rows = athletes.map(a => [
+      `${a.first_name} ${a.last_name}`,
+      a.position_primary || '',
+      a.process_status || '',
+      a.sport || '',
+      a.recruiting_class || '',
+      a.budget_min || '',
+      a.budget_max || '',
+      a.eligible_ncaa_d1 ? 'Yes' : '',
+      a.eligible_ncaa_d2 ? 'Yes' : '',
+      a.eligible_ncaa_d3 ? 'Yes' : '',
+      a.eligible_naia ? 'Yes' : '',
+      a.highlight_video_url || '',
+      a.ausa_profile_url || '',
+      a.athlete_id || ''
+    ])
+
+    const csv = [headers, ...rows]
+      .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+      .join('\n')
+
+    const blob = new Blob([csv], { type: 'text/csv' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `athletes-${filters.cycle}-${new Date().toISOString().split('T')[0]}.csv`
+    link.click()
+    URL.revokeObjectURL(url)
+  }, [athletes, filters.cycle])
+
+  // Close column picker when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (columnPickerRef.current && !columnPickerRef.current.contains(e.target)) {
+        setShowColumnPicker(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
+  // Keyboard navigation
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      // Don't capture when typing in inputs
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') {
+        return
+      }
+
+      const athleteCount = athletes?.length || 0
+      if (athleteCount === 0) return
+
+      switch (e.key) {
+        case 'j': // Move down
+        case 'ArrowDown':
+          e.preventDefault()
+          setSelectedIndex(prev => {
+            const next = Math.min(prev + 1, athleteCount - 1)
+            if (athletes[next]) setSelectedAthleteId(athletes[next].athlete_id)
+            return next
+          })
+          break
+
+        case 'k': // Move up
+        case 'ArrowUp':
+          e.preventDefault()
+          setSelectedIndex(prev => {
+            const next = Math.max(prev - 1, 0)
+            if (athletes[next]) setSelectedAthleteId(athletes[next].athlete_id)
+            return next
+          })
+          break
+
+        case 'Enter': // Open panel
+          e.preventDefault()
+          if (selectedIndex >= 0 && athletes[selectedIndex]) {
+            setSelectedAthleteId(athletes[selectedIndex].athlete_id)
+          }
+          break
+
+        case 'Escape': // Close panel
+          e.preventDefault()
+          setSelectedAthleteId(null)
+          break
+
+        case '/': // Focus search
+          e.preventDefault()
+          document.querySelector('.v3-search input')?.focus()
+          break
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [athletes, selectedIndex])
 
   // Auth loading
   if (authLoading) {
@@ -168,6 +328,48 @@ export function AppV3() {
             ))}
           </select>
 
+          {/* Column picker */}
+          <div className="v3-column-picker-wrapper" ref={columnPickerRef}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowColumnPicker(!showColumnPicker)}
+              title="Toggle columns"
+            >
+              <Icon name="Columns" size="sm" />
+            </Button>
+            {showColumnPicker && (
+              <div className="v3-column-picker">
+                <div className="v3-column-picker-header">
+                  <span>Columns</span>
+                  <button onClick={() => setVisibleColumns(DEFAULT_COLUMNS)}>Reset</button>
+                </div>
+                {COLUMNS.map(col => (
+                  <label key={col.id} className="v3-column-option">
+                    <input
+                      type="checkbox"
+                      checked={visibleColumns.includes(col.id)}
+                      disabled={col.required}
+                      onChange={() => toggleColumn(col.id)}
+                    />
+                    <span>{col.label}</span>
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Export */}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleExportCSV}
+            disabled={!athletes?.length}
+            title={`Export ${athletes?.length || 0} athletes to CSV`}
+          >
+            <Icon name="Download" size="sm" />
+          </Button>
+
           {/* Refresh */}
           <Button
             variant="ghost"
@@ -213,6 +415,7 @@ export function AppV3() {
           selectedId={selectedAthleteId}
           onSelect={handleSelectAthlete}
           isLoading={isLoading}
+          visibleColumns={visibleColumns}
         />
       </main>
 

@@ -69,7 +69,40 @@
 - Reuse existing hooks (useAthleteData, scoringService)
 - Lightweight bundle for fast loading
 
-**Next:** Test at /v3, iterate with feedback
+**Deployed & Tested:** Dec 30, 2024
+- Live at https://ausa-ger-admin.vercel.app/v3
+- All 1,019 athletes loading correctly
+- Search, filters, panel all working
+- Ready for real-world feedback
+
+**Next:** Use it, gather feedback via Pulse, then iterate (Phase 2/3 as needed)
+
+---
+
+## 2024-12-30 - V3 Phase 2/3 Features Complete
+
+**What was built:**
+- Column Picker - toggle table columns with dropdown UI
+- Keyboard Navigation - j/k for row navigation, Enter to open panel, Esc to close, / for search
+- View Preferences - saves column visibility to localStorage
+- AI Summary Generation - "Generate Summary" button in empty state, regenerate button when exists
+- CSV Export - exports filtered athletes with key fields (name, position, status, sport, class, budget, eligibility, URLs)
+
+**Files modified:**
+- `src/components/v3/AppV3.jsx` - Added column picker, keyboard nav, localStorage prefs, CSV export (~60 lines)
+- `src/components/v3/AthleteTable.jsx` - Added visibleColumns prop, dynamic column rendering
+- `src/components/v3/AthletePanel.jsx` - Added AI summary generation with loading/error states
+- `src/components/v3/AppV3.css` - Added column picker styles, regenerate button styles
+
+**Key decisions:**
+- Keyboard nav skips input fields to allow typing in search/filters
+- Column picker has Reset button to restore defaults
+- CSV export includes athlete_id for data matching/import
+- AI summary uses existing summaryService.js (Gemini API)
+
+**Bundle size:** 18.69 kB (up from 14 kB MVP)
+
+**Status:** Complete - ready to deploy
 
 ---
 
