@@ -1205,81 +1205,154 @@ export function calculateSpeedBonus(athlete, position) {
 }
 
 /**
- * Get athletic score with confidence (ENHANCED VERSION)
+ * Get athletic score with confidence (OPTION B: Manual + Stats Modifier)
  *
- * Combines:
- * - Manual athletic_score (if available)
- * - Stats-based score (from seasonStats)
- * - Height bonus/penalty
- * - Speed bonus
+ * Philosophy:
+ * - Manual score (subjective) = Your video assessment, the anchor
+ * - Stats score (objective) = Calculated from FuPa/Transfermarkt data
+ * - Stats Modifier = How much objective stats adjust the manual score (capped ±15)
+ * - Physical Bonuses = Height + speed advantages
+ *
+ * Formula:
+ *   If manual exists: Final = Manual + StatsModifier + PhysicalBonuses
+ *   If no manual:     Final = StatsScore + PhysicalBonuses
+ *
+ * The modifier ensures stats can validate or challenge your assessment,
+ * but can't completely override it.
  */
 export function getAthleticScore(athlete, seasonStats = []) {
     const category = calculateCategoryScore(athlete, ATHLETIC_FIELDS)
     const position = getPositionCategory(athlete.position_primary)
 
-    // Calculate component scores
+    // ═══════════════════════════════════════════════════════════════════
+    // SUBJECTIVE: Manual score from video review (1-10 scale → 0-100)
+    // ═══════════════════════════════════════════════════════════════════
+    const hasManual = hasValue(athlete.athletic_score)
+    const manualScore = hasManual ? Math.round(athlete.athletic_score * 10) : null
+
+    // ═══════════════════════════════════════════════════════════════════
+    // OBJECTIVE: Stats-based score from scraped data
+    // ═══════════════════════════════════════════════════════════════════
     const statsResult = calculateStatsScore(athlete, seasonStats)
+    const statsScore = statsResult.score  // 0-100 or null
+
+    // ═══════════════════════════════════════════════════════════════════
+    // PHYSICAL: Height and speed bonuses
+    // ═══════════════════════════════════════════════════════════════════
     const heightBonus = calculateHeightBonus(athlete.height_cm, position)
     const speedBonus = calculateSpeedBonus(athlete, position)
+    const physicalBonus = heightBonus + speedBonus
 
-    // Determine base score
-    let baseScore = null
+    // ═══════════════════════════════════════════════════════════════════
+    // OPTION B: Manual as Anchor + Stats Modifier
+    // ═══════════════════════════════════════════════════════════════════
+    let finalScore = null
+    let statsModifier = 0
     let scoreSource = 'none'
+    let scoreExplanation = ''
 
-    // Priority 1: Manual athletic_score (1-10 scale)
-    if (hasValue(athlete.athletic_score)) {
-        baseScore = Math.round(athlete.athletic_score * 10)
+    if (hasManual && statsScore !== null) {
+        // BOTH available: Manual is anchor, stats adjust it
+        // Modifier = 30% of difference between stats and manual, capped at ±15
+        const rawDiff = statsScore - manualScore
+        statsModifier = Math.round(rawDiff * 0.3)
+        statsModifier = Math.max(-15, Math.min(15, statsModifier))  // Cap at ±15
+
+        finalScore = Math.min(100, Math.max(0, manualScore + statsModifier + physicalBonus))
+        scoreSource = 'combined'
+
+        if (statsModifier > 0) {
+            scoreExplanation = `Stats validate (+${statsModifier})`
+        } else if (statsModifier < 0) {
+            scoreExplanation = `Stats challenge (${statsModifier})`
+        } else {
+            scoreExplanation = 'Stats confirm assessment'
+        }
+    } else if (hasManual) {
+        // Only manual: Use it with physical bonuses
+        finalScore = Math.min(100, Math.max(0, manualScore + physicalBonus))
         scoreSource = 'manual'
-    }
-    // Priority 2: Stats-based calculation
-    else if (statsResult.score !== null) {
-        baseScore = statsResult.score
+        scoreExplanation = 'Scout assessment only'
+    } else if (statsScore !== null) {
+        // Only stats: Use calculated score
+        finalScore = Math.min(100, Math.max(0, statsScore + physicalBonus))
         scoreSource = 'calculated'
+        scoreExplanation = 'Stats-based (no manual score)'
     }
 
-    // Apply bonuses (capped at 100)
-    let finalScore = baseScore
-    if (baseScore !== null) {
-        finalScore = Math.min(100, Math.max(0, baseScore + heightBonus + speedBonus))
-    }
-
-    // Calculate data confidence level
-    // Tracks what data we have vs what's missing
+    // ═══════════════════════════════════════════════════════════════════
+    // CONFIDENCE LEVEL
+    // ═══════════════════════════════════════════════════════════════════
     const dataFactors = {
-        hasManualScore: hasValue(athlete.athletic_score),
-        hasStats: statsResult.score !== null,
+        hasManualScore: hasManual,
+        hasStats: statsScore !== null,
         hasHeight: hasValue(athlete.height_cm),
         hasSpeed: speedBonus > 0
     }
     const factorCount = Object.values(dataFactors).filter(Boolean).length
 
-    // Confidence: high (3-4 factors), medium (2), low (0-1)
     let confidence = 'low'
     let confidenceReason = 'Limited data'
-    if (factorCount >= 3) {
+
+    if (hasManual && statsScore !== null) {
         confidence = 'high'
-        confidenceReason = 'Based on multiple data points'
+        confidenceReason = 'Manual + objective stats'
+    } else if (factorCount >= 3) {
+        confidence = 'high'
+        confidenceReason = 'Multiple data points'
     } else if (factorCount === 2) {
         confidence = 'medium'
-        confidenceReason = 'Based on partial data'
-    } else if (dataFactors.hasManualScore) {
+        confidenceReason = 'Partial data'
+    } else if (hasManual) {
         confidence = 'medium'
         confidenceReason = 'Scout assessment only'
     }
 
+    // ═══════════════════════════════════════════════════════════════════
+    // RETURN: Full breakdown for transparency
+    // ═══════════════════════════════════════════════════════════════════
     return {
+        // Final combined score
         score: finalScore,
         displayScore: finalScore !== null ? finalScore : '—',
-        baseScore,
-        heightBonus,
-        speedBonus,
-        statsBreakdown: statsResult.breakdown,
-        dataQuality: statsResult.dataQuality,
-        scoreSource,
+
+        // SUBJECTIVE breakdown
+        subjective: {
+            manualScore,           // Your 1-10 converted to 0-100
+            rawManual: athlete.athletic_score,  // Original 1-10 value
+            hasManual
+        },
+
+        // OBJECTIVE breakdown
+        objective: {
+            statsScore,            // Calculated from FuPa/TM data
+            statsModifier,         // How much stats adjusted manual (±15 max)
+            breakdown: statsResult.breakdown,
+            dataQuality: statsResult.dataQuality
+        },
+
+        // PHYSICAL breakdown
+        physical: {
+            heightBonus,
+            speedBonus,
+            totalBonus: physicalBonus
+        },
+
+        // Meta
+        scoreSource,               // 'combined' | 'manual' | 'calculated' | 'none'
+        scoreExplanation,          // Human-readable explanation
         position,
         confidence,
         confidenceReason,
         dataFactors,
+
+        // Legacy fields for backwards compatibility
+        baseScore: manualScore || statsScore,
+        heightBonus,
+        speedBonus,
+        statsBreakdown: statsResult.breakdown,
+        dataQuality: statsResult.dataQuality,
+
         ...category,
         label: 'Athletic'
     }
