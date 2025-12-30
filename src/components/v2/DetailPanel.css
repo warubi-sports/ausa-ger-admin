@@ -3575,14 +3575,9 @@
   border: 1px solid rgba(16, 185, 129, 0.3);
 }
 
-.ready-to-pitch-badge.almost {
-  background: linear-gradient(135deg, rgba(251, 191, 36, 0.15) 0%, rgba(251, 191, 36, 0.05) 100%);
-  border: 1px solid rgba(251, 191, 36, 0.3);
-}
-
-.ready-to-pitch-badge.not-ready {
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(239, 68, 68, 0.02) 100%);
-  border: 1px solid rgba(239, 68, 68, 0.2);
+.ready-to-pitch-badge.needs-work {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.12) 0%, rgba(251, 191, 36, 0.03) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.25);
 }
 
 .ready-to-pitch-badge .pitch-status {
@@ -3595,12 +3590,8 @@
   color: var(--accent-success);
 }
 
-.ready-to-pitch-badge.almost .pitch-status svg {
+.ready-to-pitch-badge.needs-work .pitch-status svg {
   color: var(--accent-warning);
-}
-
-.ready-to-pitch-badge.not-ready .pitch-status svg {
-  color: var(--accent-danger);
 }
 
 .ready-to-pitch-badge .pitch-label {
@@ -3609,6 +3600,32 @@
   color: var(--text-primary);
 }
 
+/* Strengths shown when ready */
+.ready-to-pitch-badge .pitch-strengths {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ready-to-pitch-badge .strength-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  padding: 4px 10px;
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  border-radius: 100px;
+  color: var(--accent-success);
+}
+
+.ready-to-pitch-badge .strength-tag svg {
+  width: 10px;
+  height: 10px;
+}
+
+/* Blockers shown when needs work */
 .ready-to-pitch-badge .pitch-blockers {
   display: flex;
   flex-wrap: wrap;
@@ -3618,9 +3635,9 @@
 .ready-to-pitch-badge .blocker-tag {
   font-size: 0.6875rem;
   padding: 3px 8px;
-  background: rgba(0, 0, 0, 0.2);
+  background: rgba(251, 191, 36, 0.15);
   border-radius: var(--radius-sm);
-  color: var(--text-secondary);
+  color: var(--accent-warning);
 }
 
 /* ============================================

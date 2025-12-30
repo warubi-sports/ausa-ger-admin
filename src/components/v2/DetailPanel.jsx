@@ -382,28 +382,39 @@ const ScoreBreakdown = memo(function ScoreBreakdown({ athleticV3 }) {
 })
 
 /**
- * Ready to Pitch Badge - Binary indicator with reasoning
- * Shows whether athlete profile is complete enough to present to coaches
+ * Ready to Pitch Badge - Simplified binary indicator
+ * "Ready" = has enough for a coach conversation
+ * "Needs Work" = missing essentials
+ * Also shows strengths to highlight in outreach
  */
 const ReadyToPitchBadge = memo(function ReadyToPitchBadge({ athlete, scores }) {
-  const readiness = scores.profile
-  const eligibility = scores.eligibility
+  // Core requirements for pitching
   const hasVideo = !!athlete.highlight_video_url
-  const hasAcademics = scores.academic.score !== null && scores.academic.score >= 40
+  const hasStrongAthletic = scores.athletic.score !== null && scores.athletic.score >= 70
+  const hasBasicInfo = athlete.first_name && athlete.sport && athlete.position_primary
+  const hasAcademicContext = athlete.gpa_overall || athlete.sat_score
 
-  // Determine if ready to pitch
-  const blockers = []
-  if (!hasVideo) blockers.push('No highlight video')
-  if (!hasAcademics) blockers.push('Incomplete academics')
-  if (readiness.missingCritical.length > 2) blockers.push(`${readiness.missingCritical.length} critical fields missing`)
-  if (eligibility.redFlags?.some(f => f.severity === 'high')) blockers.push('Eligibility issues')
+  // Ready = can start a coach conversation
+  // Need: (video OR strong athletic) AND basic info AND some academic context
+  const hasAthleticShowcase = hasVideo || hasStrongAthletic
+  const isReady = hasAthleticShowcase && hasBasicInfo && hasAcademicContext
 
-  const isReady = blockers.length === 0 && readiness.percent >= 70
-  const isAlmost = blockers.length <= 1 && readiness.percent >= 50
+  // What's missing (only shown if not ready)
+  const missing = []
+  if (!hasAthleticShowcase) missing.push('Video or athletic score')
+  if (!hasBasicInfo) missing.push('Basic info')
+  if (!hasAcademicContext) missing.push('GPA or SAT')
 
-  const status = isReady ? 'ready' : isAlmost ? 'almost' : 'not-ready'
-  const label = isReady ? 'Ready to Pitch' : isAlmost ? 'Almost Ready' : 'Not Ready'
-  const icon = isReady ? 'CheckCircle' : isAlmost ? 'Clock' : 'AlertCircle'
+  // Strengths to highlight (only shown if ready)
+  const strengths = []
+  if (athlete.gpa_overall >= 3.5) strengths.push({ icon: 'GraduationCap', label: 'Strong Academics' })
+  if (athlete.budget_max >= 30000) strengths.push({ icon: 'DollarSign', label: 'Flexible Budget' })
+  if (scores.athletic.score >= 80) strengths.push({ icon: 'Star', label: 'Top Athletic' })
+  if (hasVideo && hasStrongAthletic) strengths.push({ icon: 'Video', label: 'Video + Rated' })
+
+  const status = isReady ? 'ready' : 'needs-work'
+  const label = isReady ? 'Ready to Pitch' : 'Needs Work'
+  const icon = isReady ? 'CheckCircle' : 'AlertCircle'
 
   return (
     <div className={`ready-to-pitch-badge ${status}`}>
@@ -411,10 +422,24 @@ const ReadyToPitchBadge = memo(function ReadyToPitchBadge({ athlete, scores }) {
         <Icon name={icon} size="sm" />
         <span className="pitch-label">{label}</span>
       </div>
-      {!isReady && blockers.length > 0 && (
+
+      {/* Show strengths when ready */}
+      {isReady && strengths.length > 0 && (
+        <div className="pitch-strengths">
+          {strengths.slice(0, 2).map((s, i) => (
+            <span key={i} className="strength-tag">
+              <Icon name={s.icon} size="xs" />
+              {s.label}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* Show what's missing when not ready */}
+      {!isReady && missing.length > 0 && (
         <div className="pitch-blockers">
-          {blockers.slice(0, 2).map((b, i) => (
-            <span key={i} className="blocker-tag">{b}</span>
+          {missing.map((m, i) => (
+            <span key={i} className="blocker-tag">Need: {m}</span>
           ))}
         </div>
       )}
