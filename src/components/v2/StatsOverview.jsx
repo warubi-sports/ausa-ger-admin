@@ -138,112 +138,118 @@ const KeyLinks = memo(function KeyLinks({ athlete }) {
 })
 
 /**
- * Score Breakdown Card - Shows subjective vs objective breakdown
+ * Score Breakdown Card - Clean linear math display
+ * Shows: Your Rating + Stats Adjustment = Final
  */
 const ScoreBreakdown = memo(function ScoreBreakdown({ athlete, homeStats = [] }) {
   const position = getPositionCategory(athlete.position_primary)
   const score = getAthleticScore(athlete, homeStats)
+  const { subjective, objective, physical, scoreSource, confidence } = score
 
-  // Destructure the new breakdown structure
-  const { subjective, objective, physical, scoreSource, scoreExplanation, confidence } = score
+  // Don't show if no data at all
+  if (!subjective.hasManual && objective.statsScore === null) {
+    return null
+  }
 
   return (
-    <div className="score-breakdown">
-      {/* Header with position and confidence */}
-      <div className="breakdown-header">
-        <span className="position-badge">{position.toUpperCase()}</span>
-        <span className={`confidence-badge ${confidence}`}>
+    <div className="score-breakdown-clean">
+      {/* Header */}
+      <div className="breakdown-header-clean">
+        <span className="position-tag">{position.toUpperCase()}</span>
+        <span className={`confidence-tag ${confidence}`}>
           {confidence === 'high' ? '●●●' : confidence === 'medium' ? '●●○' : '●○○'} {confidence}
         </span>
       </div>
 
-      {/* Final Score Display */}
-      <div className="final-score-display">
-        <div className="score-ring large">
-          <span className="score-value">{score.displayScore}</span>
-          <span className="score-label">Final</span>
+      {/* Main Score Display */}
+      <div className="score-final-display">
+        <div className="final-score-circle">
+          <span className="final-number">{score.displayScore}</span>
+          <span className="final-label">Final</span>
         </div>
-        <span className="score-explanation">{scoreExplanation}</span>
       </div>
 
-      {/* Subjective vs Objective Breakdown */}
-      <div className="score-components">
-        {/* Subjective: Manual Assessment */}
-        <div className={`component-card subjective ${subjective.hasManual ? 'has-data' : 'no-data'}`}>
-          <div className="component-header">
+      {/* The Math - Clear Linear Breakdown */}
+      <div className="score-math">
+        {/* Your Rating */}
+        <div className="math-row">
+          <span className="math-label">
             <Icon name="Eye" size="xs" />
-            <span>Your Assessment</span>
-          </div>
-          <div className="component-value">
+            Your Rating
+          </span>
+          <span className="math-value">
             {subjective.hasManual ? (
-              <>
-                <span className="big-number">{subjective.rawManual}</span>
-                <span className="scale">/10</span>
-                <span className="converted">({subjective.manualScore})</span>
-              </>
+              <><strong>{subjective.rawManual}</strong>/10 → {subjective.manualScore}</>
             ) : (
-              <span className="missing">Not rated</span>
+              <span className="not-set">Not rated</span>
             )}
-          </div>
+          </span>
         </div>
 
-        {/* Objective: Stats-based */}
-        <div className={`component-card objective ${objective.statsScore !== null ? 'has-data' : 'no-data'}`}>
-          <div className="component-header">
+        {/* Stats Score */}
+        <div className="math-row">
+          <span className="math-label">
             <Icon name="BarChart2" size="xs" />
-            <span>Stats Score</span>
-          </div>
-          <div className="component-value">
+            Stats Score
+          </span>
+          <span className="math-value">
             {objective.statsScore !== null ? (
               <>
-                <span className="big-number">{objective.statsScore}</span>
-                <span className="scale">/100</span>
+                <strong>{objective.statsScore}</strong>/100
+                {objective.breakdown?.seasonCount > 0 && (
+                  <span className="stats-meta">({objective.breakdown.seasonCount} seasons)</span>
+                )}
               </>
             ) : (
-              <span className="missing">No stats</span>
+              <span className="not-set">No stats</span>
             )}
+          </span>
+        </div>
+
+        {/* Adjustment - Only show if combined */}
+        {scoreSource === 'combined' && (
+          <div className="math-row adjustment">
+            <span className="math-label">
+              <Icon name="Sliders" size="xs" />
+              Adjustment
+            </span>
+            <span className={`math-value ${objective.statsModifier > 0 ? 'positive' : objective.statsModifier < 0 ? 'negative' : ''}`}>
+              {objective.statsModifier > 0 ? '+' : ''}{objective.statsModifier}
+              <span className="adjustment-note">(max ±15)</span>
+            </span>
           </div>
-          {objective.breakdown?.seasonCount > 0 && (
-            <div className="component-meta">
-              {objective.breakdown.seasonCount} seasons • {objective.breakdown.goalsPerGame} G/gm
-            </div>
-          )}
+        )}
+
+        {/* Physical Bonuses - Compact */}
+        {physical.totalBonus !== 0 && (
+          <div className="math-row physical">
+            <span className="math-label">
+              <Icon name="Activity" size="xs" />
+              Physical
+            </span>
+            <span className="math-value positive">
+              +{physical.totalBonus}
+              {physical.heightBonus !== 0 && <span className="bonus-detail">(height)</span>}
+              {physical.speedBonus !== 0 && <span className="bonus-detail">(speed)</span>}
+            </span>
+          </div>
+        )}
+
+        {/* Divider */}
+        <div className="math-divider" />
+
+        {/* Final Result */}
+        <div className="math-row final">
+          <span className="math-label">= Final Score</span>
+          <span className="math-value final-value">{score.displayScore}</span>
         </div>
       </div>
 
-      {/* Stats Modifier (only if both manual and stats exist) */}
-      {scoreSource === 'combined' && (
-        <div className="stats-modifier">
-          <span className="modifier-label">Stats adjustment:</span>
-          <span className={`modifier-value ${objective.statsModifier > 0 ? 'positive' : objective.statsModifier < 0 ? 'negative' : 'neutral'}`}>
-            {objective.statsModifier > 0 ? '+' : ''}{objective.statsModifier}
-          </span>
-          <span className="modifier-cap">(max ±15)</span>
-        </div>
-      )}
-
-      {/* Physical Bonuses */}
-      {physical.totalBonus !== 0 && (
-        <div className="physical-bonuses">
-          <span className="bonus-label">Physical:</span>
-          {physical.heightBonus !== 0 && (
-            <span className={`bonus ${physical.heightBonus > 0 ? 'positive' : 'negative'}`}>
-              Height {physical.heightBonus > 0 ? '+' : ''}{physical.heightBonus}
-            </span>
-          )}
-          {physical.speedBonus !== 0 && (
-            <span className="bonus positive">
-              Speed +{physical.speedBonus}
-            </span>
-          )}
-        </div>
-      )}
-
-      {/* Data Quality */}
+      {/* Data Quality Badge */}
       {objective.dataQuality && (
-        <div className="data-quality">
-          <span className={`quality-badge ${objective.dataQuality}`}>
-            {objective.dataQuality} quality data
+        <div className="quality-indicator">
+          <span className={`quality-pill ${objective.dataQuality}`}>
+            {objective.dataQuality === 'high' ? 'High' : objective.dataQuality === 'medium' ? 'Medium' : 'Low'} Quality Data
           </span>
         </div>
       )}

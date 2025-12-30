@@ -434,8 +434,7 @@ const OverviewTab = memo(function OverviewTab({
         />
       </div>
 
-      {/* V3 Athletic Score Breakdown */}
-      <ScoreBreakdown athleticV3={athleticV3} />
+      {/* Athletic Score Breakdown moved to StatsOverview for unified display */}
 
       {/* AI Summary - Dynamic */}
       {(() => {

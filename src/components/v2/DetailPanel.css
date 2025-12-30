@@ -1836,6 +1836,210 @@
   color: var(--text-secondary);
 }
 
+/* ========================================
+   CLEAN SCORE BREAKDOWN - Linear Math Display
+   ======================================== */
+
+.score-breakdown-clean {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--bg-tertiary);
+  padding: 16px;
+  margin-top: 16px;
+}
+
+.breakdown-header-clean {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.position-tag {
+  display: inline-block;
+  padding: 4px 10px;
+  background: var(--accent-primary);
+  color: white;
+  border-radius: var(--radius-sm);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.confidence-tag {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  text-transform: capitalize;
+}
+
+.confidence-tag.high { color: var(--accent-success); }
+.confidence-tag.medium { color: var(--accent-warning); }
+.confidence-tag.low { color: var(--text-secondary); }
+
+/* Final Score Circle */
+.score-final-display {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.final-score-circle {
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(135deg, var(--bg-primary), var(--bg-secondary));
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid var(--accent-primary);
+  box-shadow: 0 0 24px rgba(99, 102, 241, 0.25);
+}
+
+.final-number {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.final-label {
+  font-size: 0.625rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+}
+
+/* The Math - Linear Breakdown */
+.score-math {
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+}
+
+.math-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.math-row:not(:last-child) {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.math-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.math-label svg {
+  color: var(--text-secondary);
+  opacity: 0.7;
+}
+
+.math-value {
+  font-size: 0.875rem;
+  color: var(--text-primary);
+}
+
+.math-value strong {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.math-value .not-set {
+  color: var(--text-secondary);
+  font-style: italic;
+  font-size: 0.8125rem;
+}
+
+.math-value .stats-meta {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  margin-left: 6px;
+}
+
+.math-value.positive {
+  color: var(--accent-success);
+}
+
+.math-value.negative {
+  color: var(--accent-danger);
+}
+
+.adjustment-note {
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+  margin-left: 6px;
+  opacity: 0.7;
+}
+
+.bonus-detail {
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+  margin-left: 4px;
+}
+
+/* Divider before final */
+.math-divider {
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--accent-primary), transparent);
+  margin: 8px 0;
+}
+
+/* Final row emphasis */
+.math-row.final {
+  padding-top: 12px;
+}
+
+.math-row.final .math-label {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.math-value.final-value {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+/* Data Quality Indicator */
+.quality-indicator {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.quality-pill {
+  font-size: 0.6875rem;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+.quality-pill.high {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--accent-success);
+}
+
+.quality-pill.medium {
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--accent-warning);
+}
+
+.quality-pill.low {
+  background: rgba(100, 116, 139, 0.15);
+  color: var(--text-secondary);
+}
+
 /* Legacy breakdown styles for backwards compatibility */
 .breakdown-stats {
   display: flex;
