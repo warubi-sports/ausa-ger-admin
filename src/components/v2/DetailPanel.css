@@ -2334,6 +2334,133 @@
   margin: 0;
 }
 
+/* Placement Benchmark Section */
+.benchmark-section {
+  background: linear-gradient(135deg, var(--bg-tertiary) 0%, rgba(99, 102, 241, 0.08) 100%);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+}
+
+.benchmark-badge {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.benchmark-badge.above {
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+}
+
+.benchmark-badge.average {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+}
+
+.benchmark-badge.below {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+
+.benchmark-scale {
+  margin: 8px 0 12px;
+}
+
+.scale-track {
+  position: relative;
+  height: 24px;
+  background: linear-gradient(90deg,
+    rgba(239, 68, 68, 0.3) 0%,
+    rgba(245, 158, 11, 0.3) 50%,
+    rgba(16, 185, 129, 0.3) 100%
+  );
+  border-radius: 12px;
+  overflow: visible;
+}
+
+.scale-marker {
+  position: absolute;
+  top: 50%;
+  width: 2px;
+  height: 16px;
+  transform: translate(-50%, -50%);
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.scale-marker.median {
+  width: 3px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.scale-athlete {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  z-index: 1;
+}
+
+.scale-athlete.above {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+}
+
+.scale-athlete.average {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: white;
+}
+
+.scale-athlete.below {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: white;
+}
+
+.athlete-score {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.scale-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.6875rem;
+  color: var(--text-secondary);
+  margin-top: 4px;
+  padding: 0 2px;
+}
+
+.scale-center {
+  font-weight: 500;
+  color: var(--text-primary);
+  opacity: 0.7;
+}
+
+.benchmark-context {
+  font-size: 0.8125rem;
+  color: var(--text-primary);
+  margin: 0 0 6px;
+  line-height: 1.4;
+}
+
+.benchmark-note {
+  font-size: 0.6875rem;
+  color: var(--text-secondary);
+  opacity: 0.7;
+  margin: 0;
+}
+
 /* Stats Performance Section */
 .mini-stats-table {
   background: rgba(0, 0, 0, 0.2);

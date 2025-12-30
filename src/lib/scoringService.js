@@ -198,6 +198,110 @@ const SPRINT_THRESHOLDS = {
   ]
 }
 
+// ============================================================================
+// PLACEMENT BENCHMARKS (from 683 placed athletes, Dec 2024 analysis)
+// ============================================================================
+
+/**
+ * Historical placement data for comparison
+ * Updated: Dec 2024 based on 683 placed athletes
+ */
+export const PLACEMENT_BENCHMARKS = {
+  athleticScore: {
+    avg: 6.51,
+    median: 6.5,
+    p25: 5.5,    // 25th percentile - below this is "below average"
+    p75: 7.5,    // 75th percentile - above this is "top 25%"
+    min: 2.0,
+    max: 10.0,
+    totalPlaced: 683,
+    dataPoints: 300  // Athletes with athletic_score filled (44%)
+  },
+  // Future: Add division-specific benchmarks when university_division is populated
+  // divisionSpecific: {
+  //   d1: { avg: ?, median: ?, ... },
+  //   d2: { avg: ?, median: ?, ... },
+  //   ...
+  // }
+}
+
+/**
+ * Compare athlete score to placement benchmarks
+ * @param {number} score - Athlete's athletic score (1-10 scale)
+ * @returns {object} Comparison result with percentile, label, and context
+ */
+export function getPlacementBenchmark(score) {
+  if (!score || score < 1 || score > 10) {
+    return {
+      percentile: null,
+      label: 'No score',
+      comparison: null,
+      context: 'Add athletic score to see placement comparison'
+    }
+  }
+
+  const { avg, median, p25, p75, totalPlaced, dataPoints } = PLACEMENT_BENCHMARKS.athleticScore
+
+  // Calculate approximate percentile
+  let percentile
+  let label
+  let comparison
+
+  if (score >= p75) {
+    // Top 25%: linear interpolation between 75-100%
+    percentile = 75 + ((score - p75) / (10 - p75)) * 25
+    label = 'Top 25%'
+    comparison = 'above'
+  } else if (score >= median) {
+    // 50-75%: linear interpolation
+    percentile = 50 + ((score - median) / (p75 - median)) * 25
+    label = 'Above median'
+    comparison = 'above'
+  } else if (score >= p25) {
+    // 25-50%: linear interpolation
+    percentile = 25 + ((score - p25) / (median - p25)) * 25
+    label = 'Average range'
+    comparison = 'average'
+  } else {
+    // Bottom 25%: linear interpolation
+    percentile = (score / p25) * 25
+    label = 'Below average'
+    comparison = 'below'
+  }
+
+  percentile = Math.round(Math.min(99, Math.max(1, percentile)))
+
+  // Generate context text
+  let context
+  if (score >= p75) {
+    context = `Exceeds ${100 - percentile}% of placed athletes`
+  } else if (score >= median) {
+    context = `Above the median (${median}/10) of placed athletes`
+  } else if (score >= p25) {
+    context = `Within typical range for placements`
+  } else {
+    context = `Below typical placement range (median: ${median}/10)`
+  }
+
+  return {
+    score,
+    percentile,
+    label,
+    comparison,
+    context,
+    benchmarks: {
+      avg,
+      median,
+      p25,
+      p75
+    },
+    sampleSize: {
+      totalPlaced,
+      dataPoints
+    }
+  }
+}
+
 /**
  * HEIGHT THRESHOLDS BY POSITION -> HeightScore (0-10)
  * Rule: Monotonic - taller never worse
