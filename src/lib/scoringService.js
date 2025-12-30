@@ -92,14 +92,15 @@ const STAT_WEIGHTS = {
 
 /**
  * Height requirements by position (in cm)
+ * Based on real data from placed athletes (Dec 2024 analysis)
  * { ideal: minimum for full bonus, good: minimum for partial bonus }
  */
 const HEIGHT_REQUIREMENTS = {
-  goalkeeper: { ideal: 188, good: 183, importance: 'high' },  // 6'2"+ ideal, 6'0"+ good
-  defender: { ideal: 185, good: 180, importance: 'medium' },  // 6'1"+ for CBs
-  midfielder: { ideal: 178, good: 173, importance: 'low' },   // Slight advantage if tall
-  forward: { ideal: 180, good: 175, importance: 'low' },      // Nice to have
-  winger: { ideal: 0, good: 0, importance: 'none' }           // Doesn't matter
+  goalkeeper: { ideal: 187, good: 183, importance: 'high' },  // Placed avg: 187.4cm (6'2")
+  defender: { ideal: 186, good: 181, importance: 'medium' },  // Placed avg: 185.9cm (6'1")
+  midfielder: { ideal: 178, good: 173, importance: 'low' },   // Limited data, kept estimate
+  forward: { ideal: 186, good: 180, importance: 'low' },      // Placed avg: 187cm (6'2") - US likes tall strikers
+  winger: { ideal: 0, good: 0, importance: 'none' }           // Placed avg: 173cm - height not a factor
 }
 
 /**
@@ -1242,6 +1243,30 @@ export function getAthleticScore(athlete, seasonStats = []) {
         finalScore = Math.min(100, Math.max(0, baseScore + heightBonus + speedBonus))
     }
 
+    // Calculate data confidence level
+    // Tracks what data we have vs what's missing
+    const dataFactors = {
+        hasManualScore: hasValue(athlete.athletic_score),
+        hasStats: statsResult.score !== null,
+        hasHeight: hasValue(athlete.height_cm),
+        hasSpeed: speedBonus > 0
+    }
+    const factorCount = Object.values(dataFactors).filter(Boolean).length
+
+    // Confidence: high (3-4 factors), medium (2), low (0-1)
+    let confidence = 'low'
+    let confidenceReason = 'Limited data'
+    if (factorCount >= 3) {
+        confidence = 'high'
+        confidenceReason = 'Based on multiple data points'
+    } else if (factorCount === 2) {
+        confidence = 'medium'
+        confidenceReason = 'Based on partial data'
+    } else if (dataFactors.hasManualScore) {
+        confidence = 'medium'
+        confidenceReason = 'Scout assessment only'
+    }
+
     return {
         score: finalScore,
         displayScore: finalScore !== null ? finalScore : '—',
@@ -1252,6 +1277,9 @@ export function getAthleticScore(athlete, seasonStats = []) {
         dataQuality: statsResult.dataQuality,
         scoreSource,
         position,
+        confidence,
+        confidenceReason,
+        dataFactors,
         ...category,
         label: 'Athletic'
     }
