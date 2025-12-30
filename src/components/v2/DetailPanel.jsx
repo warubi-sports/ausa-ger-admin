@@ -27,6 +27,9 @@ import { fetchAthleteSeasonStats } from '../../lib/athleteStore'
 import { generateQuickSummary, saveAthleteSummary } from '../../lib/summaryService'
 import { scrapeViaEdgeFunction } from '../../lib/scrapeClient'
 import { supabase } from '../../lib/supabaseClient'
+import { callGemini } from '../../lib/geminiClient'
+import { createAthleteContext } from '../../lib/athleteContext'
+import { AI_PROMPTS } from '../../lib/promptTemplates'
 import './DetailPanel.css'
 
 // Tab configuration
@@ -827,6 +830,233 @@ const MissingDataChips = memo(function MissingDataChips({ scores }) {
 })
 
 /**
+ * Smart Primary Action - Context-aware next step button
+ * Suggests the most relevant action based on profile state
+ */
+const SmartPrimaryAction = memo(function SmartPrimaryAction({
+  athlete,
+  scores,
+  hasSummary,
+  isSummaryStale,
+  onGenerateSummary,
+  onAction,
+  summaryLoading,
+  actionLoading
+}) {
+  const readiness = scores.profile
+
+  // Determine best next action based on profile state
+  const primaryAction = (() => {
+    if (!hasSummary) {
+      return { key: 'generateSummary', label: 'Generate AI Overview', icon: 'Sparkles' }
+    }
+    if (isSummaryStale) {
+      return { key: 'refreshSummary', label: 'Refresh Overview', icon: 'RefreshCw' }
+    }
+    if (readiness.missingCritical?.length > 2) {
+      return { key: 'missingDataChecklist', label: `Review ${readiness.missingCritical.length} Missing Fields`, icon: 'ClipboardList' }
+    }
+    if (readiness.level === 'ready') {
+      return { key: 'draftEmail', label: 'Draft Coach Email', icon: 'Mail' }
+    }
+    return { key: 'missingDataChecklist', label: 'Generate Checklist', icon: 'ClipboardList' }
+  })()
+
+  const isLoading = summaryLoading || actionLoading
+  const hasApiKey = !!import.meta.env.VITE_GEMINI_API_KEY
+
+  const handleClick = () => {
+    if (primaryAction.key === 'generateSummary' || primaryAction.key === 'refreshSummary') {
+      onGenerateSummary()
+    } else {
+      onAction(primaryAction.key)
+    }
+  }
+
+  if (!hasApiKey) return null
+
+  return (
+    <div className="smart-primary-action">
+      <button
+        className={`primary-action-btn ${isLoading ? 'loading' : ''}`}
+        onClick={handleClick}
+        disabled={isLoading}
+      >
+        <Icon name={isLoading ? 'Loader2' : primaryAction.icon} size="sm" />
+        <span>{isLoading ? 'Processing...' : primaryAction.label}</span>
+      </button>
+    </div>
+  )
+})
+
+/**
+ * AI Action Menu - Secondary AI actions
+ * Expandable menu for additional AI-powered features
+ */
+const AIActionMenu = memo(function AIActionMenu({ onAction, loading, disabled }) {
+  const [expanded, setExpanded] = useState(false)
+
+  // Filter visible actions
+  const actions = Object.entries(AI_PROMPTS)
+    .filter(([key, action]) => !action.hidden && !action.isEval && key !== 'smartSearch')
+    .slice(0, 4)
+    .map(([key, action]) => ({
+      key,
+      label: action.label,
+      icon: action.icon || (key === 'draftEmail' ? 'Mail' : key === 'missingDataChecklist' ? 'ClipboardList' : 'Zap')
+    }))
+
+  if (actions.length === 0) return null
+
+  return (
+    <div className="ai-action-menu">
+      <button
+        className="ai-action-menu-toggle"
+        onClick={() => setExpanded(!expanded)}
+      >
+        <Icon name="Wand2" size="xs" />
+        <span>AI Actions</span>
+        <Icon name={expanded ? 'ChevronUp' : 'ChevronDown'} size="xs" />
+      </button>
+
+      {expanded && (
+        <div className="ai-action-menu-items">
+          {actions.map(action => (
+            <button
+              key={action.key}
+              className={`ai-action-item ${loading === action.key ? 'loading' : ''}`}
+              onClick={() => onAction(action.key)}
+              disabled={disabled || loading}
+            >
+              <Icon name={loading === action.key ? 'Loader2' : action.icon} size="xs" />
+              <span>{action.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+})
+
+/**
+ * Render inline bold text safely (no dangerouslySetInnerHTML)
+ */
+function renderBoldText(text) {
+  if (!text) return null
+  const parts = text.split(/(\*\*[^*]+\*\*)/g)
+  return parts.map((part, i) => {
+    if (/^\*\*(.+)\*\*$/.test(part)) {
+      return <strong key={i}>{part.slice(2, -2)}</strong>
+    }
+    return <span key={i}>{part}</span>
+  })
+}
+
+/**
+ * AI Output Modal - Display AI-generated content
+ * Supports markdown, editing, copy, and regenerate
+ */
+const AIOutputModal = memo(function AIOutputModal({
+  title,
+  content,
+  onClose,
+  onRegenerate,
+  isRegenerating
+}) {
+  const [editMode, setEditMode] = useState(false)
+  const [editedContent, setEditedContent] = useState(content)
+  const [copied, setCopied] = useState(false)
+
+  // Sync content when it changes
+  useEffect(() => {
+    setEditedContent(content)
+  }, [content])
+
+  const handleCopy = async () => {
+    await navigator.clipboard.writeText(editMode ? editedContent : content)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
+
+  // Simple markdown parser - returns React elements safely
+  const renderContent = (text) => {
+    if (!text) return null
+    return text.split('\n').map((line, i) => {
+      if (!line.trim()) return <div key={i} className="md-break" />
+      if (line.startsWith('## ')) return <h4 key={i} className="md-h2">{line.slice(3)}</h4>
+      if (line.startsWith('### ')) return <h5 key={i} className="md-h3">{line.slice(4)}</h5>
+      if (/^[•\-\*] /.test(line)) return <li key={i}>{renderBoldText(line.slice(2))}</li>
+      return <p key={i}>{renderBoldText(line)}</p>
+    })
+  }
+
+  return (
+    <div className="ai-output-modal-overlay" onClick={onClose}>
+      <div className="ai-output-modal" onClick={e => e.stopPropagation()}>
+        <div className="ai-output-header">
+          <div className="ai-output-title">
+            <Icon name="Sparkles" size="md" color="amber" />
+            <h3>{title}</h3>
+          </div>
+          <div className="ai-output-header-actions">
+            <button
+              className="ai-output-icon-btn"
+              onClick={() => setEditMode(!editMode)}
+              title={editMode ? 'Preview' : 'Edit'}
+            >
+              <Icon name={editMode ? 'Eye' : 'Edit2'} size="sm" />
+            </button>
+            <button className="ai-output-icon-btn" onClick={onClose}>
+              <Icon name="X" size="sm" />
+            </button>
+          </div>
+        </div>
+
+        <div className="ai-output-content">
+          {editMode ? (
+            <textarea
+              className="ai-output-textarea"
+              value={editedContent}
+              onChange={e => setEditedContent(e.target.value)}
+              spellCheck={false}
+            />
+          ) : (
+            <div className="ai-output-preview">
+              {renderContent(editMode ? editedContent : content)}
+            </div>
+          )}
+        </div>
+
+        <div className="ai-output-actions">
+          {onRegenerate && (
+            <button
+              className={`ai-output-btn secondary ${isRegenerating ? 'loading' : ''}`}
+              onClick={onRegenerate}
+              disabled={isRegenerating}
+            >
+              <Icon name={isRegenerating ? 'Loader2' : 'RefreshCw'} size="sm" />
+              <span>{isRegenerating ? 'Regenerating...' : 'Regenerate'}</span>
+            </button>
+          )}
+          <div className="ai-output-actions-right">
+            <button
+              className={`ai-output-btn ${copied ? 'primary' : 'secondary'}`}
+              onClick={handleCopy}
+            >
+              <Icon name={copied ? 'Check' : 'Copy'} size="sm" />
+              <span>{copied ? 'Copied!' : 'Copy'}</span>
+            </button>
+            <button className="ai-output-btn ghost" onClick={onClose}>
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+})
+
+/**
  * Unified Score Header - 4-score system
  * Athletic, Academic, Readiness, Individual Rating
  */
@@ -909,7 +1139,12 @@ const OverviewTab = memo(function OverviewTab({
   allAthletes = [],
   onAthleteClick,
   onRefreshStats = null,
-  refreshingStats = false
+  refreshingStats = false,
+  actionLoading = null,
+  actionOutput = null,
+  onAIAction,
+  onCloseActionOutput,
+  onRegenerateAction
 }) {
   const {
     first_name, last_name, sport, position_primary, position_secondary,
@@ -948,6 +1183,36 @@ const OverviewTab = memo(function OverviewTab({
 
       {/* Missing Data Chips */}
       <MissingDataChips scores={scores} />
+
+      {/* Smart Primary Action - Context-aware next step */}
+      <SmartPrimaryAction
+        athlete={athlete}
+        scores={scores}
+        hasSummary={!!ai_quick_summary}
+        isSummaryStale={ai_quick_summary && ai_summary_data_hash !== generateDataHash(athlete)}
+        onGenerateSummary={onRegenerateSummary}
+        onAction={onAIAction}
+        summaryLoading={summaryLoading}
+        actionLoading={actionLoading}
+      />
+
+      {/* AI Action Menu - Secondary actions */}
+      <AIActionMenu
+        onAction={onAIAction}
+        loading={actionLoading}
+        disabled={summaryLoading}
+      />
+
+      {/* AI Output Modal */}
+      {actionOutput && (
+        <AIOutputModal
+          title={actionOutput.title}
+          content={actionOutput.content}
+          onClose={onCloseActionOutput}
+          onRegenerate={onRegenerateAction}
+          isRegenerating={!!actionLoading}
+        />
+      )}
 
       {/* AI Summary - Dynamic */}
       {(() => {
@@ -1349,6 +1614,10 @@ export const DetailPanel = memo(function DetailPanel({
   const [summaryLoading, setSummaryLoading] = useState(false)
   const [summaryError, setSummaryError] = useState(null)
 
+  // AI Action state
+  const [actionLoading, setActionLoading] = useState(null)
+  const [actionOutput, setActionOutput] = useState(null)
+
   // Fetch home stats when athlete changes (with cleanup to prevent memory leaks)
   useEffect(() => {
     let cancelled = false
@@ -1519,6 +1788,38 @@ export const DetailPanel = memo(function DetailPanel({
       setSummaryLoading(false)
     }
   }, [athlete, onUpdate])
+
+  // Handle AI action (Draft Email, Checklist, etc.)
+  const handleAIAction = useCallback(async (actionKey) => {
+    const action = AI_PROMPTS[actionKey]
+    if (!action) return
+
+    setActionLoading(actionKey)
+    try {
+      const context = createAthleteContext(athlete)
+      const result = await callGemini(action.prompt, context, {
+        temperature: action.temperature,
+        maxTokens: action.maxTokens
+      })
+      setActionOutput({
+        key: actionKey,
+        title: action.label,
+        content: result
+      })
+    } catch (err) {
+      console.error('AI action error:', err)
+      setSummaryError(err.message || 'AI action failed')
+    } finally {
+      setActionLoading(null)
+    }
+  }, [athlete])
+
+  // Handle regenerate action
+  const handleRegenerateAction = useCallback(async () => {
+    if (actionOutput?.key) {
+      await handleAIAction(actionOutput.key)
+    }
+  }, [actionOutput, handleAIAction])
 
   // Handle close with animation
   const handleClose = useCallback(() => {
@@ -1731,6 +2032,11 @@ export const DetailPanel = memo(function DetailPanel({
               onAthleteClick={onSelectAthlete}
               onRefreshStats={handleRefreshStats}
               refreshingStats={refreshingStats}
+              actionLoading={actionLoading}
+              actionOutput={actionOutput}
+              onAIAction={handleAIAction}
+              onCloseActionOutput={() => setActionOutput(null)}
+              onRegenerateAction={handleRegenerateAction}
             />
           )}
           {activeTab === 'academics' && (

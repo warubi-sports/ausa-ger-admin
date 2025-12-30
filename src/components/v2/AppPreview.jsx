@@ -12,6 +12,7 @@ import { useAuth } from '../../lib/auth'
 import { useAthleteData, useFilterOptions } from '../../lib/useAthleteData'
 import { Login } from '../Login'
 import { Icon, Button } from '../ui'
+import { PulseButton } from '../Pulse'
 import {
   AthleteList,
   StatusBadge,
@@ -297,6 +298,9 @@ export function AppPreview() {
           onSelectAthlete={setSelectedAthlete}
         />
       )}
+
+      {/* Pulse feedback button - floating FAB */}
+      <PulseButton />
     </div>
   )
 }
