@@ -12,10 +12,47 @@ import { Icon } from '../ui'
 import { findSimilarPlacedAthletes, getPositionCategory } from '../../lib/scoringService'
 
 /**
- * Individual similar athlete card
+ * Aggregate college stats from all 5 years
+ */
+function getCollegeStats(athlete) {
+  let games = 0, goals = 0, assists = 0, minutes = 0, seasons = 0
+  let division = null
+
+  for (let year = 1; year <= 5; year++) {
+    const g = athlete[`college_year_${year}_games`] || 0
+    if (g > 0) {
+      games += g
+      goals += athlete[`college_year_${year}_goals`] || 0
+      assists += athlete[`college_year_${year}_assists`] || 0
+      minutes += athlete[`college_year_${year}_minutes`] || 0
+      seasons++
+      // Capture division from first year with data
+      if (!division) {
+        division = athlete[`college_year_${year}_division`] || athlete.university_division
+      }
+    }
+  }
+
+  if (games === 0) return null
+
+  return {
+    games,
+    goals,
+    assists,
+    minutes,
+    seasons,
+    division,
+    goalsPerGame: games > 0 ? (goals / games).toFixed(2) : 0,
+    assistsPerGame: games > 0 ? (assists / games).toFixed(2) : 0
+  }
+}
+
+/**
+ * Individual similar athlete card with college stats
  */
 const SimilarAthleteCard = memo(function SimilarAthleteCard({ athlete, onClick }) {
   const position = getPositionCategory(athlete.position_primary)
+  const collegeStats = useMemo(() => getCollegeStats(athlete), [athlete])
 
   return (
     <div className="similar-athlete-card" onClick={() => onClick?.(athlete)}>
@@ -38,6 +75,33 @@ const SimilarAthleteCard = memo(function SimilarAthleteCard({ athlete, onClick }
           </div>
         )}
       </div>
+
+      {/* College Stats - Shows what they achieved in US */}
+      {collegeStats && (
+        <div className="similar-athlete-college">
+          <div className="college-header">
+            <Icon name="GraduationCap" size="xs" />
+            <span>US College Stats</span>
+            {collegeStats.division && (
+              <span className="college-division">{collegeStats.division}</span>
+            )}
+          </div>
+          <div className="college-stats-row">
+            <span className="stat">
+              <strong>{collegeStats.games}</strong> G
+            </span>
+            <span className="stat">
+              <strong>{collegeStats.goals}</strong> ⚽
+            </span>
+            <span className="stat">
+              <strong>{collegeStats.assists}</strong> 🅰️
+            </span>
+            <span className="stat-per">
+              ({collegeStats.goalsPerGame}/g)
+            </span>
+          </div>
+        </div>
+      )}
 
       {athlete.matchReasons && athlete.matchReasons.length > 0 && (
         <div className="similar-athlete-reasons">

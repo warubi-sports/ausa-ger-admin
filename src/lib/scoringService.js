@@ -114,6 +114,788 @@ const SPEED_IMPORTANCE = {
 }
 
 // ============================================================================
+// NEW ATHLETIC SCORE ALGORITHM (V3)
+// ============================================================================
+// Philosophy:
+// - 30% Readiness (environment + confidence)
+// - 50% Performance (match production)
+// - 20% Upside (physical + youth bonus)
+// ============================================================================
+
+/**
+ * LEAGUE MULTIPLIERS (LOCKED)
+ * Higher = stronger competition
+ */
+const LEAGUE_MULTIPLIERS = {
+  // Adult leagues
+  'bundesliga': 2.00,
+  '2. bundesliga': 1.80,
+  '3. liga': 1.50,
+  'regionalliga': 1.10,
+  'oberliga': 0.90,
+  'verbandsliga': 0.70,
+  'landesliga': 0.70,
+  'bezirksliga': 0.50,
+  'kreisliga a': 0.30,
+  'kreisliga': 0.30,
+  'kreisliga b': 0.20,
+  'kreisliga c': 0.20,
+
+  // Youth leagues
+  'u19 bundesliga': 0.90,
+  'u17 bundesliga': 0.80,
+  'u19 regionalliga': 0.70,
+  'u17 regionalliga': 0.65,
+  'u19 landesliga': 0.50,
+  'u17 oberliga': 0.45,
+  'u19 bezirksliga': 0.30,
+  'u17 landesliga': 0.25,
+
+  // Default for unknown
+  'default': 0.50
+}
+
+/**
+ * Get league multiplier from league name
+ */
+function getLeagueMultiplier(leagueName) {
+  if (!leagueName) return LEAGUE_MULTIPLIERS.default
+  const normalized = leagueName.toLowerCase().trim()
+
+  // Direct match
+  if (LEAGUE_MULTIPLIERS[normalized]) {
+    return LEAGUE_MULTIPLIERS[normalized]
+  }
+
+  // Partial matches
+  for (const [key, value] of Object.entries(LEAGUE_MULTIPLIERS)) {
+    if (normalized.includes(key) || key.includes(normalized)) {
+      return value
+    }
+  }
+
+  return LEAGUE_MULTIPLIERS.default
+}
+
+/**
+ * SPRINT TIME THRESHOLDS -> SpeedScore (0-10)
+ */
+const SPRINT_THRESHOLDS = {
+  '10m': [
+    { max: 1.65, score: 10 },
+    { max: 1.72, score: 8 },
+    { max: 1.80, score: 6 },
+    { max: 1.95, score: 4 },
+    { max: Infinity, score: 2 }
+  ],
+  '30m': [
+    { max: 3.95, score: 10 },
+    { max: 4.10, score: 8 },
+    { max: 4.25, score: 6 },
+    { max: 4.45, score: 4 },
+    { max: Infinity, score: 2 }
+  ]
+}
+
+/**
+ * HEIGHT THRESHOLDS BY POSITION -> HeightScore (0-10)
+ * Rule: Monotonic - taller never worse
+ */
+const HEIGHT_THRESHOLDS = {
+  goalkeeper: [
+    { min: 190, score: 10 },
+    { min: 187, score: 9 },
+    { min: 184, score: 8 },
+    { min: 180, score: 6 },
+    { min: 0, score: 4 }
+  ],
+  defender: [  // Center back
+    { min: 188, score: 10 },
+    { min: 183, score: 8 },
+    { min: 178, score: 6 },
+    { min: 0, score: 4 }
+  ],
+  forward: [  // Striker
+    { min: 185, score: 10 },
+    { min: 180, score: 8 },
+    { min: 175, score: 7 },
+    { min: 170, score: 6 },
+    { min: 0, score: 4 }
+  ],
+  midfielder: [  // Central midfielder
+    { min: 185, score: 10 },
+    { min: 180, score: 8 },
+    { min: 172, score: 7 },
+    { min: 168, score: 6 },
+    { min: 0, score: 4 }
+  ],
+  fullback: [  // Fullback
+    { min: 185, score: 10 },
+    { min: 180, score: 8 },
+    { min: 172, score: 7 },
+    { min: 168, score: 6 },
+    { min: 164, score: 5 },
+    { min: 0, score: 4 }
+  ],
+  winger: 'neutral'  // Default 8, extreme (<160) = 6
+}
+
+/**
+ * MATCH SCORE THRESHOLDS FOR ATTACKERS
+ * Maps Adjusted G+A per 90 to Match Score (0-10)
+ */
+const MATCH_SCORE_THRESHOLDS = {
+  attacker: [
+    { min: 0.85, score: 10 },
+    { min: 0.60, score: 8 },
+    { min: 0.40, score: 6 },
+    { min: 0.25, score: 4 },
+    { min: 0, score: 2 }
+  ]
+}
+
+// ============================================================================
+// ENVIRONMENT SCORE (E)
+// ============================================================================
+
+/**
+ * Calculate Environment Score
+ * E = LeagueMultiplier × 6 (cap at 10)
+ * + Training bonus if applicable
+ *
+ * @param {Object} athlete - Athlete data
+ * @param {Array} seasonStats - Season stats for league info
+ * @returns {Object} { score, leagueMultiplier, trainingBonus, confidence }
+ */
+export function calculateEnvironmentScore(athlete, seasonStats = []) {
+  // Find highest league from stats
+  let highestMultiplier = 0
+  let highestLeague = null
+
+  for (const season of seasonStats) {
+    const league = season.league || season.division
+    const multiplier = getLeagueMultiplier(league)
+    if (multiplier > highestMultiplier) {
+      highestMultiplier = multiplier
+      highestLeague = league
+    }
+  }
+
+  // Check athlete's current team league if no stats
+  if (highestMultiplier === 0 && athlete.current_team_league) {
+    highestMultiplier = getLeagueMultiplier(athlete.current_team_league)
+    highestLeague = athlete.current_team_league
+  }
+
+  // Default to lower league if no data
+  if (highestMultiplier === 0) {
+    highestMultiplier = LEAGUE_MULTIPLIERS.default
+    highestLeague = 'Unknown'
+  }
+
+  // Calculate base environment score
+  let baseScore = highestMultiplier * 6
+  let trainingBonus = 0
+
+  // Training environment bonus (trains with first team)
+  if (athlete.trains_with_first_team === true) {
+    trainingBonus = 0.5
+  }
+
+  // Cap at 10
+  const score = Math.min(10, baseScore + trainingBonus)
+
+  return {
+    score: Math.round(score * 10) / 10,
+    leagueMultiplier: highestMultiplier,
+    highestLeague,
+    trainingBonus,
+    rawScore: baseScore
+  }
+}
+
+// ============================================================================
+// PHYSICAL SCORE (P)
+// ============================================================================
+
+/**
+ * Get 10m sprint score from time
+ */
+function get10mSprintScore(time) {
+  if (!time || time <= 0) return null
+  for (const threshold of SPRINT_THRESHOLDS['10m']) {
+    if (time <= threshold.max) return threshold.score
+  }
+  return 2
+}
+
+/**
+ * Get 30m sprint score from time
+ */
+function get30mSprintScore(time) {
+  if (!time || time <= 0) return null
+  for (const threshold of SPRINT_THRESHOLDS['30m']) {
+    if (time <= threshold.max) return threshold.score
+  }
+  return 2
+}
+
+/**
+ * Calculate SpeedScore
+ * Rule: max(10mScore, 30mScore)
+ * Falls back to scout rating or self rating
+ *
+ * @returns {Object} { score, source, confidence }
+ */
+export function calculateSpeedScore(athlete) {
+  const sprint10m = athlete.sprint_10m_time
+  const sprint30m = athlete.sprint_30m_time
+  const scoutSpeed = athlete.scout_speed_rating  // 1-10
+  const selfSpeed = athlete.self_speed_rating    // 1-10
+
+  const score10m = get10mSprintScore(sprint10m)
+  const score30m = get30mSprintScore(sprint30m)
+
+  // If both exist, take max
+  if (score10m !== null && score30m !== null) {
+    return {
+      score: Math.max(score10m, score30m),
+      source: 'Measured',
+      confidence: 'High',
+      details: { score10m, score30m }
+    }
+  }
+
+  // If only one exists
+  if (score10m !== null) {
+    return { score: score10m, source: 'Measured (10m)', confidence: 'High' }
+  }
+  if (score30m !== null) {
+    return { score: score30m, source: 'Measured (30m)', confidence: 'High' }
+  }
+
+  // Fall back to scout rating
+  if (scoutSpeed && scoutSpeed > 0) {
+    return { score: Math.min(10, scoutSpeed), source: 'Scout', confidence: 'Medium' }
+  }
+
+  // Fall back to self rating
+  if (selfSpeed && selfSpeed > 0) {
+    return { score: Math.min(10, selfSpeed), source: 'Self', confidence: 'Low' }
+  }
+
+  return { score: null, source: 'None', confidence: 'None' }
+}
+
+/**
+ * Calculate HeightScore based on position
+ *
+ * @returns {Object} { score, position }
+ */
+export function calculateHeightScore(heightCm, position) {
+  if (!heightCm || heightCm <= 0) return { score: null, position }
+
+  const height = Number(heightCm)
+  const posCategory = getPositionCategory(position)
+
+  // Special case: Wingers are neutral
+  if (posCategory === 'winger') {
+    if (height < 160) return { score: 6, position: posCategory }
+    return { score: 8, position: posCategory }
+  }
+
+  // Get thresholds for position (use 'defender' for fullbacks if not specified)
+  let thresholds = HEIGHT_THRESHOLDS[posCategory]
+  if (!thresholds || thresholds === 'neutral') {
+    thresholds = HEIGHT_THRESHOLDS.midfielder
+  }
+
+  // Find matching threshold (monotonic - taller is never worse)
+  for (const threshold of thresholds) {
+    if (height >= threshold.min) {
+      return { score: threshold.score, position: posCategory }
+    }
+  }
+
+  return { score: 4, position: posCategory }
+}
+
+/**
+ * Calculate Physical Score (P)
+ * P = 0.70 × SpeedScore + 0.30 × HeightScore
+ *
+ * @returns {Object} { score, speedScore, heightScore, speedSource, speedConfidence }
+ */
+export function calculatePhysicalScore(athlete) {
+  const speedResult = calculateSpeedScore(athlete)
+  const heightResult = calculateHeightScore(athlete.height_cm, athlete.position_primary)
+
+  // If no speed data, can't calculate
+  if (speedResult.score === null) {
+    return {
+      score: null,
+      speedScore: null,
+      heightScore: heightResult.score,
+      speedSource: speedResult.source,
+      speedConfidence: speedResult.confidence,
+      canCalculate: false
+    }
+  }
+
+  // If no height, use speed only (not ideal but possible)
+  const heightScore = heightResult.score !== null ? heightResult.score : 6
+
+  // P = 0.70 × SpeedScore + 0.30 × HeightScore
+  const physicalScore = (0.70 * speedResult.score) + (0.30 * heightScore)
+
+  return {
+    score: Math.round(physicalScore * 10) / 10,
+    speedScore: speedResult.score,
+    heightScore: heightResult.score,
+    speedSource: speedResult.source,
+    speedConfidence: speedResult.confidence,
+    canCalculate: true
+  }
+}
+
+// ============================================================================
+// CONFIDENCE SCORE (Based on games/minutes)
+// ============================================================================
+
+/**
+ * CONFIDENCE LABELS based on sample size
+ * High: 20+ games AND 1800+ minutes
+ * Medium: 8-19 games OR 600-1799 minutes
+ * Low: <8 games OR <600 minutes
+ */
+function getConfidenceLabel(games, minutes) {
+  if (games >= 20 && minutes >= 1800) return 'High'
+  if (games >= 8 || minutes >= 600) return 'Medium'
+  return 'Low'
+}
+
+/**
+ * Calculate Confidence Score (0-10) based on sample size
+ * More games/minutes = more confidence in the data
+ */
+export function calculateConfidenceScore(seasonStats = []) {
+  let totalGames = 0
+  let totalMinutes = 0
+
+  for (const season of seasonStats) {
+    totalGames += season.games_played || 0
+    totalMinutes += season.minutes_played || 0
+  }
+
+  // Games component (max 5 points)
+  let gamesScore = 0
+  if (totalGames >= 50) gamesScore = 5
+  else if (totalGames >= 30) gamesScore = 4
+  else if (totalGames >= 20) gamesScore = 3.5
+  else if (totalGames >= 10) gamesScore = 2.5
+  else if (totalGames >= 5) gamesScore = 1.5
+  else gamesScore = 0.5
+
+  // Minutes component (max 5 points)
+  let minutesScore = 0
+  if (totalMinutes >= 4000) minutesScore = 5
+  else if (totalMinutes >= 2500) minutesScore = 4
+  else if (totalMinutes >= 1800) minutesScore = 3.5
+  else if (totalMinutes >= 1000) minutesScore = 2.5
+  else if (totalMinutes >= 500) minutesScore = 1.5
+  else minutesScore = 0.5
+
+  const score = gamesScore + minutesScore
+  const label = getConfidenceLabel(totalGames, totalMinutes)
+
+  return {
+    score: Math.round(score * 10) / 10,
+    label,
+    totalGames,
+    totalMinutes
+  }
+}
+
+// ============================================================================
+// MATCH SCORE (M) - Position-Specific Production
+// ============================================================================
+
+/**
+ * Calculate Adjusted G+A per 90 with league multiplier
+ * Formula: ((Goals + Assists) / Minutes × 90) × LeagueMultiplier
+ */
+function calculateAdjustedGAPer90(goals, assists, minutes, leagueMultiplier) {
+  if (!minutes || minutes <= 0) return 0
+  const rawGAPer90 = ((goals + assists) / minutes) * 90
+  return rawGAPer90 * leagueMultiplier
+}
+
+/**
+ * Map Adjusted G+A per 90 to score (0-10) for attackers
+ */
+function mapAttackerGAToScore(adjustedGA) {
+  for (const threshold of MATCH_SCORE_THRESHOLDS.attacker) {
+    if (adjustedGA >= threshold.min) {
+      return threshold.score
+    }
+  }
+  return 2
+}
+
+/**
+ * Calculate Reliability Score for non-attackers
+ * Based on minutes played relative to availability
+ *
+ * @returns {number} 0-10 score
+ */
+function calculateReliabilityScore(seasonStats = []) {
+  let totalMinutes = 0
+  let totalPossibleMinutes = 0
+  let totalStarts = 0
+  let totalGames = 0
+
+  for (const season of seasonStats) {
+    const games = season.games_played || 0
+    const minutes = season.minutes_played || 0
+    const starts = season.starts || games // Assume all games are starts if not specified
+
+    totalGames += games
+    totalMinutes += minutes
+    totalStarts += starts
+    // Assume 90 minutes per game as max
+    totalPossibleMinutes += games * 90
+  }
+
+  if (totalGames === 0) return { score: 0, minutesScore: 0, startsScore: 0 }
+
+  // Minutes per game (max 6 points)
+  const avgMinutes = totalMinutes / totalGames
+  let minutesScore = 0
+  if (avgMinutes >= 80) minutesScore = 6
+  else if (avgMinutes >= 70) minutesScore = 5
+  else if (avgMinutes >= 60) minutesScore = 4
+  else if (avgMinutes >= 45) minutesScore = 3
+  else if (avgMinutes >= 30) minutesScore = 2
+  else minutesScore = 1
+
+  // Start ratio (max 4 points)
+  const startRatio = totalStarts / totalGames
+  let startsScore = 0
+  if (startRatio >= 0.9) startsScore = 4
+  else if (startRatio >= 0.75) startsScore = 3
+  else if (startRatio >= 0.5) startsScore = 2
+  else startsScore = 1
+
+  // ReliabilityScore = 0.60 × MinutesScore + 0.40 × StartsScore (scaled to 10)
+  const reliabilityScore = (0.60 * minutesScore) + (0.40 * startsScore)
+
+  return {
+    score: Math.round(reliabilityScore * 10) / 10,
+    minutesScore,
+    startsScore,
+    avgMinutes: Math.round(avgMinutes),
+    startRatio: Math.round(startRatio * 100)
+  }
+}
+
+/**
+ * Calculate Match Score (M) based on position
+ *
+ * Position-specific formulas:
+ * - Attackers (ST, W, 10): Adjusted G+A per 90 → 0-10
+ * - Central Mids (6/8): ReliabilityScore base (0-8) + production bonus (+2)
+ * - Fullbacks: ReliabilityScore base (0-6) + attacking bonus (+4)
+ * - Center Backs: ReliabilityScore base (0-7) + production bonus (+3)
+ * - Goalkeepers: ReliabilityScore base (0-6) + starter bonus (+2) + performance (+2)
+ *
+ * @param {Object} athlete - Athlete data
+ * @param {Array} seasonStats - Season stats
+ * @returns {Object} { score, breakdown, position }
+ */
+export function calculateMatchScore(athlete, seasonStats = []) {
+  const position = getPositionCategory(athlete.position_primary)
+
+  // Aggregate stats
+  let totalGoals = 0
+  let totalAssists = 0
+  let totalMinutes = 0
+  let highestLeagueMultiplier = 0
+
+  for (const season of seasonStats) {
+    totalGoals += season.goals || 0
+    totalAssists += season.assists || 0
+    totalMinutes += season.minutes_played || 0
+
+    const multiplier = getLeagueMultiplier(season.league || season.division)
+    if (multiplier > highestLeagueMultiplier) {
+      highestLeagueMultiplier = multiplier
+    }
+  }
+
+  // Default multiplier
+  if (highestLeagueMultiplier === 0) {
+    highestLeagueMultiplier = LEAGUE_MULTIPLIERS.default
+  }
+
+  // Calculate reliability (used for non-attackers)
+  const reliability = calculateReliabilityScore(seasonStats)
+
+  let score = 0
+  let breakdown = {}
+
+  switch (position) {
+    case 'forward':
+    case 'winger': {
+      // Attackers: Use Adjusted G+A per 90
+      const adjustedGA = calculateAdjustedGAPer90(
+        totalGoals, totalAssists, totalMinutes, highestLeagueMultiplier
+      )
+      score = mapAttackerGAToScore(adjustedGA)
+      breakdown = {
+        method: 'Adjusted G+A per 90',
+        adjustedGAPer90: Math.round(adjustedGA * 100) / 100,
+        rawGAPer90: totalMinutes > 0 ? Math.round(((totalGoals + totalAssists) / totalMinutes * 90) * 100) / 100 : 0,
+        leagueMultiplier: highestLeagueMultiplier
+      }
+      break
+    }
+
+    case 'midfielder': {
+      // Central Mids: Reliability base (0-8) + production bonus (+2)
+      const baseScore = Math.min(8, reliability.score * 0.8)
+      const productionBonus = Math.min(2, (totalGoals + totalAssists) / Math.max(1, seasonStats.length) * 0.2)
+      score = Math.min(10, baseScore + productionBonus)
+      breakdown = {
+        method: 'Reliability + Production',
+        reliabilityBase: Math.round(baseScore * 10) / 10,
+        productionBonus: Math.round(productionBonus * 10) / 10,
+        ...reliability
+      }
+      break
+    }
+
+    case 'defender': {
+      // Check if fullback or center back based on position string
+      const posLower = (athlete.position_primary || '').toLowerCase()
+      const isFullback = posLower.includes('lb') || posLower.includes('rb') ||
+                        posLower.includes('left back') || posLower.includes('right back') ||
+                        posLower.includes('fullback') || posLower.includes('wing back')
+
+      if (isFullback) {
+        // Fullbacks: Reliability base (0-6) + attacking bonus (+4)
+        const baseScore = Math.min(6, reliability.score * 0.6)
+        const attackingBonus = Math.min(4, totalAssists / Math.max(1, seasonStats.length) * 0.5)
+        score = Math.min(10, baseScore + attackingBonus)
+        breakdown = {
+          method: 'Reliability + Attacking',
+          reliabilityBase: Math.round(baseScore * 10) / 10,
+          attackingBonus: Math.round(attackingBonus * 10) / 10,
+          positionType: 'Fullback',
+          ...reliability
+        }
+      } else {
+        // Center Backs: Reliability base (0-7) + production bonus (+3)
+        const baseScore = Math.min(7, reliability.score * 0.7)
+        const productionBonus = Math.min(3, (totalGoals + totalAssists) / Math.max(1, seasonStats.length) * 0.25)
+        score = Math.min(10, baseScore + productionBonus)
+        breakdown = {
+          method: 'Reliability + Production',
+          reliabilityBase: Math.round(baseScore * 10) / 10,
+          productionBonus: Math.round(productionBonus * 10) / 10,
+          positionType: 'Center Back',
+          ...reliability
+        }
+      }
+      break
+    }
+
+    case 'goalkeeper': {
+      // Goalkeepers: Reliability base (0-6) + starter bonus (+2) + performance (+2)
+      const baseScore = Math.min(6, reliability.score * 0.6)
+      const starterBonus = reliability.startRatio >= 75 ? 2 : reliability.startRatio >= 50 ? 1 : 0
+      // Performance bonus based on clean sheets or saves if available
+      const cleanSheets = athlete.clean_sheets || 0
+      const performanceBonus = Math.min(2, cleanSheets / Math.max(1, seasonStats.length) * 0.3)
+      score = Math.min(10, baseScore + starterBonus + performanceBonus)
+      breakdown = {
+        method: 'Reliability + Starter + Performance',
+        reliabilityBase: Math.round(baseScore * 10) / 10,
+        starterBonus,
+        performanceBonus: Math.round(performanceBonus * 10) / 10,
+        ...reliability
+      }
+      break
+    }
+
+    default:
+      score = reliability.score
+      breakdown = { method: 'Default (Reliability)', ...reliability }
+  }
+
+  return {
+    score: Math.round(score * 10) / 10,
+    position,
+    breakdown
+  }
+}
+
+// ============================================================================
+// YOUTH BONUS
+// ============================================================================
+
+/**
+ * Calculate Youth Bonus (0-3)
+ * Only applies if Physical Score >= 7
+ *
+ * Based on age at recruitment:
+ * - 17 or under: +3
+ * - 18: +2
+ * - 19: +1
+ * - 20+: 0
+ */
+export function calculateYouthBonus(athlete, physicalScore) {
+  // Only apply if physical score is good
+  if (physicalScore < 7) {
+    return { bonus: 0, eligible: false, reason: 'Physical score below 7' }
+  }
+
+  const birthDate = athlete.birth_date || athlete.date_of_birth
+  if (!birthDate) {
+    return { bonus: 0, eligible: true, reason: 'No birth date' }
+  }
+
+  // Calculate age
+  const birth = new Date(birthDate)
+  const now = new Date()
+  let age = now.getFullYear() - birth.getFullYear()
+  const monthDiff = now.getMonth() - birth.getMonth()
+  if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < birth.getDate())) {
+    age--
+  }
+
+  let bonus = 0
+  if (age <= 17) bonus = 3
+  else if (age === 18) bonus = 2
+  else if (age === 19) bonus = 1
+  else bonus = 0
+
+  return {
+    bonus,
+    eligible: true,
+    age,
+    reason: age <= 19 ? `Age ${age} youth bonus` : 'Age 20+ no bonus'
+  }
+}
+
+// ============================================================================
+// FINAL ATHLETIC SCORE (V3)
+// ============================================================================
+
+/**
+ * Calculate Final Athletic Score using V3 Algorithm
+ *
+ * Formula:
+ * - Readiness = 0.60 × EnvironmentScore + 0.40 × ConfidenceScore
+ * - Performance = MatchScore
+ * - Upside = 0.70 × PhysicalScore + 0.30 × YouthBonus (if P >= 7)
+ * - Final = 0.30 × Readiness + 0.50 × Performance + 0.20 × Upside
+ *
+ * @param {Object} athlete - Athlete data
+ * @param {Array} seasonStats - Season stats from athlete_season_stats
+ * @returns {Object} Complete scoring breakdown
+ */
+export function calculateAthleticScoreV3(athlete, seasonStats = []) {
+  // Calculate all component scores
+  const environment = calculateEnvironmentScore(athlete, seasonStats)
+  const confidence = calculateConfidenceScore(seasonStats)
+  const physical = calculatePhysicalScore(athlete)
+  const match = calculateMatchScore(athlete, seasonStats)
+  const youthBonus = calculateYouthBonus(athlete, physical.score || 0)
+
+  // Calculate composite scores
+  // Readiness = 0.60 × E + 0.40 × Confidence
+  const readiness = (0.60 * environment.score) + (0.40 * confidence.score)
+
+  // Performance = Match Score
+  const performance = match.score
+
+  // Upside = 0.70 × P + 0.30 × YouthBonus (scaled)
+  // YouthBonus is 0-3, scale to 0-10 for calculation
+  const scaledYouthBonus = (youthBonus.bonus / 3) * 10
+  const upside = physical.canCalculate
+    ? (0.70 * physical.score) + (0.30 * scaledYouthBonus)
+    : null
+
+  // Final Score = 0.30 × Readiness + 0.50 × Performance + 0.20 × Upside
+  let finalScore = null
+  let canCalculate = false
+
+  if (performance > 0) {
+    // Can calculate even without physical/upside
+    const readinessComponent = 0.30 * readiness
+    const performanceComponent = 0.50 * performance
+    const upsideComponent = upside !== null ? 0.20 * upside : 0
+
+    // Adjust weights if upside unavailable
+    if (upside === null) {
+      // Redistribute upside weight: 37.5% Readiness, 62.5% Performance
+      finalScore = (0.375 * readiness) + (0.625 * performance)
+    } else {
+      finalScore = readinessComponent + performanceComponent + upsideComponent
+    }
+    canCalculate = true
+  }
+
+  // Determine overall confidence label
+  const overallConfidence =
+    confidence.label === 'High' && physical.canCalculate ? 'High' :
+    confidence.label === 'Medium' || physical.canCalculate ? 'Medium' : 'Low'
+
+  return {
+    // Final score (0-10)
+    score: finalScore !== null ? Math.round(finalScore * 10) / 10 : null,
+    displayScore: finalScore !== null ? Math.round(finalScore * 10) / 10 : '—',
+    canCalculate,
+    overallConfidence,
+
+    // Component scores
+    components: {
+      readiness: Math.round(readiness * 10) / 10,
+      performance: Math.round(performance * 10) / 10,
+      upside: upside !== null ? Math.round(upside * 10) / 10 : null
+    },
+
+    // Weights applied
+    weights: {
+      readiness: upside !== null ? 0.30 : 0.375,
+      performance: upside !== null ? 0.50 : 0.625,
+      upside: upside !== null ? 0.20 : 0
+    },
+
+    // Detailed breakdowns
+    breakdown: {
+      environment,
+      confidence,
+      physical,
+      match,
+      youthBonus
+    },
+
+    // Position info
+    position: match.position,
+
+    // Data quality indicator
+    dataQuality: {
+      hasStats: seasonStats.length > 0,
+      hasPhysical: physical.canCalculate,
+      hasYouthBonus: youthBonus.eligible,
+      seasonCount: seasonStats.length,
+      ...confidence
+    }
+  }
+}
+
+// ============================================================================
 // LEGACY FIELD WEIGHTS (for confidence calculation)
 // ============================================================================
 
@@ -875,8 +1657,13 @@ export function getEligibilityScore(athlete) {
 export function getBudgetInfo(athlete) {
     const min = athlete.budget_min
     const max = athlete.budget_max
+    const selfReported = athlete.budget_self_reported
 
-    if (!hasValue(min) && !hasValue(max)) {
+    // Check if we have any budget info
+    const hasAUSA = hasValue(min) || hasValue(max)
+    const hasSelf = hasValue(selfReported)
+
+    if (!hasAUSA && !hasSelf) {
         return {
             display: '—',
             value: null,
@@ -885,8 +1672,24 @@ export function getBudgetInfo(athlete) {
         }
     }
 
-    const value = max || min
-    const display = `$${(value / 1000).toFixed(0)}k`
+    // Primary value for calculations (prefer AUSA max, then min, then self-reported)
+    const value = max || min || selfReported
+
+    // Build display string
+    let display
+    if (hasAUSA && hasSelf) {
+        // Show both: AUSA range + client self-reported
+        const ausaDisplay = max && min && max !== min
+            ? `$${(min / 1000).toFixed(0)}-${(max / 1000).toFixed(0)}k`
+            : `$${((max || min) / 1000).toFixed(0)}k`
+        display = `${ausaDisplay} (self: $${(selfReported / 1000).toFixed(0)}k)`
+    } else if (hasAUSA) {
+        display = max && min && max !== min
+            ? `$${(min / 1000).toFixed(0)}-${(max / 1000).toFixed(0)}k`
+            : `$${((max || min) / 1000).toFixed(0)}k`
+    } else {
+        display = `$${(selfReported / 1000).toFixed(0)}k (self)`
+    }
 
     // Higher budget = more opportunities
     const level = value >= 30000 ? 'high' : value >= 15000 ? 'medium' : 'low'
@@ -896,6 +1699,7 @@ export function getBudgetInfo(athlete) {
         value,
         min,
         max,
+        selfReported,
         level,
         label: 'Budget'
     }

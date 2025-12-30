@@ -90,6 +90,7 @@ export const COLUMNS = [
     { key: 'pred_njcaa', label: 'NJCAA', group: 'evaluation', type: 'boolean', width: 60, editable: true, required: 'optional' },
     { key: 'budget_min', label: 'Budget Min', group: 'evaluation', type: 'number', width: 90, editable: true, required: 'important' },
     { key: 'budget_max', label: 'Budget Max', group: 'evaluation', type: 'number', width: 90, editable: true, required: 'optional' },
+    { key: 'budget_self_reported', label: 'Budget (Self)', group: 'evaluation', type: 'number', width: 100, editable: true, required: 'optional' },
     { key: 'transfer_status', label: 'Transfer', group: 'evaluation', type: 'text', width: 100, editable: true, required: 'important' },
     { key: 'placement_season', label: 'Season (old)', group: 'evaluation', type: 'text', width: 100, editable: false, required: 'optional' },
     {

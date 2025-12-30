@@ -104,7 +104,8 @@ const KeyLinks = memo(function KeyLinks({ athlete }) {
     { key: 'profile_url', icon: 'User', label: 'Profile', color: 'tertiary' },
     { key: 'home_statistics_url', icon: 'BarChart2', label: 'Stats', color: 'tertiary' },
     { key: 'college_statistics_url', icon: 'GraduationCap', label: 'College Stats', color: 'tertiary' },
-    { key: 'transfermarkt_url', icon: 'Globe', label: 'TM', color: 'tertiary' }
+    { key: 'transfermarkt_url', icon: 'Globe', label: 'TM', color: 'tertiary' },
+    { key: 'pipedrive_deal_url', icon: 'Briefcase', label: 'Deal', color: 'tertiary' }
   ]
 
   const availableLinks = links.filter(l => athlete[l.key])
