@@ -719,6 +719,114 @@ const BudgetGapVisualization = memo(function BudgetGapVisualization({ athlete })
 })
 
 /**
+ * Status Row - Compact eligibility + division fit display
+ * Merges best of V1's AI Insights with V2's design
+ */
+const StatusRow = memo(function StatusRow({ scores }) {
+  const eligibility = scores.eligibility
+  const division = scores.division
+
+  // Eligibility status styling
+  const eligibilityClass = eligibility.status === 'clear' ? 'status-good'
+    : eligibility.status === 'issue' ? 'status-issue'
+    : 'status-unknown'
+
+  const eligibilityIcon = eligibility.status === 'clear' ? 'CheckCircle'
+    : eligibility.status === 'issue' ? 'AlertTriangle'
+    : 'HelpCircle'
+
+  return (
+    <div className="status-row">
+      {/* Eligibility */}
+      <div className={`status-item ${eligibilityClass}`}>
+        <div className="status-label">
+          <Icon name={eligibilityIcon} size="xs" />
+          <span>Eligibility</span>
+        </div>
+        <span className="status-value">{eligibility.statusLabel}</span>
+      </div>
+
+      {/* Division Fit */}
+      <div className="status-item">
+        <div className="status-label">
+          <Icon name="Target" size="xs" />
+          <span>Division Fit</span>
+        </div>
+        {division.divisions?.length > 0 ? (
+          <div className="division-tags">
+            {division.divisions.map(div => (
+              <span key={div} className={`division-tag ${div.toLowerCase()}`}>
+                {div}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <span className="status-value muted">Not assessed</span>
+        )}
+      </div>
+    </div>
+  )
+})
+
+/**
+ * Missing Data Chips - Visual gaps indicator
+ * Shows critical missing fields at a glance
+ */
+const MissingDataChips = memo(function MissingDataChips({ scores }) {
+  const missingCritical = scores.profile.missingCritical || []
+  const athleticMissing = scores.athletic.missing || []
+  const academicMissing = scores.academic.missing || []
+
+  // Combine and dedupe, prioritize critical
+  const allMissing = [
+    ...missingCritical.slice(0, 3).map(f => ({ field: f, type: 'critical' })),
+    ...athleticMissing.slice(0, 2).map(f => ({ field: f, type: 'athletic' })),
+    ...academicMissing.slice(0, 2).map(f => ({ field: f, type: 'academic' }))
+  ].slice(0, 5)
+
+  if (allMissing.length === 0) return null
+
+  // Format field names
+  const formatField = (key) => {
+    const labels = {
+      first_name: 'Name',
+      last_name: 'Name',
+      sport: 'Sport',
+      position_primary: 'Position',
+      gender: 'Gender',
+      highlight_video_url: 'Video',
+      gpa_overall: 'GPA',
+      budget_min: 'Budget',
+      height_cm: 'Height',
+      sat_score: 'SAT',
+      toefl_score: 'TOEFL',
+      intended_major: 'Major',
+      eligibility_status: 'Eligibility',
+      athletic_score: 'Athletic Score',
+      date_of_birth: 'Birth Date',
+      citizenship: 'Citizenship'
+    }
+    return labels[key] || key.replace(/_/g, ' ')
+  }
+
+  return (
+    <div className="missing-data-chips">
+      <div className="missing-header">
+        <Icon name="AlertTriangle" size="xs" />
+        <span>Missing Data</span>
+      </div>
+      <div className="missing-chips">
+        {allMissing.map(({ field, type }) => (
+          <span key={field} className={`missing-chip ${type}`}>
+            {formatField(field)}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+})
+
+/**
  * Unified Score Header - 4-score system
  * Athletic, Academic, Readiness, Individual Rating
  */
@@ -834,6 +942,12 @@ const OverviewTab = memo(function OverviewTab({
 
       {/* Budget Gap Visualization */}
       <BudgetGapVisualization athlete={athlete} />
+
+      {/* Status Row - Eligibility + Division Fit */}
+      <StatusRow scores={scores} />
+
+      {/* Missing Data Chips */}
+      <MissingDataChips scores={scores} />
 
       {/* AI Summary - Dynamic */}
       {(() => {
