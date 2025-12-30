@@ -18,6 +18,67 @@
 
 ---
 
+## ⚠️ App Versions - READ THIS FIRST
+
+> **IMPORTANT:** This app has multiple UI versions. Always confirm which version you're working on before making changes!
+
+| Version | Route | Status | Components |
+|---------|-------|--------|------------|
+| **V1** | `/` | Legacy (maintenance only) | `AthleteDetail/`, `DataGrid/` |
+| **V2** | `/v2` | **Active Development** | `v2/DetailPanel.jsx`, `v2/AthleteList.jsx`, `v2/AppPreview.jsx` |
+
+### Version Details
+
+**V1 (Legacy)** - Original interface
+- Route: `https://ausa-ger-admin.vercel.app/`
+- Components: `src/components/AthleteDetail/`, `src/components/DataGrid/`
+- Status: **Maintenance only** - No new features, only critical bug fixes
+- Features: Basic athlete management, AI evaluations, stats scraping
+
+**V2 (Current)** - Redesigned interface ← **Work here!**
+- Route: `https://ausa-ger-admin.vercel.app/v2`
+- Components: `src/components/v2/`
+- Status: **Active development** - All new features go here
+- Features:
+  - Premium slide-out DetailPanel with animated score rings
+  - StatusRow (Eligibility + Division Fit indicators)
+  - MissingDataChips (color-coded data gap indicators)
+  - SmartPrimaryAction (context-aware AI action button)
+  - AIActionMenu (secondary AI actions)
+  - Tab navigation (Overview, Academics, Placement)
+  - Responsive design (table on desktop, cards on mobile)
+  - Pulse feedback button
+
+### When Starting a Session
+
+1. **Ask which version** if the user doesn't specify
+2. **Default to V2** for new feature development
+3. **Check the route** - `/v2` = V2 components, `/` = V1 components
+4. **Never mix versions** - V2 components should not be imported into V1 and vice versa
+
+### File Structure
+
+```
+src/components/
+├── AthleteDetail/          # V1 - Legacy (don't add features here)
+│   ├── index.jsx
+│   ├── AISummarySection.jsx
+│   └── ...
+├── DataGrid/               # V1 - Legacy
+│   └── ...
+├── v2/                     # V2 - Active development ← WORK HERE
+│   ├── AppPreview.jsx      # Main V2 app shell
+│   ├── DetailPanel.jsx     # Athlete detail (slide-out panel)
+│   ├── DetailPanel.css
+│   ├── AthleteList.jsx     # Athlete list (table/cards)
+│   ├── AthleteList.css
+│   ├── TableView.jsx       # Table view mode
+│   └── index.js            # Exports
+└── ...                     # Shared components (ui/, Login.jsx, etc.)
+```
+
+---
+
 ## Architecture Overview
 
 The codebase follows **Clean Architecture** principles with single-responsibility modules (max 200 lines each).
