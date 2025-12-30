@@ -650,6 +650,110 @@ Environment variables are missing in Vercel. The code falls back to `placeholder
   - Added "Unassigned" tab to surface these records for cleanup
   - Fall 2026 now uses `recruiting_class=2026 OR placement_season LIKE '%fall 2026%'`
   - Filter logic in `src/lib/athleteStore.js` `filterByCycle()` function
+- ✅ **V2 Improvements** - Pipedrive, budget, college stats (Dec 2024)
+  - Added Pipedrive deal link to KeyLinks in StatsOverview
+  - Added `budget_self_reported` column (client-reported vs AUSA assessment)
+  - Similar Athletes now shows college stats of placed athletes
+- ✅ **Athletic Score Algorithm Refinement** - Data-driven updates (Dec 2024)
+  - Height thresholds updated from placed athlete data (see section below)
+  - Added confidence indicator (high/medium/low) based on data completeness
+  - Backup saved as `scoringService.v3-backup.js`
+
+---
+
+## Athletic Score Algorithm
+
+> **Important context for future AI sessions working on scoring.**
+
+### Current Algorithm (V3)
+
+Location: `src/lib/scoringService.js`
+
+```
+Final Score = Base Score + Height Bonus + Speed Bonus
+              (0-100)      (-10 to +15)   (0 to +15)
+```
+
+**Base Score Sources (priority order):**
+1. Manual `athletic_score` field (1-10 × 10) - Scout's video assessment
+2. Calculated from stats - Position-weighted goals/assists/games
+
+### Height Thresholds (Data-Driven, Dec 2024)
+
+Based on analysis of 683 placed athletes:
+
+| Position | Ideal (cm) | Good (cm) | Placed Avg | Importance |
+|----------|------------|-----------|------------|------------|
+| Goalkeeper | 187 | 183 | 187.4 cm | High (+15 max) |
+| Defender | 186 | 181 | 185.9 cm | Medium (+10 max) |
+| Forward | 186 | 180 | 187.0 cm | Low (+5 max) |
+| Midfielder | 178 | 173 | — | Low (+5 max) |
+| Winger | — | — | 173.0 cm | None |
+
+### Stats Weights by Position
+
+| Position | Goals | Assists | Games | Minutes |
+|----------|-------|---------|-------|---------|
+| Forward | 5 | 3 | 2 | 1 |
+| Winger | 3 | 4 | 2 | 1 |
+| Midfielder | 2 | 3 | 3 | 2 |
+| Defender | 1 | 1 | 4 | 3 |
+| Goalkeeper | 0 | 0 | 5 | 3 |
+
+### League Tier Multipliers
+
+| League | Multiplier |
+|--------|------------|
+| Bundesliga / 2. Bundesliga | 2.0x |
+| 3. Liga | 1.6x |
+| Regionalliga | 1.3x |
+| Oberliga | 1.0x |
+| Verbandsliga | 0.7x |
+| Landesliga | 0.5x |
+| Bezirksliga | 0.35x |
+| Kreisliga | 0.2x |
+
+### Confidence Indicator
+
+Each score now includes confidence level:
+
+- **High**: 3-4 data factors present (manual score, stats, height, speed)
+- **Medium**: 2 factors, or scout assessment only
+- **Low**: Limited data available
+
+### Data Gaps (Dec 2024 Analysis)
+
+What we **don't have** for placed athletes:
+- `university_division`: 683/683 are NULL (no D1/D2/D3 data)
+- `college_year_X_stats`: 0 placed athletes have college stats
+- Height: Only ~5% have height recorded
+- Athletic score: Only ~8% have manual scores
+
+### Future Refinement Plan
+
+**Phase 1: Data Collection** (ongoing)
+- Scrape more German stats via FuPa/Transfermarkt
+- Fill in `university_division` for placed athletes
+- Track college stats for placed athletes
+
+**Phase 2: Re-analyze** (when data improves)
+- Re-run placement analysis with division data
+- Calculate position-specific stat benchmarks by division
+- Example: "D1 strikers from Regionalliga averaged 0.5 goals/game"
+
+**Phase 3: Calibrate Weights**
+- Replace estimated weights with data-driven values
+- Create division-specific scoring (D1 vs D2 vs D3)
+- Validate against new placements
+
+### Key Files
+
+| File | Purpose |
+|------|---------|
+| `src/lib/scoringService.js` | All scoring algorithms |
+| `src/lib/scoringService.v3-backup.js` | Backup before Dec 2024 changes |
+| `src/components/v2/StatsOverview.jsx` | Score breakdown display |
+| `src/components/v2/SimilarAthletes.jsx` | Similar athlete comparison |
 
 ---
 
