@@ -18,6 +18,7 @@ import { Icon, Button } from '../ui'
 import { PulseButton } from '../Pulse'
 import { AthleteTable } from './AthleteTable'
 import { AthletePanel } from './AthletePanel'
+import { BatchSummaryGenerator } from './BatchSummaryGenerator'
 import './AppV3.css'
 
 // Cycle tabs for filtering
@@ -88,6 +89,9 @@ export function AppV3() {
   // Column picker dropdown
   const [showColumnPicker, setShowColumnPicker] = useState(false)
   const columnPickerRef = useRef(null)
+
+  // Batch generator modal
+  const [showBatchGenerator, setShowBatchGenerator] = useState(false)
 
   // Load data using existing hook
   const {
@@ -359,6 +363,17 @@ export function AppV3() {
             )}
           </div>
 
+          {/* Batch AI Generator */}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowBatchGenerator(true)}
+            title="Batch generate AI summaries"
+            className="v3-batch-btn"
+          >
+            <Icon name="Sparkles" size="sm" />
+          </Button>
+
           {/* Export */}
           <Button
             variant="ghost"
@@ -430,6 +445,20 @@ export function AppV3() {
 
       {/* Feedback button */}
       <PulseButton position="bottom-right" context={{ view: 'v3', filters }} />
+
+      {/* Batch Generator Modal */}
+      {showBatchGenerator && (
+        <>
+          <div className="batch-overlay" onClick={() => setShowBatchGenerator(false)} />
+          <BatchSummaryGenerator
+            onComplete={(result) => {
+              console.log('Batch complete:', result)
+              refresh() // Refresh athlete data to show new summaries
+            }}
+            onClose={() => setShowBatchGenerator(false)}
+          />
+        </>
+      )}
     </div>
   )
 }

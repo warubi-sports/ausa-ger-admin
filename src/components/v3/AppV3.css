@@ -955,3 +955,238 @@
   border: 1px solid var(--v3-border);
   border-radius: 3px;
 }
+
+/* ========================================
+   BATCH GENERATOR
+   ======================================== */
+
+.batch-generator {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--v3-bg-secondary);
+  border: 1px solid var(--v3-border);
+  border-radius: 12px;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+  width: 420px;
+  max-width: 90vw;
+  z-index: 1000;
+  animation: modal-fade-in 0.2s ease;
+}
+
+@keyframes modal-fade-in {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.95); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.batch-generator-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--v3-border);
+}
+
+.batch-generator-header h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.batch-generator-header h3 svg {
+  color: var(--v3-amber);
+}
+
+.batch-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: none;
+  color: var(--v3-text-secondary);
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+}
+
+.batch-close:hover {
+  background: var(--v3-bg-tertiary);
+  color: var(--v3-text);
+}
+
+.batch-generator-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Stats */
+.batch-stats {
+  display: flex;
+  gap: 16px;
+  font-size: 13px;
+}
+
+.batch-stat {
+  color: var(--v3-text-secondary);
+}
+
+.batch-stat strong {
+  color: var(--v3-text);
+  font-weight: 600;
+}
+
+/* Target Selection */
+.batch-target {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.batch-target label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--v3-text);
+  cursor: pointer;
+  padding: 8px 12px;
+  background: var(--v3-bg);
+  border-radius: 6px;
+  transition: background 0.15s ease;
+}
+
+.batch-target label:hover {
+  background: var(--v3-bg-tertiary);
+}
+
+.batch-target input {
+  accent-color: var(--v3-accent);
+}
+
+.batch-target input:disabled + span {
+  opacity: 0.6;
+}
+
+/* Progress Bar */
+.batch-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.batch-progress-bar {
+  height: 8px;
+  background: var(--v3-bg);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.batch-progress-fill {
+  height: 100%;
+  background: var(--v3-accent);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.batch-progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--v3-text-secondary);
+}
+
+.batch-current {
+  font-size: 12px;
+  color: var(--v3-text-muted);
+}
+
+/* Error & Failed */
+.batch-error,
+.batch-failed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.batch-error {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--v3-red);
+}
+
+.batch-failed {
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--v3-amber);
+}
+
+/* Complete */
+.batch-complete {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: rgba(16, 185, 129, 0.1);
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--v3-green);
+}
+
+/* Actions */
+.batch-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.batch-actions button {
+  flex: 1;
+}
+
+/* Batch Generator Button in Header */
+.v3-batch-btn {
+  position: relative;
+}
+
+.v3-batch-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  font-size: 10px;
+  font-weight: 600;
+  background: var(--v3-red);
+  color: white;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Modal Overlay */
+.batch-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 999;
+  animation: overlay-fade-in 0.2s ease;
+}
+
+@keyframes overlay-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
