@@ -17,7 +17,10 @@ import {
   getDivisionFit,
   generateDataHash,
   getPositionCategory,
-  calculateAthleticScoreV3
+  calculateAthleticScoreV3,
+  calculateAcademicScore,
+  calculateEligibility,
+  getBudgetInfo
 } from '../../lib/scoringService'
 import { updateAthlete } from '../../lib/athleteService'
 import { fetchAthleteSeasonStats } from '../../lib/athleteStore'
@@ -373,6 +376,355 @@ const ScoreBreakdown = memo(function ScoreBreakdown({ athleticV3 }) {
 })
 
 /**
+ * Ready to Pitch Badge - Binary indicator with reasoning
+ * Shows whether athlete profile is complete enough to present to coaches
+ */
+const ReadyToPitchBadge = memo(function ReadyToPitchBadge({ athlete, scores }) {
+  const readiness = scores.profile
+  const eligibility = scores.eligibility
+  const hasVideo = !!athlete.highlight_video_url
+  const hasAcademics = scores.academic.score !== null && scores.academic.score >= 40
+
+  // Determine if ready to pitch
+  const blockers = []
+  if (!hasVideo) blockers.push('No highlight video')
+  if (!hasAcademics) blockers.push('Incomplete academics')
+  if (readiness.missingCritical.length > 2) blockers.push(`${readiness.missingCritical.length} critical fields missing`)
+  if (eligibility.redFlags?.some(f => f.severity === 'high')) blockers.push('Eligibility issues')
+
+  const isReady = blockers.length === 0 && readiness.percent >= 70
+  const isAlmost = blockers.length <= 1 && readiness.percent >= 50
+
+  const status = isReady ? 'ready' : isAlmost ? 'almost' : 'not-ready'
+  const label = isReady ? 'Ready to Pitch' : isAlmost ? 'Almost Ready' : 'Not Ready'
+  const icon = isReady ? 'CheckCircle' : isAlmost ? 'Clock' : 'AlertCircle'
+
+  return (
+    <div className={`ready-to-pitch-badge ${status}`}>
+      <div className="pitch-status">
+        <Icon name={icon} size="sm" />
+        <span className="pitch-label">{label}</span>
+      </div>
+      {!isReady && blockers.length > 0 && (
+        <div className="pitch-blockers">
+          {blockers.slice(0, 2).map((b, i) => (
+            <span key={i} className="blocker-tag">{b}</span>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+})
+
+/**
+ * Academic Score Breakdown - Educational design matching Athletic Score
+ * Shows GPA, SAT, English test scores with thresholds
+ */
+const AcademicScoreBreakdown = memo(function AcademicScoreBreakdown({ athlete, onEdit }) {
+  const academic = calculateAcademicScore(athlete)
+  const eligibility = calculateEligibility(athlete)
+
+  if (!academic.breakdown) return null
+
+  const { breakdown, flags, dataCompleteness } = academic
+  const score = academic.score
+
+  // Thresholds for context
+  const thresholds = {
+    gpa: { excellent: 3.5, good: 3.0, minimum: 2.0, label: 'GPA' },
+    sat: { excellent: 1200, good: 1000, minimum: 860, label: 'SAT' },
+    english: { excellent: 80, good: 70, minimum: 61, label: 'English' }
+  }
+
+  // Get bar width percentage for a score
+  const getBarWidth = (normalized) => normalized !== null ? `${normalized}%` : '0%'
+
+  // Get tier label for a score
+  const getTierLabel = (normalized) => {
+    if (normalized === null) return 'Not set'
+    if (normalized >= 80) return 'Excellent'
+    if (normalized >= 60) return 'Good'
+    if (normalized >= 40) return 'Acceptable'
+    return 'Below min'
+  }
+
+  return (
+    <div className="academic-breakdown-edu">
+      <div className="breakdown-edu-header">
+        <span className="section-tag">ACADEMIC</span>
+        <span className={`completeness-tag ${dataCompleteness}`}>
+          {dataCompleteness === 'complete' ? '●●●' : dataCompleteness === 'partial' ? '●●○' : '●○○'} {dataCompleteness}
+        </span>
+      </div>
+
+      {/* Final Score */}
+      {score !== null && (
+        <div className="score-final-display academic">
+          <div className="final-score-circle">
+            <span className="final-number">{Math.round(score / 10)}</span>
+            <span className="final-label">/10</span>
+          </div>
+        </div>
+      )}
+
+      {/* GPA Section */}
+      <div className="breakdown-section">
+        <div className="section-header-edu">
+          <Icon name="Award" size="sm" />
+          <span>GPA</span>
+          {breakdown.gpa?.raw && (
+            <span className="raw-value">{breakdown.gpa.raw}</span>
+          )}
+        </div>
+        <div className="section-content-edu">
+          <div className="score-bar-container">
+            <div
+              className={`score-bar ${getTierLabel(breakdown.gpa?.normalized).toLowerCase().replace(' ', '-')}`}
+              style={{ width: getBarWidth(breakdown.gpa?.normalized) }}
+            />
+          </div>
+          <span className="tier-label">{getTierLabel(breakdown.gpa?.normalized)}</span>
+          {!breakdown.gpa?.raw && (
+            <button
+              className="add-data-btn"
+              onClick={() => onEdit && onEdit('gpa_overall', null, true)}
+            >
+              + Add GPA
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* SAT Section */}
+      <div className="breakdown-section">
+        <div className="section-header-edu">
+          <Icon name="FileCheck" size="sm" />
+          <span>SAT</span>
+          {breakdown.sat?.raw && (
+            <span className="raw-value">{breakdown.sat.raw}</span>
+          )}
+        </div>
+        <div className="section-content-edu">
+          <div className="score-bar-container">
+            <div
+              className={`score-bar ${getTierLabel(breakdown.sat?.normalized).toLowerCase().replace(' ', '-')}`}
+              style={{ width: getBarWidth(breakdown.sat?.normalized) }}
+            />
+          </div>
+          <span className="tier-label">{getTierLabel(breakdown.sat?.normalized)}</span>
+          {!breakdown.sat?.raw && (
+            <button
+              className="add-data-btn"
+              onClick={() => onEdit && onEdit('sat_score', null, true)}
+            >
+              + Add SAT
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* English Section */}
+      <div className="breakdown-section">
+        <div className="section-header-edu">
+          <Icon name="Globe" size="sm" />
+          <span>English</span>
+          {breakdown.english?.raw && (
+            <span className="raw-value">
+              {breakdown.english.raw} ({breakdown.english.source})
+            </span>
+          )}
+        </div>
+        <div className="section-content-edu">
+          <div className="score-bar-container">
+            <div
+              className={`score-bar ${getTierLabel(breakdown.english?.normalized).toLowerCase().replace(' ', '-')}`}
+              style={{ width: getBarWidth(breakdown.english?.normalized) }}
+            />
+          </div>
+          <span className="tier-label">{getTierLabel(breakdown.english?.normalized)}</span>
+          {!breakdown.english?.raw && (
+            <button
+              className="add-data-btn"
+              onClick={() => onEdit && onEdit('toefl_score', null, true)}
+            >
+              + Add Test Score
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Flags */}
+      {flags.length > 0 && (
+        <div className="academic-flags">
+          {flags.map((flag, i) => (
+            <span key={i} className={`flag-tag ${flag.type}`}>
+              <Icon name={flag.type === 'critical' ? 'AlertTriangle' : 'Info'} size="xs" />
+              {flag.message}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* Division Eligibility Quick View */}
+      <div className="division-eligibility-mini">
+        <span className="mini-label">Eligible for:</span>
+        <div className="division-chips">
+          {Object.entries(eligibility.divisions).map(([key, div]) => (
+            <span
+              key={key}
+              className={`division-chip ${div.confidence}`}
+              title={div.issues?.join(', ') || 'Meets requirements'}
+            >
+              {div.label.replace('NCAA ', '')}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+})
+
+/**
+ * Budget Gap Visualization - Shows AUSA assessment vs self-reported
+ */
+const BudgetGapVisualization = memo(function BudgetGapVisualization({ athlete }) {
+  const budget = getBudgetInfo(athlete)
+  const min = athlete.budget_min
+  const max = athlete.budget_max
+  const selfReported = athlete.budget_self_reported
+
+  const hasAUSA = min || max
+  const hasSelf = selfReported
+
+  if (!hasAUSA && !hasSelf) {
+    return (
+      <div className="budget-gap-viz empty">
+        <Icon name="DollarSign" size="sm" />
+        <span>No budget data</span>
+      </div>
+    )
+  }
+
+  // Calculate gap
+  const ausaValue = max || min || 0
+  const gap = hasSelf && hasAUSA ? selfReported - ausaValue : 0
+  const gapPercent = ausaValue > 0 ? Math.round((gap / ausaValue) * 100) : 0
+  const hasSignificantGap = Math.abs(gapPercent) > 20
+
+  // Format display
+  const formatBudget = (val) => val ? `$${(val / 1000).toFixed(0)}k` : '—'
+
+  return (
+    <div className={`budget-gap-viz ${hasSignificantGap ? 'has-gap' : ''}`}>
+      <div className="budget-header">
+        <Icon name="DollarSign" size="sm" />
+        <span>Budget</span>
+      </div>
+
+      <div className="budget-comparison">
+        {/* AUSA Assessment */}
+        {hasAUSA && (
+          <div className="budget-item ausa">
+            <span className="budget-label">AUSA Assessment</span>
+            <span className="budget-value">
+              {min && max && min !== max
+                ? `${formatBudget(min)} - ${formatBudget(max)}`
+                : formatBudget(max || min)
+              }
+            </span>
+          </div>
+        )}
+
+        {/* Self Reported */}
+        {hasSelf && (
+          <div className="budget-item self">
+            <span className="budget-label">Client Reported</span>
+            <span className="budget-value">{formatBudget(selfReported)}</span>
+          </div>
+        )}
+
+        {/* Gap Indicator */}
+        {hasAUSA && hasSelf && hasSignificantGap && (
+          <div className={`budget-gap-indicator ${gap > 0 ? 'over' : 'under'}`}>
+            <Icon name={gap > 0 ? 'TrendingUp' : 'TrendingDown'} size="xs" />
+            <span>
+              {gap > 0 ? '+' : ''}{gapPercent}% gap
+              {gap < 0 && ' — may need scholarship talk'}
+            </span>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+})
+
+/**
+ * Unified Score Header - 4-score system
+ * Athletic, Academic, Readiness, Individual Rating
+ */
+const UnifiedScoreHeader = memo(function UnifiedScoreHeader({
+  athleticV3,
+  scores,
+  athlete,
+  onEdit
+}) {
+  const athleticScore = athleticV3?.displayScore ?? null
+  const academicScore = scores.academic.score !== null ? Math.round(scores.academic.score / 10) : null
+  const readinessPercent = scores.profile.percent
+  const individualRating = athlete.individual_rating
+
+  return (
+    <div className="unified-score-header">
+      {/* Athletic Score */}
+      <div className="score-card athletic">
+        <ScoreRing
+          value={athleticScore}
+          max={100}
+          size={56}
+          label="Athletic"
+          color="var(--accent-primary)"
+        />
+      </div>
+
+      {/* Academic Score */}
+      <div className="score-card academic">
+        <ScoreRing
+          value={academicScore}
+          max={10}
+          size={56}
+          label="Academic"
+          color="var(--accent-tertiary)"
+        />
+      </div>
+
+      {/* Readiness Score */}
+      <div className="score-card readiness">
+        <ScoreRing
+          value={readinessPercent}
+          max={100}
+          size={56}
+          label="Profile"
+          color={scores.profile.level === 'ready' ? 'var(--accent-success)' : 'var(--accent-warning)'}
+        />
+      </div>
+
+      {/* Individual Rating - Editable */}
+      <div className="score-card individual">
+        <EditableScoreRing
+          value={individualRating}
+          max={10}
+          size={56}
+          label="Your Rating"
+          color="var(--accent-amber)"
+          field="individual_rating"
+          onEdit={onEdit}
+        />
+      </div>
+    </div>
+  )
+})
+
+/**
  * Overview Tab - Key info at a glance
  */
 const OverviewTab = memo(function OverviewTab({
@@ -409,28 +761,19 @@ const OverviewTab = memo(function OverviewTab({
 
   return (
     <div className="tab-content overview-tab">
-      {/* Score Cards - Simplified: Final Score, Academic, Profile */}
-      <div className="scores-grid three-scores">
-        <ScoreRing
-          value={athleticV3?.displayScore ?? null}
-          max={100}
-          label="Final Score"
-          color="var(--accent-primary)"
-        />
-        <ScoreRing
-          value={scores.academic.score !== null ? Math.round(scores.academic.score / 10) : null}
-          max={10}
-          label="Academic"
-          color="var(--accent-tertiary)"
-        />
-        <ScoreRing
-          value={scores.profile.percent}
-          label="Profile"
-          color={scores.profile.level === 'ready' ? 'var(--accent-success)' : 'var(--accent-warning)'}
-        />
-      </div>
+      {/* Ready to Pitch Banner */}
+      <ReadyToPitchBadge athlete={athlete} scores={scores} />
 
-      {/* Athletic Score Breakdown moved to StatsOverview for unified display */}
+      {/* Unified 4-Score Header */}
+      <UnifiedScoreHeader
+        athleticV3={athleticV3}
+        scores={scores}
+        athlete={athlete}
+        onEdit={onEdit}
+      />
+
+      {/* Budget Gap Visualization */}
+      <BudgetGapVisualization athlete={athlete} />
 
       {/* AI Summary - Dynamic */}
       {(() => {
@@ -564,6 +907,11 @@ const OverviewTab = memo(function OverviewTab({
         onEditUrl={onEdit}
         onEdit={onEdit}
       />
+
+      {/* Academic Score Breakdown - Educational design */}
+      <Section title="Academic Breakdown" icon="GraduationCap">
+        <AcademicScoreBreakdown athlete={athlete} onEdit={onEdit} />
+      </Section>
 
       {/* Eligibility Red Flags */}
       {scores.eligibility.redFlags && scores.eligibility.redFlags.length > 0 && (
