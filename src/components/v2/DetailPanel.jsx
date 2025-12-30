@@ -561,6 +561,8 @@ const OverviewTab = memo(function OverviewTab({
         error={statsError}
         onRefresh={onRefreshStats}
         refreshing={refreshingStats}
+        onEditUrl={onEdit}
+        onEdit={onEdit}
       />
 
       {/* Eligibility Red Flags */}

@@ -11,11 +11,11 @@ const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
 /**
  * Get auth session with timeout protection.
  * Supabase's getSession() can hang forever due to stale navigator.locks.
- * This wrapper ensures we fail fast (5s) instead of hanging indefinitely.
+ * This wrapper ensures we fail fast (10s) instead of hanging indefinitely.
  */
-async function getSessionWithTimeout(timeoutMs = 5000) {
+async function getSessionWithTimeout(timeoutMs = 10000) {
     const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('Session timed out - please refresh the page')), timeoutMs)
+        setTimeout(() => reject(new Error('Connection slow - please refresh and try again')), timeoutMs)
     )
     const sessionPromise = supabase.auth.getSession()
     return Promise.race([sessionPromise, timeoutPromise])
@@ -136,7 +136,7 @@ export async function scrapeViaEdgeFunction(url, type, options = {}) {
 
     // Get auth session first with timeout (don't retry auth issues)
     // Uses timeout wrapper to prevent infinite hang from stale navigator.locks
-    const { data: { session } } = await getSessionWithTimeout(5000)
+    const { data: { session } } = await getSessionWithTimeout(10000)
     if (!session?.access_token) {
         return {
             success: false,

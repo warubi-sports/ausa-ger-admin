@@ -1552,6 +1552,97 @@
   letter-spacing: 0.3px;
 }
 
+.source-badge.empty {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-secondary);
+  opacity: 0.6;
+}
+
+/* Source Badge Group (badge + edit button) */
+.source-badge-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.edit-url-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  opacity: 0;
+  transition: all 0.15s ease;
+}
+
+.source-badge-group:hover .edit-url-btn {
+  opacity: 0.7;
+}
+
+.edit-url-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+  opacity: 1 !important;
+}
+
+/* URL Edit Group */
+.url-edit-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+}
+
+.url-edit-input {
+  flex: 1;
+  min-width: 180px;
+  max-width: 280px;
+  padding: 6px 10px;
+  font-size: 0.75rem;
+  font-family: inherit;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--accent-primary);
+  border-radius: 6px;
+  color: var(--text-primary);
+  outline: none;
+  transition: all 0.15s ease;
+}
+
+.url-edit-input:focus {
+  background: rgba(0, 0, 0, 0.4);
+  box-shadow: 0 0 0 3px rgba(255, 200, 87, 0.15);
+}
+
+.url-edit-input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.5;
+}
+
+.url-edit-cancel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: rgba(239, 68, 68, 0.15);
+  border: none;
+  border-radius: 4px;
+  color: var(--accent-danger);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.url-edit-cancel:hover {
+  background: rgba(239, 68, 68, 0.25);
+}
+
 /* Last Updated */
 .last-updated {
   font-size: 0.6875rem;
@@ -2148,6 +2239,407 @@
 .quality-pill.low {
   background: rgba(100, 116, 139, 0.15);
   color: var(--text-secondary);
+}
+
+/* ========================================
+   EDUCATIONAL SCORE BREAKDOWN
+   Shows WHERE they played, HOW they performed, WHY the score
+   ======================================== */
+
+.score-breakdown-edu {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--bg-tertiary);
+  padding: 16px;
+  margin-top: 16px;
+}
+
+.breakdown-edu-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+/* Breakdown Sections */
+.breakdown-section {
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.breakdown-section:last-of-type {
+  margin-bottom: 0;
+}
+
+.section-header-edu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.section-header-edu svg {
+  color: var(--accent-primary);
+}
+
+.section-header-edu.warning svg {
+  color: var(--accent-warning);
+}
+
+.section-content-edu {
+  padding-left: 4px;
+}
+
+/* Your Assessment Section */
+.assessment-score {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  margin-bottom: 4px;
+}
+
+.assessment-score .score-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.assessment-score .score-scale {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.assessment-score .score-converted {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  margin-left: 8px;
+}
+
+.assessment-hint {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  opacity: 0.8;
+  margin: 0;
+}
+
+.not-set-text {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  font-style: italic;
+  margin: 0;
+}
+
+/* Stats Performance Section */
+.mini-stats-table {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  padding: 8px;
+  margin-bottom: 10px;
+}
+
+.mini-stats-row {
+  display: grid;
+  grid-template-columns: 45px 1fr 35px 35px 40px;
+  gap: 6px;
+  padding: 4px 0;
+  font-size: 0.75rem;
+  align-items: center;
+}
+
+.mini-stats-row:not(:last-child) {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.mini-year {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.mini-club {
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-stat {
+  color: var(--accent-success);
+  font-weight: 600;
+  text-align: center;
+}
+
+.mini-stat.games {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.stats-score-display {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.stats-score-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--accent-tertiary);
+}
+
+.stats-score-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.modifier-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  margin-left: auto;
+}
+
+.modifier-badge.positive {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--accent-success);
+}
+
+.modifier-badge.negative {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--accent-danger);
+}
+
+.modifier-explanation {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin: 0;
+  font-style: italic;
+  opacity: 0.9;
+}
+
+/* Physical Section */
+.physical-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.physical-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+}
+
+.physical-label {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.physical-value {
+  font-size: 0.8125rem;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.physical-value.not-set {
+  color: var(--text-secondary);
+  font-style: italic;
+  opacity: 0.7;
+}
+
+.physical-badge {
+  font-size: 0.625rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.physical-badge.good {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--accent-success);
+}
+
+.physical-badge.okay {
+  background: rgba(99, 102, 241, 0.15);
+  color: var(--accent-tertiary);
+}
+
+.physical-badge.low {
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--accent-warning);
+}
+
+/* Red Flags Section */
+.red-flags-section {
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.red-flags-list-edu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.red-flag-item-edu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 0.8125rem;
+  color: var(--text-primary);
+}
+
+.red-flag-item-edu:not(:last-child) {
+  border-bottom: 1px solid rgba(239, 68, 68, 0.15);
+}
+
+.red-flag-item-edu svg {
+  color: var(--accent-warning);
+  flex-shrink: 0;
+}
+
+.red-flag-item-edu.warning svg {
+  color: var(--accent-warning);
+}
+
+.red-flag-item-edu.concern svg {
+  color: var(--text-secondary);
+}
+
+/* Notes Section */
+.notes-section {
+  background: rgba(99, 102, 241, 0.05);
+  border: 1px solid rgba(99, 102, 241, 0.15);
+}
+
+.notes-section .section-header-edu {
+  position: relative;
+}
+
+.edit-notes-btn {
+  background: transparent;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  color: var(--text-tertiary);
+  opacity: 0;
+  transition: opacity 0.2s, color 0.2s;
+  margin-left: auto;
+}
+
+.notes-section:hover .edit-notes-btn {
+  opacity: 1;
+}
+
+.edit-notes-btn:hover {
+  color: var(--accent-primary);
+}
+
+.notes-content {
+  padding: 4px 0 0 0;
+}
+
+.notes-display {
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.notes-display.empty {
+  color: var(--text-tertiary);
+  font-style: italic;
+}
+
+.notes-display.clickable {
+  cursor: pointer;
+  padding: 8px;
+  margin: -8px;
+  border-radius: var(--radius-sm);
+  transition: background 0.2s;
+}
+
+.notes-display.clickable:hover {
+  background: rgba(99, 102, 241, 0.1);
+}
+
+.notes-edit-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.notes-textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 10px;
+  background: var(--bg-secondary);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-family: inherit;
+  line-height: 1.5;
+  resize: vertical;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.notes-textarea:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+.notes-textarea::placeholder {
+  color: var(--text-tertiary);
+  font-style: italic;
+}
+
+.notes-edit-hint {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+}
+
+/* Final Calculation Summary */
+.breakdown-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.summary-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.summary-label {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.summary-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--accent-primary);
 }
 
 /* Legacy breakdown styles for backwards compatibility */

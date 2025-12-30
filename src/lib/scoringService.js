@@ -1359,6 +1359,177 @@ export function getAthleticScore(athlete, seasonStats = []) {
 }
 
 // ============================================================================
+// RED FLAG DETECTION
+// ============================================================================
+
+/**
+ * Height thresholds for "good" by position (used for red flags)
+ */
+const HEIGHT_GOOD_THRESHOLDS = {
+  goalkeeper: 183,
+  defender: 181,
+  forward: 180,
+  midfielder: 173,
+  fullback: 175,
+  winger: 170
+}
+
+/**
+ * Detect potential red flags in athlete data
+ * Returns array of { type, message, severity } objects
+ *
+ * @param {Object} athlete - Athlete record
+ * @param {Array} seasonStats - Season-by-season stats from athlete_season_stats
+ * @returns {Array} Red flags with type, message, and severity ('warning' | 'concern')
+ */
+export function detectRedFlags(athlete, seasonStats = []) {
+  const redFlags = []
+  const position = getPositionCategory(athlete.position_primary)
+
+  // 1. Missing manual score (no video evaluation)
+  if (!hasValue(athlete.athletic_score)) {
+    redFlags.push({
+      type: 'no_manual_score',
+      message: 'No video evaluation score',
+      severity: 'concern'
+    })
+  }
+
+  // 2. Missing speed data
+  if (!hasValue(athlete.forty_yard_time) && !hasValue(athlete.sprint_time_20m)) {
+    redFlags.push({
+      type: 'missing_speed',
+      message: 'No speed data recorded',
+      severity: 'concern'
+    })
+  }
+
+  // 3. Height below threshold for position
+  const heightThreshold = HEIGHT_GOOD_THRESHOLDS[position]
+  if (heightThreshold && hasValue(athlete.height_cm)) {
+    if (athlete.height_cm < heightThreshold - 5) {
+      redFlags.push({
+        type: 'height_low',
+        message: `Height (${athlete.height_cm}cm) below typical for ${position}`,
+        severity: 'concern'
+      })
+    }
+  } else if (!hasValue(athlete.height_cm)) {
+    redFlags.push({
+      type: 'missing_height',
+      message: 'No height recorded',
+      severity: 'concern'
+    })
+  }
+
+  // Stats-based red flags (if we have stats)
+  if (seasonStats && seasonStats.length > 0) {
+    // Sort by year descending
+    const sorted = [...seasonStats].sort((a, b) =>
+      (b.season_year || 0) - (a.season_year || 0)
+    )
+
+    // 4. Low minutes played (average < 900 per season = ~10 games × 90min)
+    const totalMinutes = sorted.reduce((sum, s) => sum + (s.minutes_played || 0), 0)
+    const avgMinutes = sorted.length > 0 ? totalMinutes / sorted.length : 0
+    if (avgMinutes > 0 && avgMinutes < 600) {
+      redFlags.push({
+        type: 'low_minutes',
+        message: `Limited playing time (avg ${Math.round(avgMinutes)} min/season)`,
+        severity: 'warning'
+      })
+    }
+
+    // 5. Declining performance (goals + assists trending down)
+    if (sorted.length >= 2) {
+      const recent = sorted[0]
+      const previous = sorted[1]
+      const recentContrib = (recent.goals || 0) + (recent.assists || 0)
+      const prevContrib = (previous.goals || 0) + (previous.assists || 0)
+
+      // Only flag if previous was significant and dropped >50%
+      if (prevContrib >= 5 && recentContrib < prevContrib * 0.5) {
+        redFlags.push({
+          type: 'declining_performance',
+          message: `Production dropped: ${prevContrib} → ${recentContrib} (goals+assists)`,
+          severity: 'warning'
+        })
+      }
+    }
+
+    // 6. Tier drop (playing at lower level than before)
+    if (sorted.length >= 2) {
+      const recentTier = sorted[0].league_tier_computed || sorted[0].league_tier
+      const prevTier = sorted[1].league_tier_computed || sorted[1].league_tier
+
+      if (recentTier && prevTier) {
+        const recentNum = parseInt(String(recentTier).replace(/\D/g, '')) || 0
+        const prevNum = parseInt(String(prevTier).replace(/\D/g, '')) || 0
+
+        if (recentNum > 0 && prevNum > 0 && recentNum > prevNum + 1) {
+          redFlags.push({
+            type: 'tier_drop',
+            message: `Dropped league tiers (${prevNum} → ${recentNum})`,
+            severity: 'warning'
+          })
+        }
+      }
+    }
+
+    // 7. Very few games in most recent season
+    if (sorted.length > 0) {
+      const recent = sorted[0]
+      const recentGames = recent.games_played || recent.games_total || 0
+      if (recentGames > 0 && recentGames < 10) {
+        redFlags.push({
+          type: 'few_games',
+          message: `Only ${recentGames} games in most recent season`,
+          severity: 'concern'
+        })
+      }
+    }
+  } else {
+    // 8. No stats available at all
+    redFlags.push({
+      type: 'no_stats',
+      message: 'No performance stats available',
+      severity: 'concern'
+    })
+  }
+
+  return redFlags
+}
+
+/**
+ * Get a human-readable explanation of what the stats modifier means
+ */
+export function getStatsModifierExplanation(statsModifier, statsScore, manualScore) {
+  if (statsModifier === 0) {
+    return 'Stats align with your assessment'
+  }
+
+  const diff = Math.abs(statsModifier)
+
+  if (statsModifier > 0) {
+    if (diff >= 10) {
+      return 'Stats strongly validate your assessment — performance is even better than expected'
+    } else if (diff >= 5) {
+      return 'Stats validate your assessment — performance exceeds expectations'
+    } else {
+      return 'Stats slightly support your assessment'
+    }
+  } else {
+    if (diff >= 10) {
+      return 'Stats challenge your assessment — consider re-evaluating'
+    } else if (diff >= 5) {
+      return 'Stats suggest caution — performance below expectations'
+    } else {
+      return 'Stats slightly below expectations'
+    }
+  }
+}
+
+// ============================================================================
 // ENHANCED ACADEMIC SCORING
 // ============================================================================
 
