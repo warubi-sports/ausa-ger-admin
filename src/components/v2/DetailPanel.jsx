@@ -117,11 +117,15 @@ const EditableScoreRing = memo(function EditableScoreRing({
 }) {
   const [isEditing, setIsEditing] = useState(false)
   const [editValue, setEditValue] = useState(value ?? '')
+  const [justSaved, setJustSaved] = useState(false)
 
   const handleSave = useCallback(() => {
     if (onEdit && editValue !== value) {
       const numValue = editValue === '' ? null : Math.min(max, Math.max(1, parseInt(editValue) || 1))
       onEdit(field, numValue)
+      // Show saved feedback
+      setJustSaved(true)
+      setTimeout(() => setJustSaved(false), 1500)
     }
     setIsEditing(false)
   }, [field, editValue, value, max, onEdit])
@@ -139,16 +143,16 @@ const EditableScoreRing = memo(function EditableScoreRing({
 
   return (
     <div
-      className={`score-ring editable ${isEditing ? 'editing' : ''}`}
+      className={`score-ring editable ${isEditing ? 'editing' : ''} ${justSaved ? 'just-saved' : ''}`}
       style={{ width: size, height: size }}
-      onClick={() => !isEditing && setIsEditing(true)}
+      onClick={() => !isEditing && !justSaved && setIsEditing(true)}
       title="Click to edit"
     >
       <svg viewBox="0 0 56 56" className="score-ring-svg">
         <circle cx="28" cy="28" r="24" fill="none" stroke="var(--bg-tertiary)" strokeWidth="4" />
         {value !== null && value !== undefined && (
           <circle
-            cx="28" cy="28" r="24" fill="none" stroke={color} strokeWidth="4" strokeLinecap="round"
+            cx="28" cy="28" r="24" fill="none" stroke={justSaved ? 'var(--accent-success)' : color} strokeWidth="4" strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={circumference - (percentage / 100) * circumference}
             transform="rotate(-90 28 28)"
@@ -169,6 +173,8 @@ const EditableScoreRing = memo(function EditableScoreRing({
             onKeyDown={handleKeyDown}
             autoFocus
           />
+        ) : justSaved ? (
+          <Icon name="Check" size="md" className="saved-check" />
         ) : (
           <>
             <span className="score-ring-value" style={{ color }}>
@@ -178,7 +184,7 @@ const EditableScoreRing = memo(function EditableScoreRing({
           </>
         )}
       </div>
-      <Icon name="Edit2" size="xs" className="edit-indicator" />
+      {!justSaved && <Icon name="Edit2" size="xs" className="edit-indicator" />}
     </div>
   )
 })
@@ -564,6 +570,35 @@ const AcademicScoreBreakdown = memo(function AcademicScoreBreakdown({ athlete, o
           ))}
         </div>
       )}
+
+      {/* Intended Major */}
+      <div className="breakdown-section major-section">
+        <div className="section-header-edu">
+          <Icon name="GraduationCap" size="sm" />
+          <span>Intended Major</span>
+        </div>
+        <div className="section-content-edu major-content">
+          {athlete.intended_major ? (
+            <>
+              <span className="major-value">{athlete.intended_major}</span>
+              {/* Flag if major might limit options */}
+              {/engineering|nursing|architecture|pharmacy/i.test(athlete.intended_major) && (
+                <span className="major-note limited">
+                  <Icon name="AlertCircle" size="xs" />
+                  Limited availability
+                </span>
+              )}
+            </>
+          ) : (
+            <button
+              className="add-data-btn"
+              onClick={() => onEdit && onEdit('intended_major', null, true)}
+            >
+              + Add Major
+            </button>
+          )}
+        </div>
+      </div>
 
       {/* Division Eligibility Quick View */}
       <div className="division-eligibility-mini">

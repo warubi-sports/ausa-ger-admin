@@ -16,7 +16,8 @@ import {
   calculateStatsScore,
   detectRedFlags,
   getStatsModifierExplanation,
-  getPlacementBenchmark
+  getPlacementBenchmark,
+  getDivisionPrediction
 } from '../../lib/scoringService'
 import { detectSource } from '../../lib/scrapeClient'
 
@@ -248,6 +249,75 @@ const PlacementBenchmarkSection = memo(function PlacementBenchmarkSection({ scor
 })
 
 /**
+ * Division Prediction Section
+ * Shows which divisions the athlete is competitive for based on historical data
+ */
+const DivisionPredictionSection = memo(function DivisionPredictionSection({ score }) {
+  const prediction = useMemo(() => getDivisionPrediction(score), [score])
+
+  if (!prediction.canPredict) return null
+
+  const { predictions, bestFit, alternatives, summary } = prediction
+
+  // Fit badge colors
+  const fitColors = {
+    strong: 'fit-strong',
+    good: 'fit-good',
+    possible: 'fit-possible',
+    stretch: 'fit-stretch',
+    unlikely: 'fit-unlikely',
+    unknown: 'fit-unknown'
+  }
+
+  // Division order for display
+  const divisionOrder = ['d1', 'd2', 'naia', 'njcaa']
+
+  return (
+    <div className="breakdown-section division-prediction-section">
+      <div className="section-header-edu">
+        <Icon name="Target" size="sm" />
+        <span>Division Fit</span>
+        <span className={`division-fit-badge ${fitColors[bestFit.fit]}`}>
+          {bestFit.label}
+        </span>
+      </div>
+      <div className="section-content-edu">
+        {/* Summary Text */}
+        <p className="division-summary">{summary}</p>
+
+        {/* Division Grid */}
+        <div className="division-grid">
+          {divisionOrder.map(divKey => {
+            const div = predictions[divKey]
+            if (!div) return null
+            return (
+              <div key={divKey} className={`division-card ${fitColors[div.fit]}`}>
+                <span className="division-label">{div.label}</span>
+                <span className={`division-fit ${div.fit}`}>
+                  {div.fit === 'strong' && '★ Strong'}
+                  {div.fit === 'good' && '✓ Good'}
+                  {div.fit === 'possible' && '○ Possible'}
+                  {div.fit === 'stretch' && '↓ Stretch'}
+                  {div.fit === 'unlikely' && '✗ Unlikely'}
+                </span>
+                <span className="division-stats">
+                  avg {div.benchmarks?.avg?.toFixed(1) || '—'}
+                </span>
+              </div>
+            )
+          })}
+        </div>
+
+        {/* Data source note */}
+        <p className="division-note">
+          Based on {prediction.dataSource}
+        </p>
+      </div>
+    </div>
+  )
+})
+
+/**
  * Score Breakdown Card - Educational Design
  * Shows WHERE they played, HOW they performed, and WHY the score is what it is
  */
@@ -341,6 +411,11 @@ const ScoreBreakdown = memo(function ScoreBreakdown({ athlete, homeStats = [], o
       {/* Section: Placement Benchmark */}
       {subjective.hasManual && (
         <PlacementBenchmarkSection score={subjective.rawManual} />
+      )}
+
+      {/* Section: Division Prediction */}
+      {subjective.hasManual && (
+        <DivisionPredictionSection score={subjective.rawManual} />
       )}
 
       {/* Section: Stats Performance */}

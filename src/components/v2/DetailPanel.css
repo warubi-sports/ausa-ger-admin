@@ -521,6 +521,34 @@
   margin: 0;
 }
 
+/* Saved feedback state */
+.score-ring.just-saved {
+  transform: scale(1.05);
+}
+
+.score-ring.just-saved .score-ring-progress {
+  transition: stroke 200ms ease;
+}
+
+.score-ring .saved-check {
+  color: var(--accent-success);
+  animation: savedPop 300ms var(--ease-out-back);
+}
+
+@keyframes savedPop {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
 /* ============================================
    SECTIONS
    ============================================ */
@@ -3805,6 +3833,38 @@
 .academic-breakdown-edu .flag-tag.critical {
   background: rgba(239, 68, 68, 0.15);
   color: var(--accent-danger);
+}
+
+/* Intended Major Section */
+.academic-breakdown-edu .major-section {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.academic-breakdown-edu .major-content {
+  flex-wrap: wrap;
+}
+
+.academic-breakdown-edu .major-value {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.academic-breakdown-edu .major-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.6875rem;
+  padding: 3px 8px;
+  border-radius: 4px;
+  margin-left: 8px;
+}
+
+.academic-breakdown-edu .major-note.limited {
+  background: rgba(251, 191, 36, 0.15);
+  color: var(--accent-warning);
 }
 
 .academic-breakdown-edu .division-eligibility-mini {

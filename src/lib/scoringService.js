@@ -217,12 +217,64 @@ export const PLACEMENT_BENCHMARKS = {
     totalPlaced: 683,
     dataPoints: 300  // Athletes with athletic_score filled (44%)
   },
-  // Future: Add division-specific benchmarks when university_division is populated
-  // divisionSpecific: {
-  //   d1: { avg: ?, median: ?, ... },
-  //   d2: { avg: ?, median: ?, ... },
-  //   ...
-  // }
+  // Division-specific benchmarks (Dec 2024 analysis of 437 placed athletes with division data)
+  byDivision: {
+    'd1': {
+      label: 'NCAA D1',
+      avg: 7.73,
+      median: 8.0,
+      p25: 7.0,
+      p75: 8.5,
+      min: 5.0,
+      max: 9.5,
+      total: 81,
+      withScore: 45
+    },
+    'd2': {
+      label: 'NCAA D2',
+      avg: 6.85,
+      median: 6.75,
+      p25: 6.5,
+      p75: 7.5,
+      min: 4.0,
+      max: 10.0,
+      total: 140,
+      withScore: 64
+    },
+    'd3': {
+      label: 'NCAA D3',
+      avg: 6.0,
+      median: 6.0,
+      p25: 6.0,
+      p75: 6.0,
+      min: 6.0,
+      max: 6.0,
+      total: 1,
+      withScore: 1  // Very limited data
+    },
+    'naia': {
+      label: 'NAIA',
+      avg: 6.09,
+      median: 6.0,
+      p25: 5.5,
+      p75: 7.0,
+      min: 3.0,
+      max: 8.0,
+      total: 95,
+      withScore: 43
+    },
+    'njcaa': {
+      label: 'NJCAA',
+      avg: 5.74,
+      median: 6.0,
+      p25: 5.0,
+      p75: 6.5,
+      min: 3.0,
+      max: 9.0,
+      total: 120,
+      withScore: 45
+    }
+  }
 }
 
 /**
@@ -299,6 +351,133 @@ export function getPlacementBenchmark(score) {
       totalPlaced,
       dataPoints
     }
+  }
+}
+
+/**
+ * Get division placement prediction based on athletic score
+ * Uses real data from 437 placed athletes with known divisions
+ *
+ * @param {number} score - Athlete's athletic score (1-10 scale)
+ * @returns {object} Division predictions with confidence levels
+ */
+export function getDivisionPrediction(score) {
+  if (!score || score < 1 || score > 10) {
+    return {
+      canPredict: false,
+      message: 'Add athletic score to see division predictions',
+      predictions: null
+    }
+  }
+
+  const { byDivision } = PLACEMENT_BENCHMARKS
+  const predictions = {}
+
+  // Calculate fit for each division
+  for (const [divKey, data] of Object.entries(byDivision)) {
+    // Skip D3 due to very limited data (1 athlete)
+    if (divKey === 'd3') {
+      predictions[divKey] = {
+        label: data.label,
+        fit: 'unknown',
+        confidence: 'low',
+        reason: 'Insufficient data (1 athlete)',
+        dataPoints: data.withScore
+      }
+      continue
+    }
+
+    // Calculate where score falls relative to division benchmarks
+    const { avg, median, p25, p75, min, max, withScore } = data
+
+    let fit = 'unlikely'
+    let confidence = 'medium'
+    let reason = ''
+
+    if (score >= p75) {
+      // Above 75th percentile for this division
+      fit = 'strong'
+      confidence = 'high'
+      reason = `Above ${75}% of placed ${data.label} athletes`
+    } else if (score >= median) {
+      // Above median
+      fit = 'good'
+      confidence = 'high'
+      reason = `Above median for ${data.label} placements`
+    } else if (score >= p25) {
+      // Between 25th and 50th percentile
+      fit = 'possible'
+      confidence = 'medium'
+      reason = `Within typical range for ${data.label}`
+    } else if (score >= min) {
+      // Below 25th but above minimum placed
+      fit = 'stretch'
+      confidence = 'low'
+      reason = `Below typical, but some ${data.label} placements at this level`
+    } else {
+      // Below all placed athletes in this division
+      fit = 'unlikely'
+      confidence = 'high'
+      reason = `Below historical ${data.label} placements`
+    }
+
+    predictions[divKey] = {
+      label: data.label,
+      fit,
+      confidence,
+      reason,
+      benchmarks: { avg, median, p25, p75, min, max },
+      dataPoints: withScore
+    }
+  }
+
+  // Determine best fit division(s)
+  const fitOrder = ['strong', 'good', 'possible', 'stretch', 'unlikely']
+  const sorted = Object.entries(predictions)
+    .filter(([key]) => key !== 'd3') // Exclude D3 from recommendations
+    .sort((a, b) => {
+      const aFit = fitOrder.indexOf(a[1].fit)
+      const bFit = fitOrder.indexOf(b[1].fit)
+      return aFit - bFit
+    })
+
+  const bestFit = sorted[0]
+  const alternatives = sorted.slice(1, 3).filter(([_, p]) => p.fit !== 'unlikely')
+
+  // Generate summary text
+  let summary = ''
+  if (bestFit[1].fit === 'strong' || bestFit[1].fit === 'good') {
+    summary = `Strong fit for ${bestFit[1].label}`
+    if (alternatives.length > 0) {
+      summary += `, also competitive for ${alternatives.map(([_, p]) => p.label).join(', ')}`
+    }
+  } else if (bestFit[1].fit === 'possible') {
+    summary = `Competitive for ${bestFit[1].label}`
+    if (alternatives.length > 0) {
+      summary += ` and ${alternatives.map(([_, p]) => p.label).join(', ')}`
+    }
+  } else if (bestFit[1].fit === 'stretch') {
+    summary = `May need to target ${bestFit[1].label} or lower divisions`
+  } else {
+    summary = 'Athletic score suggests limited D1/D2 opportunities'
+  }
+
+  return {
+    canPredict: true,
+    score,
+    predictions,
+    bestFit: {
+      division: bestFit[0],
+      label: bestFit[1].label,
+      fit: bestFit[1].fit
+    },
+    alternatives: alternatives.map(([key, p]) => ({
+      division: key,
+      label: p.label,
+      fit: p.fit
+    })),
+    summary,
+    dataSource: '437 placed athletes with division data (Dec 2024)'
   }
 }
 

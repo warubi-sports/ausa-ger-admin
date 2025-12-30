@@ -18,6 +18,7 @@ import { MobileBottomNav } from './components/MobileBottomNav'
 import { MobileQuickFilter } from './components/MobileQuickFilter'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { OnboardingTooltip } from './components/OnboardingTooltip'
+import { PulseButton } from './components/Pulse/PulseButton'
 import './index.css'
 
 // Lazy load heavy components to improve initial bundle size
@@ -31,6 +32,8 @@ const RosterAI = lazy(() => import('./components/RosterAI').then(m => ({ default
 const DataQualityDashboard = lazy(() => import('./components/DataQualityDashboard').then(m => ({ default: m.DataQualityDashboard })))
 const BulkEvalParser = lazy(() => import('./components/BulkEvalParser').then(m => ({ default: m.BulkEvalParser })))
 const TrashBin = lazy(() => import('./components/TrashBin').then(m => ({ default: m.TrashBin })))
+const PulseBoard = lazy(() => import('./components/Pulse/PulseBoard').then(m => ({ default: m.PulseBoard })))
+const PulseAdmin = lazy(() => import('./components/Pulse/PulseAdmin').then(m => ({ default: m.PulseAdmin })))
 
 function AppContent() {
   const { user, profile, loading, signOut } = useAuth()
@@ -625,6 +628,9 @@ function AppContent() {
         onFilterChange={(newFilters) => setFilters(f => ({ ...f, ...newFilters }))}
         sports={sports}
       />
+
+      {/* Pulse feedback button - always visible */}
+      <PulseButton />
     </div>
   )
 }
@@ -639,6 +645,16 @@ function App() {
             <Route path="/v2" element={
               <Suspense fallback={<div className="loading-container"><Icon name="Loader2" size="xl" className="spinner" /></div>}>
                 <AppPreview />
+              </Suspense>
+            } />
+            <Route path="/pulse" element={
+              <Suspense fallback={<div className="loading-container"><Icon name="Loader2" size="xl" className="spinner" /></div>}>
+                <PulseBoard />
+              </Suspense>
+            } />
+            <Route path="/pulse/admin" element={
+              <Suspense fallback={<div className="loading-container"><Icon name="Loader2" size="xl" className="spinner" /></div>}>
+                <PulseAdmin />
               </Suspense>
             } />
             <Route path="/*" element={<AppContent />} />
