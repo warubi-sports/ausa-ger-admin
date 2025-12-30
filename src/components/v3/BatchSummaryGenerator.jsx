@@ -331,7 +331,7 @@ export function BatchSummaryGenerator({ onComplete, onClose }) {
               <Button
                 variant="primary"
                 onClick={handleStart}
-                disabled={loadingStats || getTargetCount() === 0}
+                disabled={(loadingStats && targetMode !== 'test') || getTargetCount() === 0}
               >
                 <Icon name="Play" size="sm" />
                 Start ({getTargetCount()})

@@ -25,6 +25,8 @@ const PROGRESS_KEY = 'v3-batch-summary-progress'
  * @returns {Promise<Array>} Athletes needing summaries
  */
 export async function getAthletesNeedingSummary(activeOnly = false, limit = null) {
+  console.log('[BatchSummary] Fetching athletes...', { activeOnly, limit })
+
   let query = supabase
     .from('athletes')
     .select('*')
@@ -44,10 +46,11 @@ export async function getAthletesNeedingSummary(activeOnly = false, limit = null
   const { data, error } = await query
 
   if (error) {
-    console.error('Error fetching athletes:', error)
+    console.error('[BatchSummary] Error fetching athletes:', error)
     throw error
   }
 
+  console.log('[BatchSummary] Fetched athletes:', data?.length || 0)
   return data || []
 }
 
@@ -57,24 +60,42 @@ export async function getAthletesNeedingSummary(activeOnly = false, limit = null
  * @returns {Promise<{total: number, active: number}>}
  */
 export async function getSummaryStats() {
-  // Total missing summaries
-  const { count: total, error: totalError } = await supabase
-    .from('athletes')
-    .select('*', { count: 'exact', head: true })
-    .is('ai_quick_summary', null)
+  console.log('[BatchSummary] Fetching stats...')
 
-  if (totalError) throw totalError
+  // Run both queries in parallel with timeout
+  const timeout = (ms) => new Promise((_, reject) =>
+    setTimeout(() => reject(new Error('Query timeout')), ms)
+  )
 
-  // Active (non-placed) missing summaries
-  const { count: active, error: activeError } = await supabase
-    .from('athletes')
-    .select('*', { count: 'exact', head: true })
-    .is('ai_quick_summary', null)
-    .not('process_status', 'eq', 'Placed')
+  try {
+    const [totalResult, activeResult] = await Promise.race([
+      Promise.all([
+        supabase
+          .from('athletes')
+          .select('*', { count: 'exact', head: true })
+          .is('ai_quick_summary', null),
+        supabase
+          .from('athletes')
+          .select('*', { count: 'exact', head: true })
+          .is('ai_quick_summary', null)
+          .not('process_status', 'eq', 'Placed')
+      ]),
+      timeout(10000) // 10 second timeout
+    ])
 
-  if (activeError) throw activeError
+    if (totalResult.error) throw totalResult.error
+    if (activeResult.error) throw activeResult.error
 
-  return { total: total || 0, active: active || 0 }
+    const stats = {
+      total: totalResult.count || 0,
+      active: activeResult.count || 0
+    }
+    console.log('[BatchSummary] Stats loaded:', stats)
+    return stats
+  } catch (err) {
+    console.error('[BatchSummary] Stats query failed:', err)
+    throw err
+  }
 }
 
 /**
