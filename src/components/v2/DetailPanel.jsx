@@ -23,7 +23,7 @@ import {
   getBudgetInfo
 } from '../../lib/scoringService'
 import { updateAthlete } from '../../lib/athleteService'
-import { fetchAthleteSeasonStats } from '../../lib/athleteStore'
+import { fetchAthleteSeasonStats, fetchCollegeSeasonStats } from '../../lib/athleteStore'
 import { generateQuickSummary, saveAthleteSummary } from '../../lib/summaryService'
 import { scrapeViaEdgeFunction } from '../../lib/scrapeClient'
 import { supabase } from '../../lib/supabaseClient'
@@ -1339,6 +1339,7 @@ const OverviewTab = memo(function OverviewTab({
       <StatsOverview
         athlete={athlete}
         homeStats={homeStats}
+        collegeStats={collegeStats}
         loading={loadingStats}
         error={statsError}
         onRefresh={onRefreshStats}
@@ -1610,6 +1611,9 @@ export const DetailPanel = memo(function DetailPanel({
   const [statsError, setStatsError] = useState(null)
   const [refreshingStats, setRefreshingStats] = useState(false)
 
+  // College stats state (from college_season_stats table - normalized)
+  const [collegeStats, setCollegeStats] = useState([])
+
   // AI Summary state
   const [summaryLoading, setSummaryLoading] = useState(false)
   const [summaryError, setSummaryError] = useState(null)
@@ -1618,16 +1622,24 @@ export const DetailPanel = memo(function DetailPanel({
   const [actionLoading, setActionLoading] = useState(null)
   const [actionOutput, setActionOutput] = useState(null)
 
-  // Fetch home stats when athlete changes (with cleanup to prevent memory leaks)
+  // Fetch home stats and college stats when athlete changes
   useEffect(() => {
     let cancelled = false
 
     if (athlete?.id) {
       setLoadingStats(true)
       setStatsError(null)
-      fetchAthleteSeasonStats(athlete.id)
-        .then(data => {
-          if (!cancelled) setHomeStats(data)
+
+      // Fetch both home and college stats in parallel
+      Promise.all([
+        fetchAthleteSeasonStats(athlete.id),
+        fetchCollegeSeasonStats(athlete.id)
+      ])
+        .then(([homeData, collegeData]) => {
+          if (!cancelled) {
+            setHomeStats(homeData)
+            setCollegeStats(collegeData)
+          }
         })
         .catch(err => {
           if (!cancelled) setStatsError(err.message || 'Failed to load stats')
@@ -1640,6 +1652,7 @@ export const DetailPanel = memo(function DetailPanel({
     return () => {
       cancelled = true
       setHomeStats([])
+      setCollegeStats([])
       setStatsError(null)
     }
   }, [athlete?.id])

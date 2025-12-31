@@ -835,6 +835,73 @@
   font-weight: 600;
 }
 
+/* Division badges (small - for stats tables) */
+.division-badge-sm {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.division-badge-sm.div-d1 {
+  background: rgba(30, 64, 175, 0.3);
+  color: #93c5fd;
+}
+
+.division-badge-sm.div-d2 {
+  background: rgba(22, 101, 52, 0.3);
+  color: #86efac;
+}
+
+.division-badge-sm.div-d3 {
+  background: rgba(124, 58, 237, 0.3);
+  color: #c4b5fd;
+}
+
+.division-badge-sm.div-naia {
+  background: rgba(180, 83, 9, 0.3);
+  color: #fcd34d;
+}
+
+.division-badge-sm.div-njcaa {
+  background: rgba(13, 148, 136, 0.3);
+  color: #5eead4;
+}
+
+.division-badge-sm.div-other {
+  background: rgba(71, 85, 105, 0.3);
+  color: #cbd5e1;
+}
+
+/* Transfer indicator badge */
+.transfer-indicator {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+/* College stats table specific */
+.college-stats-table .division-cell {
+  text-align: center;
+  width: 50px;
+}
+
+.college-stats-table .school-name {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* ============================================
    MISSING FIELDS
    ============================================ */

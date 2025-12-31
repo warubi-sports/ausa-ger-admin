@@ -314,3 +314,21 @@ export async function fetchAthleteSeasonStats(athleteId) {
   }
   return data || []
 }
+
+/**
+ * Fetch college season stats for an athlete (normalized table)
+ * Returns stats from all schools attended (for transfer players)
+ */
+export async function fetchCollegeSeasonStats(athleteId) {
+  const { data, error } = await supabase
+    .from('college_season_stats')
+    .select('*')
+    .eq('athlete_id', athleteId)
+    .order('season_year', { ascending: false })
+
+  if (error) {
+    console.warn('Could not fetch college season stats:', error.message)
+    return []
+  }
+  return data || []
+}

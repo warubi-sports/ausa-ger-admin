@@ -68,6 +68,36 @@ function getTierColor(tier) {
 }
 
 /**
+ * Get CSS class for division badge
+ */
+function getDivisionClass(division) {
+  if (!division) return ''
+  const div = division.toLowerCase()
+  if (div.includes('division i') || div.includes('d1') || div === 'ncaa division i') return 'div-d1'
+  if (div.includes('division ii') || div.includes('d2') || div === 'ncaa division ii') return 'div-d2'
+  if (div.includes('division iii') || div.includes('d3') || div === 'ncaa division iii') return 'div-d3'
+  if (div.includes('naia')) return 'div-naia'
+  if (div.includes('njcaa') || div.includes('juco')) return 'div-njcaa'
+  return 'div-other'
+}
+
+/**
+ * Format division for display (short form)
+ */
+function formatDivision(division) {
+  if (!division) return '—'
+  const div = division.toLowerCase()
+  if (div.includes('division i') && !div.includes('ii') && !div.includes('iii')) return 'D1'
+  if (div.includes('d1') && !div.includes('d2') && !div.includes('d3')) return 'D1'
+  if (div.includes('division ii') || div.includes('d2')) return 'D2'
+  if (div.includes('division iii') || div.includes('d3')) return 'D3'
+  if (div.includes('naia')) return 'NAIA'
+  if (div.includes('njcaa')) return 'NJCAA'
+  if (div.includes('juco')) return 'JUCO'
+  return division.slice(0, 6)
+}
+
+/**
  * Stats Table Row
  */
 const StatsRow = memo(function StatsRow({ season, showClub = true }) {
@@ -605,6 +635,7 @@ const ScoreBreakdown = memo(function ScoreBreakdown({ athlete, homeStats = [], o
 export const StatsOverview = memo(function StatsOverview({
   athlete,
   homeStats = [],
+  collegeStats = [],  // Normalized college stats from college_season_stats table
   loading = false,
   error = null,
   compact = false,
@@ -646,8 +677,28 @@ export const StatsOverview = memo(function StatsOverview({
     setIsEditingUrl(false)
   }, [athlete.id])
 
-  // Process college stats from athlete record
-  const collegeStats = useMemo(() => {
+  // Process college stats - prefer normalized data, fall back to denormalized columns
+  const processedCollegeStats = useMemo(() => {
+    // If we have normalized college stats from the table, use those
+    if (collegeStats && collegeStats.length > 0) {
+      return collegeStats.map(s => ({
+        year: s.season_year,
+        season_year: s.season_year,
+        club_name: s.school_name,
+        school_name: s.school_name,
+        division: s.division,
+        games: s.games_played || 0,
+        games_played: s.games_played || 0,
+        games_started: s.games_started || 0,
+        goals: s.goals || 0,
+        assists: s.assists || 0,
+        points: s.points || 0,
+        minutes: s.minutes_played || 0,
+        minutes_played: s.minutes_played || 0
+      }))
+    }
+
+    // Fall back to denormalized athlete columns
     const stats = []
     for (let year = 1; year <= 5; year++) {
       const games = athlete[`college_year_${year}_games`]
@@ -665,7 +716,7 @@ export const StatsOverview = memo(function StatsOverview({
       }
     }
     return stats
-  }, [athlete])
+  }, [athlete, collegeStats])
 
   // Sort home stats by year (most recent first)
   const sortedHomeStats = useMemo(() => {
@@ -694,7 +745,7 @@ export const StatsOverview = memo(function StatsOverview({
   }
 
   const hasHomeStats = recentHomeStats.length > 0
-  const hasCollegeStats = collegeStats.length > 0
+  const hasCollegeStats = processedCollegeStats.length > 0
   const hasAnyStats = hasHomeStats || hasCollegeStats
 
   return (
@@ -817,13 +868,19 @@ export const StatsOverview = memo(function StatsOverview({
         <div className="stats-section college-stats">
           <h4 className="section-title">
             <Icon name="GraduationCap" size="sm" />
-            <span>College Stats ({collegeStats.length} seasons)</span>
+            <span>College Stats ({processedCollegeStats.length} seasons)</span>
+            {/* Show transfer badge if multiple schools */}
+            {(() => {
+              const schools = new Set(processedCollegeStats.map(s => s.school_name || s.club_name).filter(Boolean))
+              return schools.size > 1 ? <span className="transfer-indicator">Transfer</span> : null
+            })()}
           </h4>
-          <table className="stats-table">
+          <table className="stats-table college-stats-table">
             <thead>
               <tr>
                 <th>Year</th>
                 <th>School</th>
+                <th>Div</th>
                 <th>GP</th>
                 <th>G</th>
                 <th>A</th>
@@ -831,10 +888,27 @@ export const StatsOverview = memo(function StatsOverview({
               </tr>
             </thead>
             <tbody>
-              {collegeStats.map((season, i) => (
-                <StatsRow key={i} season={season} />
+              {processedCollegeStats.map((season, i) => (
+                <tr key={i} className="stats-row college-row">
+                  <td className="season-year">{season.year || season.season_year || '—'}</td>
+                  <td className="school-name" title={season.school_name || season.club_name}>
+                    {(season.school_name || season.club_name)?.slice(0, 18) || '—'}
+                    {(season.school_name || season.club_name)?.length > 18 && '...'}
+                  </td>
+                  <td className="division-cell">
+                    {season.division ? (
+                      <span className={`division-badge-sm ${getDivisionClass(season.division)}`}>
+                        {formatDivision(season.division)}
+                      </span>
+                    ) : '—'}
+                  </td>
+                  <td className="stat-cell">{season.games_played ?? season.games ?? '—'}</td>
+                  <td className="stat-cell">{season.goals ?? '—'}</td>
+                  <td className="stat-cell">{season.assists ?? '—'}</td>
+                  <td className="stat-cell minutes">{season.minutes_played ?? season.minutes ?? '—'}</td>
+                </tr>
               ))}
-              <StatsTotals stats={collegeStats} label="College Total" />
+              <StatsTotals stats={processedCollegeStats} label="College Total" />
             </tbody>
           </table>
         </div>
