@@ -240,6 +240,8 @@ quick-view/
 | `athlete_versions` | Full snapshots for restore | `athlete_id`, `version_number`, `snapshot` (JSONB) |
 | `scrape_logs` | Stats scraping debug history | `athlete_id`, `url`, `status`, `stats_found` |
 | `athlete_tasks` | AI-generated onboarding tasks | `athlete_id`, `title`, `status`, `priority`, `category` |
+| `athlete_college_urls` | Multiple college URLs per athlete (transfer support) | `athlete_id`, `school_name`, `stats_url`, `division`, `is_current` |
+| `college_season_stats` | Normalized college stats (one row per season) | `athlete_id`, `season_year`, `school_name`, `division`, `goals`, `assists` |
 
 ### Migrations (in `supabase/migrations/`)
 
@@ -250,6 +252,9 @@ quick-view/
 005_version_control.sql         # change_history + athlete_versions tables
 006_scrape_logs.sql             # Scrape logging + URL columns
 007_athlete_tasks.sql           # AI onboarding tasks table
+008_athlete_college_urls.sql    # Multiple college URLs for transfers
+009_college_season_stats.sql    # Normalized college stats table
+010_college_stats_view.sql      # Aggregation view for backward compatibility
 ```
 
 ---
@@ -632,6 +637,13 @@ Environment variables are missing in Vercel. The code falls back to `placeholder
 
 ## Recent Changes (Dec 2024)
 
+- ✅ **College Stats Transfer Support** - Full pipeline for tracking athletes across multiple schools
+  - New tables: `athlete_college_urls` (multiple URLs per athlete), `college_season_stats` (normalized)
+  - Enhanced `stats-scrape` Edge Function (v17) with SIDEARM detection, division auto-detect
+  - `CollegeUrlManager.jsx` component for managing multiple school URLs
+  - Updated `StatsImport.jsx` and `StatsPreviewModal.jsx` for normalized data
+  - `StatsOverview.jsx` displays division badges (D1, D2, D3, NAIA, NJCAA) with transfer indicator
+  - Backward compatible with denormalized `college_year_1-5_*` columns
 - ✅ **Supabase 1000 Row Limit Fix** - All queries now return complete data
   - `fetchAllRowsPaginated()` helper for large table queries
   - `get_status_counts()` RPC for accurate status breakdown
