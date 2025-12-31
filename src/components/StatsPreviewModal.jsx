@@ -196,25 +196,56 @@ export function StatsPreviewModal({ isOpen, type, scrapedData, url, onSave, onCa
                             </tbody>
                         </table>
                     ) : (
-                        <table className="stats-preview-table">
+                        <table className="stats-preview-table college-stats-table">
                             <thead>
                                 <tr>
-                                    <th>Year</th>
+                                    <th>Season</th>
+                                    <th>School</th>
+                                    <th>Division</th>
                                     <th>GP</th>
                                     <th>GS</th>
-                                    <th>Goals</th>
-                                    <th>Assists</th>
+                                    <th>G</th>
+                                    <th>A</th>
                                     <th>Min</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {editableSeasons.map((s, i) => (
                                     <tr key={i}>
-                                        <td>Year {i + 1}</td>
+                                        <td>
+                                            <input
+                                                value={s.seasonYear || ''}
+                                                onChange={e => handleCellChange(i, 'seasonYear', e.target.value)}
+                                                placeholder="2024"
+                                                style={{ width: '60px' }}
+                                            />
+                                        </td>
+                                        <td>
+                                            <input
+                                                value={s.schoolName || scrapedData?.university || ''}
+                                                onChange={e => handleCellChange(i, 'schoolName', e.target.value)}
+                                                placeholder="School"
+                                                style={{ width: '120px' }}
+                                            />
+                                        </td>
+                                        <td>
+                                            <select
+                                                value={s.division || scrapedData?.division || ''}
+                                                onChange={e => handleCellChange(i, 'division', e.target.value)}
+                                                className="division-select"
+                                            >
+                                                <option value="">—</option>
+                                                <option value="NCAA Division I">D1</option>
+                                                <option value="NCAA Division II">D2</option>
+                                                <option value="NCAA Division III">D3</option>
+                                                <option value="NAIA">NAIA</option>
+                                                <option value="NJCAA">NJCAA</option>
+                                            </select>
+                                        </td>
                                         <td>
                                             <input
                                                 type="number"
-                                                value={s.gamesPlayed ?? ''}
+                                                value={s.gamesPlayed ?? s.appearances ?? ''}
                                                 onChange={e => handleCellChange(i, 'gamesPlayed', parseNum(e.target.value))}
                                             />
                                         </td>

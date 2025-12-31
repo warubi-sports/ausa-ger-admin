@@ -5,6 +5,7 @@ import { hasFirecrawlKey, detectSource } from '../lib/scrapeClient'
 import { scrapeHomeStats, scrapeCollegeStats } from '../lib/statsScraper'
 import { generateStatsSummary } from '../lib/statsSummary'
 import { StatsPreviewModal } from './StatsPreviewModal'
+import { CollegeUrlManager } from './CollegeUrlManager'
 
 /**
  * Stats Import Component
@@ -13,9 +14,9 @@ import { StatsPreviewModal } from './StatsPreviewModal'
  */
 export function StatsImport({ athlete, onUpdate }) {
     const [homeUrl, setHomeUrl] = useState(athlete.home_statistics_url || '')
-    const [collegeUrl, setCollegeUrl] = useState(athlete.college_statistics_url || '')
+    const [collegeUrls, setCollegeUrls] = useState([])
     const [homeStats, setHomeStats] = useState([])
-    const [_collegeStats, _setCollegeStats] = useState([])
+    const [collegeStats, setCollegeStats] = useState([])
     const [scraping, setScraping] = useState(null) // 'home' | 'college' | null
     const [error, setError] = useState(null)
     const [success, setSuccess] = useState(null)
@@ -25,6 +26,8 @@ export function StatsImport({ athlete, onUpdate }) {
         const saved = localStorage.getItem('autoScrapeEnabled')
         return saved !== null ? saved === 'true' : true
     })
+    // Current college URL being scraped (for preview modal)
+    const [currentCollegeUrl, setCurrentCollegeUrl] = useState(null)
 
     // Preview modal state
     const [showPreview, setShowPreview] = useState(false)
@@ -45,14 +48,23 @@ export function StatsImport({ athlete, onUpdate }) {
     }, [athlete.id])
 
     const loadExistingData = async () => {
-        // Load season stats
+        // Load home season stats
         const { data: seasons } = await supabase
             .from('athlete_season_stats')
             .select('*')
             .eq('athlete_id', athlete.id)
-            .order('season_number', { ascending: true })
+            .order('season_year', { ascending: false })
 
         if (seasons) setHomeStats(seasons)
+
+        // Load college season stats (normalized table)
+        const { data: collegeSeasonsData } = await supabase
+            .from('college_season_stats')
+            .select('*')
+            .eq('athlete_id', athlete.id)
+            .order('season_year', { ascending: false })
+
+        if (collegeSeasonsData) setCollegeStats(collegeSeasonsData)
 
         // Load scrape logs
         const { data: logs } = await supabase
@@ -202,49 +214,56 @@ export function StatsImport({ athlete, onUpdate }) {
         }
     }
 
-    const handleFetchCollegeStats = async () => {
-        if (!collegeUrl.trim()) return
+    /**
+     * Handle scraping a college URL from CollegeUrlManager
+     * @param {Object} urlRecord - Record from athlete_college_urls table
+     */
+    const handleScrapeCollegeUrl = async (urlRecord) => {
+        if (!urlRecord?.stats_url) return
 
         setScraping('college')
         setError(null)
         setSuccess(null)
+        setCurrentCollegeUrl(urlRecord)
 
         try {
-            // Race the ENTIRE operation against a 30s timeout
-            // This ACTUALLY aborts (unlike setTimeout which only schedules a callback)
             await Promise.race([
                 (async () => {
-                    // Save URL first
-                    await handleSaveUrl('college', collegeUrl)
+                    // Scrape stats
+                    const result = await scrapeCollegeStats(urlRecord.stats_url)
 
-                    // Scrape stats (already has internal timeout)
-                    const result = await scrapeCollegeStats(collegeUrl)
-
-                    // Log the scrape attempt (fire-and-forget - don't block on it)
+                    // Log the scrape attempt
                     supabase.from('scrape_logs').insert({
                         athlete_id: athlete.id,
-                        url: collegeUrl,
+                        url: urlRecord.stats_url,
                         source: 'college',
                         status: result.success ? 'success' : 'error',
                         stats_found: result.success ? result.data : null,
                         error_message: result.success ? null : result.error,
                         seasons_updated: result.success ? result.data.seasons?.length : 0
-                    })  // No await - fire and forget
+                    })
 
                     if (!result.success) {
                         throw new Error(result.error)
                     }
 
-                    // Check for empty results before showing preview
                     if (result.data?.seasons?.length > 0) {
-                        setPendingData({ type: 'college', data: result.data, url: collegeUrl })
+                        // Enrich seasons with school info from urlRecord
+                        const enrichedData = {
+                            ...result.data,
+                            university: result.data.university || urlRecord.school_name,
+                            division: result.data.division || urlRecord.division,
+                            conference: result.data.conference || urlRecord.conference,
+                            collegeUrlId: urlRecord.id
+                        }
+                        setPendingData({ type: 'college', data: enrichedData, url: urlRecord.stats_url })
                         setShowPreview(true)
                     } else {
-                        throw new Error("No seasons found. Try a different URL or add manually.")
+                        throw new Error("No seasons found. Try browser extraction or add manually.")
                     }
                 })(),
                 new Promise((_, reject) =>
-                    setTimeout(() => reject(new Error('Request timed out after 30s. Please try again.')), 30000)
+                    setTimeout(() => reject(new Error('Request timed out after 30s.')), 30000)
                 )
             ])
         } catch (err) {
@@ -252,6 +271,12 @@ export function StatsImport({ athlete, onUpdate }) {
         } finally {
             setScraping(null)
         }
+    }
+
+    // Legacy single URL handler (kept for backward compatibility with paste)
+    const handleFetchCollegeStats = async () => {
+        // Redirect to the new multi-URL flow
+        setError('Use the College Programs section above to add and scrape URLs.')
     }
 
     /**
@@ -297,46 +322,76 @@ export function StatsImport({ athlete, onUpdate }) {
                 setSuccess(`Saved ${editedSeasons.length} seasons: ${generateStatsSummary(editedSeasons, 'home')}`)
 
             } else {
-                // College stats - map to athlete columns
-                const updates = {
-                    stats_last_scraped_at: new Date().toISOString()
+                // College stats - save to normalized college_season_stats table
+                const schoolName = pendingData.data.university
+                const division = pendingData.data.division
+                const conference = pendingData.data.conference
+                const collegeUrlId = pendingData.data.collegeUrlId
+
+                // Upsert each season (update if exists, insert if new)
+                for (const s of editedSeasons) {
+                    const seasonYear = parseInt(s.seasonYear) || new Date().getFullYear()
+                    const seasonSchool = s.schoolName || schoolName
+
+                    // Try to update existing, or insert new
+                    const { data: existing } = await supabase
+                        .from('college_season_stats')
+                        .select('id')
+                        .eq('athlete_id', athlete.id)
+                        .eq('season_year', seasonYear)
+                        .eq('school_name', seasonSchool)
+                        .single()
+
+                    const seasonData = {
+                        athlete_id: athlete.id,
+                        college_url_id: collegeUrlId,
+                        season_year: seasonYear,
+                        school_name: seasonSchool,
+                        division: s.division || division,
+                        conference: conference,
+                        games_played: s.gamesPlayed || s.appearances || 0,
+                        games_started: s.gamesStarted || 0,
+                        goals: s.goals || 0,
+                        assists: s.assists || 0,
+                        points: s.points || 0,
+                        shots: s.shots || 0,
+                        minutes_played: s.minutesPlayed || 0,
+                        stats_url: pendingData.url,
+                        scraped_at: new Date().toISOString(),
+                        scrape_method: 'firecrawl',
+                        confidence: 'HIGH'
+                    }
+
+                    if (existing) {
+                        await supabase
+                            .from('college_season_stats')
+                            .update(seasonData)
+                            .eq('id', existing.id)
+                    } else {
+                        await supabase
+                            .from('college_season_stats')
+                            .insert(seasonData)
+                    }
                 }
 
-                editedSeasons.forEach((s, i) => {
-                    if (i < 5) {
-                        const yearNum = i + 1
-                        updates[`college_year_${yearNum}_club`] = pendingData.data.university
-                        updates[`college_year_${yearNum}_division`] = pendingData.data.division
-                        updates[`college_year_${yearNum}_games`] = s.gamesPlayed
-                        updates[`college_year_${yearNum}_goals`] = s.goals
-                        updates[`college_year_${yearNum}_assists`] = s.assists
-                        updates[`college_year_${yearNum}_minutes`] = s.minutesPlayed
-                    }
+                // Update athlete's last scraped timestamp
+                await updateAthlete(athlete.id, {
+                    stats_last_scraped_at: new Date().toISOString()
                 })
 
-                await updateAthlete(athlete.id, updates)
-
-                // Also update athlete_placements if exists
-                const { data: placement } = await supabase
-                    .from('athlete_placements')
-                    .select('id')
-                    .eq('athlete_id', athlete.id)
-                    .single()
-
-                if (placement) {
+                // Update the college URL record with division/conference if extracted
+                if (collegeUrlId && (division || conference)) {
                     await supabase
-                        .from('athlete_placements')
+                        .from('athlete_college_urls')
                         .update({
-                            university_name: pendingData.data.university,
-                            division: pendingData.data.division,
-                            conference: pendingData.data.conference,
-                            college_stats_profile_url: pendingData.url,
-                            college_stats_summary: generateStatsSummary(editedSeasons, 'college')
+                            division: division,
+                            conference: conference,
+                            school_name: schoolName
                         })
-                        .eq('id', placement.id)
+                        .eq('id', collegeUrlId)
                 }
 
-                setSuccess(`Saved ${editedSeasons.length} college seasons: ${generateStatsSummary(editedSeasons, 'college')}`)
+                setSuccess(`Saved ${editedSeasons.length} college seasons for ${schoolName}: ${generateStatsSummary(editedSeasons, 'college')}`)
             }
 
             loadExistingData()
@@ -469,34 +524,59 @@ export function StatsImport({ athlete, onUpdate }) {
                 )}
             </div>
 
-            {/* College Stats */}
+            {/* College Stats - Multi-URL Support for Transfers */}
             <div className="stats-import-group">
                 <label>College Stats (US Athletics Sites)</label>
-                <div className="stats-import-row">
-                    <input
-                        type="url"
-                        value={collegeUrl}
-                        onChange={(e) => {
-                            setCollegeUrl(e.target.value)
-                            cancelAutoScrape() // Cancel if user manually types
-                        }}
-                        onPaste={(e) => handlePaste(e, 'college')}
-                        onBlur={() => collegeUrl !== athlete.college_statistics_url && handleSaveUrl('college', collegeUrl)}
-                        placeholder="https://gohofstra.com/sports/mens-soccer/roster/..."
-                        disabled={scraping === 'college'}
-                    />
-                    <button
-                        onClick={handleFetchCollegeStats}
-                        disabled={!hasApiKey || !collegeUrl.trim() || scraping}
-                        className="fetch-btn"
-                    >
-                        {scraping === 'college' ? '⏳ Fetching...' : '🔍 Fetch'}
-                    </button>
-                </div>
 
-                {/* Show college stats from athlete columns */}
-                {athlete.college_year_1_games && (
+                {/* College URL Manager for multiple schools */}
+                <CollegeUrlManager
+                    athleteId={athlete.id}
+                    onUrlsChange={setCollegeUrls}
+                    onScrape={handleScrapeCollegeUrl}
+                />
+
+                {/* Show college stats from normalized table */}
+                {collegeStats.length > 0 && (
                     <div className="stats-table-container">
+                        <table className="stats-table">
+                            <thead>
+                                <tr>
+                                    <th>Season</th>
+                                    <th>School</th>
+                                    <th>Div</th>
+                                    <th>GP</th>
+                                    <th>GS</th>
+                                    <th>G</th>
+                                    <th>A</th>
+                                    <th>Min</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {collegeStats.map((s, i) => (
+                                    <tr key={s.id || i}>
+                                        <td>{s.season_year}</td>
+                                        <td>{s.school_name || '—'}</td>
+                                        <td>
+                                            <span className={`division-badge-sm ${s.division?.includes('I') ? 'd1' : s.division?.includes('II') ? 'd2' : 'other'}`}>
+                                                {s.division?.replace('NCAA ', '') || '—'}
+                                            </span>
+                                        </td>
+                                        <td>{s.games_played ?? '—'}</td>
+                                        <td>{s.games_started ?? '—'}</td>
+                                        <td>{s.goals ?? '—'}</td>
+                                        <td>{s.assists ?? '—'}</td>
+                                        <td>{s.minutes_played ?? '—'}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+
+                {/* Fallback: Show legacy denormalized data if no normalized data */}
+                {collegeStats.length === 0 && athlete.college_year_1_games && (
+                    <div className="stats-table-container legacy-data">
+                        <p className="legacy-notice">Legacy data (not yet migrated)</p>
                         <table className="stats-table">
                             <thead>
                                 <tr>

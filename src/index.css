@@ -5318,6 +5318,203 @@ h4, h5, h6 {
 }
 
 /* ============================================
+   COLLEGE URL MANAGER
+   ============================================ */
+
+.college-url-manager {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.college-url-manager.loading {
+  color: var(--text-muted);
+  text-align: center;
+  padding: var(--space-lg);
+}
+
+.college-url-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-md);
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--bg-tertiary);
+}
+
+.college-url-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.transfer-badge {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: white;
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.college-url-empty {
+  text-align: center;
+  padding: var(--space-lg);
+  color: var(--text-muted);
+}
+
+.college-url-empty p {
+  margin-bottom: var(--space-md);
+  font-size: 0.85rem;
+}
+
+.college-url-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.college-url-item {
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid transparent;
+  transition: border-color 0.2s;
+}
+
+.college-url-item.current {
+  border-color: var(--accent-success);
+}
+
+.college-url-item-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-xs);
+}
+
+.school-order {
+  width: 20px;
+  height: 20px;
+  background: var(--bg-primary);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.school-name-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
+}
+
+.school-name-input:focus {
+  outline: none;
+  background: var(--bg-secondary);
+}
+
+.current-badge {
+  font-size: 0.65rem;
+  color: var(--accent-success);
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.division-badge {
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  text-transform: uppercase;
+}
+
+.college-url-item-url {
+  margin-bottom: var(--space-xs);
+}
+
+.college-url-item-url .url-input {
+  width: 100%;
+  background: var(--bg-secondary);
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  font-family: monospace;
+}
+
+.college-url-item-url .url-input:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+}
+
+.college-url-item-meta {
+  display: flex;
+  gap: var(--space-sm);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-bottom: var(--space-xs);
+}
+
+.college-url-item-actions {
+  display: flex;
+  gap: var(--space-xs);
+  justify-content: flex-end;
+}
+
+.add-url-button {
+  margin-top: var(--space-sm);
+}
+
+.college-url-add-form {
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  margin-top: var(--space-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.college-url-add-form .school-input,
+.college-url-add-form .url-input {
+  width: 100%;
+  background: var(--bg-secondary);
+  border: 1px solid var(--bg-primary);
+  color: var(--text-primary);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+}
+
+.college-url-add-form .school-input:focus,
+.college-url-add-form .url-input:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+}
+
+.add-form-actions {
+  display: flex;
+  gap: var(--space-sm);
+  justify-content: flex-end;
+}
+
+/* ============================================
    BATCH SCRAPE MODAL
    ============================================ */
 .batch-scrape-modal {
