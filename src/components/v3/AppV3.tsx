@@ -1089,7 +1089,24 @@ const App: React.FC = () => {
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-800">
-                                        {filteredAthletes.length === 0 && (
+                                        {/* Loading State */}
+                                        {athletesLoading && (
+                                            <tr>
+                                                <td colSpan={visibleColumnIds.length + 2} className="p-16 text-center">
+                                                    <div className="flex flex-col items-center gap-4">
+                                                        <Loader2 size={40} className="animate-spin text-indigo-400" />
+                                                        <div className="text-slate-400">
+                                                            <p className="font-medium">Loading {activeCohort === 'Historic' ? 'historical data' : 'athletes'}...</p>
+                                                            {activeCohort === 'Historic' && (
+                                                                <p className="text-xs text-slate-500 mt-1">This may take a moment for 700+ athletes</p>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        )}
+                                        {/* Empty State */}
+                                        {!athletesLoading && filteredAthletes.length === 0 && (
                                             <tr>
                                                 <td colSpan={visibleColumnIds.length + 2} className="p-12 text-center text-slate-500">
                                                     <div className="flex flex-col items-center gap-3">
