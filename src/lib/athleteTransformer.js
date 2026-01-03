@@ -259,12 +259,18 @@ function mapCohort(recruitingClass, placementSeason) {
   if (!recruitingClass && !placementSeason) return '2026';
 
   const year = recruitingClass || extractYearFromSeason(placementSeason);
-  const currentYear = new Date().getFullYear();
+  const currentYear = new Date().getFullYear();  // 2026
+  const previousYear = currentYear - 1;          // 2025
 
-  if (year < currentYear) return 'Historic';
-  if (year === currentYear) return String(currentYear);
-  if (year === currentYear + 1) return String(currentYear + 1);
-  return '2026'; // Default
+  // Explicit cohorts for current and previous year
+  if (year === currentYear) return String(currentYear);       // 2026
+  if (year === previousYear) return String(previousYear);     // 2025
+
+  // Everything older is Historic
+  if (year < previousYear) return 'Historic';
+
+  // Future years default to current year cohort
+  return String(currentYear);
 }
 
 function extractYearFromSeason(season) {
