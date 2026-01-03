@@ -95,7 +95,7 @@ export const ReadinessWidget: React.FC<ReadinessWidgetProps> = ({ athletes, acti
                 onClick={() => onFilterChange(isActive ? 'All' : filterKey)}
                 className={`relative flex-1 flex items-center justify-between px-5 py-4 rounded-xl border transition-all duration-300 group text-left overflow-hidden
                     ${colors.bg} ${colors.border} ${colors.shadow}
-                    hover:border-slate-700 hover:bg-slate-800/40 active:scale-[0.98]`}
+                    hover:border-slate-600 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 active:scale-[0.98]`}
             >
                 {/* Subtle top highlight */}
                 <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/5 to-transparent" />
@@ -145,7 +145,7 @@ export const ReadinessWidget: React.FC<ReadinessWidgetProps> = ({ athletes, acti
                                 </div>
                                 <button
                                     onClick={(e) => { e.stopPropagation(); onQuickFix(item.athlete.id, item.missingField); }}
-                                    className="shrink-0 bg-slate-700/60 hover:bg-indigo-500/20 text-slate-500 hover:text-indigo-400 p-1.5 rounded-md transition-all"
+                                    className="shrink-0 bg-slate-700/60 hover:bg-indigo-500/20 text-slate-500 hover:text-indigo-400 p-1.5 rounded-md transition-all hover:-translate-y-px hover:shadow-md active:translate-y-0 active:scale-95"
                                     title="Fix Now"
                                 >
                                     <ArrowRight size={12} />

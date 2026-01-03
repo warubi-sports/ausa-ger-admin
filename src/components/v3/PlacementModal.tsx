@@ -116,11 +116,11 @@ export const PlacementModal: React.FC<PlacementModalProps> = ({ isOpen, athlete,
 
                     {/* Actions */}
                     <div className="flex gap-3 pt-2">
-                        <button onClick={onClose} className="flex-1 px-4 py-2 text-slate-400 hover:text-white transition-colors">Cancel</button>
-                        <button 
+                        <button onClick={onClose} className="flex-1 px-4 py-2 text-slate-400 hover:text-white transition-all hover:bg-slate-800 rounded-lg">Cancel</button>
+                        <button
                             onClick={handleConfirm}
                             disabled={!university}
-                            className="flex-1 bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white px-6 py-2 rounded-lg font-bold shadow-lg shadow-amber-900/20 flex items-center justify-center gap-2"
+                            className="flex-1 bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white px-6 py-2 rounded-lg font-bold shadow-lg shadow-amber-900/20 flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0 active:scale-[0.98]"
                         >
                             Confirm Placement <ArrowRight size={16} />
                         </button>

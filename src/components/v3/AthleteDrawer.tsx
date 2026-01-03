@@ -413,7 +413,12 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({ athlete, allAthlet
   const isGoalkeeper = ['GK', 'Goalkeeper'].some(p => athlete.position.primary.includes(p));
 
   return (
-    <div className="fixed inset-y-0 right-0 w-[800px] max-w-full bg-slate-950 shadow-2xl border-l border-slate-800 transform transition-transform duration-300 ease-in-out z-[75] overflow-hidden flex flex-col">
+    <>
+      {/* Backdrop blur overlay */}
+      <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[70] animate-in fade-in duration-200" onClick={onClose} />
+
+      <div className="fixed inset-y-0 right-0 w-[800px] max-w-full bg-slate-950 shadow-2xl border-l border-slate-800 z-[75] overflow-hidden flex flex-col animate-in slide-in-from-right-full duration-300 ease-out"
+           style={{ animationFillMode: 'forwards' }}>
       
       {/* 1. STICKY AT-A-GLANCE HEADER */}
       <div className="bg-slate-950/90 backdrop-blur-md border-b border-slate-800 relative shadow-xl z-20">
@@ -472,29 +477,29 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({ athlete, allAthlet
             </div>
         </div>
 
-        {/* TABS */}
+        {/* TABS - with glow on active */}
         <div className="flex px-5 gap-6 text-sm font-medium border-t border-slate-800/50">
-            <button onClick={() => setActiveTab('overview')} className={`py-3 border-b-2 flex items-center gap-2 transition-colors ${activeTab === 'overview' ? 'border-indigo-500 text-white' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
+            <button onClick={() => setActiveTab('overview')} className={`py-3 border-b-2 flex items-center gap-2 transition-all duration-200 ${activeTab === 'overview' ? 'border-indigo-500 text-white shadow-[0_2px_8px_-2px_rgba(99,102,241,0.5)]' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
                 <User size={14}/> Overview
             </button>
-            <button onClick={() => setActiveTab('athletic')} className={`py-3 border-b-2 flex items-center gap-2 transition-colors ${activeTab === 'athletic' ? 'border-indigo-500 text-white' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
+            <button onClick={() => setActiveTab('athletic')} className={`py-3 border-b-2 flex items-center gap-2 transition-all duration-200 ${activeTab === 'athletic' ? 'border-indigo-500 text-white shadow-[0_2px_8px_-2px_rgba(99,102,241,0.5)]' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
                 <Activity size={14}/> Athletic
             </button>
-            <button onClick={() => setActiveTab('academic')} className={`py-3 border-b-2 flex items-center gap-2 transition-colors ${activeTab === 'academic' ? 'border-indigo-500 text-white' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
+            <button onClick={() => setActiveTab('academic')} className={`py-3 border-b-2 flex items-center gap-2 transition-all duration-200 ${activeTab === 'academic' ? 'border-indigo-500 text-white shadow-[0_2px_8px_-2px_rgba(99,102,241,0.5)]' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
                 <GraduationCap size={14}/> Admissions
             </button>
-            <button onClick={() => setActiveTab('targets')} className={`py-3 border-b-2 flex items-center gap-2 transition-colors ${activeTab === 'targets' ? 'border-indigo-500 text-white' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
+            <button onClick={() => setActiveTab('targets')} className={`py-3 border-b-2 flex items-center gap-2 transition-all duration-200 ${activeTab === 'targets' ? 'border-indigo-500 text-white shadow-[0_2px_8px_-2px_rgba(99,102,241,0.5)]' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
                 <Target size={14}/> University Targets
             </button>
-            <button onClick={() => setActiveTab('outreach')} className={`py-3 border-b-2 flex items-center gap-2 transition-colors ${activeTab === 'outreach' ? 'border-indigo-500 text-white' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
+            <button onClick={() => setActiveTab('outreach')} className={`py-3 border-b-2 flex items-center gap-2 transition-all duration-200 ${activeTab === 'outreach' ? 'border-indigo-500 text-white shadow-[0_2px_8px_-2px_rgba(99,102,241,0.5)]' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
                 <Send size={14}/> Outreach
             </button>
             {isPlaced && (
-                <button onClick={() => setActiveTab('alumni')} className={`py-3 border-b-2 flex items-center gap-2 transition-colors ${activeTab === 'alumni' ? 'border-amber-500 text-amber-400' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
+                <button onClick={() => setActiveTab('alumni')} className={`py-3 border-b-2 flex items-center gap-2 transition-all duration-200 ${activeTab === 'alumni' ? 'border-amber-500 text-amber-400 shadow-[0_2px_8px_-2px_rgba(251,191,36,0.5)]' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
                     <Trophy size={14}/> Alumni Check-in
                 </button>
             )}
-            <button onClick={() => setActiveTab('admin')} className={`py-3 border-b-2 flex items-center gap-2 transition-colors ${activeTab === 'admin' ? 'border-indigo-500 text-white' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
+            <button onClick={() => setActiveTab('admin')} className={`py-3 border-b-2 flex items-center gap-2 transition-all duration-200 ${activeTab === 'admin' ? 'border-indigo-500 text-white shadow-[0_2px_8px_-2px_rgba(99,102,241,0.5)]' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>
                 <Briefcase size={14}/> Admin
             </button>
         </div>
@@ -926,5 +931,6 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({ athlete, allAthlet
 
       </div>
     </div>
+    </>
   );
 };

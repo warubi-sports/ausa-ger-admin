@@ -15,3 +15,6 @@ export { CellRenderer } from './components';
 
 // Hooks
 export { useAppV3Filters, useAppV3Handlers } from './hooks';
+
+// Layout
+export { Sidebar, HeaderBar, AthleteTable } from './layout';

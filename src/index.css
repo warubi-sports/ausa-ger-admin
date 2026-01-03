@@ -87,8 +87,202 @@
 
   /* === TYPOGRAPHY === */
   --font-display: 'Bebas Neue', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Monaco', monospace;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* ========================================
+   SCOUTVISION PRO - PREMIUM UTILITIES
+   Stadium luxury aesthetic polish
+   ======================================== */
+
+/* === GLOW EFFECTS === */
+.glow-gold {
+  box-shadow: 0 0 20px rgba(255, 200, 87, 0.15), 0 0 40px rgba(255, 200, 87, 0.05);
+}
+.glow-gold-strong {
+  box-shadow: 0 0 30px rgba(255, 200, 87, 0.25), 0 0 60px rgba(255, 200, 87, 0.1);
+}
+.glow-success {
+  box-shadow: 0 0 20px rgba(0, 245, 160, 0.2);
+}
+.glow-accent {
+  box-shadow: 0 0 20px rgba(99, 102, 241, 0.25);
+}
+.glow-danger {
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.2);
+}
+
+/* === GRADIENT TEXT === */
+.text-gradient-gold {
+  background: linear-gradient(135deg, #ffc857, #ff9500);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* === PREMIUM FOCUS STATES === */
+.focus-gold:focus {
+  box-shadow: 0 0 0 3px rgba(255, 200, 87, 0.25);
+  outline: none;
+}
+.focus-gold:focus-visible {
+  box-shadow: 0 0 0 3px rgba(255, 200, 87, 0.35), 0 0 20px rgba(255, 200, 87, 0.15);
+  outline: none;
+}
+
+/* === SMOOTH TRANSITIONS === */
+.transition-premium {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.transition-spring {
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.transition-lift {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* === BUTTON LIFT EFFECT === */
+.btn-lift {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.btn-lift:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+.btn-lift:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* === CARD HOVER GLOW === */
+.card-hover-glow {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.card-hover-glow:hover {
+  border-color: rgba(255, 200, 87, 0.3);
+  box-shadow: 0 0 20px rgba(255, 200, 87, 0.08);
+}
+
+/* === STATUS BADGE GLOW === */
+.badge-glow-emerald { box-shadow: 0 0 12px rgba(16, 185, 129, 0.3); }
+.badge-glow-amber { box-shadow: 0 0 12px rgba(245, 158, 11, 0.3); }
+.badge-glow-red { box-shadow: 0 0 12px rgba(239, 68, 68, 0.3); }
+.badge-glow-indigo { box-shadow: 0 0 12px rgba(99, 102, 241, 0.3); }
+
+/* === SCORE RING PULSE (high scores >80) === */
+@keyframes ring-pulse {
+  0%, 100% { filter: drop-shadow(0 0 8px currentColor); }
+  50% { filter: drop-shadow(0 0 16px currentColor); }
+}
+.ring-pulse-high {
+  animation: ring-pulse 2s ease-in-out infinite;
+}
+
+/* === TAB GLOW ACTIVE === */
+.tab-glow-active {
+  position: relative;
+}
+.tab-glow-active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor, 0 0 16px currentColor;
+}
+
+/* === MODAL ANIMATIONS === */
+@keyframes modal-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.animate-modal-in {
+  animation: modal-scale-in 0.2s ease-out forwards;
+}
+
+@keyframes drawer-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(100%) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+.animate-drawer-in {
+  animation: drawer-slide-in 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* === STAGGERED REVEAL === */
+.stagger-reveal > * {
+  opacity: 0;
+  transform: translateY(8px);
+  animation: stagger-fade-in 0.3s ease forwards;
+}
+.stagger-reveal > *:nth-child(1) { animation-delay: 0.05s; }
+.stagger-reveal > *:nth-child(2) { animation-delay: 0.1s; }
+.stagger-reveal > *:nth-child(3) { animation-delay: 0.15s; }
+.stagger-reveal > *:nth-child(4) { animation-delay: 0.2s; }
+.stagger-reveal > *:nth-child(5) { animation-delay: 0.25s; }
+
+@keyframes stagger-fade-in {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* === TABLE ROW PREMIUM STATES === */
+.table-row-premium {
+  position: relative;
+  transition: background 0.15s ease;
+}
+.table-row-premium::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: transparent;
+  transition: background 0.15s ease;
+}
+.table-row-premium:hover {
+  background: linear-gradient(90deg, rgba(255, 200, 87, 0.06) 0%, rgba(30, 41, 59, 0.4) 100%);
+}
+.table-row-premium.selected {
+  background: linear-gradient(90deg, rgba(255, 200, 87, 0.1) 0%, rgba(30, 41, 59, 0.6) 100%);
+}
+.table-row-premium.selected::before {
+  background: var(--accent-primary);
+  box-shadow: 0 0 8px var(--accent-primary);
+}
+
+/* === SIDEBAR ACTIVE WITH LEFT ACCENT === */
+.sidebar-item-active {
+  position: relative;
+  background: rgba(99, 102, 241, 0.1);
+  color: rgb(129, 140, 248);
+}
+.sidebar-item-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  background: rgb(99, 102, 241);
+  border-radius: 0 2px 2px 0;
+  box-shadow: 0 0 8px rgba(99, 102, 241, 0.5);
 }
 
 /* ========================================
@@ -848,23 +1042,48 @@ h4, h5, h6 {
   }
 }
 
-/* Scrollbar */
+/* Scrollbar - Premium Gold Tint */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-primary);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--bg-tertiary);
-  border-radius: 4px;
+  background: rgba(255, 200, 87, 0.2);
+  border-radius: 3px;
+  transition: background 0.2s ease;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--bg-hover);
+  background: rgba(255, 200, 87, 0.4);
+}
+
+/* Custom scrollbar class for specific containers */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.5);
+  border-radius: 3px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 200, 87, 0.25);
+  border-radius: 3px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 200, 87, 0.45);
+}
+
+/* Thin scrollbar for dense data areas */
+.scrollbar-thin::-webkit-scrollbar {
+  width: 4px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: rgba(255, 200, 87, 0.15);
 }
 
 /* Detail Panel Overlay */

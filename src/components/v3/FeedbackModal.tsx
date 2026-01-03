@@ -64,8 +64,8 @@ export const FeedbackModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
     };
 
     return (
-        <div id="feedback-modal-root" className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
-            <div ref={modalRef} className="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-2xl shadow-2xl p-6 transition-opacity duration-200">
+        <div id="feedback-modal-root" className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] flex items-center justify-center p-4 animate-in fade-in duration-200">
+            <div ref={modalRef} className="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-2xl shadow-2xl p-6 transition-opacity duration-200 animate-in zoom-in-95">
                 <div className="flex justify-between items-center mb-4">
                     <h2 className="text-xl font-bold text-white flex items-center gap-2">
                         <MessageSquarePlus className="text-indigo-400" />
@@ -140,10 +140,10 @@ export const FeedbackModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
                         />
 
                         <div className="flex justify-end mt-4">
-                            <button 
-                                type="submit" 
+                            <button
+                                type="submit"
                                 disabled={isSubmitting}
-                                className="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 disabled:opacity-50 shadow-lg shadow-indigo-500/20"
+                                className="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 disabled:opacity-50 shadow-lg shadow-indigo-500/20 transition-all hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0 active:scale-[0.98]"
                             >
                                 {isSubmitting ? <><Loader2 size={16} className="animate-spin"/> Analyzing...</> : <><Send size={16} /> Submit Feedback</>}
                             </button>
