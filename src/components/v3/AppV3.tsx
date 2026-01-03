@@ -1,5 +1,5 @@
 
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Athlete, Cohort, CoachRequestFilters } from './types';
 import { useAthleteData } from './useAthleteData';
 import { useAuth } from '../../lib/auth';
@@ -10,189 +10,34 @@ import { AddAthleteModal } from './AddAthleteModal';
 import { DataImportModal } from './DataImportModal';
 import { PlacementModal } from './PlacementModal';
 import { QuickShareModal } from './QuickShareModal';
-import { calculateCoachFitScore } from './scoringEngine';
-import { DataHealthRing, calculateDataHealth } from './DataHealthRing';
+import { DataHealthRing } from './DataHealthRing';
 import { ReadinessWidget } from './ReadinessWidget';
 import { ComparisonView } from './ComparisonView';
 import { parseCoachCriteria } from './geminiService';
 import {
-    Filter, Eye, Search, List, MessageSquarePlus,
-    ChevronDown, CheckSquare, Square, Youtube, Briefcase,
-    ChevronRight, ChevronUp, Pencil, Check, ArrowUpDown, ArrowUp, ArrowDown,
-    Settings2, Layers, User, Trophy, GraduationCap, TrendingUp, Users, DollarSign, Calendar, Plus,
-    AlignJustify, MoreHorizontal, Instagram, Globe, Link, Clock, MapPin, Hash, Sparkles, XCircle, Layout, Save,
-    Target, Share2, Loader2, AlertCircle
+    Search, List, MessageSquarePlus,
+    ChevronRight, ChevronUp, ArrowUpDown, ArrowUp, ArrowDown,
+    Plus, AlignJustify, Sparkles, XCircle, Layout, Check,
+    Share2, Loader2, TrendingUp
 } from 'lucide-react';
+import { calculateDataHealth } from './DataHealthRing';
+import { calculateCoachFitScore } from './scoringEngine';
 
-const PIPELINE_ORDER = [
-    'Building Profile', 'Ready to Promote', 'Indecisive', 'Placed', 'Unresponsive', 'Lost'
-];
-
-// --- EXTENDED COLUMN DEFINITIONS ---
-type ColumnId =
-    | 'match_score'
-    // Identity
-    | 'athlete_id' | 'gender' | 'age' | 'dob' | 'citizenship' | 'country_residence'
-    // Contact
-    | 'email' | 'phone' | 'address_city' | 'address_state' | 'address_street'
-    // Athletic
-    | 'sport' | 'position' | 'position_sec' | 'position_tert' | 'strong_foot' | 'height' | 'weight' | 'sprint10m' | 'sprint30m'
-    // Scores
-    | 'scores_composite' | 'score_athletic' | 'score_academic' | 'eye_test' | 'eval_notes'
-    // Predictions
-    | 'pred_d1' | 'pred_d2' | 'pred_d3' | 'pred_naia' | 'pred_njcaa'
-    // Academic
-    | 'academic_gpa' | 'academic_sat' | 'academic_toefl' | 'major'
-    // Status & Process
-    | 'status' | 'transfer_status' | 'eligibility' | 'updated_at' | 'created_at' | 'readiness_score'
-    // Placement & Commitment
-    | 'placement_season' | 'placement_earliest' | 'placement_latest' | 'commitment_uni' | 'commitment_div' | 'commitment_year'
-    // Financial
-    | 'budget' | 'budget_reported' | 'budget_notes'
-    // Staff
-    | 'scout' | 'agent'
-    // Links
-    | 'links' | 'url_instagram' | 'url_transfermarkt' | 'url_stats' | 'url_profile'
-    // AI
-    | 'ai_summary' | 'ai_strengths' | 'ai_gaps';
-
-
-interface ColumnDef {
-    id: ColumnId;
-    label: string;
-    category: 'Identity' | 'Contact' | 'Athletic' | 'Scores' | 'Predictions' | 'Academic' | 'Status' | 'Placement' | 'Financial' | 'Staff' | 'Links' | 'AI' | 'Meta' | 'Dynamic';
-    width: string;
-    sortable: boolean;
-    type: 'text' | 'number' | 'component' | 'select';
-    options?: string[];
-    editable?: boolean;
-}
-
-const ALL_COLUMNS: ColumnDef[] = [
-    // --- DYNAMIC ---
-    { id: 'match_score', label: 'Match %', category: 'Dynamic', width: 'min-w-[100px]', sortable: true, type: 'component' },
-
-    // --- STATUS (Fixed Category) ---
-    { id: 'status', label: 'Status', category: 'Status', width: 'min-w-[140px]', sortable: true, type: 'select', options: PIPELINE_ORDER, editable: true },
-    { id: 'readiness_score', label: 'Readiness', category: 'Status', width: 'min-w-[100px]', sortable: true, type: 'component' },
-    { id: 'eligibility', label: 'Eligibility', category: 'Status', width: 'min-w-[110px]', sortable: true, type: 'component' },
-    { id: 'transfer_status', label: 'Transfer Status', category: 'Status', width: 'min-w-[130px]', sortable: true, type: 'text', editable: true },
-
-    // --- IDENTITY ---
-    { id: 'athlete_id', label: 'ID', category: 'Identity', width: 'min-w-[90px]', sortable: true, type: 'text' },
-    { id: 'age', label: 'Age', category: 'Identity', width: 'min-w-[70px]', sortable: true, type: 'number' },
-    { id: 'gender', label: 'Gender', category: 'Identity', width: 'min-w-[90px]', sortable: true, type: 'text', editable: true },
-    { id: 'citizenship', label: 'Citizenship', category: 'Identity', width: 'min-w-[110px]', sortable: true, type: 'text', editable: true },
-    { id: 'country_residence', label: 'Residence', category: 'Identity', width: 'min-w-[110px]', sortable: true, type: 'text', editable: true },
-    { id: 'dob', label: 'Date of Birth', category: 'Identity', width: 'min-w-[110px]', sortable: true, type: 'text', editable: true },
-
-    // --- CONTACT ---
-    { id: 'email', label: 'Email', category: 'Contact', width: 'min-w-[180px]', sortable: true, type: 'text', editable: true },
-    { id: 'phone', label: 'Phone', category: 'Contact', width: 'min-w-[130px]', sortable: true, type: 'text', editable: true },
-    { id: 'address_city', label: 'City', category: 'Contact', width: 'min-w-[110px]', sortable: true, type: 'text', editable: true },
-    { id: 'address_state', label: 'State', category: 'Contact', width: 'min-w-[80px]', sortable: true, type: 'text', editable: true },
-    { id: 'address_street', label: 'Street Address', category: 'Contact', width: 'min-w-[180px]', sortable: true, type: 'text', editable: true },
-
-    // --- ATHLETIC ---
-    { id: 'sport', label: 'Sport', category: 'Athletic', width: 'min-w-[100px]', sortable: true, type: 'text', editable: true },
-    { id: 'position', label: 'Prim. Pos', category: 'Athletic', width: 'min-w-[100px]', sortable: true, type: 'text', editable: true },
-    { id: 'position_sec', label: 'Sec. Pos', category: 'Athletic', width: 'min-w-[100px]', sortable: true, type: 'text', editable: true },
-    { id: 'position_tert', label: 'Tert. Pos', category: 'Athletic', width: 'min-w-[100px]', sortable: true, type: 'text', editable: true },
-    { id: 'strong_foot', label: 'Strong Foot', category: 'Athletic', width: 'min-w-[100px]', sortable: true, type: 'text', editable: true },
-    { id: 'height', label: 'Height (cm)', category: 'Athletic', width: 'min-w-[100px]', sortable: true, type: 'number', editable: true },
-    { id: 'weight', label: 'Weight (kg)', category: 'Athletic', width: 'min-w-[100px]', sortable: true, type: 'number', editable: true },
-    { id: 'sprint10m', label: '10m Sprint', category: 'Athletic', width: 'min-w-[100px]', sortable: true, type: 'number', editable: true },
-    { id: 'sprint30m', label: '30m Sprint', category: 'Athletic', width: 'min-w-[100px]', sortable: true, type: 'number', editable: true },
-
-    // --- SCORES ---
-    { id: 'scores_composite', label: 'All Scores', category: 'Scores', width: 'min-w-[180px]', sortable: true, type: 'component' },
-    { id: 'eye_test', label: 'Eye Test', category: 'Scores', width: 'min-w-[100px]', sortable: true, type: 'number', editable: true },
-    { id: 'score_athletic', label: 'Algo Score', category: 'Scores', width: 'min-w-[110px]', sortable: true, type: 'number' },
-    { id: 'score_academic', label: 'Academic Score', category: 'Scores', width: 'min-w-[110px]', sortable: true, type: 'number', editable: true },
-    { id: 'eval_notes', label: 'Evaluation Notes', category: 'Scores', width: 'min-w-[250px]', sortable: true, type: 'text', editable: true },
-
-    // --- PREDICTIONS ---
-    { id: 'pred_d1', label: 'D1 Fit', category: 'Predictions', width: 'min-w-[90px]', sortable: true, type: 'component' },
-    { id: 'pred_d2', label: 'D2 Fit', category: 'Predictions', width: 'min-w-[90px]', sortable: true, type: 'component' },
-    { id: 'pred_d3', label: 'D3 Fit', category: 'Predictions', width: 'min-w-[90px]', sortable: true, type: 'component' },
-    { id: 'pred_naia', label: 'NAIA Fit', category: 'Predictions', width: 'min-w-[90px]', sortable: true, type: 'component' },
-    { id: 'pred_njcaa', label: 'NJCAA Fit', category: 'Predictions', width: 'min-w-[90px]', sortable: true, type: 'component' },
-
-    // --- ACADEMIC ---
-    { id: 'academic_gpa', label: 'GPA', category: 'Academic', width: 'min-w-[80px]', sortable: true, type: 'number', editable: true },
-    { id: 'academic_sat', label: 'SAT', category: 'Academic', width: 'min-w-[80px]', sortable: true, type: 'number', editable: true },
-    { id: 'academic_toefl', label: 'TOEFL', category: 'Academic', width: 'min-w-[80px]', sortable: true, type: 'number', editable: true },
-    { id: 'major', label: 'Intended Major', category: 'Academic', width: 'min-w-[160px]', sortable: true, type: 'text', editable: true },
-
-    // --- PLACEMENT ---
-    { id: 'placement_season', label: 'Target Season', category: 'Placement', width: 'min-w-[120px]', sortable: true, type: 'text', editable: true },
-    { id: 'placement_earliest', label: 'Earliest Start', category: 'Placement', width: 'min-w-[120px]', sortable: true, type: 'text', editable: true },
-    { id: 'placement_latest', label: 'Latest Start', category: 'Placement', width: 'min-w-[120px]', sortable: true, type: 'text', editable: true },
-    { id: 'commitment_uni', label: 'University', category: 'Placement', width: 'min-w-[160px]', sortable: true, type: 'text', editable: true },
-    { id: 'commitment_div', label: 'Division', category: 'Placement', width: 'min-w-[100px]', sortable: true, type: 'text', editable: true },
-    { id: 'commitment_year', label: 'Commit Year', category: 'Placement', width: 'min-w-[100px]', sortable: true, type: 'number', editable: true },
-
-    // --- FINANCIAL ---
-    { id: 'budget', label: 'Target Budget', category: 'Financial', width: 'min-w-[130px]', sortable: true, type: 'component' },
-    { id: 'budget_reported', label: 'Self Reported', category: 'Financial', width: 'min-w-[130px]', sortable: true, type: 'number', editable: true },
-    { id: 'budget_notes', label: 'Budget Notes', category: 'Financial', width: 'min-w-[200px]', sortable: true, type: 'text', editable: true },
-
-    // --- STAFF ---
-    { id: 'scout', label: 'Assigned Scout', category: 'Staff', width: 'min-w-[130px]', sortable: true, type: 'text', editable: true },
-    { id: 'agent', label: 'Sales Agent', category: 'Staff', width: 'min-w-[130px]', sortable: true, type: 'text', editable: true },
-
-    // --- LINKS ---
-    { id: 'links', label: 'Quick Links', category: 'Links', width: 'min-w-[100px]', sortable: false, type: 'component' },
-    { id: 'url_instagram', label: 'Instagram', category: 'Links', width: 'min-w-[130px]', sortable: false, type: 'component', editable: true },
-    { id: 'url_transfermarkt', label: 'Transfermarkt', category: 'Links', width: 'min-w-[130px]', sortable: false, type: 'component', editable: true },
-    { id: 'url_stats', label: 'Stats Profile', category: 'Links', width: 'min-w-[130px]', sortable: false, type: 'component', editable: true },
-    { id: 'url_profile', label: 'Full Profile', category: 'Links', width: 'min-w-[130px]', sortable: false, type: 'component', editable: true },
-
-    // --- AI ---
-    { id: 'ai_summary', label: 'AI Summary', category: 'AI', width: 'min-w-[250px]', sortable: false, type: 'text' },
-    { id: 'ai_strengths', label: 'Strengths', category: 'AI', width: 'min-w-[180px]', sortable: false, type: 'text' },
-    { id: 'ai_gaps', label: 'Gaps', category: 'AI', width: 'min-w-[180px]', sortable: false, type: 'text' },
-
-    // --- META ---
-    { id: 'updated_at', label: 'Last Updated', category: 'Meta', width: 'min-w-[120px]', sortable: true, type: 'text' },
-    { id: 'created_at', label: 'Created At', category: 'Meta', width: 'min-w-[120px]', sortable: true, type: 'text' },
-];
-
-const RECRUITING_COLUMNS: ColumnId[] = ['status', 'readiness_score', 'sport', 'position', 'eye_test', 'scores_composite', 'eligibility', 'scout', 'links'];
-const ALUMNI_COLUMNS: ColumnId[] = ['commitment_uni', 'commitment_div', 'sport', 'position', 'placement_season', 'url_stats', 'url_transfermarkt'];
-
-const VIEW_PRESETS = {
-    'Pipeline': RECRUITING_COLUMNS,
-    'Alumni View': ALUMNI_COLUMNS,
-    'Scout View': ['sport', 'position', 'position_sec', 'height', 'weight', 'eye_test', 'score_athletic', 'score_academic', 'pred_d1', 'links'],
-    'Academic & Budget': ['academic_gpa', 'academic_sat', 'budget', 'budget_reported', 'major', 'eligibility', 'status'],
-    'Staffing': ['scout', 'agent', 'status', 'transfer_status'],
-    'All Data': ALL_COLUMNS.map(c => c.id) // Dump everything
-};
-
-const CATEGORY_ICONS: Record<string, React.ReactNode> = {
-    'Dynamic': <Target size={14} className="text-pink-500" />,
-    'Identity': <User size={14} />,
-    'Contact': <User size={14} />,
-    'Athletic': <Trophy size={14} />,
-    'Scores': <TrendingUp size={14} />,
-    'Predictions': <TrendingUp size={14} />,
-    'Academic': <GraduationCap size={14} />,
-    'Status': <Calendar size={14} />,
-    'Placement': <Calendar size={14} />,
-    'Financial': <DollarSign size={14} />,
-    'Staff': <Users size={14} />,
-    'Links': <Link size={14} />,
-    'AI': <MessageSquarePlus size={14} />,
-    'Meta': <Clock size={14} />,
-};
-
-// --- MULTI-SORT HELPER TYPES ---
-type SortDirection = 'asc' | 'desc';
-interface SortConfig {
-    key: string;
-    direction: SortDirection;
-}
+// Extracted modules
+import {
+    ColumnId,
+    ALL_COLUMNS,
+    PIPELINE_ORDER,
+    VIEW_PRESETS,
+    CATEGORY_ICONS,
+    RECRUITING_COLUMNS,
+    ALUMNI_COLUMNS,
+    SortConfig,
+    CellRenderer,
+    useAppV3Filters,
+    useAppV3Handlers,
+    getStatusColor,
+} from './app-v3';
 
 const App: React.FC = () => {
     // Auth check - hooks must all be at top before any conditional returns
@@ -532,27 +377,9 @@ const App: React.FC = () => {
         }
     };
 
-    const getStatusColor = (status: string) => {
-        switch (status) {
-            case 'Building Profile': return 'text-indigo-300 border-indigo-500/30 bg-indigo-500/10';
-            case 'Ready to Promote': return 'text-emerald-400 border-emerald-500/20 bg-emerald-500/10';
-            case 'Indecisive': return 'text-amber-300 border-amber-500/20 bg-amber-500/10';
-            case 'Placed': return 'text-amber-400 border-amber-500/20 bg-amber-500/10';
-            case 'Unresponsive': return 'text-red-400 border-red-500/20 bg-red-500/10';
-            case 'Lost': return 'text-red-400 border-red-500/20 bg-red-500/10';
-            default: return 'text-slate-400 border-slate-800 bg-slate-900';
-        }
-    };
-
     const toggleGroup = (status: string) => {
         setCollapsedGroups(prev => ({ ...prev, [status]: !prev[status] }));
     };
-
-    const getAge = (dob: string) => {
-        if (!dob) return '-';
-        const year = parseInt(dob.split('-')[0]);
-        return new Date().getFullYear() - year;
-    }
 
     const CohortTab = ({ label, value }: { label: string; value: Cohort }) => (
         <button
@@ -566,242 +393,7 @@ const App: React.FC = () => {
         </button>
     );
 
-    // --- Dynamic Cell Renderer ---
-    const renderCell = (athlete: Athlete, columnId: ColumnId) => {
-        // 1. CHECK FOR EDIT MODE
-        if (editingCell?.id === athlete.id && editingCell?.colId === columnId) {
-            const colDef = ALL_COLUMNS.find(c => c.id === columnId);
-
-            const getEditPath = (col: string): string => {
-                // Map colId to actual object path
-                if (col === 'sport') return 'sport';
-                if (col === 'position') return 'position.primary';
-                if (col === 'position_sec') return 'position.secondary';
-                if (col === 'height') return 'heightCm';
-                if (col === 'weight') return 'weightKg';
-                if (col === 'sprint10m') return 'sprint10m';
-                if (col === 'sprint30m') return 'sprint30m';
-                if (col === 'academic_gpa') return 'academic.gpa';
-                if (col === 'academic_sat') return 'academic.sat';
-                if (col === 'score_academic') return 'scores.academic';
-                if (col === 'eye_test') return 'scores.eyeTest';
-                if (col === 'individual_rating') return 'scores.eyeTest'; // Legacy mapping
-                if (col === 'budget_reported') return 'budget.selfReported';
-                if (col === 'email') return 'email';
-                if (col === 'phone') return 'phone';
-                if (col === 'citizenship') return 'citizenship';
-                if (col === 'status') return 'status';
-                return col; // Fallback
-            };
-
-            const path = getEditPath(columnId);
-
-            // Handle Dropdown for Select Types (e.g. Status)
-            if (colDef?.type === 'select' && colDef.options) {
-                return (
-                    <select
-                        autoFocus
-                        className="w-full bg-slate-950 border border-indigo-500 rounded px-2 py-1 text-white text-xs outline-none shadow-lg appearance-none cursor-pointer"
-                        value={editingCell.value}
-                        onChange={(e) => handleCellCommit(athlete.id, path, e.target.value)}
-                        onBlur={() => handleCellCommit(athlete.id, path, editingCell.value)}
-                    >
-                        {colDef.options.map(opt => (
-                            <option key={opt} value={opt}>{opt}</option>
-                        ))}
-                    </select>
-                );
-            }
-
-            const isNumber = colDef?.type === 'number';
-
-            return (
-                <input
-                    autoFocus
-                    type={isNumber ? "number" : "text"}
-                    className="w-full bg-slate-950 border border-indigo-500 rounded px-2 py-1 text-white text-xs outline-none shadow-lg"
-                    value={editingCell.value}
-                    onChange={(e) => setEditingCell({ ...editingCell, value: isNumber ? parseFloat(e.target.value) : e.target.value })}
-                    onBlur={() => handleCellCommit(athlete.id, path, editingCell.value)}
-                    onKeyDown={(e) => {
-                        if (e.key === 'Enter') handleCellCommit(athlete.id, path, editingCell.value);
-                        if (e.key === 'Escape') setEditingCell(null);
-                    }}
-                />
-            )
-        }
-
-        // 2. READ MODE RENDERERS
-        const canEdit = ALL_COLUMNS.find(c => c.id === columnId)?.editable;
-        const onDoubleClick = canEdit ? () => {
-            // Initial Value extraction
-            let initialVal: any = '';
-            if (columnId === 'sport') initialVal = athlete.sport;
-            if (columnId === 'position') initialVal = athlete.position.primary;
-            if (columnId === 'position_sec') initialVal = athlete.position.secondary;
-            if (columnId === 'height') initialVal = athlete.heightCm;
-            if (columnId === 'weight') initialVal = athlete.weightKg;
-            if (columnId === 'academic_gpa') initialVal = athlete.academic.gpa;
-            if (columnId === 'academic_sat') initialVal = athlete.academic.sat;
-            if (columnId === 'score_academic') initialVal = athlete.scores.academic;
-            if (columnId === 'eye_test') initialVal = athlete.scores.eyeTest;
-            if (columnId === 'budget_reported') initialVal = athlete.budget.selfReported;
-            if (columnId === 'email') initialVal = athlete.email;
-            if (columnId === 'phone') initialVal = athlete.phone;
-            if (columnId === 'citizenship') initialVal = athlete.citizenship;
-            if (columnId === 'status') initialVal = athlete.status;
-
-            setEditingCell({ id: athlete.id, colId: columnId, value: initialVal || '' });
-        } : undefined;
-
-        const cellClass = canEdit ? "cursor-text hover:bg-slate-800/50 rounded px-1 -mx-1 transition-colors border border-transparent hover:border-slate-700" : "";
-
-        switch (columnId) {
-            case 'match_score':
-                const score = athlete.matchScore || 0;
-                let scoreColor = 'text-slate-500';
-                if (score >= 90) scoreColor = 'text-pink-500 font-bold';
-                else if (score >= 70) scoreColor = 'text-emerald-400 font-bold';
-                else if (score >= 50) scoreColor = 'text-yellow-500';
-
-                return (
-                    <div className="flex items-center gap-2">
-                        <span className={`text-lg ${scoreColor}`}>{score}%</span>
-                        {score >= 90 && <Sparkles size={12} className="text-pink-500 animate-pulse" />}
-                    </div>
-                );
-
-            case 'readiness_score':
-                // Just show the Ring without hover interaction since we can't easily overlay popover in table
-                // Actually DataHealthRing handles popover.
-                return (
-                    <DataHealthRing
-                        athlete={athlete}
-                        size="sm"
-                        interactive={true}
-                        onFix={(field) => {
-                            setAthleteFocusField(field);
-                            setSelectedAthlete(athlete);
-                        }}
-                    />
-                );
-
-            case 'status':
-                // Override simple text with dropdown in edit mode (handled above) 
-                // or simple pill in read mode
-                return (
-                    <div onDoubleClick={onDoubleClick} className={`px-2 py-1 rounded text-xs font-bold border w-fit ${getStatusColor(athlete.status)} cursor-pointer`}>
-                        {athlete.status}
-                    </div>
-                );
-            case 'sport': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-300">{athlete.sport}</span></div>;
-            case 'position': return (
-                <div onDoubleClick={onDoubleClick} className={`flex items-center gap-2 ${cellClass}`}>
-                    <span className="bg-slate-700/80 px-2.5 py-1 rounded text-xs text-indigo-300 font-medium">{athlete.position.primary}</span>
-                    {athlete.position.secondary && <span className="bg-slate-800/50 px-2 py-0.5 rounded text-xs text-slate-500">{athlete.position.secondary}</span>}
-                </div>
-            );
-            case 'position_sec': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-400">{athlete.position.secondary || '-'}</span></div>;
-            case 'position_tert': return <span className="text-slate-500">{athlete.position.tertiary || '-'}</span>;
-            case 'strong_foot': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-400">{athlete.strongFoot}</span></div>;
-            case 'height': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-400">{athlete.heightCm} cm</span></div>;
-            case 'weight': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-400">{athlete.weightKg} kg</span></div>;
-            case 'sprint10m': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-400">{athlete.sprint10m ? `${athlete.sprint10m}s` : '-'}</span></div>;
-            case 'sprint30m': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-400">{athlete.sprint30m ? `${athlete.sprint30m}s` : '-'}</span></div>;
-
-            case 'academic_gpa': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="font-bold text-slate-300">{athlete.academic.gpa.toFixed(2)}</span></div>;
-            case 'academic_sat': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-400">{athlete.academic.sat || '-'}</span></div>;
-            case 'academic_toefl': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-400">{athlete.academic.toefl || '-'}</span></div>;
-            case 'major': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-400 text-xs truncate max-w-[150px]" title={athlete.academic.major}>{athlete.academic.major || '-'}</span></div>;
-
-            case 'budget': return <span className="text-xs font-mono text-slate-400">{athlete.budget.min / 1000}k - {athlete.budget.max / 1000}k</span>;
-            case 'budget_reported': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-xs font-mono text-indigo-400">{athlete.budget.selfReported ? `${athlete.budget.selfReported / 1000}k` : '-'}</span></div>;
-            case 'budget_notes': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-xs text-slate-500 truncate max-w-[150px]" title={athlete.budget.notes}>{athlete.budget.notes || '-'}</span></div>;
-
-            case 'citizenship': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-400">{athlete.citizenship}</span></div>;
-            case 'gender': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-400">{athlete.gender.charAt(0)}</span></div>;
-            case 'age': return <span className="text-slate-400">{getAge(athlete.dob)}</span>;
-            case 'dob': return <span className="text-slate-400 text-xs">{athlete.dob}</span>;
-            case 'athlete_id': return <span className="text-slate-500 font-mono text-[10px]">{athlete.athleteId}</span>;
-            case 'country_residence': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-400">{athlete.countryResidence}</span></div>;
-
-            case 'email': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-400 text-xs truncate max-w-[150px]" title={athlete.email}>{athlete.email}</span></div>;
-            case 'phone': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-400 text-xs">{athlete.phone}</span></div>;
-            case 'address_city': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-400 text-xs">{athlete.address.city}</span></div>;
-            case 'address_state': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-400 text-xs">{athlete.address.state || '-'}</span></div>;
-            case 'address_street': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-500 text-xs truncate max-w-[150px]">{athlete.address.street}</span></div>;
-
-            case 'scout': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-300 text-xs">{athlete.staff.scoutName || '-'}</span></div>;
-            case 'agent': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-300 text-xs">{athlete.staff.salesAgentName || '-'}</span></div>;
-
-            case 'transfer_status': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-400 text-xs">{athlete.transferStatus}</span></div>;
-
-            case 'placement_season': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-300 text-xs">{athlete.placement.season}</span></div>;
-            case 'placement_earliest': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-500 text-xs">{athlete.placement.earliest}</span></div>;
-            case 'placement_latest': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-500 text-xs">{athlete.placement.latest}</span></div>;
-            case 'commitment_uni': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-indigo-400 font-bold text-xs">{athlete.commitment?.university || '-'}</span></div>;
-            case 'commitment_div': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-400 text-xs">{athlete.commitment?.division || '-'}</span></div>;
-            case 'commitment_year': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-400 text-xs">{athlete.commitment?.year || '-'}</span></div>;
-
-            case 'eligibility':
-                return (
-                    <div className="flex items-center gap-2 text-slate-300">
-                        <div className={`w-2 h-2 rounded-full ${athlete.eligibility.status === 'Green' ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' :
-                                athlete.eligibility.status === 'Red' ? 'bg-red-500' : 'bg-yellow-500'
-                            }`} />
-                        {athlete.eligibility.status}
-                    </div>
-                );
-            case 'scores_composite':
-                const getScoreColor = (score: number) => score >= 8 ? 'text-emerald-400' : score >= 5 ? 'text-slate-300' : 'text-slate-500';
-                return (
-                    <div className="flex items-center gap-3">
-                        <span className={`font-bold tabular-nums ${getScoreColor(athlete.scores.athletic)}`}>{athlete.scores.athletic || 0}</span>
-                        <span className={`font-bold tabular-nums ${getScoreColor(athlete.scores.academic)}`}>{athlete.scores.academic || 0}</span>
-                        <span className={`font-bold tabular-nums ${getScoreColor(athlete.scores.eyeTest)}`}>{athlete.scores.eyeTest || 0}</span>
-                    </div>
-                );
-            case 'score_athletic': return <span className={`font-bold ${athlete.scores.athletic >= 8 ? 'text-emerald-400' : 'text-slate-400'}`}>{athlete.scores.athletic}</span>;
-            case 'score_academic': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className={`font-bold ${athlete.scores.academic >= 8 ? 'text-emerald-400' : 'text-slate-400'}`}>{athlete.scores.academic}</span></div>;
-            case 'eye_test': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className={`font-bold ${athlete.scores.eyeTest >= 8 ? 'text-emerald-400' : athlete.scores.eyeTest >= 5 ? 'text-slate-300' : 'text-red-400'}`}>{athlete.scores.eyeTest || 0}</span></div>;
-            case 'eval_notes': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-xs text-slate-500 italic truncate max-w-[200px]" title={athlete.scores.notes}>{athlete.scores.notes}</span></div>;
-
-            // Predictions (Colored Text)
-            case 'pred_d1': return <span className={`text-xs font-bold ${athlete.predictions.d1 === 'High' ? 'text-emerald-500' : athlete.predictions.d1 === 'Medium' ? 'text-yellow-500' : 'text-slate-600'}`}>{athlete.predictions.d1}</span>;
-            case 'pred_d2': return <span className={`text-xs font-bold ${athlete.predictions.d2 === 'High' ? 'text-emerald-500' : athlete.predictions.d2 === 'Medium' ? 'text-yellow-500' : 'text-slate-600'}`}>{athlete.predictions.d2}</span>;
-            case 'pred_d3': return <span className={`text-xs font-bold ${athlete.predictions.d3 === 'High' ? 'text-emerald-500' : athlete.predictions.d3 === 'Medium' ? 'text-yellow-500' : 'text-slate-600'}`}>{athlete.predictions.d3}</span>;
-            case 'pred_naia': return <span className={`text-xs font-bold ${athlete.predictions.naia === 'High' ? 'text-emerald-500' : athlete.predictions.naia === 'Medium' ? 'text-yellow-500' : 'text-slate-600'}`}>{athlete.predictions.naia}</span>;
-            case 'pred_njcaa': return <span className={`text-xs font-bold ${athlete.predictions.njcaa === 'High' ? 'text-emerald-500' : athlete.predictions.njcaa === 'Medium' ? 'text-yellow-500' : 'text-slate-600'}`}>{athlete.predictions.njcaa}</span>;
-
-            // Links
-            case 'links':
-                return (
-                    <div className="flex items-center gap-1.5">
-                        {athlete.links.highlightVideo ? (
-                            <a href={athlete.links.highlightVideo} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} className="p-1.5 rounded hover:bg-slate-700/50 text-red-500 transition-colors" title="Highlight Video"><Youtube size={16} /></a>
-                        ) : <div className="p-1.5 text-slate-700"><Youtube size={16} /></div>}
-                        {athlete.links.pipedrive ? (
-                            <a href={athlete.links.pipedrive} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} className="p-1.5 rounded hover:bg-slate-700/50 text-slate-400 hover:text-slate-300 transition-colors" title="Pipedrive"><Briefcase size={16} /></a>
-                        ) : <div className="p-1.5 text-slate-700"><Briefcase size={16} /></div>}
-                    </div>
-                );
-            case 'url_instagram': return athlete.links.instagram ? <a href={athlete.links.instagram} target="_blank" className="text-indigo-400 hover:underline flex items-center gap-1 text-xs"><Instagram size={12} /> Profile</a> : <span className="text-slate-600">-</span>;
-            case 'url_transfermarkt': return athlete.links.transfermarkt ? <a href={athlete.links.transfermarkt} target="_blank" className="text-indigo-400 hover:underline flex items-center gap-1 text-xs"><Globe size={12} /> TM</a> : <span className="text-slate-600">-</span>;
-            case 'url_stats': return athlete.links.stats ? <a href={athlete.links.stats} target="_blank" className="text-indigo-400 hover:underline flex items-center gap-1 text-xs"><Hash size={12} /> Stats</a> : <span className="text-slate-600">-</span>;
-            case 'url_profile': return athlete.links.profile ? <a href={athlete.links.profile} target="_blank" className="text-indigo-400 hover:underline flex items-center gap-1 text-xs"><User size={12} /> Profile</a> : <span className="text-slate-600">-</span>;
-
-            // AI
-            case 'ai_summary': return <span className="text-xs text-slate-400 truncate max-w-[200px]" title={athlete.ai.quickSummary}>{athlete.ai.quickSummary}</span>;
-            case 'ai_strengths': return <span className="text-xs text-emerald-400 truncate max-w-[150px]">{athlete.ai.strengths.join(', ')}</span>;
-            case 'ai_gaps': return <span className="text-xs text-red-400 truncate max-w-[150px]">{athlete.ai.gaps.join(', ')}</span>;
-
-            // Meta
-            case 'created_at': return <span className="text-[10px] text-slate-500 font-mono">2024-03-15</span>;
-            case 'updated_at': return <span className="text-[10px] text-slate-500 font-mono">Today</span>;
-
-            default: return null;
-        }
-    };
+    // Cell rendering is handled by the CellRenderer component
 
     return (
         <div className="flex h-screen bg-slate-950 text-slate-200 overflow-hidden">
@@ -1194,7 +786,17 @@ const App: React.FC = () => {
                                                         {/* Dynamic Cols */}
                                                         {visibleColumnIds.map(colId => (
                                                             <td key={colId} className="px-4 py-2.5 text-sm">
-                                                                {renderCell(athlete, colId)}
+                                                                <CellRenderer
+                                                                    athlete={athlete}
+                                                                    columnId={colId}
+                                                                    editingCell={editingCell}
+                                                                    setEditingCell={setEditingCell}
+                                                                    onCellCommit={handleCellCommit}
+                                                                    onOpenDrawer={(a, field) => {
+                                                                        setAthleteFocusField(field || null);
+                                                                        setSelectedAthlete(a);
+                                                                    }}
+                                                                />
                                                             </td>
                                                         ))}
 
