@@ -534,12 +534,12 @@ const App: React.FC = () => {
 
   const getStatusColor = (status: string) => {
       switch (status) {
-          case 'Building Profile': return 'text-yellow-400 border-yellow-500/30 bg-yellow-500/10';
-          case 'Ready to Promote': return 'text-blue-400 border-blue-500/30 bg-blue-500/10';
-          case 'Indecisive': return 'text-orange-400 border-orange-500/30 bg-orange-500/10';
-          case 'Placed': return 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10';
-          case 'Unresponsive': return 'text-red-400 border-red-500/30 bg-red-500/10';
-          case 'Lost': return 'text-rose-500 border-rose-500/30 bg-rose-500/10';
+          case 'Building Profile': return 'text-amber-300 border-amber-500/50 bg-amber-500/20';
+          case 'Ready to Promote': return 'text-emerald-300 border-emerald-500 bg-transparent';
+          case 'Indecisive': return 'text-orange-300 border-orange-500/50 bg-orange-500/20';
+          case 'Placed': return 'text-white border-emerald-600 bg-emerald-600';
+          case 'Unresponsive': return 'text-red-300 border-red-500/50 bg-red-500/20';
+          case 'Lost': return 'text-rose-300 border-rose-500/50 bg-rose-500/20';
           default: return 'text-slate-400 border-slate-600 bg-slate-700/30';
       }
   };
@@ -695,9 +695,9 @@ const App: React.FC = () => {
               );
           case 'sport': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-300">{athlete.sport}</span></div>;
           case 'position': return (
-              <div onDoubleClick={onDoubleClick} className={`flex gap-1 ${cellClass}`}>
-                  <span className="bg-slate-800 border border-slate-700 px-1.5 py-0.5 rounded text-xs text-slate-300 font-medium">{athlete.position.primary}</span>
-                  {athlete.position.secondary && <span className="bg-slate-800 border border-slate-700 px-1.5 py-0.5 rounded text-xs text-slate-500">{athlete.position.secondary}</span>}
+              <div onDoubleClick={onDoubleClick} className={`flex gap-1.5 flex-wrap ${cellClass}`}>
+                  <span className="bg-slate-700/60 border border-slate-600 px-2 py-0.5 rounded text-xs text-cyan-300 font-medium">{athlete.position.primary}</span>
+                  {athlete.position.secondary && <span className="bg-slate-800/40 border border-slate-700 px-2 py-0.5 rounded text-xs text-slate-400">{athlete.position.secondary}</span>}
               </div>
           );
           case 'position_sec': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-400">{athlete.position.secondary || '-'}</span></div>;
