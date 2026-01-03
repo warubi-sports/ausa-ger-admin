@@ -336,7 +336,7 @@ const App: React.FC = () => {
     if (authLoading) {
         return (
             <div className="flex h-screen items-center justify-center bg-slate-950">
-                <Loader2 className="animate-spin text-cyan-500" size={48} />
+                <Loader2 className="animate-spin text-indigo-400" size={48} />
             </div>
         );
     }
@@ -534,13 +534,13 @@ const App: React.FC = () => {
 
     const getStatusColor = (status: string) => {
         switch (status) {
-            case 'Building Profile': return 'text-amber-300 border-amber-500/50 bg-amber-500/20';
-            case 'Ready to Promote': return 'text-emerald-300 border-emerald-500 bg-transparent';
-            case 'Indecisive': return 'text-orange-300 border-orange-500/50 bg-orange-500/20';
-            case 'Placed': return 'text-white border-emerald-600 bg-emerald-600';
-            case 'Unresponsive': return 'text-red-300 border-red-500/50 bg-red-500/20';
-            case 'Lost': return 'text-rose-300 border-rose-500/50 bg-rose-500/20';
-            default: return 'text-slate-400 border-slate-600 bg-slate-700/30';
+            case 'Building Profile': return 'text-indigo-300 border-indigo-500/30 bg-indigo-500/10';
+            case 'Ready to Promote': return 'text-emerald-400 border-emerald-500/20 bg-emerald-500/10';
+            case 'Indecisive': return 'text-amber-300 border-amber-500/20 bg-amber-500/10';
+            case 'Placed': return 'text-amber-400 border-amber-500/20 bg-amber-500/10';
+            case 'Unresponsive': return 'text-red-400 border-red-500/20 bg-red-500/10';
+            case 'Lost': return 'text-red-400 border-red-500/20 bg-red-500/10';
+            default: return 'text-slate-400 border-slate-800 bg-slate-900';
         }
     };
 
@@ -557,7 +557,9 @@ const App: React.FC = () => {
     const CohortTab = ({ label, value }: { label: string; value: Cohort }) => (
         <button
             onClick={() => handleCohortChange(value)}
-            className={`px-6 py-3 font-medium text-sm transition-all border-b-2 ${activeCohort === value ? 'border-cyan-500 text-white' : 'border-transparent text-slate-400 hover:text-slate-200'
+            className={`px-6 py-3 font-medium text-sm transition-all border-b-2 ${activeCohort === value
+                ? (value === 'Historic' ? 'border-amber-500 text-amber-400' : 'border-indigo-500 text-white')
+                : 'border-transparent text-slate-400 hover:text-slate-200'
                 }`}
         >
             {label}
@@ -695,7 +697,7 @@ const App: React.FC = () => {
             case 'sport': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-300">{athlete.sport}</span></div>;
             case 'position': return (
                 <div onDoubleClick={onDoubleClick} className={`flex items-center gap-2 ${cellClass}`}>
-                    <span className="bg-slate-700/80 px-2.5 py-1 rounded text-xs text-cyan-300 font-medium">{athlete.position.primary}</span>
+                    <span className="bg-slate-700/80 px-2.5 py-1 rounded text-xs text-indigo-300 font-medium">{athlete.position.primary}</span>
                     {athlete.position.secondary && <span className="bg-slate-800/50 px-2 py-0.5 rounded text-xs text-slate-500">{athlete.position.secondary}</span>}
                 </div>
             );
@@ -751,7 +753,7 @@ const App: React.FC = () => {
                     </div>
                 );
             case 'scores_composite':
-                const getScoreColor = (score: number) => score >= 8 ? 'text-cyan-400' : score >= 5 ? 'text-slate-300' : 'text-slate-500';
+                const getScoreColor = (score: number) => score >= 8 ? 'text-emerald-400' : score >= 5 ? 'text-slate-300' : 'text-slate-500';
                 return (
                     <div className="flex items-center gap-3">
                         <span className={`font-bold tabular-nums ${getScoreColor(athlete.scores.athletic)}`}>{athlete.scores.athletic || 0}</span>
@@ -759,9 +761,9 @@ const App: React.FC = () => {
                         <span className={`font-bold tabular-nums ${getScoreColor(athlete.scores.eyeTest)}`}>{athlete.scores.eyeTest || 0}</span>
                     </div>
                 );
-            case 'score_athletic': return <span className={`font-bold ${athlete.scores.athletic >= 8 ? 'text-cyan-400' : 'text-slate-400'}`}>{athlete.scores.athletic}</span>;
-            case 'score_academic': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className={`font-bold ${athlete.scores.academic >= 8 ? 'text-cyan-400' : 'text-slate-400'}`}>{athlete.scores.academic}</span></div>;
-            case 'eye_test': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className={`font-bold ${athlete.scores.eyeTest >= 8 ? 'text-cyan-400' : athlete.scores.eyeTest >= 5 ? 'text-slate-300' : 'text-red-400'}`}>{athlete.scores.eyeTest || 0}</span></div>;
+            case 'score_athletic': return <span className={`font-bold ${athlete.scores.athletic >= 8 ? 'text-emerald-400' : 'text-slate-400'}`}>{athlete.scores.athletic}</span>;
+            case 'score_academic': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className={`font-bold ${athlete.scores.academic >= 8 ? 'text-emerald-400' : 'text-slate-400'}`}>{athlete.scores.academic}</span></div>;
+            case 'eye_test': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className={`font-bold ${athlete.scores.eyeTest >= 8 ? 'text-emerald-400' : athlete.scores.eyeTest >= 5 ? 'text-slate-300' : 'text-red-400'}`}>{athlete.scores.eyeTest || 0}</span></div>;
             case 'eval_notes': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-xs text-slate-500 italic truncate max-w-[200px]" title={athlete.scores.notes}>{athlete.scores.notes}</span></div>;
 
             // Predictions (Colored Text)
@@ -819,10 +821,10 @@ const App: React.FC = () => {
                         <button
                             key={c}
                             onClick={() => handleCohortChange(c as Cohort)}
-                            className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-lg transition-colors ${activeCohort === c && viewMode === 'dashboard' ? 'bg-cyan-500/10 text-cyan-400' : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                            className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-lg transition-colors ${activeCohort === c && viewMode === 'dashboard' ? 'bg-indigo-500/10 text-indigo-400' : 'text-slate-400 hover:bg-slate-800 hover:text-white'
                                 }`}
                         >
-                            <div className={`w-2 h-2 rounded-full ${activeCohort === c ? 'bg-cyan-400' : 'bg-slate-600'}`} />
+                            <div className={`w-2 h-2 rounded-full ${activeCohort === c ? 'bg-indigo-400' : 'bg-slate-600'}`} />
                             {c} Placement
                         </button>
                     ))}
@@ -855,7 +857,7 @@ const App: React.FC = () => {
                 ) : (
                     <>
                         {/* Top Bar - OMNIBAR IMPLEMENTATION */}
-                        <header className="h-16 border-b border-slate-800 bg-slate-900/50 flex items-center justify-between px-6 backdrop-blur-sm shrink-0 relative z-[60]">
+                        <header className="h-16 border-b border-slate-800 bg-slate-950/90 flex items-center justify-between px-6 backdrop-blur-md shrink-0 relative z-[60]">
                             <div className="flex items-center gap-4 flex-1 mr-8">
                                 <div className="relative flex-1 max-w-2xl group">
                                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors" size={18} />
@@ -886,8 +888,8 @@ const App: React.FC = () => {
                                             key={sport}
                                             onClick={() => setActiveSport(sport)}
                                             className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors border ${activeSport === sport
-                                                    ? 'bg-cyan-600 text-white border-cyan-500'
-                                                    : 'bg-slate-800/50 text-slate-400 hover:bg-slate-700 border-slate-600'
+                                                    ? 'bg-indigo-600 text-white border-indigo-500/30'
+                                                    : 'bg-slate-900 text-slate-400 hover:bg-slate-800 hover:border-slate-700 border-slate-800'
                                                 }`}
                                         >
                                             {sport}
@@ -900,7 +902,7 @@ const App: React.FC = () => {
                                 {/* ADD ATHLETE BUTTON */}
                                 <button
                                     onClick={() => setIsAddModalOpen(true)}
-                                    className="flex items-center gap-2 px-4 py-1.5 bg-red-600 hover:bg-red-500 text-white rounded-lg text-sm font-bold shadow-lg shadow-red-900/20 transition-all transform active:scale-95"
+                                    className="flex items-center gap-2 px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold shadow-lg shadow-emerald-900/30 transition-all transform active:scale-95 border border-emerald-500/20"
                                 >
                                     <Plus size={16} strokeWidth={3} /> Add Athlete
                                 </button>
@@ -1018,8 +1020,8 @@ const App: React.FC = () => {
                                     <button
                                         onClick={() => setIsGroupedByStatus(!isGroupedByStatus)}
                                         className={`flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors ${!isGroupedByStatus
-                                                ? 'bg-cyan-600/20 text-cyan-300 border-cyan-500/50'
-                                                : 'bg-slate-800 text-slate-400 border-slate-700 hover:bg-slate-700'
+                                                ? 'bg-indigo-600/20 text-indigo-300 border-indigo-500/30'
+                                                : 'bg-slate-900 text-slate-400 border-slate-800 hover:bg-slate-800 hover:border-slate-700'
                                             }`}
                                     >
                                         {isGroupedByStatus ? <AlignJustify size={14} /> : <List size={14} />}
@@ -1031,7 +1033,7 @@ const App: React.FC = () => {
                             {/* MAIN TABLE VIEW */}
                             <div className={`flex-1 overflow-auto custom-scrollbar bg-slate-900 border border-slate-800 rounded-xl shadow-sm relative`}>
                                 <table className="w-full text-left text-sm whitespace-nowrap">
-                                    <thead className="bg-slate-900/80 text-slate-500 text-[11px] font-medium uppercase tracking-wider">
+                                    <thead className="bg-slate-950/90 backdrop-blur-md text-slate-500 text-[11px] font-medium uppercase tracking-wider">
                                         <tr>
                                             {/* Name is always fixed */}
                                             <th
@@ -1148,7 +1150,7 @@ const App: React.FC = () => {
                                                                     className="cursor-pointer group/name"
                                                                     onClick={() => { setAthleteFocusField(null); setSelectedAthlete(athlete); }}
                                                                 >
-                                                                    <div className="font-medium text-white group-hover/name:text-cyan-400 transition-colors">{athlete.fullName}</div>
+                                                                    <div className="font-medium text-white group-hover/name:text-indigo-400 transition-colors">{athlete.fullName}</div>
                                                                     <div className="text-[11px] text-slate-500">{athlete.citizenship}</div>
                                                                 </div>
                                                             </div>

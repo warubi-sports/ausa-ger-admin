@@ -416,7 +416,7 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({ athlete, allAthlet
     <div className="fixed inset-y-0 right-0 w-[800px] max-w-full bg-slate-950 shadow-2xl border-l border-slate-800 transform transition-transform duration-300 ease-in-out z-[75] overflow-hidden flex flex-col">
       
       {/* 1. STICKY AT-A-GLANCE HEADER */}
-      <div className="bg-slate-900 border-b border-slate-800 relative shadow-xl z-20">
+      <div className="bg-slate-950/90 backdrop-blur-md border-b border-slate-800 relative shadow-xl z-20">
         <div className="p-5 flex justify-between items-center">
             
             {/* Left: Identity */}

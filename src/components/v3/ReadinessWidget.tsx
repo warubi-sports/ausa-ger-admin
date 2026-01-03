@@ -51,12 +51,12 @@ export const ReadinessWidget: React.FC<ReadinessWidgetProps> = ({ athletes, acti
 
         // Map colors to Tailwind classes (can't use dynamic classes)
         const colorMap: Record<string, { bg: string, border: string, text: string, iconBg: string, iconText: string }> = {
-            cyan: {
-                bg: isActive ? 'bg-cyan-500/10' : 'bg-slate-900/80',
-                border: isActive ? 'border-cyan-500/50' : 'border-slate-700/50',
-                text: isActive ? 'text-cyan-400' : 'text-slate-500',
-                iconBg: isActive ? 'bg-cyan-500/20' : 'bg-slate-800/50',
-                iconText: 'text-cyan-400'
+            emerald: {
+                bg: isActive ? 'bg-emerald-500/10' : 'bg-slate-900/80',
+                border: isActive ? 'border-emerald-500/50' : 'border-slate-700/50',
+                text: isActive ? 'text-emerald-400' : 'text-slate-500',
+                iconBg: isActive ? 'bg-emerald-500/20' : 'bg-slate-800/50',
+                iconText: 'text-emerald-400'
             },
             amber: {
                 bg: isActive ? 'bg-amber-500/10' : 'bg-slate-900/80',
@@ -74,7 +74,7 @@ export const ReadinessWidget: React.FC<ReadinessWidgetProps> = ({ athletes, acti
             }
         };
 
-        const colors = colorMap[color] || colorMap.cyan;
+        const colors = colorMap[color] || colorMap.emerald;
 
         return (
             <button
@@ -96,7 +96,7 @@ export const ReadinessWidget: React.FC<ReadinessWidgetProps> = ({ athletes, acti
 
     return (
         <div className="grid grid-cols-4 gap-4">
-            <Card label="Ready to Promote" count={stats.ready} color="cyan" filterKey="Ready" icon={CheckCircle} />
+            <Card label="Ready to Promote" count={stats.ready} color="emerald" filterKey="Ready" icon={CheckCircle} />
             <Card label="Almost There" count={stats.almost} color="amber" filterKey="Almost" icon={AlertTriangle} />
             <Card label="Needs Work" count={stats.incomplete} color="red" filterKey="Incomplete" icon={AlertCircle} />
 

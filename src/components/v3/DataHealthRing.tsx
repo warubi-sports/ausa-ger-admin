@@ -161,7 +161,7 @@ export const calculateDataHealth = (athlete: Athlete): ReadinessData => {
 
     if (rawScore >= 80) {
         status = 'Ready';
-        colorClass = 'text-cyan-400';
+        colorClass = 'text-emerald-400';
     } else if (rawScore >= 50) {
         status = 'Almost';
         colorClass = 'text-amber-400';
@@ -211,8 +211,8 @@ export const DataHealthRing: React.FC<DataHealthRingProps> = ({ athlete, size = 
     const circumference = 2 * Math.PI * radius;
     const offset = circumference - (score / 100) * circumference;
     
-    // Status Colors - cyan for ready, amber for almost, red for incomplete
-    const ringColor = status === 'Ready' ? 'text-cyan-400' : status === 'Almost' ? 'text-amber-400' : 'text-red-400';
+    // Status Colors - emerald for ready, amber for almost, red for incomplete
+    const ringColor = status === 'Ready' ? 'text-emerald-400' : status === 'Almost' ? 'text-amber-400' : 'text-red-400';
 
     return (
         <div className={`relative inline-flex items-center justify-center ${className}`} ref={popoverRef}>
