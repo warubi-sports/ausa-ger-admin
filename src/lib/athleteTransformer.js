@@ -343,20 +343,49 @@ function calculateEligibility(athlete) {
 function transformSeasonStats(stats) {
   if (!stats || stats.length === 0) return [];
 
-  return stats.map(s => ({
-    season: s.season_year || '',
-    team: s.club_name || '',
-    league: s.league_name || '',
-    level: s.level_category || 'Youth',
-    type: s.is_pre_college !== false ? 'club' : 'college',
-    games: s.games_played || s.games_total || 0,
-    starts: s.games_played || 0, // We don't have starts data
-    goals: s.goals || 0,
-    assists: s.assists || 0,
-    minutes: s.minutes_played || 0,
-    cleanSheets: undefined, // Not in our schema
-    goalsConceded: undefined,
-  }));
+  return stats.map(s => {
+    // Check if this is a college stat (from college_season_stats table)
+    const isCollegeStat = s._source === 'college' || s.school_name;
+
+    if (isCollegeStat) {
+      // College stats (from college_season_stats)
+      return {
+        season: String(s.season_year || s.academic_year || ''),
+        team: s.school_name || '',
+        league: s.conference || s.division || 'NCAA',
+        level: s.division || 'College',
+        type: 'college',
+        games: s.games_played || 0,
+        starts: s.games_started || 0,
+        goals: s.goals || 0,
+        assists: s.assists || 0,
+        minutes: s.minutes_played || 0,
+        cleanSheets: s.shutouts || undefined,
+        goalsConceded: s.goals_against || undefined,
+      };
+    } else {
+      // Pre-college stats (from athlete_season_stats - FuPa/German)
+      return {
+        season: String(s.season_year || ''),
+        team: s.club_name || '',
+        league: s.league_name || '',
+        level: s.level_category || 'Youth',
+        type: 'club',
+        games: s.games_played || s.games_total || 0,
+        starts: s.games_played || 0, // We don't have starts data
+        goals: s.goals || 0,
+        assists: s.assists || 0,
+        minutes: s.minutes_played || 0,
+        cleanSheets: undefined,
+        goalsConceded: undefined,
+      };
+    }
+  }).sort((a, b) => {
+    // Sort by season year descending (most recent first)
+    const yearA = parseInt(a.season) || 0;
+    const yearB = parseInt(b.season) || 0;
+    return yearB - yearA;
+  });
 }
 
 /**

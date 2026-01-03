@@ -70,7 +70,7 @@ export function useAthleteData(cohort?: Cohort): UseAthleteDataResult {
         }
       }
 
-      // Fetch season stats for all athletes
+      // Fetch season stats for all athletes (both pre-college AND college)
       const athleteIds = allAthletes.map(a => a.id);
       const statsMap = new Map<string, any[]>();
 
@@ -78,15 +78,31 @@ export function useAthleteData(cohort?: Cohort): UseAthleteDataResult {
         // Fetch in batches of 100 to avoid query limits
         for (let i = 0; i < athleteIds.length; i += 100) {
           const batchIds = athleteIds.slice(i, i + 100);
-          const { data: statsData } = await supabase
+
+          // Fetch pre-college stats (FuPa/German)
+          const { data: preCollegeStats } = await supabase
             .from('athlete_season_stats')
             .select('*')
             .in('athlete_id', batchIds);
 
-          if (statsData) {
-            statsData.forEach(stat => {
+          if (preCollegeStats) {
+            preCollegeStats.forEach(stat => {
               const existing = statsMap.get(stat.athlete_id) || [];
-              existing.push(stat);
+              existing.push({ ...stat, _source: 'pre_college' });
+              statsMap.set(stat.athlete_id, existing);
+            });
+          }
+
+          // Fetch college stats (US college)
+          const { data: collegeStats } = await supabase
+            .from('college_season_stats')
+            .select('*')
+            .in('athlete_id', batchIds);
+
+          if (collegeStats) {
+            collegeStats.forEach(stat => {
+              const existing = statsMap.get(stat.athlete_id) || [];
+              existing.push({ ...stat, _source: 'college' });
               statsMap.set(stat.athlete_id, existing);
             });
           }
@@ -211,13 +227,24 @@ export function useAthlete(id: string | null) {
 
         if (fetchError) throw fetchError;
 
-        // Fetch season stats
-        const { data: stats } = await supabase
+        // Fetch both pre-college and college stats
+        const { data: preCollegeStats } = await supabase
           .from('athlete_season_stats')
           .select('*')
           .eq('athlete_id', id);
 
-        const transformed = transformToProtoAthlete(data, stats || []);
+        const { data: collegeStats } = await supabase
+          .from('college_season_stats')
+          .select('*')
+          .eq('athlete_id', id);
+
+        // Combine both stats arrays with source markers
+        const allStats = [
+          ...(preCollegeStats || []).map(s => ({ ...s, _source: 'pre_college' })),
+          ...(collegeStats || []).map(s => ({ ...s, _source: 'college' }))
+        ];
+
+        const transformed = transformToProtoAthlete(data, allStats);
         setAthlete(transformed);
 
       } catch (err: any) {
