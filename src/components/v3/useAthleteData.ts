@@ -43,8 +43,11 @@ export function useAthleteData(cohort?: Cohort): UseAthleteDataResult {
           query = query.eq('recruiting_class', year);
         }
       } else if (cohort === 'Historic') {
+        // Historic includes:
+        // 1. Athletes with recruiting_class < current year (2017-2025)
+        // 2. Placed athletes with NULL recruiting_class (historical placements)
         const currentYear = new Date().getFullYear();
-        query = query.lt('recruiting_class', currentYear);
+        query = query.or(`recruiting_class.lt.${currentYear},and(process_status.eq.Placed,recruiting_class.is.null)`);
       }
 
       // Fetch athletes (handle pagination for > 1000 rows)
