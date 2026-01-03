@@ -557,9 +557,9 @@ const App: React.FC = () => {
     const CohortTab = ({ label, value }: { label: string; value: Cohort }) => (
         <button
             onClick={() => handleCohortChange(value)}
-            className={`px-6 py-3 font-medium text-sm transition-all border-b-2 ${activeCohort === value
+            className={`px-4 py-2.5 font-medium text-xs transition-all duration-200 border-b-2 ${activeCohort === value
                 ? (value === 'Historic' ? 'border-amber-500 text-amber-400' : 'border-indigo-500 text-white')
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                : 'border-transparent text-slate-500 hover:text-slate-300'
                 }`}
         >
             {label}
@@ -807,44 +807,49 @@ const App: React.FC = () => {
         <div className="flex h-screen bg-slate-950 text-slate-200 overflow-hidden">
 
             {/* Sidebar Navigation */}
-            <aside className="w-64 bg-slate-900 border-r border-slate-800 flex flex-col shrink-0">
-                <div className="p-6">
-                    <h1 className="text-xl font-bold text-white tracking-tight flex items-center gap-2">
-                        <span className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white">A</span>
-                        Athletes USA
+            <aside className="w-56 bg-slate-950 border-r border-slate-800/60 flex flex-col shrink-0">
+                {/* Logo */}
+                <div className="p-4 border-b border-slate-800/40">
+                    <h1 className="text-base font-bold text-white tracking-tight flex items-center gap-2.5">
+                        <span className="w-7 h-7 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-lg flex items-center justify-center text-white text-sm font-bold shadow-md shadow-indigo-500/20">A</span>
+                        <span className="text-slate-200">Athletes USA</span>
                     </h1>
                 </div>
 
-                <nav className="flex-1 px-4 space-y-1">
-                    <div className="px-2 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Cohorts</div>
+                <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+                    <div className="px-2 py-2 text-[10px] font-semibold text-slate-600 uppercase tracking-wider">Cohorts</div>
                     {['2026', '2025', 'Historic'].map((c) => (
                         <button
                             key={c}
                             onClick={() => handleCohortChange(c as Cohort)}
-                            className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-lg transition-colors ${activeCohort === c && viewMode === 'dashboard' ? 'bg-indigo-500/10 text-indigo-400' : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                            className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-lg transition-all duration-200 ${activeCohort === c && viewMode === 'dashboard'
+                                ? 'bg-indigo-500/10 text-indigo-400 shadow-sm'
+                                : 'text-slate-500 hover:bg-slate-800/60 hover:text-slate-300'
                                 }`}
                         >
-                            <div className={`w-2 h-2 rounded-full ${activeCohort === c ? 'bg-indigo-400' : 'bg-slate-600'}`} />
+                            <div className={`w-1.5 h-1.5 rounded-full transition-colors ${activeCohort === c ? 'bg-indigo-400' : 'bg-slate-700'}`} />
                             {c} Placement
                         </button>
                     ))}
 
-                    <div className="mt-8 px-2 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Analysis</div>
+                    <div className="mt-6 px-2 py-2 text-[10px] font-semibold text-slate-600 uppercase tracking-wider">Analysis</div>
                     <button
                         onClick={() => setViewMode('comparison')}
-                        className={`w-full flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-lg transition-colors ${viewMode === 'comparison' ? 'bg-indigo-600/10 text-indigo-400' : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                        className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-lg transition-all duration-200 ${viewMode === 'comparison'
+                            ? 'bg-indigo-500/10 text-indigo-400 shadow-sm'
+                            : 'text-slate-500 hover:bg-slate-800/60 hover:text-slate-300'
                             }`}
                     >
-                        <TrendingUp size={18} /> Comparison Tool
+                        <TrendingUp size={14} /> Comparison Tool
                     </button>
                 </nav>
 
-                <div className="p-4 border-t border-slate-800">
+                <div className="p-3 border-t border-slate-800/40">
                     <button
                         onClick={() => setIsFeedbackOpen(true)}
-                        className="w-full flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-300 py-2 rounded-lg text-sm transition-colors border border-slate-700"
+                        className="w-full flex items-center justify-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-slate-300 py-2 rounded-lg text-xs font-medium transition-all border border-slate-800 hover:border-slate-700"
                     >
-                        <MessageSquarePlus size={16} /> Give Feedback
+                        <MessageSquarePlus size={13} /> Feedback
                     </button>
                 </div>
             </aside>
@@ -857,14 +862,19 @@ const App: React.FC = () => {
                 ) : (
                     <>
                         {/* Top Bar - OMNIBAR IMPLEMENTATION */}
-                        <header className="h-16 border-b border-slate-800 bg-slate-950/90 flex items-center justify-between px-6 backdrop-blur-md shrink-0 relative z-[60]">
-                            <div className="flex items-center gap-4 flex-1 mr-8">
-                                <div className="relative flex-1 max-w-2xl group">
-                                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors" size={18} />
+                        <header className="h-14 border-b border-slate-800/80 bg-slate-950/95 flex items-center justify-between px-5 backdrop-blur-xl shrink-0 relative z-[60]">
+                            {/* Subtle bottom glow */}
+                            <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-slate-700/50 to-transparent" />
+
+                            <div className="flex items-center gap-3 flex-1 mr-6">
+                                <div className="relative flex-1 max-w-xl group">
+                                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors duration-200" size={16} />
                                     <input
                                         type="text"
-                                        placeholder="Search by name, or ask AI (e.g. '2026 GK under 15k')"
-                                        className="bg-slate-900/50 border border-slate-700/50 text-white pl-10 pr-12 py-2.5 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500/50 focus:outline-none w-full transition-all shadow-inner"
+                                        placeholder="Search athletes or use AI (e.g. '2026 GK under 15k')"
+                                        className="bg-slate-900/70 border border-slate-700/60 text-white text-sm pl-10 pr-11 py-2 rounded-lg w-full
+                                            placeholder:text-slate-500 focus:bg-slate-900 focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none
+                                            transition-all duration-200 shadow-inner shadow-black/20"
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
                                         onKeyDown={(e) => e.key === 'Enter' && handleMagicSearch()}
@@ -872,24 +882,27 @@ const App: React.FC = () => {
                                     <button
                                         onClick={handleMagicSearch}
                                         disabled={isMagicSearching || !searchQuery}
-                                        className={`absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg transition-all ${coachFilters ? 'bg-indigo-600 text-white shadow-lg' : 'hover:bg-slate-700 text-slate-400 hover:text-indigo-400'
+                                        className={`absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-md transition-all duration-200 ${coachFilters
+                                            ? 'bg-indigo-500 text-white shadow-md shadow-indigo-500/30'
+                                            : 'hover:bg-slate-700/80 text-slate-500 hover:text-indigo-400'
                                             }`}
                                         title="Magic Search"
                                     >
-                                        {isMagicSearching ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
+                                        {isMagicSearching ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
                                     </button>
                                 </div>
 
-                                <div className="h-6 w-px bg-slate-700 mx-2"></div>
+                                {/* Gradient divider */}
+                                <div className="h-5 w-px bg-gradient-to-b from-transparent via-slate-700 to-transparent" />
 
-                                <div className="flex gap-2">
+                                <div className="flex gap-1.5">
                                     {['All', 'Soccer', 'Golf', 'Tennis'].map(sport => (
                                         <button
                                             key={sport}
                                             onClick={() => setActiveSport(sport)}
-                                            className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors border ${activeSport === sport
-                                                    ? 'bg-indigo-600 text-white border-indigo-500/30'
-                                                    : 'bg-slate-900 text-slate-400 hover:bg-slate-800 hover:border-slate-700 border-slate-800'
+                                            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 border ${activeSport === sport
+                                                ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30 shadow-sm shadow-indigo-500/10'
+                                                : 'bg-transparent text-slate-500 hover:text-slate-300 hover:bg-slate-800/60 border-transparent'
                                                 }`}
                                         >
                                             {sport}
@@ -897,25 +910,30 @@ const App: React.FC = () => {
                                     ))}
                                 </div>
                             </div>
-                            <div className="flex items-center gap-4">
+                            <div className="flex items-center gap-3">
 
                                 {/* ADD ATHLETE BUTTON */}
                                 <button
                                     onClick={() => setIsAddModalOpen(true)}
-                                    className="flex items-center gap-2 px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold shadow-lg shadow-emerald-900/30 transition-all transform active:scale-95 border border-emerald-500/20"
+                                    className="flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold
+                                        shadow-md shadow-emerald-900/40 hover:shadow-lg hover:shadow-emerald-900/30 transition-all duration-200 active:scale-[0.97] border border-emerald-500/30"
                                 >
-                                    <Plus size={16} strokeWidth={3} /> Add Athlete
+                                    <Plus size={14} strokeWidth={2.5} /> Add Athlete
                                 </button>
 
-                                <div className="h-6 w-px bg-slate-700 mx-2"></div>
+                                {/* Gradient divider */}
+                                <div className="h-5 w-px bg-gradient-to-b from-transparent via-slate-700 to-transparent" />
 
                                 {/* VIEW CUSTOMIZATION */}
                                 <div className="relative">
                                     <button
                                         onClick={() => setShowColumnMenu(!showColumnMenu)}
-                                        className={`flex items-center gap-2 px-3 py-1.5 bg-slate-800 border rounded-lg text-sm hover:bg-slate-700 transition-colors ${showColumnMenu ? 'border-indigo-500 text-indigo-400' : 'border-slate-700 text-slate-400'}`}
+                                        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 border ${showColumnMenu
+                                            ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
+                                            : 'bg-slate-800/60 border-slate-700/60 text-slate-400 hover:text-slate-300 hover:bg-slate-800 hover:border-slate-600'
+                                            }`}
                                     >
-                                        <Layout size={16} />
+                                        <Layout size={14} />
                                         <span className="hidden lg:inline">Columns</span>
                                     </button>
                                     {showColumnMenu && (
@@ -1003,41 +1021,41 @@ const App: React.FC = () => {
                                 </div>
                             )}
 
-                            <div className="pt-4 mb-2 flex justify-between items-end shrink-0">
-                                <div className="flex gap-2">
+                            <div className="pt-3 mb-2 flex justify-between items-end shrink-0">
+                                <div className="flex">
                                     <CohortTab label="2026 Season" value="2026" />
                                     <CohortTab label="2025 Season" value="2025" />
                                     <CohortTab label="Historical Data" value="Historic" />
                                 </div>
 
-                                <div className="flex items-center gap-3">
-                                    {/* Double Click Tip */}
-                                    <div className="text-[10px] text-slate-500 flex items-center gap-1.5 bg-slate-900/50 px-3 py-1.5 rounded-full border border-slate-800">
-                                        <div className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse"></div>
-                                        Double-click any cell to edit • Shift+Click headers to multi-sort
+                                <div className="flex items-center gap-2">
+                                    {/* Double Click Tip - More subtle */}
+                                    <div className="text-[10px] text-slate-600 flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-900/30">
+                                        <div className="w-1 h-1 rounded-full bg-indigo-500/60"></div>
+                                        Double-click to edit • Shift+Click to multi-sort
                                     </div>
 
                                     <button
                                         onClick={() => setIsGroupedByStatus(!isGroupedByStatus)}
-                                        className={`flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors ${!isGroupedByStatus
-                                                ? 'bg-indigo-600/20 text-indigo-300 border-indigo-500/30'
-                                                : 'bg-slate-900 text-slate-400 border-slate-800 hover:bg-slate-800 hover:border-slate-700'
+                                        className={`flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1.5 rounded-md border transition-all duration-200 ${!isGroupedByStatus
+                                            ? 'bg-indigo-500/10 text-indigo-400 border-indigo-500/25'
+                                            : 'bg-slate-900/50 text-slate-500 border-slate-800 hover:bg-slate-800/80 hover:text-slate-400'
                                             }`}
                                     >
-                                        {isGroupedByStatus ? <AlignJustify size={14} /> : <List size={14} />}
-                                        {isGroupedByStatus ? 'Grouped by Pipeline' : 'Master List Mode'}
+                                        {isGroupedByStatus ? <AlignJustify size={12} /> : <List size={12} />}
+                                        {isGroupedByStatus ? 'Pipeline View' : 'List View'}
                                     </button>
                                 </div>
                             </div>
 
                             {/* MAIN TABLE VIEW */}
-                            <div className={`flex-1 overflow-auto custom-scrollbar bg-slate-900 border border-slate-800 rounded-xl shadow-sm relative`}>
+                            <div className={`flex-1 overflow-auto custom-scrollbar bg-slate-900/80 border border-slate-800/80 rounded-xl shadow-lg shadow-black/20 relative`}>
                                 <table className="w-full text-left text-sm whitespace-nowrap">
-                                    <thead className="bg-slate-950/90 backdrop-blur-md text-slate-500 text-[11px] font-medium uppercase tracking-wider">
+                                    <thead className="bg-slate-950/95 backdrop-blur-xl text-slate-500 text-[10px] font-semibold uppercase tracking-wider">
                                         <tr>
                                             {/* Name is always fixed */}
                                             <th
-                                                className="sticky left-0 top-0 z-50 px-4 py-3 cursor-pointer hover:text-slate-300 transition-colors group bg-slate-900 border-r border-slate-800 shadow-[4px_0_8px_-2px_rgba(0,0,0,0.5)]"
+                                                className="sticky left-0 top-0 z-50 px-4 py-2.5 cursor-pointer hover:text-slate-300 transition-colors group bg-slate-950 border-r border-slate-800/60 shadow-[4px_0_12px_-2px_rgba(0,0,0,0.6)]"
                                                 onClick={(e) => handleSort('fullName', e)}
                                             >
                                                 <div className="flex items-center gap-1">
@@ -1065,19 +1083,19 @@ const App: React.FC = () => {
                                                 return (
                                                     <th
                                                         key={colId}
-                                                        className={`sticky top-0 z-30 bg-slate-900/80 px-4 py-3 ${colDef.width} ${colDef.sortable ? 'cursor-pointer hover:text-slate-300' : ''} transition-colors group`}
+                                                        className={`sticky top-0 z-30 bg-slate-950/95 px-4 py-2.5 ${colDef.width} ${colDef.sortable ? 'cursor-pointer hover:text-slate-300' : ''} transition-colors group`}
                                                         onClick={(e) => colDef.sortable && handleSort(colId, e)}
                                                     >
                                                         <div className="flex items-center gap-1">
                                                             {colDef.label}
                                                             {colDef.sortable && (
                                                                 isSorted ? (
-                                                                    sortConfigs[sortIndex].direction === 'asc' ? <ArrowUp size={14} className="text-indigo-400" /> : <ArrowDown size={14} className="text-indigo-400" />
-                                                                ) : <ArrowUpDown size={14} className="opacity-0 group-hover:opacity-50" />
+                                                                    sortConfigs[sortIndex].direction === 'asc' ? <ArrowUp size={12} className="text-indigo-400" /> : <ArrowDown size={12} className="text-indigo-400" />
+                                                                ) : <ArrowUpDown size={12} className="opacity-0 group-hover:opacity-40" />
                                                             )}
                                                             {/* Sort Order Badge */}
                                                             {sortConfigs.length > 1 && isSorted && (
-                                                                <span className="ml-1 text-[9px] bg-indigo-500 text-white w-3.5 h-3.5 flex items-center justify-center rounded-full font-bold">
+                                                                <span className="ml-0.5 text-[8px] bg-indigo-500 text-white w-3 h-3 flex items-center justify-center rounded-full font-bold">
                                                                     {sortIndex + 1}
                                                                 </span>
                                                             )}
@@ -1085,7 +1103,7 @@ const App: React.FC = () => {
                                                     </th>
                                                 );
                                             })}
-                                            <th className="sticky right-0 top-0 z-50 px-4 py-3 text-right bg-slate-900 border-l border-slate-800 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.5)]">Action</th>
+                                            <th className="sticky right-0 top-0 z-50 px-4 py-2.5 text-right bg-slate-950 border-l border-slate-800/60 shadow-[-4px_0_12px_-2px_rgba(0,0,0,0.6)]">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-800">
@@ -1146,11 +1164,11 @@ const App: React.FC = () => {
 
                                                 {/* Group Rows */}
                                                 {(!isGroupedByStatus || !collapsedGroups[status]) && athletes.map((athlete) => (
-                                                    <tr key={athlete.id} className="hover:bg-slate-800/30 transition-colors group border-b border-slate-800/50">
+                                                    <tr key={athlete.id} className="hover:bg-slate-800/40 transition-all duration-150 group border-b border-slate-800/40">
 
                                                         {/* Fixed Name Col */}
-                                                        <td className="sticky left-0 z-20 px-4 py-3 bg-slate-900 group-hover:bg-slate-850 border-r border-slate-800 shadow-[4px_0_8px_-2px_rgba(0,0,0,0.5)]">
-                                                            <div className="flex items-center gap-3">
+                                                        <td className="sticky left-0 z-20 px-4 py-2.5 bg-slate-900/95 group-hover:bg-slate-850 border-r border-slate-800/60 shadow-[4px_0_12px_-2px_rgba(0,0,0,0.6)]">
+                                                            <div className="flex items-center gap-2.5">
                                                                 {/* DATA HEALTH RING - Small interactive for list */}
                                                                 <div className="shrink-0">
                                                                     <DataHealthRing
@@ -1164,36 +1182,36 @@ const App: React.FC = () => {
                                                                     />
                                                                 </div>
                                                                 <div
-                                                                    className="cursor-pointer group/name"
+                                                                    className="cursor-pointer group/name min-w-0"
                                                                     onClick={() => { setAthleteFocusField(null); setSelectedAthlete(athlete); }}
                                                                 >
-                                                                    <div className="font-medium text-white group-hover/name:text-indigo-400 transition-colors">{athlete.fullName}</div>
-                                                                    <div className="text-[11px] text-slate-500">{athlete.citizenship}</div>
+                                                                    <div className="font-medium text-sm text-white group-hover/name:text-indigo-400 transition-colors truncate">{athlete.fullName}</div>
+                                                                    <div className="text-[10px] text-slate-500 leading-tight">{athlete.citizenship}</div>
                                                                 </div>
                                                             </div>
                                                         </td>
 
                                                         {/* Dynamic Cols */}
                                                         {visibleColumnIds.map(colId => (
-                                                            <td key={colId} className="px-4 py-3">
+                                                            <td key={colId} className="px-4 py-2.5 text-sm">
                                                                 {renderCell(athlete, colId)}
                                                             </td>
                                                         ))}
 
-                                                        <td className="sticky right-0 z-20 px-4 py-3 text-right bg-slate-900 group-hover:bg-slate-900 border-l border-slate-800 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.5)]">
-                                                            <div className="flex items-center justify-end gap-1">
+                                                        <td className="sticky right-0 z-20 px-3 py-2.5 text-right bg-slate-900/95 group-hover:bg-slate-850 border-l border-slate-800/60 shadow-[-4px_0_12px_-2px_rgba(0,0,0,0.6)]">
+                                                            <div className="flex items-center justify-end gap-0.5">
                                                                 {/* Share Action */}
                                                                 <button
                                                                     onClick={() => setShareAthlete(athlete)}
-                                                                    className="text-slate-600 hover:text-slate-400 p-1.5 rounded hover:bg-slate-700/50 transition-all"
+                                                                    className="text-slate-600 hover:text-slate-400 p-1.5 rounded-md hover:bg-slate-700/50 transition-all"
                                                                     title="Share Profile"
                                                                 >
-                                                                    <Share2 size={14} />
+                                                                    <Share2 size={13} />
                                                                 </button>
 
                                                                 <button
                                                                     onClick={() => { setAthleteFocusField(null); setSelectedAthlete(athlete); }}
-                                                                    className="text-slate-400 hover:text-white font-medium text-[11px] px-3 py-1.5 rounded hover:bg-slate-700/50 transition-all uppercase tracking-wider"
+                                                                    className="text-slate-500 hover:text-white font-medium text-[10px] px-2.5 py-1 rounded-md hover:bg-slate-700/50 transition-all uppercase tracking-wide"
                                                                 >
                                                                     View
                                                                 </button>

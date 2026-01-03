@@ -16,6 +16,9 @@ export function transformToProtoAthlete(dbAthlete, seasonStats = []) {
 
   const a = dbAthlete;
 
+  // Transform season stats once (used for both history and collegeCareer)
+  const transformedHistory = transformSeasonStats(seasonStats);
+
   return {
     // Core Identity
     id: a.id,
@@ -127,7 +130,10 @@ export function transformToProtoAthlete(dbAthlete, seasonStats = []) {
     },
 
     // History - transform season stats
-    history: transformSeasonStats(seasonStats),
+    history: transformedHistory,
+
+    // College Career - for comparison tool (built from college stats)
+    collegeCareer: buildCollegeCareer(transformedHistory, a),
 
     // AI Summaries
     ai: {
@@ -392,6 +398,78 @@ function transformSeasonStats(stats) {
     const yearB = parseInt(b.season) || 0;
     return yearB - yearA;
   });
+}
+
+/**
+ * Build collegeCareer object from college stats for the comparison tool
+ * @param {Array} stats - Season stats array (already transformed)
+ * @param {Object} dbAthlete - Original athlete record for division info
+ * @returns {Object|undefined} - CollegeCareer object or undefined
+ */
+function buildCollegeCareer(stats, dbAthlete) {
+  // Filter to college stats only
+  const collegeStats = stats.filter(s => s.type === 'college');
+  if (collegeStats.length === 0) return undefined;
+
+  // Sort chronologically (oldest first) for progression
+  const sorted = [...collegeStats].sort((a, b) => {
+    const yearA = parseInt(a.season) || 0;
+    const yearB = parseInt(b.season) || 0;
+    return yearA - yearB;
+  });
+
+  const firstSeason = sorted[0];
+  const totalMinutes = sorted.reduce((sum, s) => sum + (s.minutes || 0), 0);
+  const totalStarts = sorted.reduce((sum, s) => sum + (s.starts || 0), 0);
+  const totalGames = sorted.reduce((sum, s) => sum + (s.games || 0), 0);
+
+  // Determine conference level from division
+  const division = dbAthlete?.university_division || firstSeason.level || '';
+  let conferenceLevel = 'Mid-Major';
+  if (division.includes('D1') || division.includes('NCAA D1')) {
+    conferenceLevel = 'Mid-Major'; // Default D1 to Mid-Major (Power 5 would need specific conference)
+  } else if (division.includes('D2') || division.includes('NCAA D2')) {
+    conferenceLevel = 'D2 Power';
+  } else if (division.includes('NAIA')) {
+    conferenceLevel = 'NAIA Top';
+  } else if (division.includes('NJCAA')) {
+    conferenceLevel = 'Low Major';
+  }
+
+  // Determine trajectory based on freshman season performance
+  let trajectory = 'Developmental Project';
+  if (firstSeason.starts >= 10 && firstSeason.minutes >= 800) {
+    trajectory = 'Day 1 Starter';
+  } else if (firstSeason.starts >= 5 || firstSeason.minutes >= 400) {
+    trajectory = 'Reliable Squad Player';
+  } else if (sorted.length > 1) {
+    // Check if they improved significantly (transfer success)
+    const lastSeason = sorted[sorted.length - 1];
+    if (lastSeason.starts > firstSeason.starts * 2) {
+      trajectory = 'Transfer Trampoline';
+    }
+  }
+
+  // Build progression array
+  const progression = sorted.map(s => ({
+    year: s.season,
+    minutes: s.minutes || 0,
+    starts: s.starts || 0,
+    goals: s.goals || 0,
+    assists: s.assists || 0
+  }));
+
+  return {
+    minutesPlayedFreshman: firstSeason.minutes || 0,
+    startsFreshman: firstSeason.starts || 0,
+    impactRating: Math.min(10, Math.round((totalMinutes / Math.max(1, totalGames)) / 9)), // Minutes per game / 9
+    accolades: [], // Could be populated from achievements data if available
+    conference: firstSeason.team || dbAthlete?.university_committed || '',
+    conferenceLevel,
+    finalRPI: 0, // Not available
+    trajectory,
+    progression
+  };
 }
 
 /**
