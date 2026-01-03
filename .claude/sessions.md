@@ -106,6 +106,45 @@
 
 ---
 
+## 2025-12-31 - College Stats Transfer Support (Complete)
+
+**What was built:**
+- Full pipeline for tracking athletes across multiple US colleges (transfer support)
+- Normalized database schema (`athlete_college_urls`, `college_season_stats`)
+- Edge Function v17 with SIDEARM detection and division auto-detect
+- CollegeUrlManager.jsx component for managing multiple school URLs
+- StatsOverview.jsx updated with division badges (D1, D2, D3, NAIA, NJCAA)
+- Transfer indicator for athletes with multiple schools
+
+**Files created/modified:**
+- `src/lib/athleteStore.js` - Added `fetchCollegeSeasonStats()` function
+- `src/components/v2/DetailPanel.jsx` - Parallel fetch of home + college stats
+- `src/components/v2/StatsOverview.jsx` - Normalized data display with division badges
+- `src/components/v2/DetailPanel.css` - Division badge and transfer indicator styles
+- `src/components/CollegeUrlManager.jsx` - Multi-URL management UI
+- `src/components/StatsImport.jsx` - Updated for normalized data flow
+- `src/components/StatsPreviewModal.jsx` - School column for college stats
+
+**Database migrations:**
+- 008: `athlete_college_urls` - Multiple URLs per athlete
+- 009: `college_season_stats` - Normalized stats (one row per season)
+- 010: Aggregation view for backward compatibility
+
+**Edge Function:**
+- `stats-scrape` v17 deployed
+- SIDEARM Sports platform detection
+- Auto-extracts university, conference, division
+- Returns structured seasons array
+
+**Testing:**
+- Tested Edge Function with Marten Brink (gomarquette.com) - SUCCESS
+- Returns: BIG EAST conference, NCAA Division I, 15 GP, 1350 minutes
+- Test data inserted into `college_season_stats` table
+
+**Status:** Complete - Sprint 1-4 done. Sprint 5 (browser fallback) is optional future work.
+
+---
+
 ## Session Template
 
 ```

@@ -1,0 +1,2511 @@
+[
+  {
+    "athleteId": "d3c4c66e-a074-46e0-a093-134f5c586a33",
+    "name": "Nicolas Auer",
+    "success": false,
+    "error": "No seasons found"
+  },
+  {
+    "athleteId": "e2378626-27b3-436a-810c-e356e6f26e67",
+    "name": "Amer Dedic",
+    "success": true,
+    "seasonsInserted": 10,
+    "seasons": [
+      {
+        "seasonText": "21/22",
+        "clubName": "FC Memmingen II",
+        "leagueName": "Landesliga Südwest",
+        "gamesPlayed": 4,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2022
+      },
+      {
+        "seasonText": "21/22",
+        "clubName": "FC Memmingen",
+        "leagueName": "Regionalliga Bayern",
+        "gamesPlayed": 13,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2022
+      },
+      {
+        "seasonText": "20/21",
+        "clubName": "FC AugsburgU19",
+        "leagueName": "Bundesliga S/SW",
+        "gamesPlayed": 2,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2021
+      },
+      {
+        "seasonText": "19/20",
+        "clubName": "FC AugsburgU19",
+        "leagueName": "Bundesliga S/SW",
+        "gamesPlayed": 17,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2020
+      },
+      {
+        "seasonText": "18/19",
+        "clubName": "FC AugsburgU19",
+        "leagueName": "Bundesliga S/SW",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2019
+      },
+      {
+        "seasonText": "18/19",
+        "clubName": "FC AugsburgU17",
+        "leagueName": "Bundesliga S/SW",
+        "gamesPlayed": 17,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2019
+      },
+      {
+        "seasonText": "17/18",
+        "clubName": "FC AugsburgU17",
+        "leagueName": "Bundesliga S/SW",
+        "gamesPlayed": 11,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2018
+      },
+      {
+        "seasonText": "17/18",
+        "clubName": "FC Augsburg",
+        "leagueName": "U17 Bayernliga",
+        "gamesPlayed": 4,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2018
+      },
+      {
+        "seasonText": "16/17",
+        "clubName": "FC Augsburg",
+        "leagueName": "U15 RL Süd",
+        "gamesPlayed": 19,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2017
+      },
+      {
+        "seasonText": "15/16",
+        "clubName": "FC Augsburg",
+        "leagueName": "U15 RL Süd",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2016
+      }
+    ]
+  },
+  {
+    "athleteId": "e1b2cee4-914c-4e78-9965-b524fb05b068",
+    "name": "Maximilian Dreger",
+    "success": true,
+    "seasonsInserted": 11,
+    "seasons": [
+      {
+        "seasonText": "25/26",
+        "clubName": "Füchse BerlinBerlin-Liga",
+        "leagueName": "25/26",
+        "gamesPlayed": 5,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2026
+      },
+      {
+        "seasonText": "24/25",
+        "clubName": "Füchse BerlinBerlin-Liga",
+        "leagueName": "24/25",
+        "gamesPlayed": 9,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2025
+      },
+      {
+        "seasonText": "23/24",
+        "clubName": "HilalsporBerlin-Liga",
+        "leagueName": "23/24",
+        "gamesPlayed": 12,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2024
+      },
+      {
+        "seasonText": "23/24",
+        "clubName": "Hertha 06NOFV-",
+        "leagueName": "Oberliga Nord",
+        "gamesPlayed": 6,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2024
+      },
+      {
+        "seasonText": "22/23",
+        "clubName": "Hertha 06NOFV-",
+        "leagueName": "Oberliga Nord",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2023
+      },
+      {
+        "seasonText": "22/23",
+        "clubName": "Bln TürksporBerlin-Liga",
+        "leagueName": "22/23",
+        "gamesPlayed": 33,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2023
+      },
+      {
+        "seasonText": "21/22",
+        "clubName": "BrandenburgBerlin-Liga",
+        "leagueName": "21/22",
+        "gamesPlayed": 14,
+        "goals": 2,
+        "assists": 0,
+        "seasonYear": 2022
+      },
+      {
+        "seasonText": "20/21",
+        "clubName": "TeBe",
+        "leagueName": "U19 RL NO",
+        "gamesPlayed": 6,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2021
+      },
+      {
+        "seasonText": "19/20",
+        "clubName": "TeBe",
+        "leagueName": "U19 RL NO",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2020
+      },
+      {
+        "seasonText": "19/20",
+        "clubName": "FC Hertha 03",
+        "leagueName": "U19 RL NO",
+        "gamesPlayed": 3,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2020
+      },
+      {
+        "seasonText": "18/19",
+        "clubName": "TeBeU17",
+        "leagueName": "Bundesliga N/NO",
+        "gamesPlayed": 16,
+        "goals": 2,
+        "assists": 0,
+        "seasonYear": 2019
+      }
+    ]
+  },
+  {
+    "athleteId": "fef92ded-fd6e-4752-8d04-5d4a334f5342",
+    "name": "Yannick Glessing",
+    "success": false,
+    "error": "No seasons found"
+  },
+  {
+    "athleteId": "654770e9-595c-4425-80e0-ccc60799b85b",
+    "name": "Jonas Lindner",
+    "success": true,
+    "seasonsInserted": 1,
+    "seasons": [
+      {
+        "seasonText": "25/26",
+        "clubName": "R'mannsdorfKL Bamberg",
+        "leagueName": "25/26",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2026
+      }
+    ]
+  },
+  {
+    "athleteId": "eb4576f8-7930-416d-a014-f01756a8878b",
+    "name": "Stefan Lohberger",
+    "success": true,
+    "seasonsInserted": 20,
+    "seasons": [
+      {
+        "seasonText": "25/26",
+        "clubName": "Schwanenk.KK Deggendorf",
+        "leagueName": "25/26",
+        "gamesPlayed": 16,
+        "goals": 5,
+        "assists": 1,
+        "seasonYear": 2026
+      },
+      {
+        "seasonText": "24/25",
+        "clubName": "WinzerKL Straubing",
+        "leagueName": "24/25",
+        "gamesPlayed": 4,
+        "goals": 3,
+        "assists": 2,
+        "seasonYear": 2025
+      },
+      {
+        "seasonText": "24/25",
+        "clubName": "Winzer IIAK Osterhofen",
+        "leagueName": "24/25",
+        "gamesPlayed": 1,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2025
+      },
+      {
+        "seasonText": "23/24",
+        "clubName": "WinzerKL Passau",
+        "leagueName": "23/24",
+        "gamesPlayed": 15,
+        "goals": 9,
+        "assists": 0,
+        "seasonYear": 2024
+      },
+      {
+        "seasonText": "22/23",
+        "clubName": "WinzerKL Straubing",
+        "leagueName": "22/23",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2023
+      },
+      {
+        "seasonText": "22/23",
+        "clubName": "FC Passau",
+        "leagueName": "Bezirksliga Ost",
+        "gamesPlayed": 12,
+        "goals": 3,
+        "assists": 0,
+        "seasonYear": 2023
+      },
+      {
+        "seasonText": "21/22",
+        "clubName": "Osterhofen",
+        "leagueName": "Landesliga Mitte",
+        "gamesPlayed": 2,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2022
+      },
+      {
+        "seasonText": "19/21",
+        "clubName": "Osterhofen",
+        "leagueName": "Bezirksliga Ost",
+        "gamesPlayed": 8,
+        "goals": 9,
+        "assists": 3,
+        "seasonYear": 2021
+      },
+      {
+        "seasonText": "18/19",
+        "clubName": "Schalding",
+        "leagueName": "Regionalliga Bayern",
+        "gamesPlayed": 31,
+        "goals": 5,
+        "assists": 1,
+        "seasonYear": 2019
+      },
+      {
+        "seasonText": "17/18",
+        "clubName": "Schalding II",
+        "leagueName": "Bezirksliga Ost",
+        "gamesPlayed": 4,
+        "goals": 6,
+        "assists": 0,
+        "seasonYear": 2018
+      },
+      {
+        "seasonText": "17/18",
+        "clubName": "Schalding",
+        "leagueName": "Regionalliga Bayern",
+        "gamesPlayed": 27,
+        "goals": 5,
+        "assists": 2,
+        "seasonYear": 2018
+      },
+      {
+        "seasonText": "16/17",
+        "clubName": "Osterhofen",
+        "leagueName": "Landesliga Mitte",
+        "gamesPlayed": 32,
+        "goals": 14,
+        "assists": 3,
+        "seasonYear": 2017
+      },
+      {
+        "seasonText": "15/16",
+        "clubName": "Osterhofen IIKK Deggendorf",
+        "leagueName": "15/16",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 1,
+        "seasonYear": 2016
+      },
+      {
+        "seasonText": "15/16",
+        "clubName": "Osterhofen",
+        "leagueName": "Landesliga Mitte",
+        "gamesPlayed": 30,
+        "goals": 21,
+        "assists": 7,
+        "seasonYear": 2016
+      },
+      {
+        "seasonText": "14/15",
+        "clubName": "Osterhofen",
+        "leagueName": "Bezirksliga Ost",
+        "gamesPlayed": 27,
+        "goals": 21,
+        "assists": 5,
+        "seasonYear": 2015
+      },
+      {
+        "seasonText": "13/14",
+        "clubName": "SG Bogen IIAK Bogen",
+        "leagueName": "13/14",
+        "gamesPlayed": 14,
+        "goals": 15,
+        "assists": 2,
+        "seasonYear": 2014
+      },
+      {
+        "seasonText": "13/14",
+        "clubName": "BogenBayernliga Süd",
+        "leagueName": "13/14",
+        "gamesPlayed": 15,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2014
+      },
+      {
+        "seasonText": "12/13",
+        "clubName": "Plattling",
+        "leagueName": "Landesliga Südost",
+        "gamesPlayed": 27,
+        "goals": 3,
+        "assists": 0,
+        "seasonYear": 2013
+      },
+      {
+        "seasonText": "11/12",
+        "clubName": "PlattlingU19 Bezirks",
+        "leagueName": "oberliga",
+        "gamesPlayed": 13,
+        "goals": 12,
+        "assists": 0,
+        "seasonYear": 2012
+      },
+      {
+        "seasonText": "10/11",
+        "clubName": "PlattlingU19 Bezirks",
+        "leagueName": "oberliga",
+        "gamesPlayed": 12,
+        "goals": 15,
+        "assists": 0,
+        "seasonYear": 2011
+      }
+    ]
+  },
+  {
+    "athleteId": "eee4c8bf-0dce-4ac1-a167-2ccee3766283",
+    "name": "Paul Ludwig",
+    "success": true,
+    "seasonsInserted": 11,
+    "seasons": [
+      {
+        "seasonText": "25/26",
+        "clubName": "Joachimsthal II",
+        "leagueName": "Kreisliga Ost O/B",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2026
+      },
+      {
+        "seasonText": "25/26",
+        "clubName": "JoachimsthalLK Nord Brandenburg",
+        "leagueName": "25/26",
+        "gamesPlayed": 13,
+        "goals": 4,
+        "assists": 0,
+        "seasonYear": 2026
+      },
+      {
+        "seasonText": "24/25",
+        "clubName": "Joachimsthal II",
+        "leagueName": "Kreisliga Ost O/B",
+        "gamesPlayed": 2,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2025
+      },
+      {
+        "seasonText": "24/25",
+        "clubName": "JoachimsthalLK Nord Brandenburg",
+        "leagueName": "24/25",
+        "gamesPlayed": 24,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2025
+      },
+      {
+        "seasonText": "23/24",
+        "clubName": "Joachimsthal II",
+        "leagueName": "Kreisliga Ost O/B",
+        "gamesPlayed": 2,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2024
+      },
+      {
+        "seasonText": "23/24",
+        "clubName": "JoachimsthalLK Nord Brandenburg",
+        "leagueName": "23/24",
+        "gamesPlayed": 30,
+        "goals": 3,
+        "assists": 0,
+        "seasonYear": 2024
+      },
+      {
+        "seasonText": "22/23",
+        "clubName": "Joachimsthal II",
+        "leagueName": "Kreisliga Ost O/B",
+        "gamesPlayed": 15,
+        "goals": 8,
+        "assists": 0,
+        "seasonYear": 2023
+      },
+      {
+        "seasonText": "22/23",
+        "clubName": "JoachimsthalLK Nord Brandenburg",
+        "leagueName": "22/23",
+        "gamesPlayed": 19,
+        "goals": 5,
+        "assists": 0,
+        "seasonYear": 2023
+      },
+      {
+        "seasonText": "21/22",
+        "clubName": "Joachimsthal II",
+        "leagueName": "Kreisliga Ost O/B",
+        "gamesPlayed": 4,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2022
+      },
+      {
+        "seasonText": "21/22",
+        "clubName": "JoachimsthalLK Nord Brandenburg",
+        "leagueName": "21/22",
+        "gamesPlayed": 13,
+        "goals": 2,
+        "assists": 0,
+        "seasonYear": 2022
+      },
+      {
+        "seasonText": "20/21",
+        "clubName": "SpG Friedrichswalde/JoachimsthalA-Jun. LK BAR/UM",
+        "leagueName": "20/21",
+        "gamesPlayed": 4,
+        "goals": 2,
+        "assists": 1,
+        "seasonYear": 2021
+      }
+    ]
+  },
+  {
+    "athleteId": "e7da68e0-227f-4b1d-89cc-2105d785824a",
+    "name": "Marvin Lugmeier",
+    "success": true,
+    "seasonsInserted": 15,
+    "seasons": [
+      {
+        "seasonText": "25/26",
+        "clubName": "FC Industrie3. Liga, Gruppe 2",
+        "leagueName": "25/26",
+        "gamesPlayed": 7,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2026
+      },
+      {
+        "seasonText": "24/25",
+        "clubName": "FC Industrie3. Liga, Gruppe 2",
+        "leagueName": "24/25",
+        "gamesPlayed": 5,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2025
+      },
+      {
+        "seasonText": "23/24",
+        "clubName": "FC Industrie3. Liga, Gruppe 2",
+        "leagueName": "23/24",
+        "gamesPlayed": 12,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2024
+      },
+      {
+        "seasonText": "22/23",
+        "clubName": "FC Industrie3. Liga, Gruppe 2",
+        "leagueName": "22/23",
+        "gamesPlayed": 7,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2023
+      },
+      {
+        "seasonText": "20/21",
+        "clubName": "Erfurt NordThüringenliga",
+        "leagueName": "20/21",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2021
+      },
+      {
+        "seasonText": "19/20",
+        "clubName": "Erfurt Nord",
+        "leagueName": "Landesklasse 2",
+        "gamesPlayed": 8,
+        "goals": 0,
+        "assists": 1,
+        "seasonYear": 2020
+      },
+      {
+        "seasonText": "19/20",
+        "clubName": "Erfurt Nord II1. KK St. II",
+        "leagueName": "19/20",
+        "gamesPlayed": 3,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2020
+      },
+      {
+        "seasonText": "18/19",
+        "clubName": "Erfurt Nord",
+        "leagueName": "Landesklasse 2",
+        "gamesPlayed": 21,
+        "goals": 0,
+        "assists": 1,
+        "seasonYear": 2019
+      },
+      {
+        "seasonText": "17/18",
+        "clubName": "Erfurt Nord",
+        "leagueName": "Landesklasse 2",
+        "gamesPlayed": 7,
+        "goals": 0,
+        "assists": 1,
+        "seasonYear": 2018
+      },
+      {
+        "seasonText": "16/17",
+        "clubName": "HeitersheimBZL Freiburg",
+        "leagueName": "16/17",
+        "gamesPlayed": 23,
+        "goals": 0,
+        "assists": 1,
+        "seasonYear": 2017
+      },
+      {
+        "seasonText": "15/16",
+        "clubName": "AuggenVL Südbaden",
+        "leagueName": "15/16",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2016
+      },
+      {
+        "seasonText": "15/16",
+        "clubName": "Auggen II",
+        "leagueName": "Kreisliga A II",
+        "gamesPlayed": 21,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2016
+      },
+      {
+        "seasonText": "14/15",
+        "clubName": "Vögisheim-F.",
+        "leagueName": "Kreisliga B IV",
+        "gamesPlayed": 24,
+        "goals": 0,
+        "assists": 2,
+        "seasonYear": 2015
+      },
+      {
+        "seasonText": "13/14",
+        "clubName": "Auggen III",
+        "leagueName": "Kreisliga B VII",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2014
+      },
+      {
+        "seasonText": "13/14",
+        "clubName": "SG AuggenA-Jun.-VL Südbaden",
+        "leagueName": "13/14",
+        "gamesPlayed": 17,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2014
+      }
+    ]
+  },
+  {
+    "athleteId": "63b73b06-7c58-4b64-9567-3fbbae64eaa0",
+    "name": "Jan-Henrik Matthes",
+    "success": true,
+    "seasonsInserted": 11,
+    "seasons": [
+      {
+        "seasonText": "21/22",
+        "clubName": "Heesseler SVLL Hannover Abstieg",
+        "leagueName": "21/22",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2022
+      },
+      {
+        "seasonText": "20/21",
+        "clubName": "Heesseler SVLL Hannover St Nord",
+        "leagueName": "20/21",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2021
+      },
+      {
+        "seasonText": "19/20",
+        "clubName": "Uhlen.-Adler",
+        "leagueName": "Bezirksliga HH Nord",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2020
+      },
+      {
+        "seasonText": "19/20",
+        "clubName": "Heesseler SV",
+        "leagueName": "Landesliga Hannover",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2020
+      },
+      {
+        "seasonText": "18/19",
+        "clubName": "Uhlen.-Adler",
+        "leagueName": "Bezirksliga HH Nord",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2019
+      },
+      {
+        "seasonText": "18/19",
+        "clubName": "Heesseler SV",
+        "leagueName": "Landesliga Hannover",
+        "gamesPlayed": 13,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2019
+      },
+      {
+        "seasonText": "17/18",
+        "clubName": "Heesseler SV",
+        "leagueName": "Landesliga Hannover",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2018
+      },
+      {
+        "seasonText": "14/15",
+        "clubName": "Göttingen 05",
+        "leagueName": "Oberliga Niedersachs.",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2015
+      },
+      {
+        "seasonText": "13/14",
+        "clubName": "Göttingen 05",
+        "leagueName": "Oberliga Niedersachs.",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2014
+      },
+      {
+        "seasonText": "12/13",
+        "clubName": "RSV Göttingen",
+        "leagueName": "Oberliga Niedersachs.",
+        "gamesPlayed": 2,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2013
+      },
+      {
+        "seasonText": "10/11",
+        "clubName": "TSV Havelse",
+        "leagueName": "Regionalliga Nord",
+        "gamesPlayed": 4,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2011
+      }
+    ]
+  },
+  {
+    "athleteId": "65d128d2-211b-4b8a-90de-9cf4db1f3748",
+    "name": "Jeremiah Matthew Kasteleiner",
+    "success": true,
+    "seasonsInserted": 5,
+    "seasons": [
+      {
+        "seasonText": "22/23",
+        "clubName": "LörzweilerB-Klasse MzBi Ost",
+        "leagueName": "22/23",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2023
+      },
+      {
+        "seasonText": "19/20",
+        "clubName": "Gonsenheim",
+        "leagueName": "U19 RL SW",
+        "gamesPlayed": 6,
+        "goals": 2,
+        "assists": 1,
+        "seasonYear": 2020
+      },
+      {
+        "seasonText": "18/19",
+        "clubName": "SV Wehen WieA-Jun.-Hessenliga",
+        "leagueName": "18/19",
+        "gamesPlayed": 3,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2019
+      },
+      {
+        "seasonText": "17/18",
+        "clubName": "SV Wehen WieU19",
+        "leagueName": "Bundesliga S/SW",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2018
+      },
+      {
+        "seasonText": "17/18",
+        "clubName": "KarlsruheU17",
+        "leagueName": "Bundesliga S/SW",
+        "gamesPlayed": 11,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2018
+      }
+    ]
+  },
+  {
+    "athleteId": "6d086720-514c-4cb2-9303-bcbf8ecd09bf",
+    "name": "Patrick Negele",
+    "success": true,
+    "seasonsInserted": 24,
+    "seasons": [
+      {
+        "seasonText": "25/26",
+        "clubName": "WeißenhornKL A3 Donau/Iller",
+        "leagueName": "25/26",
+        "gamesPlayed": 13,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2026
+      },
+      {
+        "seasonText": "24/25",
+        "clubName": "WeißenhornKL A3 Donau/Iller",
+        "leagueName": "24/25",
+        "gamesPlayed": 14,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2025
+      },
+      {
+        "seasonText": "23/24",
+        "clubName": "TSV BuchLL Württemberg St. 2",
+        "leagueName": "23/24",
+        "gamesPlayed": 10,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2024
+      },
+      {
+        "seasonText": "23/24",
+        "clubName": "TSV Buch IIKL B3 Donau/Iller",
+        "leagueName": "23/24",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2024
+      },
+      {
+        "seasonText": "22/23",
+        "clubName": "TSV Buch IIKL B3 Donau/Iller",
+        "leagueName": "22/23",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2023
+      },
+      {
+        "seasonText": "22/23",
+        "clubName": "TSV BuchLL Württemberg St. 2",
+        "leagueName": "22/23",
+        "gamesPlayed": 20,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2023
+      },
+      {
+        "seasonText": "21/22",
+        "clubName": "TSV Buch IIKL B3 Donau/Iller",
+        "leagueName": "21/22",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2022
+      },
+      {
+        "seasonText": "21/22",
+        "clubName": "TSV BuchLL Württemberg St. 2",
+        "leagueName": "21/22",
+        "gamesPlayed": 8,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2022
+      },
+      {
+        "seasonText": "21/22",
+        "clubName": "SE Freising",
+        "leagueName": "Landesliga Südost",
+        "gamesPlayed": 18,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2022
+      },
+      {
+        "seasonText": "19/21",
+        "clubName": "SE Freising",
+        "leagueName": "Landesliga Südost",
+        "gamesPlayed": 21,
+        "goals": 1,
+        "assists": 1,
+        "seasonYear": 2021
+      },
+      {
+        "seasonText": "18/19",
+        "clubName": "FC Passau",
+        "leagueName": "Landesliga Mitte",
+        "gamesPlayed": 10,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2019
+      },
+      {
+        "seasonText": "17/18",
+        "clubName": "Hutthurm",
+        "leagueName": "Landesliga Mitte",
+        "gamesPlayed": 15,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2018
+      },
+      {
+        "seasonText": "16/17",
+        "clubName": "Hutthurm IIKL Bayerwald",
+        "leagueName": "16/17",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2017
+      },
+      {
+        "seasonText": "16/17",
+        "clubName": "Hutthurm",
+        "leagueName": "Landesliga Mitte",
+        "gamesPlayed": 27,
+        "goals": 0,
+        "assists": 1,
+        "seasonYear": 2017
+      },
+      {
+        "seasonText": "15/16",
+        "clubName": "TSV Buch IIKL A3 Donau/Iller",
+        "leagueName": "15/16",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2016
+      },
+      {
+        "seasonText": "15/16",
+        "clubName": "TSV BuchLL Württemberg St. 2",
+        "leagueName": "15/16",
+        "gamesPlayed": 26,
+        "goals": 0,
+        "assists": 1,
+        "seasonYear": 2016
+      },
+      {
+        "seasonText": "14/15",
+        "clubName": "TSV BuchLL Württemberg St. 2",
+        "leagueName": "14/15",
+        "gamesPlayed": 31,
+        "goals": 0,
+        "assists": 1,
+        "seasonYear": 2015
+      },
+      {
+        "seasonText": "13/14",
+        "clubName": "Gibtrichtigohne Liga",
+        "leagueName": "13/14",
+        "gamesPlayed": 7,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2014
+      },
+      {
+        "seasonText": "13/14",
+        "clubName": "TSV BuchBZL Donau/Iller",
+        "leagueName": "13/14",
+        "gamesPlayed": 27,
+        "goals": 0,
+        "assists": 2,
+        "seasonYear": 2014
+      },
+      {
+        "seasonText": "13/14",
+        "clubName": "TSV Buch IIKL B4 Donau/Iller",
+        "leagueName": "13/14",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2014
+      },
+      {
+        "seasonText": "12/13",
+        "clubName": "TSV BuchBZL Donau/Iller",
+        "leagueName": "12/13",
+        "gamesPlayed": 29,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2013
+      },
+      {
+        "seasonText": "11/12",
+        "clubName": "TSV BuchBZL Donau/Iller",
+        "leagueName": "11/12",
+        "gamesPlayed": 30,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2012
+      },
+      {
+        "seasonText": "10/11",
+        "clubName": "TSV BuchKL A3 Donau/Iller",
+        "leagueName": "10/11",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2011
+      },
+      {
+        "seasonText": "09/10",
+        "clubName": "TSV BuchKL A3 Donau/Iller",
+        "leagueName": "09/10",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2010
+      }
+    ]
+  },
+  {
+    "athleteId": "6df65c93-1ea0-464b-8092-c1454a61539d",
+    "name": "Elias Niesigk",
+    "success": true,
+    "seasonsInserted": 15,
+    "seasons": [
+      {
+        "seasonText": "23/24",
+        "clubName": "Aschaffenb.",
+        "leagueName": "Regionalliga Bayern",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2024
+      },
+      {
+        "seasonText": "22/23",
+        "clubName": "Aschaffenb.",
+        "leagueName": "Regionalliga Bayern",
+        "gamesPlayed": 12,
+        "goals": 2,
+        "assists": 1,
+        "seasonYear": 2023
+      },
+      {
+        "seasonText": "21/22",
+        "clubName": "Aschaffenb.",
+        "leagueName": "Regionalliga Bayern",
+        "gamesPlayed": 36,
+        "goals": 10,
+        "assists": 4,
+        "seasonYear": 2022
+      },
+      {
+        "seasonText": "19/21",
+        "clubName": "Aschaffenb.",
+        "leagueName": "Regionalliga Bayern",
+        "gamesPlayed": 4,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2021
+      },
+      {
+        "seasonText": "19/20",
+        "clubName": "Alzenau",
+        "leagueName": "Regionalliga Südwest",
+        "gamesPlayed": 5,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2020
+      },
+      {
+        "seasonText": "18/19",
+        "clubName": "Alzenau IIKOL Gelnhausen",
+        "leagueName": "18/19",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2019
+      },
+      {
+        "seasonText": "18/19",
+        "clubName": "AlzenauHessenliga",
+        "leagueName": "18/19",
+        "gamesPlayed": 3,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2019
+      },
+      {
+        "seasonText": "17/18",
+        "clubName": "AlzenauHessenliga",
+        "leagueName": "17/18",
+        "gamesPlayed": 30,
+        "goals": 10,
+        "assists": 0,
+        "seasonYear": 2018
+      },
+      {
+        "seasonText": "16/17",
+        "clubName": "AlzenauHessenliga",
+        "leagueName": "16/17",
+        "gamesPlayed": 25,
+        "goals": 7,
+        "assists": 0,
+        "seasonYear": 2017
+      },
+      {
+        "seasonText": "15/16",
+        "clubName": "Alzenau IIKOL Gelnhausen",
+        "leagueName": "15/16",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2016
+      },
+      {
+        "seasonText": "15/16",
+        "clubName": "AlzenauHessenliga",
+        "leagueName": "15/16",
+        "gamesPlayed": 9,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2016
+      },
+      {
+        "seasonText": "14/15",
+        "clubName": "Alzenau IIKOL Gelnhausen",
+        "leagueName": "14/15",
+        "gamesPlayed": 3,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2015
+      },
+      {
+        "seasonText": "14/15",
+        "clubName": "AlzenauHessenliga",
+        "leagueName": "14/15",
+        "gamesPlayed": 27,
+        "goals": 8,
+        "assists": 2,
+        "seasonYear": 2015
+      },
+      {
+        "seasonText": "13/14",
+        "clubName": "AlzenauHessenliga",
+        "leagueName": "13/14",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2014
+      },
+      {
+        "seasonText": "13/14",
+        "clubName": "AlzenauA-Jun.-Hessenliga",
+        "leagueName": "13/14",
+        "gamesPlayed": 11,
+        "goals": 2,
+        "assists": 0,
+        "seasonYear": 2014
+      }
+    ]
+  },
+  {
+    "athleteId": "a8ebcedc-3982-4677-845a-51cafeb68612",
+    "name": "Nabiel Pakzad",
+    "success": true,
+    "seasonsInserted": 10,
+    "seasons": [
+      {
+        "seasonText": "21/22",
+        "clubName": "Heinersdorf",
+        "leagueName": "Landesliga Berlin - 2",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2022
+      },
+      {
+        "seasonText": "20/21",
+        "clubName": "Bergstedt",
+        "leagueName": "Landesliga Hansa",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2021
+      },
+      {
+        "seasonText": "19/20",
+        "clubName": "Bergstedt II",
+        "leagueName": "Kreisklasse A, Gr. 8",
+        "gamesPlayed": 2,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2020
+      },
+      {
+        "seasonText": "18/19",
+        "clubName": "Bergstedt II",
+        "leagueName": "Kreisklasse A, Gr. 8",
+        "gamesPlayed": 3,
+        "goals": 4,
+        "assists": 0,
+        "seasonYear": 2019
+      },
+      {
+        "seasonText": "18/19",
+        "clubName": "Makkabi FFMKOL Ffm",
+        "leagueName": "18/19",
+        "gamesPlayed": 14,
+        "goals": 2,
+        "assists": 0,
+        "seasonYear": 2019
+      },
+      {
+        "seasonText": "17/18",
+        "clubName": "TSG MesselGruppenliga Darmstadt",
+        "leagueName": "17/18",
+        "gamesPlayed": 7,
+        "goals": 0,
+        "assists": 2,
+        "seasonYear": 2018
+      },
+      {
+        "seasonText": "17/18",
+        "clubName": "TSG Messel II",
+        "leagueName": "Kreisliga B Darmstadt",
+        "gamesPlayed": 4,
+        "goals": 4,
+        "assists": 2,
+        "seasonYear": 2018
+      },
+      {
+        "seasonText": "17/18",
+        "clubName": "RSV Germania",
+        "leagueName": "Kreisliga A Darmstadt",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2018
+      },
+      {
+        "seasonText": "16/17",
+        "clubName": "GriesheimA-Jun.-Hessenliga",
+        "leagueName": "16/17",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2017
+      },
+      {
+        "seasonText": "16/17",
+        "clubName": "Bergstedt",
+        "leagueName": "Bezirksliga HH Nord",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2017
+      }
+    ]
+  },
+  {
+    "athleteId": "8c7555a2-63b0-4778-869f-c27f5190f994",
+    "name": "Johannes Pex",
+    "success": true,
+    "seasonsInserted": 11,
+    "seasons": [
+      {
+        "seasonText": "25/26",
+        "clubName": "SeligenstadtVL Hessen Süd",
+        "leagueName": "25/26",
+        "gamesPlayed": 16,
+        "goals": 4,
+        "assists": 6,
+        "seasonYear": 2026
+      },
+      {
+        "seasonText": "24/25",
+        "clubName": "SeligenstadtVL Hessen Süd",
+        "leagueName": "24/25",
+        "gamesPlayed": 13,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2025
+      },
+      {
+        "seasonText": "21/22",
+        "clubName": "Schalding",
+        "leagueName": "Regionalliga Bayern",
+        "gamesPlayed": 5,
+        "goals": 0,
+        "assists": 2,
+        "seasonYear": 2022
+      },
+      {
+        "seasonText": "19/21",
+        "clubName": "Schalding",
+        "leagueName": "Regionalliga Bayern",
+        "gamesPlayed": 23,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2021
+      },
+      {
+        "seasonText": "18/19",
+        "clubName": "Nürnberg II",
+        "leagueName": "Regionalliga Bayern",
+        "gamesPlayed": 24,
+        "goals": 0,
+        "assists": 3,
+        "seasonYear": 2019
+      },
+      {
+        "seasonText": "17/18",
+        "clubName": "Nürnberg II",
+        "leagueName": "Regionalliga Bayern",
+        "gamesPlayed": 12,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2018
+      },
+      {
+        "seasonText": "16/17",
+        "clubName": "SC FeuchtBayernliga Nord",
+        "leagueName": "16/17",
+        "gamesPlayed": 21,
+        "goals": 0,
+        "assists": 1,
+        "seasonYear": 2017
+      },
+      {
+        "seasonText": "15/16",
+        "clubName": "Gr. FürthU19",
+        "leagueName": "Bundesliga S/SW",
+        "gamesPlayed": 22,
+        "goals": 2,
+        "assists": 0,
+        "seasonYear": 2016
+      },
+      {
+        "seasonText": "14/15",
+        "clubName": "Gr. FürthU19",
+        "leagueName": "Bundesliga S/SW",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2015
+      },
+      {
+        "seasonText": "14/15",
+        "clubName": "Gr. FürthU17",
+        "leagueName": "Bundesliga S/SW",
+        "gamesPlayed": 25,
+        "goals": 5,
+        "assists": 0,
+        "seasonYear": 2015
+      },
+      {
+        "seasonText": "13/14",
+        "clubName": "Gr. FürthU17",
+        "leagueName": "Bundesliga S/SW",
+        "gamesPlayed": 2,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2014
+      }
+    ]
+  },
+  {
+    "athleteId": "f3927594-51e2-4e28-b92a-11db311699e6",
+    "name": "Marcony Pimentel",
+    "success": true,
+    "seasonsInserted": 8,
+    "seasons": [
+      {
+        "seasonText": "17/18",
+        "clubName": "SC Freiburg II",
+        "leagueName": "Regionalliga Südwest",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2018
+      },
+      {
+        "seasonText": "16/17",
+        "clubName": "SC Freiburg IIOL Baden-Württemberg",
+        "leagueName": "16/17",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2017
+      },
+      {
+        "seasonText": "15/16",
+        "clubName": "SC Freiburg II",
+        "leagueName": "Regionalliga Südwest",
+        "gamesPlayed": 8,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2016
+      },
+      {
+        "seasonText": "15/16",
+        "clubName": "SC Freiburg2.",
+        "leagueName": "Bundesliga",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2016
+      },
+      {
+        "seasonText": "14/15",
+        "clubName": "SC FreiburgU19",
+        "leagueName": "Bundesliga S/SW",
+        "gamesPlayed": 15,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2015
+      },
+      {
+        "seasonText": "13/14",
+        "clubName": "SC FreiburgU19",
+        "leagueName": "Bundesliga S/SW",
+        "gamesPlayed": 6,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2014
+      },
+      {
+        "seasonText": "12/13",
+        "clubName": "SC FreiburgU17",
+        "leagueName": "Bundesliga S/SW",
+        "gamesPlayed": 10,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2013
+      },
+      {
+        "seasonText": "11/12",
+        "clubName": "SC FreiburgU17",
+        "leagueName": "Bundesliga S/SW",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2012
+      }
+    ]
+  },
+  {
+    "athleteId": "3cded65c-1bdc-44e1-9cee-3b08614e5bc2",
+    "name": "Alexander Ronneburg",
+    "success": true,
+    "seasonsInserted": 1,
+    "seasons": [
+      {
+        "seasonText": "24/25",
+        "clubName": "FV RübenachBZL Mitte Rheinland",
+        "leagueName": "24/25",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2025
+      }
+    ]
+  },
+  {
+    "athleteId": "c6d7a811-3393-4aff-b17b-14441b420b46",
+    "name": "Henrik Schneider",
+    "success": true,
+    "seasonsInserted": 7,
+    "seasons": [
+      {
+        "seasonText": "25/26",
+        "clubName": "FV Malsch II",
+        "leagueName": "Kreisklasse B4",
+        "gamesPlayed": 4,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2026
+      },
+      {
+        "seasonText": "24/25",
+        "clubName": "FV Malsch II",
+        "leagueName": "Kreisklasse B3",
+        "gamesPlayed": 3,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2025
+      },
+      {
+        "seasonText": "22/23",
+        "clubName": "TSG 1846 II",
+        "leagueName": "Kreisliga B Darmstadt",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2023
+      },
+      {
+        "seasonText": "21/22",
+        "clubName": "TSG 1846 II",
+        "leagueName": "Kreisliga B Darmstadt",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2022
+      },
+      {
+        "seasonText": "20/21",
+        "clubName": "TSG 1846 II",
+        "leagueName": "Kreisliga B Darmstadt",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2021
+      },
+      {
+        "seasonText": "19/20",
+        "clubName": "TSG 1846 II",
+        "leagueName": "Kreisliga C Darmstadt",
+        "gamesPlayed": 10,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2020
+      },
+      {
+        "seasonText": "18/19",
+        "clubName": "TSG 1846 II",
+        "leagueName": "Kreisliga C Darmstadt",
+        "gamesPlayed": 7,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2019
+      }
+    ]
+  },
+  {
+    "athleteId": "2a78c189-6487-40af-ba74-8d2da5d5a674",
+    "name": "Julius Schöniger",
+    "success": true,
+    "seasonsInserted": 4,
+    "seasons": [
+      {
+        "seasonText": "25/26",
+        "clubName": "N'dettelsau",
+        "leagueName": "Landesliga Nordost",
+        "gamesPlayed": 19,
+        "goals": 5,
+        "assists": 0,
+        "seasonYear": 2026
+      },
+      {
+        "seasonText": "24/25",
+        "clubName": "N'dettelsauBZL Mittelfranken Süd",
+        "leagueName": "24/25",
+        "gamesPlayed": 27,
+        "goals": 11,
+        "assists": 0,
+        "seasonYear": 2025
+      },
+      {
+        "seasonText": "23/24",
+        "clubName": "AnsbachU19",
+        "leagueName": "Landesliga N",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2024
+      },
+      {
+        "seasonText": "22/23",
+        "clubName": "AnsbachU19",
+        "leagueName": "Landesliga N",
+        "gamesPlayed": 24,
+        "goals": 11,
+        "assists": 0,
+        "seasonYear": 2023
+      }
+    ]
+  },
+  {
+    "athleteId": "381153f1-06c0-42d3-ad72-ae86f485f2ca",
+    "name": "Jan Schroeder",
+    "success": true,
+    "seasonsInserted": 6,
+    "seasons": [
+      {
+        "seasonText": "25/26",
+        "clubName": "RiepsdorfKK A Ostholstein",
+        "leagueName": "25/26",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2026
+      },
+      {
+        "seasonText": "24/25",
+        "clubName": "RiepsdorfKK A Ostholstein",
+        "leagueName": "24/25",
+        "gamesPlayed": 5,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2025
+      },
+      {
+        "seasonText": "23/24",
+        "clubName": "RiepsdorfKK A Ostholstein",
+        "leagueName": "23/24",
+        "gamesPlayed": 12,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2024
+      },
+      {
+        "seasonText": "22/23",
+        "clubName": "RiepsdorfKK A Ostholstein",
+        "leagueName": "22/23",
+        "gamesPlayed": 7,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2023
+      },
+      {
+        "seasonText": "22/23",
+        "clubName": "Riepsdorf IIKK B Ostholst. St. 1",
+        "leagueName": "22/23",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2023
+      },
+      {
+        "seasonText": "21/22",
+        "clubName": "Riepsdorf IIKK C St. 1 Ostholst.",
+        "leagueName": "21/22",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2022
+      }
+    ]
+  },
+  {
+    "athleteId": "4638ebba-7337-426c-9b0d-a718d460527e",
+    "name": "Lukas Schuh",
+    "success": true,
+    "seasonsInserted": 15,
+    "seasons": [
+      {
+        "seasonText": "24/25",
+        "clubName": "Deisenhofen IIBZL Oberbayern Süd",
+        "leagueName": "24/25",
+        "gamesPlayed": 8,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2025
+      },
+      {
+        "seasonText": "23/24",
+        "clubName": "Deisenhofen IIBZL Oberbayern Süd",
+        "leagueName": "23/24",
+        "gamesPlayed": 13,
+        "goals": 0,
+        "assists": 1,
+        "seasonYear": 2024
+      },
+      {
+        "seasonText": "22/23",
+        "clubName": "Deisenhofen IIBZL Oberbayern Süd",
+        "leagueName": "22/23",
+        "gamesPlayed": 20,
+        "goals": 1,
+        "assists": 1,
+        "seasonYear": 2023
+      },
+      {
+        "seasonText": "21/22",
+        "clubName": "Deisenhofen IIIA-Klasse Gruppe 4 Zug",
+        "leagueName": "21/22",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2022
+      },
+      {
+        "seasonText": "21/22",
+        "clubName": "Deisenhofen II",
+        "leagueName": "Kreisliga Gruppe 1 Zu",
+        "gamesPlayed": 8,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2022
+      },
+      {
+        "seasonText": "19/21",
+        "clubName": "Deisenhofen II",
+        "leagueName": "Kreisliga Gruppe 1 Zu",
+        "gamesPlayed": 4,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2021
+      },
+      {
+        "seasonText": "18/19",
+        "clubName": "Deisenhofen II",
+        "leagueName": "Kreisliga Gruppe 1 Zu",
+        "gamesPlayed": 19,
+        "goals": 0,
+        "assists": 2,
+        "seasonYear": 2019
+      },
+      {
+        "seasonText": "18/19",
+        "clubName": "Deisenhofen",
+        "leagueName": "Landesliga Südost",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2019
+      },
+      {
+        "seasonText": "17/18",
+        "clubName": "Deisenhofen II",
+        "leagueName": "Kreisliga Gruppe 1 Zu",
+        "gamesPlayed": 20,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2018
+      },
+      {
+        "seasonText": "17/18",
+        "clubName": "Deisenhofen",
+        "leagueName": "Landesliga Südost",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2018
+      },
+      {
+        "seasonText": "16/17",
+        "clubName": "Deisenhofen II",
+        "leagueName": "Kreisklasse Gruppe 2",
+        "gamesPlayed": 20,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2017
+      },
+      {
+        "seasonText": "16/17",
+        "clubName": "Deisenhofen",
+        "leagueName": "Landesliga Südost",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2017
+      },
+      {
+        "seasonText": "15/16",
+        "clubName": "Deisenhofen",
+        "leagueName": "Landesliga Südost",
+        "gamesPlayed": 2,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2016
+      },
+      {
+        "seasonText": "14/15",
+        "clubName": "Deisenhofen",
+        "leagueName": "U19 Bayernliga",
+        "gamesPlayed": 18,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2015
+      },
+      {
+        "seasonText": "13/14",
+        "clubName": "1860 Rosenh.",
+        "leagueName": "U19 Bayernliga",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2014
+      }
+    ]
+  },
+  {
+    "athleteId": "d47fce66-66c0-490f-9bab-2dae8a1b2892",
+    "name": "Hans Schumacher",
+    "success": false,
+    "error": "No seasons found"
+  },
+  {
+    "athleteId": "62785f6d-85d8-4ef0-8b88-44ee4f9fdbec",
+    "name": "Johann Schwarz",
+    "success": true,
+    "seasonsInserted": 4,
+    "seasons": [
+      {
+        "seasonText": "25/26",
+        "clubName": "VfB Lingen III4. KK Süd",
+        "leagueName": "25/26",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2026
+      },
+      {
+        "seasonText": "24/25",
+        "clubName": "VfB Lingen III4. KK Süd",
+        "leagueName": "24/25",
+        "gamesPlayed": 1,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2025
+      },
+      {
+        "seasonText": "15/16",
+        "clubName": "Schepsdorf II3. KK Süd",
+        "leagueName": "15/16",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2016
+      },
+      {
+        "seasonText": "14/15",
+        "clubName": "Schepsdorf II2. KK Süd",
+        "leagueName": "14/15",
+        "gamesPlayed": 3,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2015
+      }
+    ]
+  },
+  {
+    "athleteId": "16466bb8-1d22-4516-bb33-f2878429595f",
+    "name": "Marvin Schwitalla",
+    "success": true,
+    "seasonsInserted": 11,
+    "seasons": [
+      {
+        "seasonText": "24/25",
+        "clubName": "FSV Cappel IIKLA MR",
+        "leagueName": "24/25",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2025
+      },
+      {
+        "seasonText": "23/24",
+        "clubName": "FSV CappelKOL GI/MR Nord",
+        "leagueName": "23/24",
+        "gamesPlayed": 12,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2024
+      },
+      {
+        "seasonText": "22/23",
+        "clubName": "FSV CappelKOL GI/MR Nord",
+        "leagueName": "22/23",
+        "gamesPlayed": 6,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2023
+      },
+      {
+        "seasonText": "20/21",
+        "clubName": "FSV SchröckGL Gießen/Marburg",
+        "leagueName": "20/21",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2021
+      },
+      {
+        "seasonText": "19/20",
+        "clubName": "BiedenkopfGL Gießen/Marburg",
+        "leagueName": "19/20",
+        "gamesPlayed": 3,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2020
+      },
+      {
+        "seasonText": "18/19",
+        "clubName": "TSV Bicken IIKLA Dillenburg",
+        "leagueName": "18/19",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2019
+      },
+      {
+        "seasonText": "18/19",
+        "clubName": "TSV BickenVL Hessen Mitte",
+        "leagueName": "18/19",
+        "gamesPlayed": 21,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2019
+      },
+      {
+        "seasonText": "17/18",
+        "clubName": "TSG WieseckA-Jun.-Hessenliga",
+        "leagueName": "17/18",
+        "gamesPlayed": 8,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2018
+      },
+      {
+        "seasonText": "16/17",
+        "clubName": "TSG WieseckA-Jun.-Hessenliga",
+        "leagueName": "16/17",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2017
+      },
+      {
+        "seasonText": "15/16",
+        "clubName": "VfB MarburgB-Jun.-VL Nord Hessen",
+        "leagueName": "15/16",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2016
+      },
+      {
+        "seasonText": "15/16",
+        "clubName": "VfB MarburgA-Jun.-Hessenliga",
+        "leagueName": "15/16",
+        "gamesPlayed": 8,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2016
+      }
+    ]
+  },
+  {
+    "athleteId": "24df1073-76c8-4855-9438-47c967158bab",
+    "name": "Phillip Seifert",
+    "success": true,
+    "seasonsInserted": 10,
+    "seasons": [
+      {
+        "seasonText": "23/24",
+        "clubName": "SuS PolsumKL B2 Recklinghausen",
+        "leagueName": "23/24",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2024
+      },
+      {
+        "seasonText": "22/23",
+        "clubName": "SuS PolsumKL B2 Recklinghausen",
+        "leagueName": "22/23",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2023
+      },
+      {
+        "seasonText": "21/22",
+        "clubName": "SuS PolsumKL B2 Recklinghausen",
+        "leagueName": "21/22",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2022
+      },
+      {
+        "seasonText": "20/21",
+        "clubName": "SuS PolsumKL B2 Recklinghausen",
+        "leagueName": "20/21",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2021
+      },
+      {
+        "seasonText": "19/20",
+        "clubName": "SuS PolsumKL B2 Recklinghausen",
+        "leagueName": "19/20",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2020
+      },
+      {
+        "seasonText": "18/19",
+        "clubName": "SuS PolsumKL B2 Recklinghausen",
+        "leagueName": "18/19",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2019
+      },
+      {
+        "seasonText": "17/18",
+        "clubName": "SuS Polsum IIKL C2 Recklinghausen",
+        "leagueName": "17/18",
+        "gamesPlayed": 7,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2018
+      },
+      {
+        "seasonText": "17/18",
+        "clubName": "SuS PolsumKL B2 Recklinghausen",
+        "leagueName": "17/18",
+        "gamesPlayed": 3,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2018
+      },
+      {
+        "seasonText": "16/17",
+        "clubName": "SuS PolsumKL B2 Recklinghausen",
+        "leagueName": "16/17",
+        "gamesPlayed": 8,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2017
+      },
+      {
+        "seasonText": "15/16",
+        "clubName": "SSV Buer IIKL A Gelsenkirchen",
+        "leagueName": "15/16",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2016
+      }
+    ]
+  },
+  {
+    "athleteId": "f88e0dfe-647b-4818-b72e-40e72bd0c6a0",
+    "name": "Christian Sekanina",
+    "success": false,
+    "error": "No seasons found"
+  },
+  {
+    "athleteId": "5f50bca3-a184-4a9c-8c15-3d522ba95a82",
+    "name": "Marvin Sempert",
+    "success": true,
+    "seasonsInserted": 7,
+    "seasons": [
+      {
+        "seasonText": "25/26",
+        "clubName": "TG HörsteKL B1 Bielefeld",
+        "leagueName": "25/26",
+        "gamesPlayed": 9,
+        "goals": 0,
+        "assists": 1,
+        "seasonYear": 2026
+      },
+      {
+        "seasonText": "22/23",
+        "clubName": "SC HalleBZL Westfalen St 2",
+        "leagueName": "22/23",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2023
+      },
+      {
+        "seasonText": "21/22",
+        "clubName": "SC Halle",
+        "leagueName": "Kreisliga A Bielefeld",
+        "gamesPlayed": 7,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2022
+      },
+      {
+        "seasonText": "21/22",
+        "clubName": "SpVg. VersmBZL Westfalen St 2",
+        "leagueName": "21/22",
+        "gamesPlayed": 11,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2022
+      },
+      {
+        "seasonText": "20/21",
+        "clubName": "SpVg. Steinh IIKL B1 Bielefeld",
+        "leagueName": "20/21",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2021
+      },
+      {
+        "seasonText": "19/20",
+        "clubName": "SpVg. Steinh IIKL B2 Bielefeld",
+        "leagueName": "19/20",
+        "gamesPlayed": 9,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2020
+      },
+      {
+        "seasonText": "18/19",
+        "clubName": "SpVg. Steinh IIKL B2 Bielefeld",
+        "leagueName": "18/19",
+        "gamesPlayed": 26,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2019
+      }
+    ]
+  },
+  {
+    "athleteId": "1cc57d8d-b64c-49c3-8d26-8ac861ed129b",
+    "name": "Lennart Seufert",
+    "success": true,
+    "seasonsInserted": 12,
+    "seasons": [
+      {
+        "seasonText": "24/25",
+        "clubName": "Aubstadt II",
+        "leagueName": "Landesliga Nordwest",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2025
+      },
+      {
+        "seasonText": "23/24",
+        "clubName": "Aubstadt IIBZL Ufr. Ost",
+        "leagueName": "23/24",
+        "gamesPlayed": 6,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2024
+      },
+      {
+        "seasonText": "22/23",
+        "clubName": "Aubstadt IIKL Rhön",
+        "leagueName": "22/23",
+        "gamesPlayed": 2,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2023
+      },
+      {
+        "seasonText": "21/22",
+        "clubName": "Aubstadt",
+        "leagueName": "Regionalliga Bayern",
+        "gamesPlayed": 3,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2022
+      },
+      {
+        "seasonText": "19/21",
+        "clubName": "Aubstadt",
+        "leagueName": "Regionalliga Bayern",
+        "gamesPlayed": 4,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2021
+      },
+      {
+        "seasonText": "17/18",
+        "clubName": "GroßbardorfBayernliga Nord",
+        "leagueName": "17/18",
+        "gamesPlayed": 31,
+        "goals": 2,
+        "assists": 1,
+        "seasonYear": 2018
+      },
+      {
+        "seasonText": "16/17",
+        "clubName": "GroßbardorfBayernliga Nord",
+        "leagueName": "16/17",
+        "gamesPlayed": 32,
+        "goals": 2,
+        "assists": 0,
+        "seasonYear": 2017
+      },
+      {
+        "seasonText": "15/16",
+        "clubName": "ErfurtU19",
+        "leagueName": "Bundesliga N/NO",
+        "gamesPlayed": 24,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2016
+      },
+      {
+        "seasonText": "14/15",
+        "clubName": "ErfurtU19",
+        "leagueName": "Bundesliga N/NO",
+        "gamesPlayed": 18,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2015
+      },
+      {
+        "seasonText": "13/14",
+        "clubName": "Gr. FürthU17",
+        "leagueName": "Bundesliga S/SW",
+        "gamesPlayed": 25,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2014
+      },
+      {
+        "seasonText": "12/13",
+        "clubName": "Gr. Fürth",
+        "leagueName": "U17 Bayernliga",
+        "gamesPlayed": 20,
+        "goals": 2,
+        "assists": 0,
+        "seasonYear": 2013
+      },
+      {
+        "seasonText": "11/12",
+        "clubName": "Schweinfurt",
+        "leagueName": "U15 Bayernliga N",
+        "gamesPlayed": 10,
+        "goals": 4,
+        "assists": 0,
+        "seasonYear": 2012
+      }
+    ]
+  },
+  {
+    "athleteId": "ae66795b-b2dc-49ab-9288-09919e8d9020",
+    "name": "Joshua Severin",
+    "success": true,
+    "seasonsInserted": 7,
+    "seasons": [
+      {
+        "seasonText": "20/21",
+        "clubName": "Jägersburg",
+        "leagueName": "Oberliga RPS Süd",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2021
+      },
+      {
+        "seasonText": "20/21",
+        "clubName": "Jägersburg II",
+        "leagueName": "Landesliga Ost",
+        "gamesPlayed": 5,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2021
+      },
+      {
+        "seasonText": "19/20",
+        "clubName": "Jägersburg IIVerbandsliga NO",
+        "leagueName": "19/20",
+        "gamesPlayed": 8,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2020
+      },
+      {
+        "seasonText": "19/20",
+        "clubName": "JFG HöcherbergA-Junioren VL",
+        "leagueName": "19/20",
+        "gamesPlayed": 9,
+        "goals": 3,
+        "assists": 0,
+        "seasonYear": 2020
+      },
+      {
+        "seasonText": "18/19",
+        "clubName": "JFG HöcherbergA-Junioren VL",
+        "leagueName": "18/19",
+        "gamesPlayed": 14,
+        "goals": 0,
+        "assists": 1,
+        "seasonYear": 2019
+      },
+      {
+        "seasonText": "17/18",
+        "clubName": "FC Homburg",
+        "leagueName": "U17 RL Südwest",
+        "gamesPlayed": 3,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2018
+      },
+      {
+        "seasonText": "16/17",
+        "clubName": "FC Homburg IIB-Junioren Bez. NO",
+        "leagueName": "16/17",
+        "gamesPlayed": 1,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2017
+      }
+    ]
+  },
+  {
+    "athleteId": "bc5c2504-4871-4d8b-a7e1-c02bc25ebcf0",
+    "name": "Dustin Stratmann",
+    "success": true,
+    "seasonsInserted": 10,
+    "seasons": [
+      {
+        "seasonText": "25/26",
+        "clubName": "Manderbach IIKLC Dillenburg Gr.B",
+        "leagueName": "25/26",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2026
+      },
+      {
+        "seasonText": "25/26",
+        "clubName": "ManderbachKLB Dillenburg",
+        "leagueName": "25/26",
+        "gamesPlayed": 9,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2026
+      },
+      {
+        "seasonText": "24/25",
+        "clubName": "ManderbachKLB Dillenburg",
+        "leagueName": "24/25",
+        "gamesPlayed": 7,
+        "goals": 2,
+        "assists": 3,
+        "seasonYear": 2025
+      },
+      {
+        "seasonText": "23/24",
+        "clubName": "ManderbachKLB Dillenburg",
+        "leagueName": "23/24",
+        "gamesPlayed": 6,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2024
+      },
+      {
+        "seasonText": "22/23",
+        "clubName": "ManderbachKLB Dillenburg",
+        "leagueName": "22/23",
+        "gamesPlayed": 1,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2023
+      },
+      {
+        "seasonText": "22/23",
+        "clubName": "LangenaubachKLA Dillenburg",
+        "leagueName": "22/23",
+        "gamesPlayed": 3,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2023
+      },
+      {
+        "seasonText": "20/21",
+        "clubName": "ManderbachKLB Dillenburg",
+        "leagueName": "20/21",
+        "gamesPlayed": 5,
+        "goals": 3,
+        "assists": 0,
+        "seasonYear": 2021
+      },
+      {
+        "seasonText": "19/20",
+        "clubName": "ManderbachKLB Dillenburg",
+        "leagueName": "19/20",
+        "gamesPlayed": 12,
+        "goals": 3,
+        "assists": 0,
+        "seasonYear": 2020
+      },
+      {
+        "seasonText": "18/19",
+        "clubName": "ManderbachKLB Dillenburg",
+        "leagueName": "18/19",
+        "gamesPlayed": 9,
+        "goals": 1,
+        "assists": 0,
+        "seasonYear": 2019
+      },
+      {
+        "seasonText": "17/18",
+        "clubName": "ManderbachKLB Dillenburg",
+        "leagueName": "17/18",
+        "gamesPlayed": 16,
+        "goals": 2,
+        "assists": 0,
+        "seasonYear": 2018
+      }
+    ]
+  },
+  {
+    "athleteId": "c01b50bf-a2e1-4b18-8c21-0d2ef6f61bc5",
+    "name": "Adrian Stutz",
+    "success": true,
+    "seasonsInserted": 7,
+    "seasons": [
+      {
+        "seasonText": "25/26",
+        "clubName": "BlaufeldenKL B7 Rems-Murr-Hall",
+        "leagueName": "25/26",
+        "gamesPlayed": 9,
+        "goals": 3,
+        "assists": 2,
+        "seasonYear": 2026
+      },
+      {
+        "seasonText": "24/25",
+        "clubName": "BlaufeldenKL B7 Rems-Murr-Hall",
+        "leagueName": "24/25",
+        "gamesPlayed": 4,
+        "goals": 2,
+        "assists": 0,
+        "seasonYear": 2025
+      },
+      {
+        "seasonText": "24/25",
+        "clubName": "SG TSV DünsbachA-Jun. LS 2 Franken",
+        "leagueName": "24/25",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2025
+      },
+      {
+        "seasonText": "23/24",
+        "clubName": "SG TSV DünsbachA-Jun.-LS Hohenlohe",
+        "leagueName": "23/24",
+        "gamesPlayed": 5,
+        "goals": 4,
+        "assists": 0,
+        "seasonYear": 2024
+      },
+      {
+        "seasonText": "22/23",
+        "clubName": "Hollenbach",
+        "leagueName": "U17 Verbandsstaffel",
+        "gamesPlayed": 20,
+        "goals": 1,
+        "assists": 1,
+        "seasonYear": 2023
+      },
+      {
+        "seasonText": "21/22",
+        "clubName": "Hollenbach",
+        "leagueName": "U17 Landesst. Nord",
+        "gamesPlayed": 13,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2022
+      },
+      {
+        "seasonText": "19/20",
+        "clubName": "Hollenbach",
+        "leagueName": "U15 Landesstaffel 2",
+        "gamesPlayed": 0,
+        "goals": 0,
+        "assists": 0,
+        "seasonYear": 2020
+      }
+    ]
+  }
+]

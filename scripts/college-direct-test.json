@@ -1,0 +1,88 @@
+[
+  {
+    "name": "Ahmed Abotrika",
+    "university": "Fordham",
+    "id": "b8ea75ae-4baf-4019-9050-d923121da075",
+    "url": null,
+    "rosterUrl": "https://fordhamsports.com/sports/mens-soccer/roster",
+    "confidence": "LOW",
+    "note": "Not found on roster page"
+  },
+  {
+    "name": "David Adebo",
+    "university": "Verballed Idaho State",
+    "id": "4080af78-a92c-46f2-bc78-d4bb4f0e26cb",
+    "url": null,
+    "confidence": "UNMAPPED",
+    "note": "No domain mapping for verballed idaho state"
+  },
+  {
+    "name": "Aslan Alp Wondergem",
+    "university": "DME Academy",
+    "id": "f935b8ad-96a1-4baa-9f5a-8b5352bcf7f9",
+    "url": null,
+    "confidence": "UNMAPPED",
+    "note": "No domain mapping for dme academy"
+  },
+  {
+    "name": "Andres Arce",
+    "university": "transfer from ACU > ",
+    "id": "c8ba25e4-b14f-4587-b05a-eaee018371bd",
+    "url": null,
+    "rosterUrl": "https://umterps.com/sports/mens-soccer/roster",
+    "confidence": "LOW",
+    "note": "Not found on roster page"
+  },
+  {
+    "name": "Denislav Argirov",
+    "university": "Stays to finish Bachelor ",
+    "id": "687d9b50-c370-4dfc-978b-263f0abd3e0d",
+    "url": null,
+    "confidence": "UNMAPPED",
+    "note": "No domain mapping for stays to finish bachelor"
+  },
+  {
+    "name": "Gerrit Arzberger",
+    "university": "HPU (100%)",
+    "id": "832b9928-1795-4bde-9bd2-4bf06859bdfc",
+    "url": null,
+    "rosterUrl": "https://hpusharks.com/sports/mens-soccer/roster",
+    "confidence": "LOW",
+    "note": "Not found on roster page"
+  },
+  {
+    "name": "Pino Ballerstedt",
+    "university": "NAIA only?",
+    "id": "22801e11-1f45-4e98-862e-e7ad402f1ae9",
+    "url": null,
+    "confidence": "UNMAPPED",
+    "note": "No domain mapping for only"
+  },
+  {
+    "name": "Tim Bärwalde",
+    "university": "transfer from USC Sumter",
+    "id": "2ee5abf1-f2e9-4efc-87c2-feef40a90f45",
+    "url": null,
+    "rosterUrl": "https://umterps.com/sports/mens-soccer/roster",
+    "confidence": "LOW",
+    "note": "Not found on roster page"
+  },
+  {
+    "name": "Nico Basten",
+    "university": "University of Indianapolis",
+    "id": "28baf1c2-4ae6-4932-868e-9bf9fbf083cb",
+    "url": null,
+    "rosterUrl": "https://uindygreyhounds.com/sports/mens-soccer/roster",
+    "confidence": "LOW",
+    "note": "Not found on roster page"
+  },
+  {
+    "name": "Simon Bauer",
+    "university": "Tabor College",
+    "id": "8486cd05-0c54-46fa-ad25-924028e424cd",
+    "url": null,
+    "rosterUrl": "https://taborbluejays.com/sports/mens-soccer/roster",
+    "confidence": "LOW",
+    "note": "Not found on roster page"
+  }
+]

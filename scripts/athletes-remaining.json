@@ -1,0 +1,2438 @@
+[
+  {
+    "id": "b8ea75ae-4baf-4019-9050-d923121da075",
+    "name": "Ahmed Abotrika",
+    "university": "Fordham",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "4080af78-a92c-46f2-bc78-d4bb4f0e26cb",
+    "name": "David Adebo",
+    "university": "Verballed Idaho State",
+    "placement_year": "2020"
+  },
+  {
+    "id": "f935b8ad-96a1-4baa-9f5a-8b5352bcf7f9",
+    "name": "Aslan Alp Wondergem",
+    "university": "DME Academy",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "c8ba25e4-b14f-4587-b05a-eaee018371bd",
+    "name": "Andres Arce",
+    "university": "transfer from ACU > ",
+    "placement_year": "2020 & Spring 2022"
+  },
+  {
+    "id": "687d9b50-c370-4dfc-978b-263f0abd3e0d",
+    "name": "Denislav Argirov",
+    "university": "Stays to finish Bachelor ",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "832b9928-1795-4bde-9bd2-4bf06859bdfc",
+    "name": "Gerrit Arzberger",
+    "university": "HPU (100%)",
+    "placement_year": "2017"
+  },
+  {
+    "id": "22801e11-1f45-4e98-862e-e7ad402f1ae9",
+    "name": "Pino Ballerstedt",
+    "university": "NAIA only?",
+    "placement_year": "Fall 2026"
+  },
+  {
+    "id": "2ee5abf1-f2e9-4efc-87c2-feef40a90f45",
+    "name": "Tim Bärwalde",
+    "university": "transfer from USC Sumter",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "28baf1c2-4ae6-4932-868e-9bf9fbf083cb",
+    "name": "Nico Basten",
+    "university": "University of Indianapolis",
+    "placement_year": "Fall 2023 & Spring 2024"
+  },
+  {
+    "id": "8486cd05-0c54-46fa-ad25-924028e424cd",
+    "name": "Simon Bauer",
+    "university": "Tabor College",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "eeb86616-ebed-49c5-9d6d-5c5ddd968cab",
+    "name": "Paula Bauer",
+    "university": "Dodge City",
+    "placement_year": "2020"
+  },
+  {
+    "id": "9806955f-510e-4271-92ec-70b40bf94b52",
+    "name": "Felix Beck",
+    "university": "University of the Sciences and Arts of Oklahoma",
+    "placement_year": "Spring/Fall 2025"
+  },
+  {
+    "id": "1b67c052-ffe9-4d0e-9f0b-edee4e485852",
+    "name": "Johannes Bergmann",
+    "university": "Maryland (100%)",
+    "placement_year": "2017"
+  },
+  {
+    "id": "954ffc3d-3965-407c-8474-29077a14ccf4",
+    "name": "Sam Biggs",
+    "university": "Northwestern University (no soccer, just uni)",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "52a678f0-c19c-4c65-8f84-d84970262469",
+    "name": "Ramón Binggeli",
+    "university": "interest ",
+    "placement_year": "Fall 2026"
+  },
+  {
+    "id": "8d78f537-990b-4753-8c4f-0a8c7c4a790a",
+    "name": "Nikita Bondar",
+    "university": "Bosto College (100%+)",
+    "placement_year": "2017"
+  },
+  {
+    "id": "7f1c9217-6959-4aea-b749-1a81bcb80438",
+    "name": "Niklas Borck",
+    "university": "Did not work out timewise ODU",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "f3d8d0dc-505e-49a0-a01f-a379b51e2fcd",
+    "name": "Leon Braumann",
+    "university": "Simpson Universtiy",
+    "placement_year": null
+  },
+  {
+    "id": "a6c4d793-ce2a-494b-aad6-639e0ab401d5",
+    "name": "Leon Brkic",
+    "university": "Pro Holmes Academy > transfer 2023 (not responding)",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "d074fd22-7190-48b3-b3e7-eb2deea3e73a",
+    "name": "Henrik Burgschweiger",
+    "university": "Spartanburg University Spring 2026 ",
+    "placement_year": "Fall 2026"
+  },
+  {
+    "id": "c6531ded-fef1-42f9-a511-8bd66c5b7a38",
+    "name": "Diogo Cardoso",
+    "university": "Thomas More University",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "ddee2e92-3f85-425d-a89a-0368940717c6",
+    "name": "Mateo Caro Lorca",
+    "university": "Strive Soccer Academy Florida (Prep School)",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "0152a97b-a317-4dfe-bf75-b7aacd591fd7",
+    "name": "Julia Caroline Berger",
+    "university": "offer / still declined 15k FDU",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "694cbf49-fcd8-47be-acc8-c1a13971e7a9",
+    "name": "Moritz Conrad",
+    "university": "Saint Peters University",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "a79893b9-7e70-472c-96a1-c04cba9b5c45",
+    "name": "Keino Davids",
+    "university": "Sheridan College",
+    "placement_year": "2018"
+  },
+  {
+    "id": "ad2fb63e-6893-4be5-8b5b-62f2e36b66f1",
+    "name": "Philine Diekhoff",
+    "university": "Texas Southern University",
+    "placement_year": "2020"
+  },
+  {
+    "id": "875948cd-f822-42a5-855b-37367e666ec1",
+    "name": "Lina Dirnberger",
+    "university": "George Mason University",
+    "placement_year": "2020"
+  },
+  {
+    "id": "e1dced63-2035-4e02-9389-0c2add7eac07",
+    "name": "Morris Duggan",
+    "university": "FMU",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "506547bc-d444-42f7-91f8-418211831631",
+    "name": "Konstantin Eder",
+    "university": "Wright State ",
+    "placement_year": "2017"
+  },
+  {
+    "id": "b8675540-a5a2-41b7-8416-3b90579a8ec1",
+    "name": "Tobias Eisgrub",
+    "university": "Urbana",
+    "placement_year": "2018"
+  },
+  {
+    "id": "2f466169-94b5-40cf-ae9b-f546e46b3b9b",
+    "name": "Maxim Emmerling",
+    "university": "University Of Connecticut",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "a9e22bc5-6b20-4355-9abf-4bc203ced142",
+    "name": "Nicolas Engelking",
+    "university": "U Charleston",
+    "placement_year": "2018"
+  },
+  {
+    "id": "802d7f52-fc19-446b-9e2f-1ba0b6d6dbd1",
+    "name": "Leopold Erfurth",
+    "university": "interest ",
+    "placement_year": "Fall 2026"
+  },
+  {
+    "id": "24b1474d-a860-46c4-ae77-315bf736f76a",
+    "name": "Luca Erhardt",
+    "university": "JMU (Full Ride) > Elon",
+    "placement_year": "Fall 2020 & Spring 2023"
+  },
+  {
+    "id": "0cd3695a-1906-443a-b1d1-0eb1b366c338",
+    "name": "Shahali Fataliyev",
+    "university": "Southwestern Christian University",
+    "placement_year": "2019"
+  },
+  {
+    "id": "9e3ac411-78fb-48e7-8556-78238a84a35b",
+    "name": "Konstantin Felix Becker",
+    "university": "transfer from FGCU > ",
+    "placement_year": "Fall 2020 & Fall 2021"
+  },
+  {
+    "id": "7e090567-24f9-458f-8cbf-39cb128f5621",
+    "name": "Timon Flach",
+    "university": "Gardner-Webb",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "77193b63-66af-43a7-82c8-4b0051e103ec",
+    "name": "Laura Flügge",
+    "university": "University of Delaware (100%)",
+    "placement_year": "2020"
+  },
+  {
+    "id": "d5652e55-00d4-44ae-a282-73e58ff095e8",
+    "name": "Paula Fölsing",
+    "university": "St Johns River State College",
+    "placement_year": "2019"
+  },
+  {
+    "id": "6df05c0d-569f-407d-a20f-b55bab6b7dbb",
+    "name": "Theodor Frach",
+    "university": "University of Montevallo",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "eb5b6342-daf0-4279-9ebc-762d5d00ddcf",
+    "name": "Laura Francis",
+    "university": "University of Central Oklahoma",
+    "placement_year": "2018"
+  },
+  {
+    "id": "b631567f-2914-4776-9f54-4ac3d6a84c23",
+    "name": "Robert Fülle",
+    "university": "Stephen F. Austin State University",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "7ce9b9be-77ef-4d0d-8e95-20e19b899fd9",
+    "name": "Paul Füller",
+    "university": "Unresponisve ",
+    "placement_year": "Fall 2024 or 25"
+  },
+  {
+    "id": "f123efc9-bb67-4529-8df6-739946aee6bb",
+    "name": "Riley Gauthier",
+    "university": "Scout not responding, wait for updates before start",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "5f5aa0d7-bd1d-4886-90a5-29292a1c0f7b",
+    "name": "Mona Gellert",
+    "university": "offer",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "4374166a-141d-4572-b945-219858b7ea63",
+    "name": "Moritz Gerdes",
+    "university": "West Valley",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "a60c4574-55d1-4808-8d2d-5e4463efc567",
+    "name": "Yassin Ghasemi Conjani",
+    "university": "transfer from Drury > Lakeland United UPSL",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "5673af3c-0413-4ff9-9c95-b5f6962c889a",
+    "name": "Lena Goerke",
+    "university": "Nebraska",
+    "placement_year": "2018"
+  },
+  {
+    "id": "27cefa25-513f-4955-91b6-83fcaa27bc4f",
+    "name": "Maria Götz",
+    "university": "doesn’t want our help anymore",
+    "placement_year": "2020"
+  },
+  {
+    "id": "d606ca0c-0033-4548-b581-802015ff6708",
+    "name": "Yannick Grader",
+    "university": "Francis Marion",
+    "placement_year": "2018"
+  },
+  {
+    "id": "410800f5-3b20-404a-bd68-2c9857fe13ff",
+    "name": "Alina Graf",
+    "university": "Saint Francis College",
+    "placement_year": "2021"
+  },
+  {
+    "id": "474bd67d-2fe5-4cba-bfd4-2625f06b5378",
+    "name": "Luis Grassow",
+    "university": "U Kentucky",
+    "placement_year": "2019"
+  },
+  {
+    "id": "1e9b48bc-f66e-48c4-9ffa-5243c6e6f375",
+    "name": "Nico Groß",
+    "university": "Was verbally commited to Gannon (financial problems - change of departure to Fall 21)",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "390fa649-ca34-4c5c-95b5-eedcc94d532a",
+    "name": "Jordan Grundl",
+    "university": "Mount Royal University, Canada",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "e0a66d74-3345-4495-a2ae-382c2f5bb129",
+    "name": "Aaron Hafner",
+    "university": "Georgia Gwinnett",
+    "placement_year": "2018 & 2020"
+  },
+  {
+    "id": "743dffa3-3b13-492b-8d0e-4c532be29bdc",
+    "name": "Daniel Hägler",
+    "university": "Monroe",
+    "placement_year": "2019"
+  },
+  {
+    "id": "a2b4c541-b1a4-4e4e-a863-30c1f9b296ae",
+    "name": "Luc Haller",
+    "university": "Temple University from Northwestern CC, WY",
+    "placement_year": null
+  },
+  {
+    "id": "be31a0c0-91f5-4c2a-bb75-1d560ef428fb",
+    "name": "Tim Hansen",
+    "university": "MCU",
+    "placement_year": "2019"
+  },
+  {
+    "id": "a50fc91f-1c49-48a9-98c4-0480a320ab6c",
+    "name": "Philipp Harder",
+    "university": "Westcliff",
+    "placement_year": "2020"
+  },
+  {
+    "id": "1370127b-45ca-446c-b102-b09d074d4644",
+    "name": "Maximilian Hartbaum",
+    "university": "Stanton (staying) - transfer",
+    "placement_year": "Fall 2023 & 2026"
+  },
+  {
+    "id": "6417b20a-2ad2-4ab3-9a30-4790239976bb",
+    "name": "Niklas Heininger",
+    "university": "Plays for Jahn Regensburg U21 next season and might go in 2024",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "39400c95-07ad-4280-a5d7-3b98713d659a",
+    "name": "Sade Heinrichs",
+    "university": "Georgia Southern (100%)",
+    "placement_year": "2020/2021"
+  },
+  {
+    "id": "99a97555-3984-484a-a036-0b932aa4c7e0",
+    "name": "Vincent Heller",
+    "university": "Wilmington Universiry",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "f849915a-9a6e-4873-abae-20e2342daf59",
+    "name": "Melissa Hentschel",
+    "university": "Multiple D1/D2",
+    "placement_year": "2021"
+  },
+  {
+    "id": "c8fdf008-3294-471d-9bf9-041f62b67025",
+    "name": "Florian Hoffmann",
+    "university": "Wright State (100%)",
+    "placement_year": "2017"
+  },
+  {
+    "id": "5d08c18b-4a0a-4e90-b1da-5ed1ddda0835",
+    "name": "Frederik Holl",
+    "university": "Offer from Point Park",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "364e9a0a-7103-4650-8ebe-ebe404a1cca0",
+    "name": "Tobias Jahn",
+    "university": "University of Wisconsin Green Bay",
+    "placement_year": "Fall 2021/Spring 2022"
+  },
+  {
+    "id": "be83229f-b42f-46ab-b98b-63ebc69626e4",
+    "name": "Teresa Kahlmann",
+    "university": "Motlow State Community College",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "87b3d480-d278-4882-b09d-16c3e099ec69",
+    "name": "Noah Kaiser",
+    "university": "Camden CC from Kansas City CC",
+    "placement_year": "Fall 2023 (HS graduation summer 2022)"
+  },
+  {
+    "id": "cb607ab1-dcdc-4b40-be41-fd5ac9575a16",
+    "name": "Dan Karsten",
+    "university": "Rutgers",
+    "placement_year": "Fall 2024 (HS graduation summer 2024)"
+  },
+  {
+    "id": "84d11358-e001-4db3-bdd9-3690bef8d47b",
+    "name": "Lea Kemp",
+    "university": "Monroe CC -> Drexel ",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "ac39c671-80bb-4569-a875-58972197afb4",
+    "name": "Leonie Kerle",
+    "university": "Barton Community College",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "d877bc79-4c4b-4308-b3e5-4f0bec3dcebd",
+    "name": "Erik Kerner",
+    "university": "El Camino College",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "a41b2ce9-d370-4820-b435-d5db15f52a2a",
+    "name": "Stev Kevin Thallinger",
+    "university": "Transfer from Monroe 7.5k NJCAA > University of Tulsa (100%)",
+    "placement_year": "Fall 2022 & Spring 2024"
+  },
+  {
+    "id": "8ba81c2e-9496-4d73-bbc3-46ce32d5ac0a",
+    "name": "Lukas Kierdorf",
+    "university": "Connected to UK/Canada Schools",
+    "placement_year": "2020"
+  },
+  {
+    "id": "3e740c91-0d25-4f50-aa70-80ed059c623a",
+    "name": "Valentin Kirchner",
+    "university": "Olds College in Canada",
+    "placement_year": "2021"
+  },
+  {
+    "id": "23c0c101-b849-42d2-a0c3-3ecdfae5e15d",
+    "name": "Sirk Kisch",
+    "university": "Lenoir Rhyne",
+    "placement_year": "2019"
+  },
+  {
+    "id": "a9dae540-e0bc-4160-a5a9-35616aaebf8d",
+    "name": "Annika Kleffmann",
+    "university": "Hampton University",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "bb4f0944-463b-4f04-984e-a236a071fe0a",
+    "name": "Johanna Kleiner",
+    "university": "FIU",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "e7002830-32ad-475a-942f-671531d4b3dd",
+    "name": "Sven Kleinhans",
+    "university": "Adelphi",
+    "placement_year": "2018"
+  },
+  {
+    "id": "bc561fe5-5d58-4282-8664-4e2e5af314b8",
+    "name": "Veit Klement",
+    "university": "Palm Beach Atlantic University",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "50e8e4d5-14df-46a4-a8db-ba5a61fa3cf7",
+    "name": "Arthur Klimpke",
+    "university": "interest ",
+    "placement_year": "Fall 2026"
+  },
+  {
+    "id": "cf79a8d0-cbc1-433c-b840-a122e5f1f508",
+    "name": "Ron Klinger",
+    "university": "Seton Hill University",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "a46f6010-962b-480b-bae4-a5c9647a08ba",
+    "name": "Lilian Klug",
+    "university": "FAU (100%)",
+    "placement_year": "2019"
+  },
+  {
+    "id": "1c224750-dec8-4f25-b451-3dbc0e3a0d52",
+    "name": "Floris Klümper*",
+    "university": "Ashland University NCAA D2",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "b04a07c3-9819-4ee1-86ad-0812cd73b2d1",
+    "name": "Jonah Kluth",
+    "university": "UNREPONSIVE",
+    "placement_year": "Fall2025"
+  },
+  {
+    "id": "e0b4ac1a-8b70-41bc-a967-659ae2d8ef1e",
+    "name": "Sascha Knebel",
+    "university": "Northwest College",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "1db3a20d-8e20-47b7-b34b-4b8995ecd53e",
+    "name": "Joline Knevel",
+    "university": "Northwest Mississippi Community College",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "785407eb-2619-466a-b376-24165d89800e",
+    "name": "Edgar Knötzsch",
+    "university": "Madonna University",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "147a4c37-fccc-4fda-a0ef-bbb0cf56a343",
+    "name": "Leo Kober",
+    "university": "Iowa Wesleyan",
+    "placement_year": "2017"
+  },
+  {
+    "id": "a6efca27-3ab6-4682-a6de-ad6f458eb0b9",
+    "name": "Hedda Köhne",
+    "university": "Otero JC NJCAA",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "5506180f-d213-4a17-bd06-ddcb920c13c4",
+    "name": "Lauritz Költringer",
+    "university": "Mississippi College D2 (5k)",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "02846c6d-8e02-472a-95ff-7e63f15012f1",
+    "name": "Jeremy Köppe",
+    "university": "Iowa Lakes Community College",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "53a4df9e-88b2-4f2f-9479-8bd99beb6007",
+    "name": "Nick Kormann",
+    "university": "Cecil College",
+    "placement_year": "Spring 2025 or Fall 2025"
+  },
+  {
+    "id": "6f496708-2cf0-4331-951d-fcfd04acfe05",
+    "name": "Tassilo Körner",
+    "university": "Morningside (not with us ?)",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "4f7b24a6-d6d9-4922-b3d8-f2fdf2ee0ec8",
+    "name": "Hendrik Kortgodde",
+    "university": "Gardner Webb",
+    "placement_year": "2018"
+  },
+  {
+    "id": "06ac8c12-85be-4b60-8532-2fd980bbea07",
+    "name": "Jonas Koser",
+    "university": "Union College (D2) + Jucos",
+    "placement_year": "2021"
+  },
+  {
+    "id": "cc068f71-697c-4ea8-af1b-d5ef787555a1",
+    "name": "Julius Kracke",
+    "university": "UTPB",
+    "placement_year": "2018"
+  },
+  {
+    "id": "c3772337-fb1e-41ff-bd31-5f2215347166",
+    "name": "Simon Kratzer*",
+    "university": "Anderson University NCAA D2",
+    "placement_year": "Spring 2022/Fall 2022"
+  },
+  {
+    "id": "41f08833-f6d3-4d7b-a0fc-451b32d01f15",
+    "name": "Leona Kraus",
+    "university": "Oklahoma Wesleyan University",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "41189b43-4275-41a0-b31b-0d8c847fc6d3",
+    "name": "Anouk Krause-Jentsch",
+    "university": "Murray State University NCAA D1",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "a075b67f-dfe0-4809-adb2-2ea1c221e05d",
+    "name": "Elia Krieger",
+    "university": "Molloy",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "6b159d82-dc94-46bc-94c9-6b269c44340e",
+    "name": "Maxi Krug",
+    "university": "Keiser",
+    "placement_year": "2017"
+  },
+  {
+    "id": "922c2699-b807-49cb-825b-0912b5b5794f",
+    "name": "Louis Krüger",
+    "university": "Iowa Lakes Community College",
+    "placement_year": "Fall 2024/25"
+  },
+  {
+    "id": "873e5aec-7b99-4b87-b69b-90aeb78b9e14",
+    "name": "Lena Kücken",
+    "university": "Mid-America Christian University",
+    "placement_year": "Fall 2023 or Spring 2024"
+  },
+  {
+    "id": "0a98d40c-9cc6-467d-9bb2-b6a43821ab1a",
+    "name": "Ruben Kuevi",
+    "university": "Western Texas College - Felician Univeristy ",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "ee1bf8f2-19ed-4b70-9bbf-72b2a8b53596",
+    "name": "Konrad Kühl",
+    "university": "Onondaga CC",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "9faa18eb-88ec-4dba-b6d8-f858a3dd0c7c",
+    "name": "Tche Kun Teng",
+    "university": "Ashland University",
+    "placement_year": "2018"
+  },
+  {
+    "id": "4416f4fe-68e7-445c-8e73-25b2ec26e4d0",
+    "name": "Nicolay-Joel Kutzop*",
+    "university": "Molloy NCAA D2",
+    "placement_year": "Spring/Fall 2022"
+  },
+  {
+    "id": "69ac30ff-081c-4f02-9e0a-09f000f9fbe3",
+    "name": "Alexander Langer",
+    "university": "Lenoir Rhyne (~90%)",
+    "placement_year": "2018"
+  },
+  {
+    "id": "aefd0c1e-ac11-4044-abab-516490510edb",
+    "name": "Skander Larfaoui",
+    "university": "Lawrence Tech",
+    "placement_year": "ƒ"
+  },
+  {
+    "id": "46120807-e220-4a33-8f08-81f6fb97411b",
+    "name": "Lukas Laube",
+    "university": "Essex County College",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "ec47defb-7a52-4eb9-b701-f6d350a4f521",
+    "name": "Tim Laux",
+    "university": "Boston University",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "f06d04c9-f4a2-4f76-9522-24dc7f946eb0",
+    "name": "Raban Laux",
+    "university": "interest ",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "1070d22e-bd59-4484-b2b9-e0b95f027385",
+    "name": "Julio Leal",
+    "university": "multiple",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "40357b34-6a76-4c93-a822-ac5c701b743a",
+    "name": "Kasper Lehm",
+    "university": "Elon",
+    "placement_year": "2019"
+  },
+  {
+    "id": "4c401490-c921-42be-bcab-261c6f581fe0",
+    "name": "Kira Lehner",
+    "university": "Jacksonville College TX",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "be8f5bdf-d07d-4257-a2fb-185d1e7bb6d1",
+    "name": "Moritz Leisgang",
+    "university": "UIS",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "54c2b526-2599-4398-b2c1-afa012806a70",
+    "name": "Hanna Lena Schmelzle",
+    "university": "Boston College 100%",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "758e50b0-d9b5-4277-ab77-b8c59920e03d",
+    "name": "Janna Lengfeld",
+    "university": "Meridian Community College",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "a5acd5e7-cf52-4456-b254-39c06b27bbaa",
+    "name": "Arne Leppelsack",
+    "university": "Mount Olive",
+    "placement_year": "2018"
+  },
+  {
+    "id": "11eb91df-a5bb-4018-aa94-e666b85a6b21",
+    "name": "Fabio Leschinsky",
+    "university": "Offer from University of St. Francis (Indiana) 14k first year",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "44358691-f615-42fb-9cd4-07179cc64bd6",
+    "name": "Tim Lessing",
+    "university": "Fort Hays ",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "c50948ab-67f3-47bb-85bf-fbd62993bc92",
+    "name": "Vid Liam Stijelja",
+    "university": "Jefferson NCAA D2",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "4159ca01-661d-4054-9239-5c11ece37baf",
+    "name": "Konrad Lieschke",
+    "university": "interest ",
+    "placement_year": "Fall 2026"
+  },
+  {
+    "id": "b8284ec7-c691-4a57-9a94-38eece369bce",
+    "name": "Sebastian Liffers",
+    "university": "Committed MOVAL NAIA",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "06ea8c80-6f46-40f6-9094-690a889f73fc",
+    "name": "Sioh Lim",
+    "university": "Iowa Lakes",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "5cd56926-544f-4baf-8467-76d0d6e5abce",
+    "name": "Mattheus Lima",
+    "university": "Point Park University",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "654770e9-595c-4425-80e0-ccc60799b85b",
+    "name": "Jonas Lindner",
+    "university": "Monmouth",
+    "placement_year": "2020"
+  },
+  {
+    "id": "f7299854-4e8f-4ad7-ac69-3d05f835c58b",
+    "name": "Antonio Linge",
+    "university": "Siena College",
+    "placement_year": "2019"
+  },
+  {
+    "id": "34f108d4-6553-440c-885c-568894e87d73",
+    "name": "John Lino Siebel",
+    "university": "St. Francis NAIA",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "451e46c2-fe9c-4db0-9515-0878fd5eba5a",
+    "name": "Anna Linsler",
+    "university": "Marshall University",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "44437a0f-c548-4b4f-809a-5f2b2b550cf0",
+    "name": "Lorraine Lissmann",
+    "university": "transfer from UIndy > Montevallo",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "eb4576f8-7930-416d-a014-f01756a8878b",
+    "name": "Stefan Lohberger",
+    "university": "Franklin Pierce (NCAA D2)",
+    "placement_year": "2019"
+  },
+  {
+    "id": "bf6eb8a4-f675-4c13-9b60-3cb599d28e94",
+    "name": "Sebastian Loibl",
+    "university": "UMO & Nova (100%)",
+    "placement_year": "2017 & 2018"
+  },
+  {
+    "id": "f75e3ce0-8187-4ce1-aaa6-4655ad701e5e",
+    "name": "Matthew Loo",
+    "university": "Webber International NAIA",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "0412405f-f0df-4bcb-bd95-d57b0215cf65",
+    "name": "Basti Loock",
+    "university": "Allen CC ",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "a74ecd3e-310a-4353-b6a6-ae414cc43f56",
+    "name": "Carl Lorenz Romberg",
+    "university": "Montgomery College NJCAA - Tyler - Marshall ",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "dd88fc91-2396-47c7-8d9e-c4841e3751ea",
+    "name": "Moritz Lotzen",
+    "university": "Shaw",
+    "placement_year": "2018"
+  },
+  {
+    "id": "4e9b0099-606c-4407-a0fe-ce0add3f9d85",
+    "name": "Jan Luca Behnke",
+    "university": "John Wood Community College",
+    "placement_year": "2019"
+  },
+  {
+    "id": "99e905b9-306c-4daa-8760-3f5d759cab4f",
+    "name": "Linus Lucian Musielak",
+    "university": "Committed Casper College NJCAA -- UMASS Lowell ",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "e7da68e0-227f-4b1d-89cc-2105d785824a",
+    "name": "Marvin Lugmeier",
+    "university": "NYACK",
+    "placement_year": "2020"
+  },
+  {
+    "id": "c081cdac-0918-44d6-8467-12701a9602e4",
+    "name": "Fabian Lutz",
+    "university": "U New Hampshire (100%)",
+    "placement_year": "2019"
+  },
+  {
+    "id": "ce8bb429-b736-4aa2-be95-e28d6f86d7c5",
+    "name": "Adrian Lutz",
+    "university": "Iowa Wesleyan University",
+    "placement_year": "2018"
+  },
+  {
+    "id": "66a36772-f14f-4aff-af8b-f1501f8704d2",
+    "name": "Max Machleb",
+    "university": "College of Idaho (NAIA)",
+    "placement_year": "2019"
+  },
+  {
+    "id": "9fdafc9e-4eeb-4b8c-b982-17dfd15b9e22",
+    "name": "Sara Maciej",
+    "university": "Eastern Wyoming College",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "00363f41-adb3-4309-b015-4b66b6dcc50e",
+    "name": "Jan Mahlert",
+    "university": "Penn State (walk on) NCAA D1",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "20260c04-0d2e-4cd6-82a7-0884bf8bb692",
+    "name": "Elkana Maier",
+    "university": "Mount Vernon Nazarene University",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "8d2bf3d2-dc71-400b-b84b-7714446a96cc",
+    "name": "Kay Maletzki",
+    "university": "Robert Morris",
+    "placement_year": "2019"
+  },
+  {
+    "id": "a6ed6e2e-b67f-4113-9b77-f4bdf7d978ad",
+    "name": "Khouloud Mansy",
+    "university": "Turned down multiple offers",
+    "placement_year": "2018"
+  },
+  {
+    "id": "3cad4c8c-af67-4b21-a781-e588c22700c6",
+    "name": "Christopher Marchant",
+    "university": "Bradley NCAA D1",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "65a1223c-8b71-4aa9-8c25-c23ea7d5c50f",
+    "name": "Jose Maria Ortega",
+    "university": "interest ",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "5638a9f5-5db2-4d1e-b277-6d7e28265c74",
+    "name": "Louisa Marie Bruns",
+    "university": "Illinois Central",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "6d38f10e-c2c1-4b02-b5ca-e42e5480f284",
+    "name": "Johanna Marten",
+    "university": "Hillsborough Community College",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "ac033804-780f-4b1e-8c98-9f32b2768f47",
+    "name": "Ruben-Joan Martens",
+    "university": "IUPUI committed - but has a disease so not sure when it will be okay",
+    "placement_year": "Fall 2026"
+  },
+  {
+    "id": "89bc685f-3b78-4012-a4e2-e3597c6cbda4",
+    "name": "Kaspar Matz Engelmann",
+    "university": "Central Christian College",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "53ca5ffd-4054-49a8-a0ad-5b6fcd942052",
+    "name": "Curren Maxson",
+    "university": "Florida College",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "61885155-9702-4a9f-8dea-ea64c68dace5",
+    "name": "Michael Mayer",
+    "university": "Weatherford College",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "3d0d0821-ce45-4b21-b2de-fdde79af63d4",
+    "name": "Timon Mehlhose",
+    "university": "La Salle 100%",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "8125ab1b-88be-47cf-982c-308a011443ce",
+    "name": "Jean Meibohm",
+    "university": "Midwestern State University",
+    "placement_year": "2020"
+  },
+  {
+    "id": "ce4691d1-0a56-4e25-b76b-0b493ef3f051",
+    "name": "Benedikt Meinigke",
+    "university": "Jacksonville College",
+    "placement_year": "Fall 2023, Spring 2024"
+  },
+  {
+    "id": "acae80d8-4469-4075-a93d-2f52133d1ef4",
+    "name": "Benedikt Meinigke",
+    "university": "Paul Quinn ",
+    "placement_year": "Fall 2023 or 2024 (HS graduation summer 2023)"
+  },
+  {
+    "id": "ab58d10b-c865-4c1d-b128-d5ccd339f6b5",
+    "name": "Rodrigo Mere Quan",
+    "university": "Laredo CC",
+    "placement_year": "2018"
+  },
+  {
+    "id": "cfcc3218-37a3-4c10-92a4-36ce9b14abdb",
+    "name": "Magnus Mesters",
+    "university": "Park University",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "54ac265f-fc88-4d52-96af-471cc19bfb1e",
+    "name": "Maximilian Meurer*",
+    "university": "NYACK  (renamed to Alliance University) >",
+    "placement_year": "2020 & 2022"
+  },
+  {
+    "id": "ad450875-245f-4f37-8b3a-df0ae5d9a78c",
+    "name": "Dren Miftari",
+    "university": "LOST",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "96e5493e-cd33-4555-835d-66ca91e2f93d",
+    "name": "Branko Mihajlovic",
+    "university": "decided to study in Europe and postponed America plans",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "da94b7e6-2749-4a30-a64d-4bc0838934b6",
+    "name": "Pero Mikulic",
+    "university": "MACU & Tiffin",
+    "placement_year": "2019 & 2021"
+  },
+  {
+    "id": "5bd831e0-bdf6-4130-9360-290d5556a0ec",
+    "name": "Fijola Misini",
+    "university": "Offer from Prairie State College",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "a6afff5d-f823-4292-b413-8a63d01577ab",
+    "name": "Max Moorahrend",
+    "university": "Western Texas CC",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "94f99b1e-6764-4dd7-9270-c92d79f36e7f",
+    "name": "Athanasia Moraitou",
+    "university": "South Alabama (100% + cost of attendance)",
+    "placement_year": "2019"
+  },
+  {
+    "id": "e54992ef-4a6a-4581-b1de-f903a0a4fc14",
+    "name": "Carla Morich",
+    "university": "Maine (100%)",
+    "placement_year": "2020"
+  },
+  {
+    "id": "e0288277-11a2-4bcb-bcf6-6365c8ae10da",
+    "name": "Andi Morina",
+    "university": "Started Jura ",
+    "placement_year": "Spring/Fall 2026"
+  },
+  {
+    "id": "4bf704f6-86b1-41a9-8823-a3e20fbc31c2",
+    "name": "Asher Morley",
+    "university": "McKendree University",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "88ee1df1-9fc6-4320-882c-01f262ddb62a",
+    "name": "Igor Mrvaljevic",
+    "university": "Prairie State CC",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "4492cdc9-ebeb-492a-b3a8-931f441efd34",
+    "name": "Lukas Muehlbauer",
+    "university": "TAMIU",
+    "placement_year": "2019"
+  },
+  {
+    "id": "bbef1588-1fab-4477-8f12-cae2d9d63c12",
+    "name": "Jonathan Mueller*",
+    "university": "CBU NCAA D2",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "b1c982ac-b72e-4bce-bc36-d11af7909b8b",
+    "name": "Nina Müller",
+    "university": "Christian Brothers University",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "75642fc5-82c9-44d2-a782-466786c32a96",
+    "name": "Clemens Müller",
+    "university": "OLLU NAIA ",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "03e2ec71-5db6-41e7-8464-884fd4cb22e1",
+    "name": "Marlene Müller",
+    "university": "Texas A&M - Corpus Christi",
+    "placement_year": "2020"
+  },
+  {
+    "id": "7dbee737-b210-4130-b9fc-b7ce88658b81",
+    "name": "Sebastian Müller",
+    "university": "Coastal Bend JuCo",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "abd778fd-1709-407f-b42c-192feabcfa2e",
+    "name": "Robin Müller",
+    "university": "Harry S. Truman College",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "11207203-67e6-4f7b-9fec-45e8627b955f",
+    "name": "Justin Müller",
+    "university": "Park University Gilbert NAIA",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "9d83dd42-15e1-4a94-8428-6b9495e7ce88",
+    "name": "Nikolas Nareike",
+    "university": "Concordia University",
+    "placement_year": "Fall 2023 & Fall 2024"
+  },
+  {
+    "id": "53cfba8f-0448-40dc-ba86-37a1d00026e4",
+    "name": "Sharif Nata N'tcha",
+    "university": "Iowa Lakes Community College",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "6d086720-514c-4cb2-9303-bcbf8ecd09bf",
+    "name": "Patrick Negele",
+    "university": "Alderson Broaddus",
+    "placement_year": "2017"
+  },
+  {
+    "id": "722773b2-98d6-4e9f-91cf-f9e00d15fe03",
+    "name": "Patrick Nettekoven",
+    "university": "PBA",
+    "placement_year": "2019"
+  },
+  {
+    "id": "36b71037-8d21-49c4-8176-dd5f05a928d7",
+    "name": "Annika Neubauer",
+    "university": "Hampton University",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "e5163041-0dcd-47d2-924e-6c39c73a59f3",
+    "name": "Jamie Nicholsen",
+    "university": "Western Texas College",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "b8267b36-58af-4c4a-a7e2-e4fd01bd30a6",
+    "name": "Benjamin Niehaus",
+    "university": "University of Charleston",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "02141968-8042-4448-bbfa-c0f6a0151b78",
+    "name": "Cassedy Niemeyer",
+    "university": "Earlham, Penn State Abington (multiple)",
+    "placement_year": "2020"
+  },
+  {
+    "id": "6df65c93-1ea0-464b-8092-c1454a61539d",
+    "name": "Elias Niesigk",
+    "university": "St. Leo",
+    "placement_year": "2018"
+  },
+  {
+    "id": "2b8c4ff3-f85f-424a-8723-87c6baa99a71",
+    "name": "Zachariah Noah Younis",
+    "university": "Kansas Weslayan ",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "ac364d42-d802-4cab-b1a5-532efc264315",
+    "name": "Max Norden",
+    "university": "transfer from JuCo > Wilmington University NCAA D2",
+    "placement_year": "Fall 2021/Spring 2022"
+  },
+  {
+    "id": "2d94fa23-d9c1-44ef-b7ad-3b247f5dc32e",
+    "name": "Philipp Nüsse",
+    "university": "transfer from Southeast CC - Beatrice > Triton College / back home",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "9b6d6a1c-b79b-41ad-a97d-e6aa03753f6e",
+    "name": "Paul Obrusnik",
+    "university": "Hastings College",
+    "placement_year": "2020"
+  },
+  {
+    "id": "c8ca7f93-27d8-4905-8246-fe1d8af53618",
+    "name": "Donovan Odier",
+    "university": "University of North Georgia (NCAA D20",
+    "placement_year": "2018"
+  },
+  {
+    "id": "d9c01733-78a8-4222-8ce0-10b7452ed743",
+    "name": "Hans Oeftger*",
+    "university": "Vermont (100%) transfer > LIU (15k) transfer > College of Charleston",
+    "placement_year": "2019 & Fall 2021 & Spring 2023"
+  },
+  {
+    "id": "6d9e11d9-e725-419a-aa5c-5818174e76e4",
+    "name": "Katharina Oeltermann",
+    "university": "Olds College in Canada",
+    "placement_year": "2018"
+  },
+  {
+    "id": "37bb6dac-cec4-4d86-b30c-6c0fafab8990",
+    "name": "Caspar Oesterling",
+    "university": "USC Sumter",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "35a97fca-900a-4bc0-8f25-304a0334e0e3",
+    "name": "Jona Oesterling",
+    "university": "Point Loma Nazarene",
+    "placement_year": "2020"
+  },
+  {
+    "id": "a2bbd1b0-8780-4a8f-af1b-0fd3107fe933",
+    "name": "Daniel Oliveira",
+    "university": "Akron",
+    "placement_year": "2018"
+  },
+  {
+    "id": "c1b43962-8cde-4b24-b419-fb75cb3bbfae",
+    "name": "Jonathan Olivera Emidio",
+    "university": "Shawnee NAIA",
+    "placement_year": "Spring 2022"
+  },
+  {
+    "id": "de0d57e8-a19c-4159-b2e3-09180c4816a0",
+    "name": "Kemal Omerovic",
+    "university": "Tyler CC",
+    "placement_year": "2020"
+  },
+  {
+    "id": "5ea8460b-18e8-4b72-bb68-169c4dbebfa8",
+    "name": "Clara Ortlieb",
+    "university": "Pratt Community College",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "02807ce6-cf7d-416e-b2ef-092d4c84c31c",
+    "name": "Robin Oswald",
+    "university": "Monmouth",
+    "placement_year": "2019"
+  },
+  {
+    "id": "b104c9a3-41b7-496e-ba00-bea60d00e256",
+    "name": "Alessandro Otte*",
+    "university": "Le Moyne College",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "a252fbbe-3aeb-4221-a916-eee4d11728d9",
+    "name": "Tarik Pannholzer",
+    "university": "transfer from ETSU  (5k) to Marshall University",
+    "placement_year": "2020 & Fall 2024"
+  },
+  {
+    "id": "bc87dfb6-4032-4146-9155-17a16c077a3c",
+    "name": "Yannick Papenhagen",
+    "university": "Maryville Univeristy ",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "0221b13d-950e-4f77-80a5-8ea28ccc0088",
+    "name": "Marko Paradoms",
+    "university": "John Wood CC",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "80fccc80-414c-4b63-a950-bdb7a7c282d8",
+    "name": "Magnus Paul",
+    "university": "Savannah College of Art and Design",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "e170e38f-6f0c-4771-b180-f244c79a1421",
+    "name": "Nahne Paulsen",
+    "university": "Jacksonville University",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "9fe391b9-8306-467e-a527-3abc255829b9",
+    "name": "Tobias Pellio",
+    "university": "Monroe College (fullride)",
+    "placement_year": "2018"
+  },
+  {
+    "id": "0c90bb9f-1556-4e3b-9db1-aa467bbcd75e",
+    "name": "Benjamin Pelz",
+    "university": "Lubbock Christian University",
+    "placement_year": "2020"
+  },
+  {
+    "id": "784510e1-b5f5-4d2d-a028-3d82f13acc46",
+    "name": "Annalena Penshorn",
+    "university": "Park University, Missouri NAIA",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "b23c81ad-e990-4d96-aaf0-e77396c4f4b8",
+    "name": "Tobias Perkovic",
+    "university": "Monroe College",
+    "placement_year": "2019"
+  },
+  {
+    "id": "f5d3e9b9-435f-4df7-8ae3-7d2be4eb6c68",
+    "name": "Luzi Persiehl",
+    "university": "Fairfield",
+    "placement_year": "2018"
+  },
+  {
+    "id": "3e65e1ef-0c45-4c41-b815-94cc55356085",
+    "name": "Lukas Peter",
+    "university": "Mount Olive",
+    "placement_year": "2018"
+  },
+  {
+    "id": "8c7555a2-63b0-4778-869f-c27f5190f994",
+    "name": "Johannes Pex",
+    "university": "Seton Hall (100%)",
+    "placement_year": "2021"
+  },
+  {
+    "id": "ca83b986-4f80-412d-8860-7c1533edcc1e",
+    "name": "Marc Philip Ehmann",
+    "university": "Keiser NAIA",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "843c46b2-c6b1-45ea-aa06-bbd954921205",
+    "name": "Christian Piermayr*",
+    "university": "UConn, UPitt",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "703a67e8-820b-4d0d-a966-fb2ec78c4424",
+    "name": "Kenson Pierre Bauer",
+    "university": "William Carey University",
+    "placement_year": "Spring/Fall 2025"
+  },
+  {
+    "id": "f3927594-51e2-4e28-b92a-11db311699e6",
+    "name": "Marcony Pimentel",
+    "university": "UPitt & UCLA",
+    "placement_year": "2017 & 2019"
+  },
+  {
+    "id": "ccae3c23-508a-4a32-a091-3e934916fd68",
+    "name": "Sandro Plechaty",
+    "university": "Monroe (100%)",
+    "placement_year": "2018"
+  },
+  {
+    "id": "1f56309a-51e2-420c-a21a-18fb74873a78",
+    "name": "Finn Pock",
+    "university": "Westcliff NAIA",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "88ec0a63-2134-436f-b96a-61758908e5d3",
+    "name": "Marieke Pohl",
+    "university": "Tyler Junior College",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "1f9d7df5-fde2-41f4-ac19-674f1f54135d",
+    "name": "Yannik Pohlmann",
+    "university": "University of Tampa D2 100%",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "893fbdf2-327d-4914-90d3-f08e96dc1efe",
+    "name": "Erik Pöhlsen",
+    "university": "University of Illinois Springfield",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "9000152c-79e0-4204-a107-b79e7931943f",
+    "name": "Khalid Poian",
+    "university": "Radford University > \"I’m more happy playing in Europe man, the team in Spain was really interested in me, they invited me back for preseason. I’m going to try my luck with Spain and things don’t work come back play college I guess\"",
+    "placement_year": "2020 & Fall 2022"
+  },
+  {
+    "id": "104b03f4-d017-4f58-8dce-42c3dc2bc671",
+    "name": "Gian-Luca Polito",
+    "university": "National Park College",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "7024ddb9-78a1-4a72-b697-0975b8f5b940",
+    "name": "Magnus Pölkner",
+    "university": "Wheeling University",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "f2da4a46-7420-4c50-9848-0205dc9cc544",
+    "name": "Lisa Popp",
+    "university": "Keyano College (Canada)",
+    "placement_year": "2019"
+  },
+  {
+    "id": "3b48eba8-e1be-499b-a130-8569e41debc8",
+    "name": "Laurin Preuß",
+    "university": "University of New Hampshire",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "efcea38c-340d-4559-9fa8-9457f50b4604",
+    "name": "Max Prügner",
+    "university": "Multiple Jucos",
+    "placement_year": "2020"
+  },
+  {
+    "id": "56d1a77b-b121-4e59-84a7-78daf428100d",
+    "name": "Jago Rafii",
+    "university": "Iowa Lakes Community College",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "dd7a6fef-0786-4bcf-8283-e787717c5c9a",
+    "name": "Johanna Rappe",
+    "university": "Bryan College & Cumberland",
+    "placement_year": "2017 & 2019"
+  },
+  {
+    "id": "b3b17709-bc2a-4db5-bd7a-2bc46c6640c3",
+    "name": "Matthias Rauscher",
+    "university": "Gannon University",
+    "placement_year": "Spring/Fall 2024"
+  },
+  {
+    "id": "7e5be5ba-9260-4941-9c5d-a51b7c92ea50",
+    "name": "Lilian Redeligx",
+    "university": "Cowley County Community College",
+    "placement_year": "Fall2025"
+  },
+  {
+    "id": "fce05ea0-9693-4138-b8fe-a1e28998a761",
+    "name": "Kaito Redl",
+    "university": "University of Toledo D1 ",
+    "placement_year": "Fall 2022 / Fall 2023"
+  },
+  {
+    "id": "7eb14d86-3529-448d-baac-d212331da801",
+    "name": "Johannes Rehwald",
+    "university": "wair for contract signed",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "511b5c9c-b3d0-4544-9392-dbf19748e23f",
+    "name": "Emma Reimer",
+    "university": "decided to start studying in Gamernay ",
+    "placement_year": "Fall 2027 Master"
+  },
+  {
+    "id": "cd7c1345-e08c-4523-a8e7-ff35f92bc073",
+    "name": "Florian Resch",
+    "university": "Easetern Nazarene",
+    "placement_year": "2018"
+  },
+  {
+    "id": "5905dd8b-799d-46c1-8f9f-26d3a7ca5640",
+    "name": "Diego Reveco",
+    "university": "Monterey Peninsula College",
+    "placement_year": "2020"
+  },
+  {
+    "id": "462ff3fc-f6ad-498b-9021-5a66669c7373",
+    "name": "Tim Richter",
+    "university": "Emory univeristy ",
+    "placement_year": "Fall 2023 or Fall 2024"
+  },
+  {
+    "id": "b24798c8-75a3-4734-9f8e-d6072197b22e",
+    "name": "Patrick Richter",
+    "university": "Shaw",
+    "placement_year": "2018"
+  },
+  {
+    "id": "c0ac127f-f680-4e1e-9d6a-765c4402d439",
+    "name": "Paul Richter",
+    "university": "transfer from SWCU NAIA > Louisiana Christian College NCAA D2",
+    "placement_year": "2021 & Fall 2022"
+  },
+  {
+    "id": "cdc9c606-5539-46c4-b524-c5aac91fb24c",
+    "name": "Lukas Rietzler",
+    "university": "Lynn NCAA D2 100%",
+    "placement_year": "Spring 2022"
+  },
+  {
+    "id": "dfbf58eb-928c-40aa-8a44-b6573a307638",
+    "name": "Lia Rody",
+    "university": "University of Illinois Springfield",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "5aedfb00-ca06-4e6d-bb11-ec9c2bb910e4",
+    "name": "Samuel Rogers",
+    "university": "Indiana Tech NAIA",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "a316bbf4-0f61-4014-bb4a-b102b8b6c959",
+    "name": "Hendrik Romahn",
+    "university": "UJ",
+    "placement_year": "2020"
+  },
+  {
+    "id": "d21f6d97-003a-485a-99fe-bc26eaa9203f",
+    "name": "Kassandra Römer",
+    "university": "University of Akron (100%)",
+    "placement_year": "2018"
+  },
+  {
+    "id": "79b485d0-9375-4780-8066-6e4157c2eeef",
+    "name": "Karl Römming",
+    "university": "Lindenwood University",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "fb9962e5-2f99-46aa-bf32-69ccb1006b07",
+    "name": "Sina Rosch",
+    "university": "USAO",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "1ba3c11d-be3b-4d31-8d98-69c058158a73",
+    "name": "Sina Rosch",
+    "university": "University of Science and Arts of Oklahoma",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "635871dd-e952-4be9-b2ec-97761c9bed6a",
+    "name": "Marco Rößle*",
+    "university": "NYACK",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "c1356785-a633-4f90-b10f-87c51d679a3d",
+    "name": "Rufus Roth*",
+    "university": "PBA D2",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "e6069ed6-0e97-4b6e-b01d-c79a2fefffc2",
+    "name": "Randolf Rothe",
+    "university": "Regis",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "d84212b7-8f35-4302-b5de-477e734bfc57",
+    "name": "Tobias Rothe",
+    "university": "Eastern Arizona",
+    "placement_year": "2018"
+  },
+  {
+    "id": "f4058ffb-6c0b-492d-b10c-203a5116d6db",
+    "name": "Finn Rudd",
+    "university": "Turned down multiple offers",
+    "placement_year": null
+  },
+  {
+    "id": "a750e1b2-9f3f-43b3-a810-ba1c216b4722",
+    "name": "Florian Ruhm",
+    "university": "Limestone",
+    "placement_year": "2017"
+  },
+  {
+    "id": "5b79b0d1-c392-4a08-b587-e7b4322fdcf9",
+    "name": "Piet Ruhnau",
+    "university": "Genesee Community College",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "e1ddc25c-ddfa-468c-8212-761f8b8acbb3",
+    "name": "Fabian Rummel*",
+    "university": " Upper Iowa D2 ",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "e25ddaa5-692a-4337-a8c6-8041e857e1b3",
+    "name": "Jonathan Rzepa",
+    "university": "Quincy University ",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "d2f7adaa-363a-4e96-bc6d-7439cb5b3980",
+    "name": "Peter Sager",
+    "university": "interest ",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "49455efe-a232-453e-b83e-dcc3e9f9de7d",
+    "name": "Nathanael Sallah",
+    "university": "Omaha",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "76abb3f2-0f05-419e-9b80-de144288fc79",
+    "name": "Marcel Salokat",
+    "university": "U Tampa",
+    "placement_year": "2017"
+  },
+  {
+    "id": "4786d6c4-9d64-493b-9ec4-6ada22a74805",
+    "name": "Abdul Samet Ankaoglu",
+    "university": "Viterbo University",
+    "placement_year": "Fall 2021/Spring 2022"
+  },
+  {
+    "id": "f873c478-e41a-42ae-b976-ba54dd846fae",
+    "name": "Tommy Sanderson",
+    "university": "NAIA due to eligibility",
+    "placement_year": "Fall 2026 Master"
+  },
+  {
+    "id": "fd4a4821-3b98-4c20-9457-3d915ddf660c",
+    "name": "Pascal Sattelberger*",
+    "university": "Barry NCAA D2",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "b80429c9-fcd2-4941-b9a5-cb2e206943e5",
+    "name": "Nils Schäfer",
+    "university": "Hastings College",
+    "placement_year": "2020"
+  },
+  {
+    "id": "c4195af3-e20d-4215-b8d7-fb75d2d97c08",
+    "name": "Sophie Schäfer",
+    "university": "Keiser University",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "b174787d-4712-492d-a39d-4011e4ef25e5",
+    "name": "Henry Schäfer",
+    "university": "Southwest Baptist",
+    "placement_year": null
+  },
+  {
+    "id": "fce7e465-1976-4528-b869-20d06d28e646",
+    "name": "Jan-Henry Schäfer*",
+    "university": "FHSU D2 (10k)",
+    "placement_year": "Spring 2024"
+  },
+  {
+    "id": "0de4768f-abb5-4bbf-8513-f26cde9b96ca",
+    "name": "Felix Schäfer*",
+    "university": "Santa Clara NCAA D1 100% > USF NCAA D1",
+    "placement_year": "Fall 2022 & Fall 2024"
+  },
+  {
+    "id": "daef02ff-0aa7-41d4-a8eb-25c14c7b093c",
+    "name": "Fabian Scharnhorst",
+    "university": "Bethesda University",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "ca91cfc3-6883-4d33-9e5d-5086422e64ff",
+    "name": "Quirin Scharrer",
+    "university": "UTPB (16k budget)",
+    "placement_year": "2018"
+  },
+  {
+    "id": "e9843260-e522-41b7-a16e-7369ad9ae3a0",
+    "name": "Luisa Schaupp",
+    "university": "Central Methodist University",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "a9651b21-e030-44e1-ba92-0bc4fb128d93",
+    "name": "Julius Schell",
+    "university": "Stetson (100%)",
+    "placement_year": "2020"
+  },
+  {
+    "id": "453ec017-c544-4dcf-b968-7017e97f9cf0",
+    "name": "Michael Schessl",
+    "university": "U Tampa",
+    "placement_year": "2017"
+  },
+  {
+    "id": "6c93ed75-2b40-4371-9c5f-54eeb73e4faf",
+    "name": "Fabian Schiebenes",
+    "university": "Richard Bland College",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "1656d5f8-f945-498a-bb23-01724647b1a5",
+    "name": "Lars Schilling",
+    "university": "Injury",
+    "placement_year": "Fall 2027"
+  },
+  {
+    "id": "5a0519dd-f01e-4158-a599-a615ac60e287",
+    "name": "Lina Schimmang",
+    "university": "Middle Georgia State",
+    "placement_year": "2020"
+  },
+  {
+    "id": "c5cb74b8-68ad-4246-9835-9f84a6cac5b3",
+    "name": "Tilman Schinzel",
+    "university": "Merrimack",
+    "placement_year": "2021"
+  },
+  {
+    "id": "17dd27f1-a61b-40da-8904-90aeb7cff2cf",
+    "name": "Maya Schirmer",
+    "university": "Central Arizona College",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "1be97b0c-607b-4ed2-b7ad-a2e2d9752dff",
+    "name": "Fabian Schmid",
+    "university": "transfer from Bethel Kansas NAIA (captain) > Saint Peter's",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "83f47736-4e3d-48ec-bf22-b84c0d4e2429",
+    "name": "Mattis Schmidt",
+    "university": "Mount Royal University",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "f365e9e3-60ef-4db3-8f0a-887080bee4ae",
+    "name": "Frida Schmidt",
+    "university": "Midland College",
+    "placement_year": "2020"
+  },
+  {
+    "id": "13df5e95-7901-4cef-b5bd-e249d7388c62",
+    "name": "Jannis Schmidt",
+    "university": "Cleveland State",
+    "placement_year": "2018"
+  },
+  {
+    "id": "6faa760e-4be8-4baf-9f56-257cfdc8fc2f",
+    "name": "Luca Schmiel",
+    "university": "Briar Cliff University",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "c8cf7c58-8caf-468e-b259-bbf96628e901",
+    "name": "Lucy Schmitt",
+    "university": "Grace College",
+    "placement_year": "Spring 2022"
+  },
+  {
+    "id": "614e3bb1-e311-4b5b-8ac5-2102df9a40c8",
+    "name": "Jonas Schmitt",
+    "university": "transfer from Flagler NCAA D2 > Florida Tech NCAA D2",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "f1f5f529-c1cd-4219-bbd6-6f035cd69242",
+    "name": "Carter Schmitz",
+    "university": "Hofstra Universtiy",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "4401346e-3aa9-473b-b21b-a503bb0f09fb",
+    "name": "Carter Schmitz",
+    "university": "Hofstra University",
+    "placement_year": "Fall 2022 (High school graduation 5/2022)"
+  },
+  {
+    "id": "1498b7b0-74b3-4b89-96cf-e7d87bbc4732",
+    "name": "Jakob Schneider",
+    "university": "Nova",
+    "placement_year": "2018"
+  },
+  {
+    "id": "6a2416a8-d81f-4fef-a9b3-939c03f0741c",
+    "name": "Niklas Schneider",
+    "university": "JuCo only - Iowa Lakes 5k; Iowa Western 5k",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "be41f378-b719-45dc-8305-f9a21c196cb0",
+    "name": "Max Schöbel",
+    "university": "Olivet Nazarene University (NAIA)",
+    "placement_year": "2018"
+  },
+  {
+    "id": "4c56e849-6e96-408c-a2a9-4eeb966b2de5",
+    "name": "Alissa Schöler",
+    "university": "Manchester Metropolitan University (UK)",
+    "placement_year": "2020/21"
+  },
+  {
+    "id": "f8d289a5-9b44-41ff-8033-6889f5e2ccd1",
+    "name": "Lucas Schönberger",
+    "university": "Rose State College ",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "2fa7ed24-5793-4dc8-a873-88a48a699c3a",
+    "name": "Felix Schöne",
+    "university": "St. Bonaventure University",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "2a78c189-6487-40af-ba74-8d2da5d5a674",
+    "name": "Julius Schöniger",
+    "university": "Illinois Central",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "80150d14-bc1d-4549-bf2e-51c90cd06e1c",
+    "name": "Maria Schröder",
+    "university": "William Carey University",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "381153f1-06c0-42d3-ad72-ae86f485f2ca",
+    "name": "Jan Schroeder",
+    "university": "University of Delaware NCAA D1",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "c28ffe2d-2ce0-485d-823b-a1c9ff4a016a",
+    "name": "Rebekka Schubert",
+    "university": "Louisiana Monroe",
+    "placement_year": "2017"
+  },
+  {
+    "id": "b258dcf4-e51c-420c-b62e-f645ac0543a4",
+    "name": "Flemming Schug",
+    "university": "Georgia Southwestern University D2 (decided to play in Spain 3rd division instead)",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "39e6bfce-106c-4152-bcde-ef996d18f365",
+    "name": "Dennis Schulte",
+    "university": "SWCU NAIA",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "67841a02-b4cc-4929-8db0-25a979cc0377",
+    "name": "Max Schumacher",
+    "university": "serious injury - refunded 80%",
+    "placement_year": null
+  },
+  {
+    "id": "d47fce66-66c0-490f-9bab-2dae8a1b2892",
+    "name": "Hans Schumacher",
+    "university": "SUNY Cortland NCAA D3",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "14664d11-2a05-4ada-b941-6dabcf168f8a",
+    "name": "Felix Schwalm",
+    "university": "Harry S. Truman",
+    "placement_year": null
+  },
+  {
+    "id": "1c002cc5-2063-43f2-ae81-69e91f6f450e",
+    "name": "Felix Schwalm",
+    "university": "Harry S. Truman College",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "5cfc73b8-48ec-4abb-ba9b-34f9214c525d",
+    "name": "Tim Schwarz",
+    "university": "Menlo College",
+    "placement_year": "Spring/Fall 2025"
+  },
+  {
+    "id": "f0464abe-335a-4512-b0e5-b538f1bae9a7",
+    "name": "Janis Seefeldt",
+    "university": "Spring Hill College NCAA D2",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "e544927d-00bc-44d2-a86c-ae7ed4ed4e3e",
+    "name": "Niklas Seefried",
+    "university": "moved ",
+    "placement_year": "Spring / Fall 2026"
+  },
+  {
+    "id": "5f27c4ff-6ead-4789-a4ae-f62df3f98d81",
+    "name": "Michael Seelhorst",
+    "university": "University of Gloucestershire in the UK",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "24df1073-76c8-4855-9438-47c967158bab",
+    "name": "Phillip Seifert",
+    "university": "Marian NAIA",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "f88e0dfe-647b-4818-b72e-40e72bd0c6a0",
+    "name": "Christian Sekanina",
+    "university": "Jacksonville University NCAA D1",
+    "placement_year": "2022"
+  },
+  {
+    "id": "81211346-e83f-4657-9d0c-15d28f365265",
+    "name": "Marin Selak",
+    "university": "Daytona State College",
+    "placement_year": "Spring/Fall 2024"
+  },
+  {
+    "id": "f143e4d5-3900-469b-8ea5-4c79190cc93e",
+    "name": "Marin Selak",
+    "university": "Temple from Daytona State College",
+    "placement_year": null
+  },
+  {
+    "id": "5f50bca3-a184-4a9c-8c15-3d522ba95a82",
+    "name": "Marvin Sempert",
+    "university": "Family issues",
+    "placement_year": "2020"
+  },
+  {
+    "id": "ae66795b-b2dc-49ab-9288-09919e8d9020",
+    "name": "Joshua Severin",
+    "university": "West Valley College (JuCo)",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "2eaaa965-23bb-4c04-af44-719c350eacb9",
+    "name": "Nele Siebert",
+    "university": "McNeese State University",
+    "placement_year": "2020"
+  },
+  {
+    "id": "3c63ff5b-c1ba-4541-8e32-aa65be3f521e",
+    "name": "Valentin Siepler",
+    "university": "not responding, wait for updates before start",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "69f31934-9a64-4b1e-a0d3-4c6226ccade4",
+    "name": "Immanuel Sierck",
+    "university": "FAU (~50%) & Saint Peters",
+    "placement_year": "2017 &2019"
+  },
+  {
+    "id": "2637c865-1705-4662-83e3-652c5b073f82",
+    "name": "Charlotte Simon",
+    "university": "East Stroudsburg University",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "d6dcd803-e3d2-48f2-b21c-34ff6b7934fe",
+    "name": "Raphael Sippel",
+    "university": "Park University",
+    "placement_year": "2019"
+  },
+  {
+    "id": "116e7a9e-d55a-4494-ae5d-e8760f3a0900",
+    "name": "Markus Smarzoch",
+    "university": "PDL",
+    "placement_year": "2018"
+  },
+  {
+    "id": "afa25c66-0e30-495e-b4c0-60d9ca000bc2",
+    "name": "Marten Soder",
+    "university": "Northwest CC",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "f40b81e2-0a01-463f-91c2-2229f28620fc",
+    "name": "Ferdinand Solberg",
+    "university": "Seton Hall",
+    "placement_year": "Spring/Fall 2019"
+  },
+  {
+    "id": "f6dd16de-41bb-4347-972c-cc9e0d5dbb58",
+    "name": "Maximilian Sommer",
+    "university": "Long Island University",
+    "placement_year": "Spring/ Fall 2025"
+  },
+  {
+    "id": "7008e9a6-c487-40c4-b5e9-c0a9391fef0d",
+    "name": "Aleksandar Somov",
+    "university": "Cal Poly Pomona D2",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "89e00740-67a5-44d2-9a04-0d45d2367f36",
+    "name": "Kaloyan Somov",
+    "university": "transfer from Bradley NCAA D1 (10k) > IUPUI, Saint Peters",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "8b61a60d-05bb-45be-a309-3d23124a8ec6",
+    "name": "Lea Sophie Misch",
+    "university": "Marshall University",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "643e17bc-ef33-4af9-9ecc-b2e5901c98a7",
+    "name": "Mara Sophie Staude",
+    "university": "Prairie State College",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "7852f51a-27b7-42c2-8af7-f954900be927",
+    "name": "Mohamed Souhail",
+    "university": "Mercy University NCAA D2 ",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "1e6d60b9-8314-4a2b-bc15-3edc1a398b72",
+    "name": "Carlotta Stark",
+    "university": "Spring Hill College NCAA D2",
+    "placement_year": "Fall 2022 or Spring/Fall 2023"
+  },
+  {
+    "id": "2eb28138-96ea-4eae-bdb4-8fd50a9f2ca0",
+    "name": "Filip Statescu",
+    "university": "Strousburg University",
+    "placement_year": "Fall 2025 (HS graduation summer 2025)"
+  },
+  {
+    "id": "76bba2e3-36e4-45c9-bc76-3fa4bd943e88",
+    "name": "Filip Statescu",
+    "university": "East Stroudsburg University",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "cded9b02-873a-4820-8ecd-70e64092b412",
+    "name": "Max Steiert",
+    "university": "Dakota College of Bottineau",
+    "placement_year": null
+  },
+  {
+    "id": "828057ea-767a-4b98-ab16-c05ff566e3b2",
+    "name": "Max Steiert",
+    "university": "Dakota College at Bottineau",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "8bb47d5d-4be1-414f-8615-d524ccc28871",
+    "name": "Julia Stein",
+    "university": "California State University, Bakersfield",
+    "placement_year": "2020"
+  },
+  {
+    "id": "b8fd8e83-98c6-44dc-80ba-38faf2117300",
+    "name": "Tatjana Steinau*",
+    "university": "Oakland City University",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "9999e2f0-b348-42a3-99b4-524ded336749",
+    "name": "Sebastian Steinleitner",
+    "university": "Coastal Bend NJCAA",
+    "placement_year": "2019"
+  },
+  {
+    "id": "93cee187-eb13-4938-a766-80ca5e3a950d",
+    "name": "Hagen Stephan",
+    "university": "Tougaloo College",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "a854dbb2-d7ef-45f9-b4b6-8cb264b98295",
+    "name": "Louis Sternberger",
+    "university": "started studying Berlin",
+    "placement_year": "Fall 2027"
+  },
+  {
+    "id": "c6dda904-86ee-4318-9430-68772623fdb6",
+    "name": "Matthias Stingl",
+    "university": "UMass Lowell",
+    "placement_year": "2020"
+  },
+  {
+    "id": "d66be613-76a3-4dbf-af06-e0430ac4cccb",
+    "name": "Lena Stockfisch",
+    "university": "Fairmont State University",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "bc5c2504-4871-4d8b-a7e1-c02bc25ebcf0",
+    "name": "Dustin Stratmann",
+    "university": "Arkansas Rich Mountain NJCAA",
+    "placement_year": "2019"
+  },
+  {
+    "id": "c5e254a2-3cfc-403c-9dfe-6870a903e199",
+    "name": "Sjard Strauß",
+    "university": "Mount Royal CANADA",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "f01c29e1-5a4d-4921-8c39-62be81a7ccac",
+    "name": "Nick Stremel",
+    "university": "Oklahoma City University (100%)",
+    "placement_year": "2019"
+  },
+  {
+    "id": "4fe4d0b1-73c0-4cf6-96fa-a0cf3a82130b",
+    "name": "Tanner Summers",
+    "university": "Southern Nazarene University",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "7aa3edee-8ac1-4b90-bbd6-e1c232a8df05",
+    "name": "Oskar Szalaty",
+    "university": "Union College KY ",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "86ae2aad-e5b8-46ae-999f-44c2280684bb",
+    "name": "Cedric Szymczak",
+    "university": "UIW",
+    "placement_year": "2020"
+  },
+  {
+    "id": "7cbb6f8a-5a63-4a2c-8f60-9874adcafa63",
+    "name": "Denzel Tchougang",
+    "university": "Cypress College",
+    "placement_year": "2017"
+  },
+  {
+    "id": "e7361fa4-2c74-411d-8b02-26fe968989c5",
+    "name": "Tim Teicher",
+    "university": "Coastal Bend ",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "b3ab6cfc-6458-49e3-8b19-69544556f902",
+    "name": "Tim Tempel",
+    "university": "California State University, Los Angeles",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "086ba84d-56d4-428c-a219-c367a557b068",
+    "name": "Daniel Tews",
+    "university": "Grand View University NAIA ",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "eb3a5789-229c-4990-818f-44e86225f95a",
+    "name": "Niklas Thanhofer",
+    "university": "University of Indianapolis NCAA D2 > LIU D1 (100%)",
+    "placement_year": "Fall 2022 & Fall 2024"
+  },
+  {
+    "id": "b0e58931-a553-4965-9801-666c89e5f4a9",
+    "name": "Jordan Thompson",
+    "university": "Good offer but needs better scholarship (unrealistic)",
+    "placement_year": "2019"
+  },
+  {
+    "id": "79d7fc6f-7462-4c65-ab61-c5dd5b172c83",
+    "name": "Noah Tiefel",
+    "university": "Lenoir Rhyne (3k)",
+    "placement_year": "?"
+  },
+  {
+    "id": "145864c4-d150-465c-880c-1fa73429662e",
+    "name": "Christian Toftum*",
+    "university": "medical condition doesn’t allow him tpo play anymore",
+    "placement_year": "Spring/Fall 2022"
+  },
+  {
+    "id": "9621a82a-bfc7-4431-a55f-07ef560e9e20",
+    "name": "Henri Tophoven",
+    "university": "University of Wisconsin > Florida Southern College",
+    "placement_year": "2020 & Fall 2022"
+  },
+  {
+    "id": "69c025bc-e37c-4442-984f-6a51c8832695",
+    "name": "Julian Trapp",
+    "university": "Eastern New Mexico University",
+    "placement_year": "2018"
+  },
+  {
+    "id": "db27346b-6152-4298-a482-6f4bc885c31e",
+    "name": "Jakob Treitl",
+    "university": "Kansas Wesleyan University",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "a85ac823-294c-467b-adcc-78ea77085e20",
+    "name": "Tim Ulrich",
+    "university": "Spring Arbor University ",
+    "placement_year": "Spring/Fall 2025"
+  },
+  {
+    "id": "0d970fa5-6ed4-4e37-86de-99a7c5861e70",
+    "name": "Olivier Van der Wart",
+    "university": "LOST ",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "dc4ce476-53fb-4488-a164-97d3b42cdaac",
+    "name": "Harun Velic",
+    "university": "PBA",
+    "placement_year": "2019"
+  },
+  {
+    "id": "396efe8c-b01c-42dd-86bd-976e7e752dfd",
+    "name": "Vincent Vogel",
+    "university": "Tiffin",
+    "placement_year": "2017"
+  },
+  {
+    "id": "11e0579b-d0b9-43b8-8ef6-cd6caef9e1bd",
+    "name": "Conrad Voigt",
+    "university": "St. Leo University NCAA D2",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "e5a8a2ff-437f-4c38-a5b3-f79296e2555c",
+    "name": "Robin Volland",
+    "university": "Multiple D2",
+    "placement_year": "2020"
+  },
+  {
+    "id": "4cba93ea-b823-4d17-8290-a3ec4ed08614",
+    "name": "Morris Von Winckelmann",
+    "university": "declined Missouri S&T / no other chance",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "172834b9-976a-4b04-9e32-0f9fb807b2ea",
+    "name": "Cosmo Wagner",
+    "university": "Schoolcraft College",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "8eb83749-7b70-4122-bc66-f5f6e19bb232",
+    "name": "Fabian Wagner",
+    "university": "Clayton State University",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "c719bdf8-da46-4a43-ad6b-77de9e5ae58a",
+    "name": "Frieder Wagner*",
+    "university": "Tiffin",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "77e7d4b1-26e2-426c-a839-1d482638ef1a",
+    "name": "Lea Walenta",
+    "university": "UTPB 2018 & MACU 2019",
+    "placement_year": "2018/2019"
+  },
+  {
+    "id": "56cc913f-389a-4686-8df3-f95d28658f6d",
+    "name": "Jonas Walter",
+    "university": "Siena Heights NAIA",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "e8030909-2773-4a72-8bda-e9e779598159",
+    "name": "Conrad Warneke",
+    "university": "USC Sumter NJCAA",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "3d91de0b-845d-4eba-8dfd-4cb9b5873085",
+    "name": "Lance Weaver",
+    "university": "Southeastern CC",
+    "placement_year": "2018"
+  },
+  {
+    "id": "2969a216-eb98-4f54-987f-4509221167c7",
+    "name": "Mira Weber",
+    "university": "Meridian Community College",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "ba898baa-c657-42cd-87d7-3125d378fcf2",
+    "name": "Laura Weber Bernardo",
+    "university": "Akransas Tech",
+    "placement_year": "2025"
+  },
+  {
+    "id": "be04a92f-5322-4dfd-8aab-ac4d7e96b12b",
+    "name": "Laura Weber Bernardo",
+    "university": "Arkansas Tech University",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "301807d0-ee06-4900-a199-79d09b9ec557",
+    "name": "Luis Weber*",
+    "university": "Barton NCAA D2",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "d8616b7c-3090-41f1-a0cb-50c24cd53193",
+    "name": "Sibylle Wehrer",
+    "university": "Albany (100%)",
+    "placement_year": "2017"
+  },
+  {
+    "id": "89cd6271-45a3-48cd-ac8a-a56eeff91953",
+    "name": "Noah Weigand",
+    "university": "Noah Weigand",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "5f87065a-c445-43bb-833d-e8e7e3c7d151",
+    "name": "Dan Weil",
+    "university": "Indiana Tech NAIA",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "d972787c-c3f5-46fd-ab68-5d0ddc8abf61",
+    "name": "Franziska Weltmaier",
+    "university": "Oklahoma Christian NCAA D2",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "569ba718-389b-4771-998a-b5cb46e1c384",
+    "name": "Levi Wendel",
+    "university": "MACU",
+    "placement_year": "2017"
+  },
+  {
+    "id": "48e094b1-a603-431e-bba4-0d51cd9f0437",
+    "name": "Pascal Werba",
+    "university": "Limestone (8k)",
+    "placement_year": "2020"
+  },
+  {
+    "id": "e54d8915-944a-497a-937d-b53271efdc6c",
+    "name": "Mika Wernecke",
+    "university": "transfer from Kansas Wesleyan NAIA > SFU",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "acd52661-1df9-4840-92d5-dab02b29d2a8",
+    "name": "Tom Wessel",
+    "university": "Keyano College (Canada)",
+    "placement_year": "2019"
+  },
+  {
+    "id": "b5ed5350-f9d3-4e38-93d3-b2ff9a1d3342",
+    "name": "Max Wessel",
+    "university": "not interested anymore ",
+    "placement_year": "Fall 2024 / Spring 25"
+  },
+  {
+    "id": "1c221225-0a82-4c1f-93bb-f1b467c7f8b5",
+    "name": "Simon Wieschemann",
+    "university": "MACU",
+    "placement_year": "2017"
+  },
+  {
+    "id": "fb4c316b-ab06-4d4f-b2e1-5434e86995ca",
+    "name": "Vincent Wilhelm",
+    "university": "Garden City CC",
+    "placement_year": "2018"
+  },
+  {
+    "id": "29821649-3588-4bb2-ae97-a71a2a03cd01",
+    "name": "Thilo Wilke",
+    "university": "Shaw",
+    "placement_year": "2017"
+  },
+  {
+    "id": "7d5cdc15-14b3-47ee-88c9-541337fd3015",
+    "name": "Lina Willemsen",
+    "university": "Friends University",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "eacb8337-8c48-4d3d-9f73-b1c8c9bf94d2",
+    "name": "Timon Windisch",
+    "university": "UC Santa Barbara NCAA D1",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "83ab7986-8ac6-408f-9b2c-7ad13ba09e7f",
+    "name": "Robert Winkler",
+    "university": "LIU",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "9e5c17b5-04a9-46b1-ba17-a72131708077",
+    "name": "Celine Witt",
+    "university": "North Iowa Area Community College",
+    "placement_year": "2020"
+  },
+  {
+    "id": "7b79bfa3-88f7-485b-b055-280946062b22",
+    "name": "Ben Wittenbernds",
+    "university": "Regis University",
+    "placement_year": "Fall 2025"
+  },
+  {
+    "id": "3a165a3a-5760-4a07-aba8-eff8e22a8450",
+    "name": "Johannes Wolfram",
+    "university": "Charleston WV NCAA D2",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "927d6d23-8436-45ae-a5d5-75caa7fb1c33",
+    "name": "Kasper Wollstein",
+    "university": "Iowa Lakes",
+    "placement_year": "Fall 2024"
+  },
+  {
+    "id": "d4d9ee77-be0a-4e6f-bd39-f6ecaddd8d3f",
+    "name": "Zoé Würmli",
+    "university": "University of Northwestern Ohio",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "87e21647-bd9c-4312-a4cd-ae3bdc76c252",
+    "name": "Furkan Yalcin*",
+    "university": "UIS",
+    "placement_year": "Fall 2023"
+  },
+  {
+    "id": "cc272001-e4e8-4683-9414-6a979244f38a",
+    "name": "Wycliff Yeboah",
+    "university": "needs probably juco/d2 full ride",
+    "placement_year": "Fall 2022"
+  },
+  {
+    "id": "53d44e1e-1f01-4e4d-8dd4-6daf8b11b29d",
+    "name": "Liam Ziegler",
+    "university": "Merrimack College NCAA D1",
+    "placement_year": "Spring 2022"
+  },
+  {
+    "id": "4d02e6d3-2a9a-45ed-94e2-82ea932a429e",
+    "name": "Robin Ziegler",
+    "university": "UTPB",
+    "placement_year": "Spring 2019"
+  },
+  {
+    "id": "a337642c-0e05-4a61-b5bc-019311fc3cf5",
+    "name": "Mark Zimmermann",
+    "university": "Georgetown College NAIA (100%)",
+    "placement_year": "Fall 2021"
+  },
+  {
+    "id": "173640d2-8aeb-41b8-9e7e-49a763002aed",
+    "name": "Marvin Zott",
+    "university": "Urbana -> UIS",
+    "placement_year": "2019"
+  }
+]

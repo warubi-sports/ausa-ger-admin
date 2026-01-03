@@ -1,0 +1,455 @@
+/**
+ * FuPa Stats Scraper (Playwright)
+ *
+ * Backup scraper for when Firecrawl credits are exhausted.
+ * Scrapes player stats directly from FuPa profile pages using Playwright.
+ *
+ * Features:
+ * - Reads athletes from Supabase who have FuPa URLs but no stats
+ * - Parses ALL seasons from FuPa (full career history)
+ * - Adds is_pre_college flag based on placement_year_num
+ * - Saves to athlete_season_stats table
+ * - Handles cookie consent popup
+ * - Rate limiting (2.5s between requests)
+ *
+ * Usage:
+ *   node fupa-stats-scraper.js [--limit 10] [--headed] [--debug]
+ *
+ * Environment:
+ *   SUPABASE_URL - Supabase project URL
+ *   SUPABASE_SERVICE_KEY - Service role key (for writes)
+ */
+
+import { chromium } from 'playwright';
+import { createClient } from '@supabase/supabase-js';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Configuration
+const CONFIG = {
+  limit: parseInt(process.argv.find(arg => arg.startsWith('--limit='))?.split('=')[1]) || 0,
+  delayMs: 10000, // Rate limiting delay between pages (10s to avoid throttling)
+  headless: !process.argv.includes('--headed'),
+  debug: process.argv.includes('--debug'),
+  dryRun: process.argv.includes('--dry-run'),
+};
+
+// Supabase config - load from .env or environment
+const SUPABASE_URL = process.env.SUPABASE_URL || 'https://wwomwawpxmkrykybpqok.supabase.co';
+const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+if (!SUPABASE_SERVICE_KEY) {
+  console.error('❌ Missing SUPABASE_SERVICE_KEY environment variable');
+  console.log('\nSet it with:');
+  console.log('  export SUPABASE_SERVICE_KEY="your-service-role-key"');
+  console.log('\nOr create a .env file in the scripts folder');
+  process.exit(1);
+}
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
+
+/**
+ * Parse season year from various formats
+ * "24/25" -> 2025, "2024/25" -> 2025, "Landesliga 24/25" -> 2025
+ */
+function parseSeasonYear(text) {
+  if (!text) return null;
+
+  // Look for patterns like "24/25" or "2024/25"
+  const slashMatch = text.match(/(\d{2,4})\/(\d{2})/);
+  if (slashMatch) {
+    let endYear = parseInt(slashMatch[2]);
+    if (endYear < 100) endYear += 2000;
+    return endYear;
+  }
+
+  // Look for just a year like "2024"
+  const yearMatch = text.match(/20(\d{2})/);
+  if (yearMatch) {
+    return parseInt('20' + yearMatch[1]);
+  }
+
+  return null;
+}
+
+/**
+ * Handle cookie consent popup
+ */
+async function handleCookieConsent(page) {
+  try {
+    await page.waitForTimeout(1000);
+
+    // FuPa uses consentmanager.net
+    const clicked = await page.evaluate(() => {
+      // Try multiple selectors for accept button
+      const selectors = [
+        '.cmpboxbtnyes',
+        '#cmpwelcomebtnyes a',
+        '[data-cmp-action="accept"]',
+        'button:has-text("Akzeptieren")',
+        'a:has-text("Akzeptieren")'
+      ];
+
+      for (const sel of selectors) {
+        const btn = document.querySelector(sel);
+        if (btn) {
+          btn.click();
+          return true;
+        }
+      }
+      return false;
+    });
+
+    if (clicked) {
+      await page.waitForTimeout(1000);
+      console.log('  ✓ Cookie consent handled');
+    }
+  } catch (e) {
+    // Consent popup may not appear, that's fine
+  }
+}
+
+/**
+ * Extract stats from a FuPa player profile page
+ *
+ * FuPa's structure: Each season is a link to /team/... with stats in sibling elements
+ * We target these links directly to avoid duplicate parsing from nested containers
+ */
+async function extractStats(page, url) {
+  const stats = {
+    playerName: null,
+    position: null,
+    seasons: []
+  };
+
+  try {
+    await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+    await handleCookieConsent(page);
+    await page.waitForTimeout(1500);
+
+    // Extract player name from page title or header
+    stats.playerName = await page.evaluate(() => {
+      const title = document.title || '';
+      const nameMatch = title.match(/^([^-]+)/);
+      return nameMatch ? nameMatch[1].trim() : null;
+    });
+
+    // Extract stats using FuPa's structured team links
+    // Each season entry has: <a href="/team/...">Club League XX/XX</a> followed by stats
+    const seasonData = await page.evaluate(() => {
+      const results = [];
+      const seen = new Set();
+
+      // Find all team links with season pattern
+      const teamLinks = document.querySelectorAll('a[href*="/team/"]');
+
+      for (const link of teamLinks) {
+        const linkText = link.textContent || '';
+        const seasonMatch = linkText.match(/(\d{2}\/\d{2})/);
+        if (!seasonMatch) continue;
+
+        // Get the ancestor container (4 levels up) that contains link + stats
+        let container = link;
+        for (let i = 0; i < 4; i++) {
+          if (container.parentElement) container = container.parentElement;
+        }
+
+        const containerText = container.textContent || '';
+
+        // Skip summary sections (contain "Bilanz:")
+        if (containerText.includes('Bilanz:')) continue;
+
+        // Split at season to get stats AFTER it (avoids "24/257Spiele" -> "257" bug)
+        const parts = containerText.split(seasonMatch[1]);
+        const afterSeason = parts[1] || '';
+
+        // Stats immediately follow season: "7Spiele0Tore0Assists"
+        const gamesMatch = afterSeason.match(/^(\d+)\s*Spiele/);
+        const goalsMatch = afterSeason.match(/(\d+)\s*Tore/);
+        const assistsMatch = afterSeason.match(/(\d+)\s*Assists/);
+
+        if (!gamesMatch) continue;
+
+        // Extract club and league from link's child divs
+        let clubName = '';
+        let leagueName = '';
+
+        const childDivs = link.querySelectorAll('div');
+        if (childDivs.length >= 2) {
+          clubName = childDivs[0]?.textContent?.trim() || '';
+          leagueName = childDivs[1]?.textContent?.trim() || '';
+        }
+
+        // Fallback: parse from link text
+        if (!clubName) {
+          const beforeSeason = linkText.split(/\d{2}\/\d{2}/)[0] || '';
+          const leaguePatterns = [
+            /(.*?)((?:Bundes|Regional|Ober|Landes|Bezirks|Kreis)liga[^]*)/i,
+            /(.*?)((?:Landes|Kreis|Bezirks)klasse[^]*)/i,
+            /(.*?)(U\d{2}[^]*)/i
+          ];
+
+          for (const pattern of leaguePatterns) {
+            const match = beforeSeason.match(pattern);
+            if (match) {
+              clubName = match[1].trim();
+              leagueName = match[2].trim();
+              break;
+            }
+          }
+
+          if (!clubName) clubName = beforeSeason.trim();
+        }
+
+        // Dedupe by stats (prevents duplicates from nested containers)
+        const key = seasonMatch[1] + '|' + gamesMatch[1] + '|' + (goalsMatch?.[1] || 0) + '|' + (assistsMatch?.[1] || 0);
+        if (seen.has(key)) continue;
+        seen.add(key);
+
+        results.push({
+          seasonText: seasonMatch[1],
+          clubName: clubName || 'Unknown',
+          leagueName: leagueName || seasonMatch[1],
+          gamesPlayed: parseInt(gamesMatch[1]) || 0,
+          goals: goalsMatch ? parseInt(goalsMatch[1]) : 0,
+          assists: assistsMatch ? parseInt(assistsMatch[1]) : 0
+        });
+      }
+
+      return results;
+    });
+
+    stats.seasons = seasonData
+      .map(s => ({
+        ...s,
+        seasonYear: parseSeasonYear(s.seasonText)
+      }))
+      .filter(s => s.seasonYear)
+      .sort((a, b) => b.seasonYear - a.seasonYear);
+      // No limit - capture FULL career history for pre-college ML training
+
+    // Debug: screenshot if enabled
+    if (CONFIG.debug) {
+      const debugDir = path.join(__dirname, 'debug');
+      if (!fs.existsSync(debugDir)) fs.mkdirSync(debugDir);
+      const safeName = url.split('/').pop();
+      await page.screenshot({ path: path.join(debugDir, `stats-${safeName}.png`), fullPage: true });
+    }
+
+  } catch (error) {
+    console.error(`  Error extracting stats: ${error.message}`);
+  }
+
+  return stats;
+}
+
+/**
+ * Save stats to Supabase
+ * @param {string} athleteId - Athlete UUID
+ * @param {string} athleteName - For logging
+ * @param {object} stats - Extracted stats with seasons array
+ * @param {string} url - Source FuPa URL
+ * @param {number|null} placementYear - Year athlete was placed (for is_pre_college flag)
+ */
+async function saveStats(athleteId, athleteName, stats, url, placementYear) {
+  if (CONFIG.dryRun) {
+    console.log(`  [DRY RUN] Would save ${stats.seasons.length} seasons for ${athleteName}`);
+    return { success: true, dryRun: true };
+  }
+
+  try {
+    // Delete existing season stats for this athlete
+    const { error: deleteError } = await supabase
+      .from('athlete_season_stats')
+      .delete()
+      .eq('athlete_id', athleteId);
+
+    if (deleteError) {
+      console.error(`  Delete error: ${deleteError.message}`);
+    }
+
+    // Insert new season stats
+    if (stats.seasons.length > 0) {
+      const rows = stats.seasons.map(s => {
+        // Calculate is_pre_college based on placement year
+        // If placement year is 2020, seasons 2020 and earlier are pre-college
+        // (the fall semester starts in August, so the "20/21" season would be post-college)
+        let isPreCollege = null;
+        if (placementYear) {
+          isPreCollege = s.seasonYear <= placementYear;
+        }
+
+        return {
+          athlete_id: athleteId,
+          season_year: s.seasonYear,
+          club_name: s.clubName || 'Unknown',
+          league_name: s.leagueName || s.seasonText,
+          games_played: s.gamesPlayed || 0,
+          goals: s.goals || 0,
+          assists: s.assists || 0,
+          minutes_played: 0,
+          stats_url: url,
+          is_pre_college: isPreCollege
+        };
+      });
+
+      const { error: insertError } = await supabase
+        .from('athlete_season_stats')
+        .insert(rows);
+
+      if (insertError) {
+        console.error(`  Insert error: ${insertError.message}`);
+        return { success: false, error: insertError.message };
+      }
+    }
+
+    // Update athlete's last scraped timestamp
+    const { error: updateError } = await supabase
+      .from('athletes')
+      .update({ stats_last_scraped_at: new Date().toISOString() })
+      .eq('id', athleteId);
+
+    if (updateError) {
+      console.error(`  Update timestamp error: ${updateError.message}`);
+    }
+
+    return { success: true, seasonsInserted: stats.seasons.length };
+
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+}
+
+/**
+ * Main function
+ */
+async function main() {
+  console.log('╔══════════════════════════════════════════════════════════╗');
+  console.log('║  FuPa Stats Scraper (Playwright Backup)                  ║');
+  console.log('╚══════════════════════════════════════════════════════════╝\n');
+
+  console.log(`Config: limit=${CONFIG.limit || 'all'}, headless=${CONFIG.headless}, dryRun=${CONFIG.dryRun}\n`);
+
+  // Fetch athletes who need stats scraped
+  console.log('Fetching athletes from Supabase...');
+
+  let query = supabase
+    .from('athletes')
+    .select('id, first_name, last_name, home_statistics_url, placement_year_num')
+    .like('home_statistics_url', '%fupa.net/player/%')
+    .is('stats_last_scraped_at', null)
+    .order('last_name');
+
+  if (CONFIG.limit > 0) {
+    query = query.limit(CONFIG.limit);
+  }
+
+  const { data: athletes, error } = await query;
+
+  if (error) {
+    console.error(`❌ Error fetching athletes: ${error.message}`);
+    process.exit(1);
+  }
+
+  if (!athletes || athletes.length === 0) {
+    console.log('✓ No athletes need stats scraped!');
+    process.exit(0);
+  }
+
+  console.log(`Found ${athletes.length} athletes to scrape\n`);
+
+  // Launch browser
+  const browser = await chromium.launch({ headless: CONFIG.headless });
+  const context = await browser.newContext({
+    userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36'
+  });
+  const page = await context.newPage();
+
+  const results = [];
+  const startTime = Date.now();
+
+  for (let i = 0; i < athletes.length; i++) {
+    const athlete = athletes[i];
+    const name = `${athlete.first_name} ${athlete.last_name}`.replace(/\*/g, '');
+
+    console.log(`[${i + 1}/${athletes.length}] ${name}`);
+    console.log(`  URL: ${athlete.home_statistics_url}`);
+
+    try {
+      const stats = await extractStats(page, athlete.home_statistics_url);
+
+      if (stats.seasons.length === 0) {
+        console.log(`  ⚠️ No seasons found`);
+        results.push({ athleteId: athlete.id, name, success: false, error: 'No seasons found' });
+      } else {
+        const saveResult = await saveStats(athlete.id, name, stats, athlete.home_statistics_url, athlete.placement_year_num);
+
+        if (saveResult.success) {
+          const preCollegeCount = athlete.placement_year_num
+            ? stats.seasons.filter(s => s.seasonYear <= athlete.placement_year_num).length
+            : 0;
+          const placementInfo = athlete.placement_year_num
+            ? ` (${preCollegeCount} pre-college, placed ${athlete.placement_year_num})`
+            : '';
+          console.log(`  ✅ Saved ${stats.seasons.length} seasons${placementInfo}`);
+          stats.seasons.forEach(s => {
+            const marker = athlete.placement_year_num && s.seasonYear <= athlete.placement_year_num ? '📚' : '🎓';
+            console.log(`     ${marker} ${s.seasonYear}: ${s.clubName || '?'} - ${s.gamesPlayed}G ${s.goals}⚽ ${s.assists}🅰️`);
+          });
+        } else {
+          console.log(`  ❌ Save failed: ${saveResult.error}`);
+        }
+
+        results.push({
+          athleteId: athlete.id,
+          name,
+          success: saveResult.success,
+          seasonsInserted: stats.seasons.length,
+          seasons: stats.seasons
+        });
+      }
+    } catch (err) {
+      console.log(`  ❌ Error: ${err.message}`);
+      results.push({ athleteId: athlete.id, name, success: false, error: err.message });
+    }
+
+    // Rate limiting
+    if (i < athletes.length - 1) {
+      await page.waitForTimeout(CONFIG.delayMs);
+    }
+
+    // Progress save every 10 athletes
+    if ((i + 1) % 10 === 0) {
+      const outputPath = path.join(__dirname, 'fupa-scrape-progress.json');
+      fs.writeFileSync(outputPath, JSON.stringify(results, null, 2));
+      console.log(`  (Progress saved: ${i + 1} athletes)\n`);
+    }
+  }
+
+  await browser.close();
+
+  // Save final results
+  const outputPath = path.join(__dirname, 'fupa-scrape-results.json');
+  fs.writeFileSync(outputPath, JSON.stringify(results, null, 2));
+
+  // Summary
+  const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+  const successful = results.filter(r => r.success).length;
+  const failed = results.filter(r => !r.success).length;
+  const totalSeasons = results.reduce((sum, r) => sum + (r.seasonsInserted || 0), 0);
+
+  console.log('\n╔══════════════════════════════════════════════════════════╗');
+  console.log('║  Summary                                                  ║');
+  console.log('╚══════════════════════════════════════════════════════════╝');
+  console.log(`Total athletes: ${results.length} in ${elapsed}s`);
+  console.log(`✅ Successful: ${successful}`);
+  console.log(`❌ Failed: ${failed}`);
+  console.log(`📊 Seasons inserted: ${totalSeasons}`);
+  console.log(`\nResults saved to: ${outputPath}`);
+}
+
+main().catch(console.error);

@@ -731,6 +731,46 @@ Environment variables are missing in Vercel. The code falls back to `placeholder
   - Height thresholds updated from placed athlete data (see section below)
   - Added confidence indicator (high/medium/low) based on data completeness
   - Backup saved as `scoringService.v3-backup.js`
+- ✅ **Playwright Backup Scraper** - Free alternative when Firecrawl credits exhausted (Jan 2026)
+  - `scripts/fupa-stats-scraper.js` - Local Playwright-based stats scraper
+  - `scripts/fupa-bulk-lookup.js` - URL finder with umlaut/nickname matching
+  - `scripts/FUPA-SCRAPING.md` - Complete scraping documentation
+  - Handles German name quirks: umlauts (ö→oe), middle names, nicknames
+  - Rate-limited (2.5s delay), progress saves every 10 athletes
+
+---
+
+## FuPa Stats Scraping
+
+> Full documentation: `scripts/FUPA-SCRAPING.md`
+
+### Quick Reference
+
+| Method | When to Use | Cost | Command |
+|--------|-------------|------|---------|
+| **Firecrawl** | Normal ops, credits available | ~$0.01/page | Edge Function API call |
+| **Playwright** | Credits exhausted, bulk imports | Free | `node scripts/fupa-stats-scraper.js` |
+
+### Run Playwright Scraper
+
+```bash
+# Set service key
+export SUPABASE_SERVICE_KEY="your-key"
+
+# Test with 5 athletes
+node scripts/fupa-stats-scraper.js --limit=5
+
+# Full batch (all athletes needing stats)
+node scripts/fupa-stats-scraper.js
+```
+
+### Key Scripts
+
+| File | Purpose |
+|------|---------|
+| `scripts/fupa-stats-scraper.js` | Playwright backup scraper |
+| `scripts/fupa-bulk-lookup.js` | Find FuPa URLs for athletes |
+| `scripts/FUPA-SCRAPING.md` | Full documentation |
 
 ---
 

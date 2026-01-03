@@ -1,0 +1,232 @@
+/**
+ * Supabase Data Hook for V3
+ *
+ * Replaces MOCK_ATHLETES with real Supabase data.
+ * Uses the athleteTransformer to convert flat DB rows → nested Athlete objects.
+ */
+
+import { useState, useEffect, useCallback } from 'react';
+import { supabase } from '../../lib/supabaseClient';
+import { transformToProtoAthlete, transformToDbAthlete, transformAthleteBatch } from '../../lib/athleteTransformer';
+import type { Athlete, Cohort } from './types';
+
+interface UseAthleteDataResult {
+  athletes: Athlete[];
+  loading: boolean;
+  error: string | null;
+  refetch: () => Promise<void>;
+  updateAthlete: (id: string, updates: Partial<Athlete>) => Promise<Athlete | null>;
+  addAthlete: (athlete: Partial<Athlete>) => Promise<Athlete | null>;
+}
+
+export function useAthleteData(cohort?: Cohort): UseAthleteDataResult {
+  const [athletes, setAthletes] = useState<Athlete[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchAthletes = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      // Build query with cohort filter
+      let query = supabase
+        .from('athletes')
+        .select('*')
+        .is('deleted_at', null)
+        .order('updated_at', { ascending: false });
+
+      // Apply cohort filter
+      if (cohort && cohort !== 'Historic') {
+        const year = parseInt(cohort);
+        if (!isNaN(year)) {
+          query = query.eq('recruiting_class', year);
+        }
+      } else if (cohort === 'Historic') {
+        const currentYear = new Date().getFullYear();
+        query = query.lt('recruiting_class', currentYear);
+      }
+
+      // Fetch athletes (handle pagination for > 1000 rows)
+      const allAthletes: any[] = [];
+      let from = 0;
+      const pageSize = 1000;
+      let hasMore = true;
+
+      while (hasMore) {
+        const { data, error: fetchError } = await query.range(from, from + pageSize - 1);
+
+        if (fetchError) throw fetchError;
+
+        if (data && data.length > 0) {
+          allAthletes.push(...data);
+          from += pageSize;
+          hasMore = data.length === pageSize;
+        } else {
+          hasMore = false;
+        }
+      }
+
+      // Fetch season stats for all athletes
+      const athleteIds = allAthletes.map(a => a.id);
+      const statsMap = new Map<string, any[]>();
+
+      if (athleteIds.length > 0) {
+        // Fetch in batches of 100 to avoid query limits
+        for (let i = 0; i < athleteIds.length; i += 100) {
+          const batchIds = athleteIds.slice(i, i + 100);
+          const { data: statsData } = await supabase
+            .from('athlete_season_stats')
+            .select('*')
+            .in('athlete_id', batchIds);
+
+          if (statsData) {
+            statsData.forEach(stat => {
+              const existing = statsMap.get(stat.athlete_id) || [];
+              existing.push(stat);
+              statsMap.set(stat.athlete_id, existing);
+            });
+          }
+        }
+      }
+
+      // Transform to prototype format
+      const transformed = transformAthleteBatch(allAthletes, statsMap);
+      setAthletes(transformed);
+
+    } catch (err: any) {
+      console.error('Error fetching athletes:', err);
+      setError(err.message || 'Failed to fetch athletes');
+    } finally {
+      setLoading(false);
+    }
+  }, [cohort]);
+
+  useEffect(() => {
+    fetchAthletes();
+  }, [fetchAthletes]);
+
+  const updateAthlete = useCallback(async (id: string, updates: Partial<Athlete>): Promise<Athlete | null> => {
+    try {
+      // Transform nested updates to flat DB format
+      const dbUpdates = transformToDbAthlete(updates as Athlete);
+
+      // Remove undefined values
+      const cleanUpdates = Object.fromEntries(
+        Object.entries(dbUpdates).filter(([_, v]) => v !== undefined)
+      );
+
+      const { data, error: updateError } = await supabase
+        .from('athletes')
+        .update({
+          ...cleanUpdates,
+          updated_at: new Date().toISOString(),
+          last_edit_source: 'quick_view_v3'
+        })
+        .eq('id', id)
+        .select()
+        .single();
+
+      if (updateError) throw updateError;
+
+      // Transform back to prototype format
+      const updated = transformToProtoAthlete(data);
+
+      // Update local state
+      setAthletes(prev => prev.map(a => a.id === id ? { ...a, ...updated } : a));
+
+      return updated;
+    } catch (err: any) {
+      console.error('Error updating athlete:', err);
+      setError(err.message || 'Failed to update athlete');
+      return null;
+    }
+  }, []);
+
+  const addAthlete = useCallback(async (athlete: Partial<Athlete>): Promise<Athlete | null> => {
+    try {
+      // Transform to DB format
+      const dbAthlete = transformToDbAthlete(athlete as Athlete);
+
+      const { data, error: insertError } = await supabase
+        .from('athletes')
+        .insert({
+          ...dbAthlete,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        })
+        .select()
+        .single();
+
+      if (insertError) throw insertError;
+
+      // Transform back and add to state
+      const newAthlete = transformToProtoAthlete(data);
+      setAthletes(prev => [newAthlete, ...prev]);
+
+      return newAthlete;
+    } catch (err: any) {
+      console.error('Error adding athlete:', err);
+      setError(err.message || 'Failed to add athlete');
+      return null;
+    }
+  }, []);
+
+  return {
+    athletes,
+    loading,
+    error,
+    refetch: fetchAthletes,
+    updateAthlete,
+    addAthlete,
+  };
+}
+
+/**
+ * Hook to get a single athlete by ID
+ */
+export function useAthlete(id: string | null) {
+  const [athlete, setAthlete] = useState<Athlete | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!id) {
+      setAthlete(null);
+      return;
+    }
+
+    const fetchAthlete = async () => {
+      try {
+        setLoading(true);
+
+        const { data, error: fetchError } = await supabase
+          .from('athletes')
+          .select('*')
+          .eq('id', id)
+          .single();
+
+        if (fetchError) throw fetchError;
+
+        // Fetch season stats
+        const { data: stats } = await supabase
+          .from('athlete_season_stats')
+          .select('*')
+          .eq('athlete_id', id);
+
+        const transformed = transformToProtoAthlete(data, stats || []);
+        setAthlete(transformed);
+
+      } catch (err: any) {
+        console.error('Error fetching athlete:', err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAthlete();
+  }, [id]);
+
+  return { athlete, loading, error };
+}

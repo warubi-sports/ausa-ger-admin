@@ -23,7 +23,7 @@ import './index.css'
 
 // Lazy load heavy components to improve initial bundle size
 const AppPreview = lazy(() => import('./components/v2/AppPreview').then(m => ({ default: m.AppPreview })))
-const AppV3 = lazy(() => import('./components/v3/AppV3').then(m => ({ default: m.AppV3 })))
+const AppV3 = lazy(() => import('./components/v3/AppV3'))
 const AthleteDetail = lazy(() => import('./components/AthleteDetail').then(m => ({ default: m.AthleteDetail })))
 const MobileAthleteDetail = lazy(() => import('./components/AthleteDetail/MobileAthleteDetail').then(m => ({ default: m.MobileAthleteDetail })))
 const QuickAddAthlete = lazy(() => import('./components/QuickAddAthlete').then(m => ({ default: m.QuickAddAthlete })))
