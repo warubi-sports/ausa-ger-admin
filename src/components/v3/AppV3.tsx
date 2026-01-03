@@ -224,7 +224,7 @@ const App: React.FC = () => {
 
                             {/* READINESS WIDGET - Only for active pipelines */}
                             {activeCohort !== 'Historic' && !coachFilters && (
-                                <div className="pt-6">
+                                <div className="pt-6 mb-2">
                                     <ReadinessWidget
                                         athletes={filteredAthletes}
                                         activeFilter={readinessFilter}
