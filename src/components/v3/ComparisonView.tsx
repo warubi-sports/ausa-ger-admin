@@ -138,11 +138,12 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({ athletes }) => {
         return calculateProjection(leftAthlete, rightAthlete);
     }, [leftAthlete, rightAthlete]);
 
-    // 4. PRE-COLLEGE HISTORY FILTER
+    // 4. HISTORY FILTER (Pre-College + College for both sides)
     const histories = useMemo(() => {
         if (!leftAthlete || !rightAthlete) return null;
         return {
             left: leftAthlete.history.filter(h => h.type !== 'college'),
+            leftCollege: leftAthlete.history.filter(h => h.type === 'college'),
             right: rightAthlete.history.filter(h => h.type !== 'college'),
             rightCollege: rightAthlete.history.filter(h => h.type === 'college')
         };
@@ -225,10 +226,13 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({ athletes }) => {
         };
     }, [histories]);
 
-    // Aggregate college stats for the matched athlete (right side)
+    // Aggregate college stats for both sides
     const collegeAggs = useMemo(() => {
-        if (!histories || !histories.rightCollege || histories.rightCollege.length === 0) return null;
-        return calcAggregates(histories.rightCollege);
+        if (!histories) return { left: null, right: null };
+        return {
+            left: histories.leftCollege?.length > 0 ? calcAggregates(histories.leftCollege) : null,
+            right: histories.rightCollege?.length > 0 ? calcAggregates(histories.rightCollege) : null
+        };
     }, [histories]);
 
     // --- PITCH GENERATOR LOGIC ---
@@ -643,8 +647,8 @@ Profile: ${leftAthlete.links.profile || 'Link'}
                                  {/* HEAD-TO-HEAD STATS */}
                                  <div className="col-span-1 flex flex-col gap-4">
                                      <StatComparisonTable
-                                        leftStats={preCollegeAggs?.left}
-                                        rightStats={collegeAggs || preCollegeAggs?.right}
+                                        leftStats={collegeAggs?.left || preCollegeAggs?.left}
+                                        rightStats={collegeAggs?.right || preCollegeAggs?.right}
                                         isGK={isGK}
                                     />
                                  </div>
@@ -674,9 +678,27 @@ Profile: ${leftAthlete.links.profile || 'Link'}
                                             </div>
                                             <div className="divide-y divide-slate-800/50">
                                                 <HeaderRow isGK={isGK} />
-                                                {histories?.left && histories.left.length > 0 ? (
-                                                    histories.left.map((h, i) => <SeasonRow key={i} stat={h} position={leftAthlete.position.primary}/>)
-                                                ) : (
+                                                {/* Show college stats first (if placed athlete) */}
+                                                {histories?.leftCollege && histories.leftCollege.length > 0 && (
+                                                    <>
+                                                        <div className="px-3 py-1.5 bg-amber-500/10 border-b border-amber-500/20">
+                                                            <span className="text-[10px] font-bold text-amber-400 uppercase tracking-wider">College Career</span>
+                                                        </div>
+                                                        {histories.leftCollege.map((h, i) => <SeasonRow key={`left-college-${i}`} stat={h} position={leftAthlete.position.primary}/>)}
+                                                    </>
+                                                )}
+                                                {/* Then show pre-college stats */}
+                                                {histories?.left && histories.left.length > 0 && (
+                                                    <>
+                                                        {histories.leftCollege && histories.leftCollege.length > 0 && (
+                                                            <div className="px-3 py-1.5 bg-slate-800/50 border-b border-slate-700">
+                                                                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Pre-College</span>
+                                                            </div>
+                                                        )}
+                                                        {histories.left.map((h, i) => <SeasonRow key={`left-precollege-${i}`} stat={h} position={leftAthlete.position.primary}/>)}
+                                                    </>
+                                                )}
+                                                {(!histories?.left || histories.left.length === 0) && (!histories?.leftCollege || histories.leftCollege.length === 0) && (
                                                     <div className="px-3 py-4 text-center text-slate-500 text-xs italic">No season data available</div>
                                                 )}
                                             </div>

@@ -1,5 +1,5 @@
 
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import { Athlete, Cohort, CoachRequestFilters } from './types';
 import { useAthleteData } from './useAthleteData';
 import { useAuth } from '../../lib/auth';
@@ -20,8 +20,6 @@ import {
     Plus, AlignJustify, Sparkles, XCircle, Layout, Check,
     Share2, Loader2, TrendingUp
 } from 'lucide-react';
-import { calculateDataHealth } from './DataHealthRing';
-import { calculateCoachFitScore } from './scoringEngine';
 
 // Extracted modules
 import {
@@ -85,97 +83,50 @@ const App: React.FC = () => {
     // Data State - from Supabase via hook (only fetch when authenticated)
     const { athletes, loading: athletesLoading, error: athletesError, updateAthlete: updateAthleteDb, addAthlete: addAthleteDb } = useAthleteData(user ? activeCohort : undefined);
 
-    // --- Filtering & Sorting (must be before auth guards) ---
-    // Master Sort Function (Multi-Column)
-    const getSortedAthletes = (list: Athlete[]) => {
-        if (sortConfigs.length === 0) return list;
+    // --- Filtering & Sorting (extracted hook) ---
+    const { filteredAthletes, groupedAthletes } = useAppV3Filters({
+        athletes: athletes || [],
+        activeCohort,
+        activeSport,
+        searchQuery,
+        coachFilters,
+        readinessFilter,
+        sortConfigs,
+        isGroupedByStatus,
+    });
 
-        return [...list].sort((a: any, b: any) => {
-            for (const config of sortConfigs) {
-                const getValue = (obj: any, key: string) => {
-                    if (key === 'match_score') return obj.matchScore || 0;
-                    if (key === 'score_athletic') return obj.scores?.athletic;
-                    if (key === 'score_academic') return obj.scores?.academic;
-                    if (key === 'eye_test') return obj.scores?.eyeTest;
-                    if (key === 'age') return obj.dob;
-                    if (key === 'scout') return obj.staff?.scoutName;
-                    if (key === 'agent') return obj.staff?.salesAgentName;
-                    if (key.includes('.')) return key.split('.').reduce((o: any, i: any) => o?.[i], obj);
-                    if (key === 'academic_gpa') return obj.academic?.gpa;
-                    if (key === 'academic_sat') return obj.academic?.sat;
-                    // Readiness sort (calc on fly)
-                    if (key === 'readiness_score') return calculateDataHealth(obj).score;
-                    return obj[key];
-                };
-
-                const valA = getValue(a, config.key);
-                const valB = getValue(b, config.key);
-
-                if (valA === valB) continue; // Try next sort key
-
-                if (valA === undefined || valA === null) return 1;
-                if (valB === undefined || valB === null) return -1;
-
-                const comparison = valA < valB ? -1 : 1;
-                return config.direction === 'asc' ? comparison : -comparison;
-            }
-            return 0;
-        });
-    };
-
-    const filteredAthletes = useMemo(() => {
-        if (!athletes || athletes.length === 0) return [];
-        return athletes.map(a => {
-            // Calculate dynamic match score if filters active
-            if (coachFilters) {
-                return { ...a, matchScore: calculateCoachFitScore(a, coachFilters) };
-            }
-            return a;
-        }).filter(a => {
-            const matchesCohort = a.cohort === activeCohort;
-            const matchesSearch = a.fullName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                a.sport?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                (coachFilters && a.matchScore && a.matchScore > 0);
-            const matchesSport = activeSport === 'All' || a.sport === activeSport;
-
-            let matchesCoachStrict = true;
-            if (coachFilters) {
-                if (coachFilters.gender && coachFilters.gender !== a.gender) matchesCoachStrict = false;
-                if (coachFilters.cohort && coachFilters.cohort !== a.cohort) matchesCoachStrict = false;
-            }
-
-            // Readiness Filter
-            let matchesReadiness = true;
-            if (readinessFilter !== 'All') {
-                const health = calculateDataHealth(a);
-                matchesReadiness = health.status === readinessFilter;
-            }
-
-            return matchesCohort && matchesSearch && matchesSport && matchesCoachStrict && matchesReadiness;
-        });
-    }, [activeCohort, searchQuery, activeSport, athletes, coachFilters, readinessFilter]);
-
-    const groupedAthletes = useMemo(() => {
-        if (!isGroupedByStatus) {
-            // Return a single "All" group for the Master List view
-            return [['All Athletes', getSortedAthletes(filteredAthletes)]] as [string, Athlete[]][];
-        }
-
-        // 1. Group
-        const groups: Record<string, Athlete[]> = {};
-        PIPELINE_ORDER.forEach(status => groups[status] = []);
-        filteredAthletes.forEach(athlete => {
-            if (!groups[athlete.status]) groups[athlete.status] = [];
-            groups[athlete.status].push(athlete);
-        });
-
-        // 2. Sort within groups
-        Object.keys(groups).forEach(status => {
-            groups[status] = getSortedAthletes(groups[status]);
-        });
-
-        return Object.entries(groups).filter(([_, list]) => list.length > 0);
-    }, [filteredAthletes, sortConfigs, isGroupedByStatus]);
+    // --- Event Handlers (extracted hook) ---
+    const {
+        handleCohortChange,
+        handleUpdateAthlete,
+        handleCellCommit,
+        handleSort,
+        handleQuickFix,
+        handleMagicSearch,
+        handleClearCoachFilters,
+    } = useAppV3Handlers({
+        athletes: athletes || [],
+        activeCohort,
+        selectedAthlete,
+        sortConfigs,
+        visibleColumnIds,
+        updateAthleteDb,
+        setActiveCohort,
+        setViewMode,
+        setVisibleColumnIds,
+        setIsGroupedByStatus,
+        setReadinessFilter,
+        setPlacingAthlete,
+        setSelectedAthlete,
+        setEditingCell,
+        setSortConfigs,
+        setAthleteFocusField,
+        setCoachFilters,
+        setSearchQuery,
+        setActiveSport,
+        setIsMagicSearching,
+        parseCoachCriteria,
+    });
 
     // Auth guards - AFTER all hooks
     if (authLoading) {
@@ -190,42 +141,7 @@ const App: React.FC = () => {
         return <Login />;
     }
 
-    // SMART VIEW LOGIC: Triggered when Cohort changes
-    const handleCohortChange = (cohort: Cohort) => {
-        setActiveCohort(cohort);
-        setViewMode('dashboard'); // Always switch back to dashboard
-
-        if (cohort === 'Historic') {
-            // Switch to Alumni View
-            setVisibleColumnIds(ALUMNI_COLUMNS);
-            // Disable Pipeline Grouping (Not relevant for alumni)
-            setIsGroupedByStatus(false);
-        } else {
-            // Switch to Recruiting View
-            setVisibleColumnIds(RECRUITING_COLUMNS);
-            // Set to Master List (false) instead of Grouped (true)
-            setIsGroupedByStatus(false);
-        }
-        // Reset readiness filter
-        setReadinessFilter('All');
-    };
-
-    // Update Logic - persists to Supabase
-    const handleUpdateAthlete = async (updatedAthlete: Athlete) => {
-        // Check if status changed to 'Placed' from something else
-        const original = athletes.find(a => a.id === updatedAthlete.id);
-        if (original && original.status !== 'Placed' && updatedAthlete.status === 'Placed') {
-            setPlacingAthlete(updatedAthlete);
-            return; // Defer update until modal confirmation
-        }
-
-        // Update in Supabase (hook updates local state automatically)
-        const updated = await updateAthleteDb(updatedAthlete.id, updatedAthlete);
-        if (updated && selectedAthlete && selectedAthlete.id === updatedAthlete.id) {
-            setSelectedAthlete(updated);
-        }
-    };
-
+    // --- Local Handlers (not extracted) ---
     const handlePlacementConfirm = async (data: { university: string; division: string; year: number; scholarshipAmount: number; moveToHistoric: boolean }) => {
         if (!placingAthlete) return;
 
@@ -261,119 +177,6 @@ const App: React.FC = () => {
         // Import athletes one by one (could be optimized with bulk insert)
         for (const athlete of imported) {
             await addAthleteDb(athlete);
-        }
-    };
-
-    const handleMagicSearch = async () => {
-        if (!searchQuery.trim()) return;
-        setIsMagicSearching(true);
-        try {
-            const filters = await parseCoachCriteria(searchQuery);
-            if (filters) {
-                setCoachFilters(filters);
-                if (filters.cohort && filters.cohort !== activeCohort) {
-                    handleCohortChange(filters.cohort);
-                }
-                if (filters.sport) {
-                    setActiveSport(filters.sport);
-                }
-                setVisibleColumnIds(prev => {
-                    let nextCols = [...prev];
-                    if (!nextCols.includes('match_score')) nextCols = ['match_score', ...nextCols];
-                    if (filters.strongFoot && !nextCols.includes('strong_foot')) nextCols.splice(2, 0, 'strong_foot');
-                    if (filters.citizenship && !nextCols.includes('citizenship')) nextCols.push('citizenship');
-                    return nextCols;
-                });
-                setSortConfigs([{ key: 'match_score', direction: 'desc' }]);
-                setIsGroupedByStatus(false);
-            } else {
-                // Fallback if no criteria found, just regular filter handles it
-                alert("No complex criteria found. Filtering by text.");
-            }
-        } catch (e) {
-            console.error(e);
-        } finally {
-            setIsMagicSearching(false);
-        }
-    };
-
-    const handleClearCoachFilters = () => {
-        setCoachFilters(null);
-        setSearchQuery('');
-        setVisibleColumnIds(prev => prev.filter(c => c !== 'match_score'));
-        setSortConfigs([]);
-        if (activeCohort !== 'Historic') setIsGroupedByStatus(false);
-    };
-
-    const handleCellCommit = async (id: string, path: string, value: any) => {
-        // Special handling for Status -> Placed via Grid Edit
-        if (path === 'status' && value === 'Placed') {
-            const original = athletes.find(a => a.id === id);
-            if (original) {
-                setPlacingAthlete({ ...original, status: 'Placed' });
-                setEditingCell(null);
-                return;
-            }
-        }
-
-        // Build update object from path
-        const keys = path.split('.');
-        let updateData: any = {};
-
-        if (keys.length === 1) {
-            updateData[keys[0]] = value;
-        } else if (keys.length === 2) {
-            const athlete = athletes.find(a => a.id === id);
-            if (athlete) {
-                updateData[keys[0]] = { ...(athlete as any)[keys[0]], [keys[1]]: value };
-            }
-        }
-
-        await updateAthleteDb(id, updateData);
-        setEditingCell(null);
-    };
-
-    const handleSort = (columnId: string, event: React.MouseEvent) => {
-        let key = columnId;
-        // Map complex columns for sorting
-        if (columnId === 'scores_composite') key = 'scores.athletic'; // PRIMARY SORT BY ATHLETIC
-        if (columnId === 'budget') key = 'budget.min';
-
-        const isShift = event.shiftKey;
-
-        setSortConfigs(current => {
-            const existingIndex = current.findIndex(c => c.key === key);
-
-            // Case 1: Existing Sort Key
-            if (existingIndex >= 0) {
-                const existing = current[existingIndex];
-                // If DESC, remove. If ASC, toggle to DESC.
-                if (existing.direction === 'desc') {
-                    const next = current.filter(c => c.key !== key);
-                    return next; // If shift was held or not, removing works the same
-                } else {
-                    // Toggle to DESC
-                    const next = [...current];
-                    next[existingIndex] = { ...existing, direction: 'desc' };
-                    return next;
-                }
-            }
-
-            // Case 2: New Sort Key
-            const newConfig: SortConfig = { key, direction: 'asc' };
-            if (isShift) {
-                return [...current, newConfig];
-            } else {
-                return [newConfig]; // Replace all if shift not held
-            }
-        });
-    };
-
-    const handleQuickFix = (athleteId: string, fieldId: string) => {
-        const athlete = athletes.find(a => a.id === athleteId);
-        if (athlete) {
-            setAthleteFocusField(fieldId);
-            setSelectedAthlete(athlete);
         }
     };
 
