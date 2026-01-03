@@ -48,58 +48,81 @@ export const ReadinessWidget: React.FC<ReadinessWidgetProps> = ({ athletes, acti
 
     const Card = ({ label, count, color, filterKey, icon: Icon }: any) => {
         const isActive = activeFilter === filterKey;
+
+        // Map colors to Tailwind classes (can't use dynamic classes)
+        const colorMap: Record<string, { bg: string, border: string, text: string, iconBg: string, iconText: string }> = {
+            cyan: {
+                bg: isActive ? 'bg-cyan-500/10' : 'bg-slate-900/80',
+                border: isActive ? 'border-cyan-500/50' : 'border-slate-700/50',
+                text: isActive ? 'text-cyan-400' : 'text-slate-500',
+                iconBg: isActive ? 'bg-cyan-500/20' : 'bg-slate-800/50',
+                iconText: 'text-cyan-400'
+            },
+            amber: {
+                bg: isActive ? 'bg-amber-500/10' : 'bg-slate-900/80',
+                border: isActive ? 'border-amber-500/50' : 'border-slate-700/50',
+                text: isActive ? 'text-amber-400' : 'text-slate-500',
+                iconBg: isActive ? 'bg-amber-500/20' : 'bg-slate-800/50',
+                iconText: 'text-amber-400'
+            },
+            red: {
+                bg: isActive ? 'bg-red-500/10' : 'bg-slate-900/80',
+                border: isActive ? 'border-red-500/50' : 'border-slate-700/50',
+                text: isActive ? 'text-red-400' : 'text-slate-500',
+                iconBg: isActive ? 'bg-red-500/20' : 'bg-slate-800/50',
+                iconText: 'text-red-400'
+            }
+        };
+
+        const colors = colorMap[color] || colorMap.cyan;
+
         return (
-            <button 
+            <button
                 onClick={() => onFilterChange(isActive ? 'All' : filterKey)}
-                className={`flex-1 flex items-center justify-between p-4 rounded-xl border transition-all duration-200 group text-left ${
-                    isActive 
-                    ? `bg-${color}-500/10 border-${color}-500 ring-1 ring-${color}-500/50` 
-                    : `bg-slate-900 border-slate-800 hover:border-${color}-500/50 hover:bg-slate-800`
-                }`}
+                className={`flex-1 flex items-center justify-between p-5 rounded-xl border transition-all duration-200 group text-left ${colors.bg} ${colors.border} hover:bg-slate-800/50`}
             >
                 <div>
-                    <div className={`text-xs font-bold uppercase tracking-wider mb-1 ${isActive ? `text-${color}-400` : 'text-slate-500 group-hover:text-slate-400'}`}>
+                    <div className={`text-[11px] font-semibold uppercase tracking-wider mb-2 ${colors.text} group-hover:text-slate-400`}>
                         {label}
                     </div>
-                    <div className="text-2xl font-black text-white">{count}</div>
+                    <div className="text-3xl font-bold text-white">{count}</div>
                 </div>
-                <div className={`w-10 h-10 rounded-full flex items-center justify-center ${isActive ? `bg-${color}-500 text-white` : `bg-slate-950 text-${color}-500 border border-slate-800`}`}>
-                    <Icon size={20} />
+                <div className={`w-11 h-11 rounded-full flex items-center justify-center ${colors.iconBg}`}>
+                    <Icon size={22} className={colors.iconText} />
                 </div>
             </button>
         )
     };
 
     return (
-        <div className="grid grid-cols-4 gap-6 mb-6">
-            <Card label="Ready to Promote" count={stats.ready} color="emerald" filterKey="Ready" icon={CheckCircle} />
-            <Card label="Almost There" count={stats.almost} color="yellow" filterKey="Almost" icon={AlertTriangle} />
+        <div className="grid grid-cols-4 gap-4">
+            <Card label="Ready to Promote" count={stats.ready} color="cyan" filterKey="Ready" icon={CheckCircle} />
+            <Card label="Almost There" count={stats.almost} color="amber" filterKey="Almost" icon={AlertTriangle} />
             <Card label="Needs Work" count={stats.incomplete} color="red" filterKey="Incomplete" icon={AlertCircle} />
-            
-            {/* Quick Fix List */}
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col h-full relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-16 h-16 bg-indigo-500/10 blur-xl rounded-full"></div>
-                <h4 className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-3 flex items-center gap-2 relative z-10">
-                    <SparklesIcon size={12} /> Quick Wins ({stats.quickFixes.length})
+
+            {/* Quick Wins Card */}
+            <div className="bg-slate-900/80 border border-slate-700/50 rounded-xl p-5 flex flex-col h-full relative overflow-hidden">
+                <h4 className="text-[11px] font-semibold text-amber-400 uppercase tracking-wider mb-3 flex items-center gap-2 relative z-10">
+                    <SparklesIcon size={14} /> Quick Wins ({stats.quickFixes.length})
                 </h4>
-                
+
                 <div className="flex-1 overflow-y-auto custom-scrollbar -mr-2 pr-2 space-y-2 relative z-10">
                     {stats.quickFixes.length === 0 ? (
-                        <div className="h-full flex items-center justify-center text-xs text-slate-500 italic">
+                        <div className="h-full flex items-center justify-center text-xs text-slate-500">
                             No quick fixes available.
                         </div>
                     ) : (
                         stats.quickFixes.slice(0, 3).map((item, i) => (
-                            <div key={i} className="flex items-center justify-between p-2 bg-slate-950/50 rounded-lg border border-slate-800/50 hover:border-indigo-500/30 transition-colors">
+                            <div key={i} className="flex items-center justify-between p-2.5 bg-slate-800/30 rounded-lg border border-slate-700/30 hover:border-amber-500/30 transition-colors group">
                                 <div className="min-w-0">
-                                    <div className="text-xs font-bold text-slate-300 truncate">{item.athlete.fullName}</div>
-                                    <div className="text-[10px] text-red-400 flex items-center gap-1">
-                                        Missing {item.label}
+                                    <div className="text-xs font-medium text-slate-300 truncate">{item.athlete.fullName}</div>
+                                    <div className="text-[10px] text-slate-500">
+                                        Missing <span className="text-amber-400">{item.label}</span>
                                     </div>
                                 </div>
-                                <button 
+                                <button
                                     onClick={(e) => { e.stopPropagation(); onQuickFix(item.athlete.id, item.missingField); }}
-                                    className="bg-indigo-600 hover:bg-indigo-500 text-white p-1.5 rounded transition-colors"
+                                    className="bg-slate-700/50 hover:bg-amber-500/20 text-slate-400 hover:text-amber-400 p-1.5 rounded transition-colors"
                                     title="Fix Now"
                                 >
                                     <ArrowRight size={12} />

@@ -695,9 +695,9 @@ const App: React.FC = () => {
               );
           case 'sport': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-300">{athlete.sport}</span></div>;
           case 'position': return (
-              <div onDoubleClick={onDoubleClick} className={`flex gap-1.5 flex-wrap ${cellClass}`}>
-                  <span className="bg-slate-700/60 border border-slate-600 px-2 py-0.5 rounded text-xs text-cyan-300 font-medium">{athlete.position.primary}</span>
-                  {athlete.position.secondary && <span className="bg-slate-800/40 border border-slate-700 px-2 py-0.5 rounded text-xs text-slate-400">{athlete.position.secondary}</span>}
+              <div onDoubleClick={onDoubleClick} className={`flex items-center gap-2 ${cellClass}`}>
+                  <span className="bg-slate-700/80 px-2.5 py-1 rounded text-xs text-cyan-300 font-medium">{athlete.position.primary}</span>
+                  {athlete.position.secondary && <span className="bg-slate-800/50 px-2 py-0.5 rounded text-xs text-slate-500">{athlete.position.secondary}</span>}
               </div>
           );
           case 'position_sec': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-slate-400">{athlete.position.secondary || '-'}</span></div>;
@@ -753,18 +753,17 @@ const App: React.FC = () => {
                 </div>
             );
           case 'scores_composite':
+              const getScoreColor = (score: number) => score >= 8 ? 'text-cyan-400' : score >= 5 ? 'text-slate-300' : 'text-slate-500';
               return (
-                <div className="flex gap-2">
-                    <div className="flex flex-col items-center w-6"><span className={`font-bold ${athlete.scores.athletic >= 8 ? 'text-emerald-400' : 'text-slate-400'}`}>{athlete.scores.athletic}</span></div>
-                    <div className="w-px bg-slate-800 h-5 mx-1"></div>
-                    <div className="flex flex-col items-center w-6"><span className={`font-bold ${athlete.scores.academic >= 8 ? 'text-blue-400' : 'text-slate-400'}`}>{athlete.scores.academic}</span></div>
-                    <div className="w-px bg-slate-800 h-5 mx-1"></div>
-                    <div className="flex flex-col items-center w-6"><span className={`font-bold ${athlete.scores.eyeTest >= 8 ? 'text-purple-400' : 'text-slate-400'}`}>{athlete.scores.eyeTest}</span></div>
+                <div className="flex items-center gap-3">
+                    <span className={`font-bold tabular-nums ${getScoreColor(athlete.scores.athletic)}`}>{athlete.scores.athletic || 0}</span>
+                    <span className={`font-bold tabular-nums ${getScoreColor(athlete.scores.academic)}`}>{athlete.scores.academic || 0}</span>
+                    <span className={`font-bold tabular-nums ${getScoreColor(athlete.scores.eyeTest)}`}>{athlete.scores.eyeTest || 0}</span>
                 </div>
               );
-          case 'score_athletic': return <span className="font-bold text-emerald-400">{athlete.scores.athletic}</span>;
-          case 'score_academic': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="font-bold text-blue-400">{athlete.scores.academic}</span></div>;
-          case 'eye_test': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="font-bold text-purple-400">{athlete.scores.eyeTest}</span></div>;
+          case 'score_athletic': return <span className={`font-bold ${athlete.scores.athletic >= 8 ? 'text-cyan-400' : 'text-slate-400'}`}>{athlete.scores.athletic}</span>;
+          case 'score_academic': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className={`font-bold ${athlete.scores.academic >= 8 ? 'text-cyan-400' : 'text-slate-400'}`}>{athlete.scores.academic}</span></div>;
+          case 'eye_test': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className={`font-bold ${athlete.scores.eyeTest >= 8 ? 'text-cyan-400' : athlete.scores.eyeTest >= 5 ? 'text-slate-300' : 'text-red-400'}`}>{athlete.scores.eyeTest || 0}</span></div>;
           case 'eval_notes': return <div onDoubleClick={onDoubleClick} className={cellClass}><span className="text-xs text-slate-500 italic truncate max-w-[200px]" title={athlete.scores.notes}>{athlete.scores.notes}</span></div>;
 
           // Predictions (Colored Text)
@@ -777,13 +776,13 @@ const App: React.FC = () => {
           // Links
           case 'links':
               return (
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                     {athlete.links.highlightVideo ? (
-                        <a href={athlete.links.highlightVideo} target="_blank" rel="noreferrer" onClick={e=>e.stopPropagation()} className="p-1.5 bg-slate-800 hover:bg-slate-700 rounded border border-slate-700 text-red-500 transition-colors"><Youtube size={16} /></a>
-                    ) : <div className="w-8 h-8 opacity-20"><Youtube size={16}/></div>}
+                        <a href={athlete.links.highlightVideo} target="_blank" rel="noreferrer" onClick={e=>e.stopPropagation()} className="p-1.5 rounded hover:bg-slate-700/50 text-red-500 transition-colors" title="Highlight Video"><Youtube size={16} /></a>
+                    ) : <div className="p-1.5 text-slate-700"><Youtube size={16}/></div>}
                     {athlete.links.pipedrive ? (
-                        <a href={athlete.links.pipedrive} target="_blank" rel="noreferrer" onClick={e=>e.stopPropagation()} className="p-1.5 bg-slate-800 hover:bg-slate-700 rounded border border-slate-700 text-emerald-500 transition-colors"><Briefcase size={16} /></a>
-                    ) : <div className="w-8 h-8 opacity-20"><Briefcase size={16}/></div>}
+                        <a href={athlete.links.pipedrive} target="_blank" rel="noreferrer" onClick={e=>e.stopPropagation()} className="p-1.5 rounded hover:bg-slate-700/50 text-slate-400 hover:text-slate-300 transition-colors" title="Pipedrive"><Briefcase size={16} /></a>
+                    ) : <div className="p-1.5 text-slate-700"><Briefcase size={16}/></div>}
                 </div>
               );
           case 'url_instagram': return athlete.links.instagram ? <a href={athlete.links.instagram} target="_blank" className="text-indigo-400 hover:underline flex items-center gap-1 text-xs"><Instagram size={12}/> Profile</a> : <span className="text-slate-600">-</span>;
@@ -822,11 +821,11 @@ const App: React.FC = () => {
              <button
                 key={c}
                 onClick={() => handleCohortChange(c as Cohort)}
-                className={`w-full flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
-                  activeCohort === c && viewMode === 'dashboard' ? 'bg-indigo-600/10 text-indigo-400' : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-lg transition-colors ${
+                  activeCohort === c && viewMode === 'dashboard' ? 'bg-cyan-500/10 text-cyan-400' : 'text-slate-400 hover:bg-slate-800 hover:text-white'
                 }`}
               >
-                <div className={`w-2 h-2 rounded-full ${activeCohort === c ? 'bg-indigo-400' : 'bg-slate-600'}`} />
+                <div className={`w-2 h-2 rounded-full ${activeCohort === c ? 'bg-cyan-400' : 'bg-slate-600'}`} />
                 {c} Placement
              </button>
           ))}
@@ -1039,11 +1038,11 @@ const App: React.FC = () => {
                    {/* MAIN TABLE VIEW */}
                    <div className={`flex-1 overflow-auto custom-scrollbar bg-slate-900 border border-slate-800 rounded-xl shadow-sm relative`}>
                        <table className="w-full text-left text-sm whitespace-nowrap">
-                           <thead className="bg-slate-800 text-slate-400 font-medium border-b border-slate-700">
+                           <thead className="bg-slate-900/80 text-slate-500 text-[11px] font-medium uppercase tracking-wider">
                                <tr>
                                    {/* Name is always fixed */}
-                                   <th 
-                                       className="sticky left-0 top-0 z-50 px-6 py-3 cursor-pointer hover:text-white transition-colors group bg-slate-900 border-r border-slate-800 shadow-[4px_0_8px_-2px_rgba(0,0,0,0.5)]"
+                                   <th
+                                       className="sticky left-0 top-0 z-50 px-4 py-3 cursor-pointer hover:text-slate-300 transition-colors group bg-slate-900 border-r border-slate-800 shadow-[4px_0_8px_-2px_rgba(0,0,0,0.5)]"
                                        onClick={(e) => handleSort('fullName', e)}
                                    >
                                        <div className="flex items-center gap-1">
@@ -1069,9 +1068,9 @@ const App: React.FC = () => {
                                        const isSorted = sortIndex > -1;
 
                                        return (
-                                           <th 
-                                               key={colId} 
-                                               className={`sticky top-0 z-30 bg-slate-800 px-6 py-3 ${colDef.width} ${colDef.sortable ? 'cursor-pointer hover:text-white' : ''} transition-colors group border-b border-slate-700`}
+                                           <th
+                                               key={colId}
+                                               className={`sticky top-0 z-30 bg-slate-900/80 px-4 py-3 ${colDef.width} ${colDef.sortable ? 'cursor-pointer hover:text-slate-300' : ''} transition-colors group`}
                                                onClick={(e) => colDef.sortable && handleSort(colId, e)}
                                            >
                                                <div className="flex items-center gap-1">
@@ -1091,7 +1090,7 @@ const App: React.FC = () => {
                                            </th>
                                        );
                                    })}
-                                   <th className="sticky right-0 top-0 z-50 px-6 py-3 text-right bg-slate-900 border-l border-slate-800 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.5)]">Action</th>
+                                   <th className="sticky right-0 top-0 z-50 px-4 py-3 text-right bg-slate-900 border-l border-slate-800 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.5)]">Action</th>
                                </tr>
                            </thead>
                            <tbody className="divide-y divide-slate-800">
@@ -1135,54 +1134,54 @@ const App: React.FC = () => {
                                        
                                        {/* Group Rows */}
                                        {(!isGroupedByStatus || !collapsedGroups[status]) && athletes.map((athlete) => (
-                                            <tr key={athlete.id} className="hover:bg-slate-800/40 transition-colors group">
-                                                
+                                            <tr key={athlete.id} className="hover:bg-slate-800/30 transition-colors group border-b border-slate-800/50">
+
                                                 {/* Fixed Name Col */}
-                                                <td className="sticky left-0 z-20 px-6 py-3 pl-8 bg-slate-900 group-hover:bg-slate-900 border-r border-slate-800 shadow-[4px_0_8px_-2px_rgba(0,0,0,0.5)]">
+                                                <td className="sticky left-0 z-20 px-4 py-3 bg-slate-900 group-hover:bg-slate-850 border-r border-slate-800 shadow-[4px_0_8px_-2px_rgba(0,0,0,0.5)]">
                                                     <div className="flex items-center gap-3">
                                                         {/* DATA HEALTH RING - Small interactive for list */}
                                                         <div className="shrink-0">
-                                                            <DataHealthRing 
-                                                                athlete={athlete} 
-                                                                size="sm" 
-                                                                interactive={true} 
+                                                            <DataHealthRing
+                                                                athlete={athlete}
+                                                                size="sm"
+                                                                interactive={true}
                                                                 onFix={(field) => {
                                                                     setAthleteFocusField(field);
                                                                     setSelectedAthlete(athlete);
                                                                 }}
                                                             />
                                                         </div>
-                                                        <div 
+                                                        <div
                                                             className="cursor-pointer group/name"
                                                             onClick={() => { setAthleteFocusField(null); setSelectedAthlete(athlete); }}
                                                         >
-                                                            <div className="font-semibold text-white group-hover/name:text-indigo-400 transition-colors">{athlete.fullName}</div>
-                                                            <div className="text-xs text-slate-500 group-hover/name:text-indigo-300/70 transition-colors">{athlete.citizenship}</div>
+                                                            <div className="font-medium text-white group-hover/name:text-cyan-400 transition-colors">{athlete.fullName}</div>
+                                                            <div className="text-[11px] text-slate-500">{athlete.citizenship}</div>
                                                         </div>
                                                     </div>
                                                 </td>
 
                                                 {/* Dynamic Cols */}
                                                 {visibleColumnIds.map(colId => (
-                                                    <td key={colId} className="px-6 py-3">
+                                                    <td key={colId} className="px-4 py-3">
                                                         {renderCell(athlete, colId)}
                                                     </td>
                                                 ))}
 
-                                                <td className="sticky right-0 z-20 px-6 py-3 text-right bg-slate-900 group-hover:bg-slate-900 border-l border-slate-800 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.5)]">
-                                                    <div className="flex items-center justify-end gap-2">
+                                                <td className="sticky right-0 z-20 px-4 py-3 text-right bg-slate-900 group-hover:bg-slate-900 border-l border-slate-800 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.5)]">
+                                                    <div className="flex items-center justify-end gap-1">
                                                         {/* Share Action */}
-                                                        <button 
+                                                        <button
                                                             onClick={() => setShareAthlete(athlete)}
-                                                            className="text-slate-500 hover:text-emerald-400 hover:bg-slate-800 p-1.5 rounded transition-all"
+                                                            className="text-slate-600 hover:text-slate-400 p-1.5 rounded hover:bg-slate-700/50 transition-all"
                                                             title="Share Profile"
                                                         >
-                                                            <Share2 size={16} />
+                                                            <Share2 size={14} />
                                                         </button>
 
-                                                        <button 
+                                                        <button
                                                             onClick={() => { setAthleteFocusField(null); setSelectedAthlete(athlete); }}
-                                                            className="text-indigo-400 hover:text-indigo-300 font-medium text-xs border border-indigo-500/30 hover:bg-indigo-500/10 px-3 py-1.5 rounded transition-all uppercase tracking-wide"
+                                                            className="text-slate-400 hover:text-white font-medium text-[11px] px-3 py-1.5 rounded hover:bg-slate-700/50 transition-all uppercase tracking-wider"
                                                         >
                                                             View
                                                         </button>
