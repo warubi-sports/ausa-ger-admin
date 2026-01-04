@@ -639,6 +639,14 @@ Environment variables are missing in Vercel. The code falls back to `placeholder
 
 ---
 
+## Recent Changes (Jan 2026)
+
+- ✅ **V3 Now Default Route** - V3 serves at `/`, V2 at `/v2`, V1 at `/v1`
+- ✅ **90% Bundle Reduction** - AppV3 chunk: 832KB → 86KB via lazy loading
+  - `AthleteDrawer`, `ComparisonView`, all modals load on-demand
+  - Pattern: `const Component = lazy(() => import('./Component').then(m => ({ default: m.Component })))`
+  - Wrap in `<Suspense fallback={null}>` where rendered
+
 ## Recent Changes (Dec 2024)
 
 - ✅ **College Stats Transfer Support** - Full pipeline for tracking athletes across multiple schools
