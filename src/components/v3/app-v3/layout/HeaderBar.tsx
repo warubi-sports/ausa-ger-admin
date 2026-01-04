@@ -50,21 +50,21 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
     onVisibleColumnsChange,
 }) => {
     return (
-        <header className="h-16 border-b border-slate-800/80 bg-slate-950/95 flex items-center justify-between px-6 backdrop-blur-xl shrink-0 relative z-[60]">
+        <header className="h-20 border-b border-slate-800/60 bg-slate-950/98 flex items-center justify-between px-8 backdrop-blur-xl shrink-0 relative z-[60]">
             {/* Subtle bottom glow */}
-            <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-slate-700/50 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-slate-700/40 to-transparent" />
 
             {/* Search and Sport Filters */}
-            <div className="flex items-center gap-4 flex-1 mr-8">
+            <div className="flex items-center gap-5 flex-1 mr-8">
                 {/* Search Input */}
-                <div className="relative flex-1 max-w-xl group">
-                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors duration-200" size={16} />
+                <div className="relative flex-1 max-w-2xl group">
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors duration-200" size={17} />
                     <input
                         type="text"
                         placeholder="Search athletes or use AI (e.g. '2026 GK under 15k')"
-                        className="bg-slate-900/70 border border-slate-700/60 text-white text-sm pl-10 pr-12 py-2.5 rounded-lg w-full
+                        className="bg-slate-900/60 border border-slate-700/50 text-white text-sm pl-11 pr-12 py-3 rounded-xl w-full
                             placeholder:text-slate-500 focus:bg-slate-900 focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none
-                            transition-all duration-200 shadow-inner shadow-black/20"
+                            transition-all duration-200"
                         value={searchQuery}
                         onChange={(e) => onSearchChange(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && onSearchSubmit()}
@@ -72,30 +72,30 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                     <button
                         onClick={onSearchSubmit}
                         disabled={isMagicSearching || !searchQuery}
-                        className={`absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-md transition-all duration-200 ${
+                        className={`absolute right-2.5 top-1/2 -translate-y-1/2 p-2 rounded-lg transition-all duration-200 ${
                             coachFilters
                                 ? 'bg-indigo-500 text-white shadow-md shadow-indigo-500/30'
                                 : 'hover:bg-slate-700/80 text-slate-500 hover:text-indigo-400'
                         }`}
                         title="Magic Search"
                     >
-                        {isMagicSearching ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
+                        {isMagicSearching ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
                     </button>
                 </div>
 
                 {/* Gradient divider */}
-                <div className="h-5 w-px bg-gradient-to-b from-transparent via-slate-700 to-transparent" />
+                <div className="h-6 w-px bg-gradient-to-b from-transparent via-slate-700/60 to-transparent" />
 
                 {/* Sport Filters */}
-                <div className="flex gap-2">
+                <div className="flex gap-1.5">
                     {['All', 'Soccer', 'Golf', 'Tennis'].map(sport => (
                         <button
                             key={sport}
                             onClick={() => onSportChange(sport)}
-                            className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-200 border ${
+                            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                                 activeSport === sport
-                                    ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30 shadow-sm shadow-indigo-500/10'
-                                    : 'bg-transparent text-slate-500 hover:text-slate-300 hover:bg-slate-800/60 border-transparent'
+                                    ? 'bg-indigo-500/15 text-indigo-300 ring-1 ring-indigo-500/30'
+                                    : 'text-slate-500 hover:text-slate-300 hover:bg-slate-800/60'
                             }`}
                         >
                             {sport}
@@ -105,18 +105,18 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
             </div>
 
             {/* Right Side Actions */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-4">
                 {/* Add Athlete Button */}
                 <button
                     onClick={onAddAthleteOpen}
-                    className="flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold
-                        shadow-md shadow-emerald-900/40 hover:shadow-lg hover:shadow-emerald-900/30 transition-all duration-200 active:scale-[0.97] border border-emerald-500/30"
+                    className="flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-semibold
+                        shadow-lg shadow-emerald-900/30 hover:shadow-xl hover:shadow-emerald-900/25 transition-all duration-200 active:scale-[0.98]"
                 >
-                    <Plus size={14} strokeWidth={2.5} /> Add Athlete
+                    <Plus size={16} strokeWidth={2.5} /> Add Athlete
                 </button>
 
                 {/* Gradient divider */}
-                <div className="h-5 w-px bg-gradient-to-b from-transparent via-slate-700 to-transparent" />
+                <div className="h-6 w-px bg-gradient-to-b from-transparent via-slate-700/60 to-transparent" />
 
                 {/* Column Menu */}
                 <ColumnMenu
@@ -147,13 +147,13 @@ const ColumnMenu: React.FC<ColumnMenuProps> = ({
     <div className="relative">
         <button
             onClick={onColumnMenuToggle}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 border ${
+            className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
                 showColumnMenu
-                    ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
-                    : 'bg-slate-800/60 border-slate-700/60 text-slate-400 hover:text-slate-300 hover:bg-slate-800 hover:border-slate-600'
+                    ? 'bg-indigo-500/15 text-indigo-300 ring-1 ring-indigo-500/30'
+                    : 'bg-slate-800/50 text-slate-400 hover:text-slate-200 hover:bg-slate-800'
             }`}
         >
-            <Layout size={14} />
+            <Layout size={15} />
             <span className="hidden lg:inline">Columns</span>
         </button>
 

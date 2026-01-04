@@ -28,71 +28,73 @@ export const Sidebar: React.FC<SidebarProps> = ({
     onFeedbackOpen,
 }) => {
     return (
-        <aside className="w-56 bg-slate-950 border-r border-slate-800/60 flex flex-col shrink-0">
-            {/* Logo */}
-            <div className="p-6 border-b border-slate-800/40">
+        <aside className="w-60 bg-slate-950 border-r border-slate-800/50 flex flex-col shrink-0">
+            {/* Logo - Matches header height */}
+            <div className="h-20 px-5 flex items-center border-b border-slate-800/40">
                 <h1 className="text-lg font-bold text-white tracking-tight flex items-center gap-3">
-                    <span className="w-8 h-8 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-lg flex items-center justify-center text-white text-sm font-bold shadow-md shadow-indigo-500/20">
+                    <span className="w-9 h-9 bg-gradient-to-br from-indigo-500 via-indigo-600 to-violet-600 rounded-xl flex items-center justify-center text-white text-sm font-bold shadow-lg shadow-indigo-500/25 ring-1 ring-white/10">
                         A
                     </span>
-                    <span className="text-slate-200">Athletes USA</span>
+                    <span className="text-slate-100 font-semibold">Athletes USA</span>
                 </h1>
             </div>
 
-            <nav className="flex-1 px-3 py-6 space-y-2 overflow-y-auto">
+            <nav className="flex-1 px-4 py-6 overflow-y-auto">
                 {/* Cohorts Section */}
-                <div className="px-2 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <div className="px-3 mb-3 text-[11px] font-semibold text-slate-500 uppercase tracking-widest">
                     Cohorts
                 </div>
-                {(['2026', '2025', 'Historic'] as Cohort[]).map((c) => {
-                    const isActive = activeCohort === c && viewMode === 'dashboard';
-                    return (
-                        <button
-                            key={c}
-                            onClick={() => onCohortChange(c)}
-                            className={`relative w-full flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${
-                                isActive
-                                    ? 'bg-indigo-500/10 text-indigo-400'
-                                    : 'text-slate-500 hover:bg-slate-800/60 hover:text-slate-300'
-                            }`}
-                        >
-                            {/* Left accent bar */}
-                            {isActive && (
-                                <div className="absolute left-0 top-1 bottom-1 w-0.5 bg-indigo-500 rounded-r shadow-[0_0_8px_rgba(99,102,241,0.5)]" />
-                            )}
-                            <div className={`w-1.5 h-1.5 rounded-full transition-colors ${
-                                isActive ? 'bg-indigo-400' : 'bg-slate-700'
-                            }`} />
-                            {c} Placement
-                        </button>
-                    );
-                })}
+                <div className="space-y-1 mb-8">
+                    {(['2026', '2025', 'Historic'] as Cohort[]).map((c) => {
+                        const isActive = activeCohort === c && viewMode === 'dashboard';
+                        return (
+                            <button
+                                key={c}
+                                onClick={() => onCohortChange(c)}
+                                className={`relative w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-all duration-200 ${
+                                    isActive
+                                        ? 'bg-indigo-500/15 text-indigo-300 shadow-sm'
+                                        : 'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200'
+                                }`}
+                            >
+                                {/* Left accent bar */}
+                                {isActive && (
+                                    <div className="absolute left-0 top-2 bottom-2 w-[3px] bg-indigo-500 rounded-full shadow-[0_0_10px_rgba(99,102,241,0.6)]" />
+                                )}
+                                <div className={`w-2 h-2 rounded-full transition-all ${
+                                    isActive ? 'bg-indigo-400 shadow-sm shadow-indigo-400/50' : 'bg-slate-600'
+                                }`} />
+                                {c === 'Historic' ? 'Historic' : `${c} Placement`}
+                            </button>
+                        );
+                    })}
+                </div>
 
                 {/* Analysis Section */}
-                <div className="mt-8 px-2 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <div className="px-3 mb-3 text-[11px] font-semibold text-slate-500 uppercase tracking-widest">
                     Analysis
                 </div>
                 <button
                     onClick={() => onViewModeChange('comparison')}
-                    className={`relative w-full flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${
+                    className={`relative w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-all duration-200 ${
                         viewMode === 'comparison'
-                            ? 'bg-indigo-500/10 text-indigo-400'
-                            : 'text-slate-500 hover:bg-slate-800/60 hover:text-slate-300'
+                            ? 'bg-indigo-500/15 text-indigo-300 shadow-sm'
+                            : 'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200'
                     }`}
                 >
                     {/* Left accent bar */}
                     {viewMode === 'comparison' && (
-                        <div className="absolute left-0 top-1 bottom-1 w-0.5 bg-indigo-500 rounded-r shadow-[0_0_8px_rgba(99,102,241,0.5)]" />
+                        <div className="absolute left-0 top-2 bottom-2 w-[3px] bg-indigo-500 rounded-full shadow-[0_0_10px_rgba(99,102,241,0.6)]" />
                     )}
-                    <TrendingUp size={14} /> Comparison Tool
+                    <TrendingUp size={15} className="opacity-80" /> Comparison Tool
                 </button>
             </nav>
 
             {/* Feedback Button */}
-            <div className="p-4 border-t border-slate-800/40">
+            <div className="p-5 border-t border-slate-800/40">
                 <button
                     onClick={onFeedbackOpen}
-                    className="w-full flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-slate-300 py-2.5 rounded-lg text-sm font-medium transition-all border border-slate-800 hover:border-slate-700"
+                    className="w-full flex items-center justify-center gap-2 bg-slate-900/80 hover:bg-slate-800 text-slate-400 hover:text-slate-200 py-2.5 rounded-lg text-sm font-medium transition-all border border-slate-700/50 hover:border-slate-600"
                 >
                     <MessageSquarePlus size={15} /> Feedback
                 </button>
