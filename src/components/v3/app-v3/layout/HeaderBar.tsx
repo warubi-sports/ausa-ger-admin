@@ -86,16 +86,16 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                     </button>
                 </div>
 
-                {/* Sport Filters - Pill buttons */}
-                <div className="flex items-center gap-2.5 ml-8">
+                {/* Sport Filters - Segmented control style */}
+                <div className="flex items-center p-1 ml-8 bg-slate-800/50 rounded-xl border border-slate-700/50">
                     {['All', 'Soccer', 'Golf', 'Tennis'].map(sport => (
                         <button
                             key={sport}
                             onClick={() => onSportChange(sport)}
-                            className={`px-6 py-2.5 text-sm font-medium rounded-full transition-all duration-200 ${
+                            className={`px-5 py-2 text-sm font-medium rounded-lg transition-all duration-200 ${
                                 activeSport === sport
-                                    ? 'bg-slate-700 text-white'
-                                    : 'text-slate-400 border border-slate-600 hover:border-slate-500 hover:text-slate-300'
+                                    ? 'bg-slate-700 text-white shadow-sm'
+                                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-700/30'
                             }`}
                         >
                             {sport}
