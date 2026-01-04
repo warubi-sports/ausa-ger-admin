@@ -20,61 +20,65 @@
 
 ## ⚠️ App Versions - READ THIS FIRST
 
-> **IMPORTANT:** This app has multiple UI versions. Always confirm which version you're working on before making changes!
+> **IMPORTANT:** This app has multiple UI versions. V3 is now the default!
 
 | Version | Route | Status | Components |
 |---------|-------|--------|------------|
-| **V1** | `/` | Legacy (maintenance only) | `AthleteDetail/`, `DataGrid/` |
-| **V2** | `/v2` | **Active Development** | `v2/DetailPanel.jsx`, `v2/AthleteList.jsx`, `v2/AppPreview.jsx` |
+| **V3** | `/` | **Default - Active Development** | `v3/AppV3.jsx`, `v3/athlete-drawer/` |
+| **V2** | `/v2` | Fallback (stable) | `v2/DetailPanel.jsx`, `v2/AthleteList.jsx` |
+| **V1** | `/v1` | Legacy (archived) | `AthleteDetail/`, `DataGrid/` |
 
 ### Version Details
 
-**V1 (Legacy)** - Original interface
+**V3 (Default)** - Latest interface ← **Work here!**
 - Route: `https://ausa-ger-admin.vercel.app/`
-- Components: `src/components/AthleteDetail/`, `src/components/DataGrid/`
-- Status: **Maintenance only** - No new features, only critical bug fixes
-- Features: Basic athlete management, AI evaluations, stats scraping
-
-**V2 (Current)** - Redesigned interface ← **Work here!**
-- Route: `https://ausa-ger-admin.vercel.app/v2`
-- Components: `src/components/v2/`
+- Components: `src/components/v3/`
 - Status: **Active development** - All new features go here
 - Features:
-  - Premium slide-out DetailPanel with animated score rings
-  - StatusRow (Eligibility + Division Fit indicators)
-  - MissingDataChips (color-coded data gap indicators)
-  - SmartPrimaryAction (context-aware AI action button)
-  - AIActionMenu (secondary AI actions)
-  - Tab navigation (Overview, Academics, Placement)
-  - Responsive design (table on desktop, cards on mobile)
-  - Pulse feedback button
+  - Premium athlete drawer with scoring algorithm display
+  - DataHealthRing (profile completeness visualization)
+  - Enhanced tab navigation (Overview, Academics, Placement)
+  - AI-powered athlete evaluations
+  - Clean Architecture with focused modules
+
+**V2 (Fallback)** - Previous redesign
+- Route: `https://ausa-ger-admin.vercel.app/v2`
+- Components: `src/components/v2/`
+- Status: **Stable fallback** - Use if V3 has issues
+- Features: Slide-out DetailPanel, StatusRow, responsive design
+
+**V1 (Legacy)** - Original interface
+- Route: `https://ausa-ger-admin.vercel.app/v1`
+- Components: `src/components/AthleteDetail/`, `src/components/DataGrid/`
+- Status: **Archived** - No maintenance
 
 ### When Starting a Session
 
-1. **Ask which version** if the user doesn't specify
-2. **Default to V2** for new feature development
-3. **Check the route** - `/v2` = V2 components, `/` = V1 components
-4. **Never mix versions** - V2 components should not be imported into V1 and vice versa
+1. **Default to V3** for all new work
+2. **Check `/v2` first** if V3 has issues (stable fallback)
+3. **Never mix versions** - Keep V1/V2/V3 components separate
 
 ### File Structure
 
 ```
 src/components/
-├── AthleteDetail/          # V1 - Legacy (don't add features here)
-│   ├── index.jsx
-│   ├── AISummarySection.jsx
+├── v3/                     # V3 - DEFAULT ← WORK HERE
+│   ├── AppV3.jsx           # Main app shell
+│   ├── athlete-drawer/     # Athlete detail drawer
+│   │   ├── index.tsx       # Main drawer orchestrator
+│   │   ├── helpers.ts      # Pure utility functions
+│   │   └── ...             # Tab components, modals
+│   ├── dataHealthHelpers.tsx
 │   └── ...
-├── DataGrid/               # V1 - Legacy
+├── v2/                     # V2 - Stable fallback
+│   ├── AppPreview.jsx      # V2 app shell
+│   ├── DetailPanel.jsx     # Slide-out detail panel
 │   └── ...
-├── v2/                     # V2 - Active development ← WORK HERE
-│   ├── AppPreview.jsx      # Main V2 app shell
-│   ├── DetailPanel.jsx     # Athlete detail (slide-out panel)
-│   ├── DetailPanel.css
-│   ├── AthleteList.jsx     # Athlete list (table/cards)
-│   ├── AthleteList.css
-│   ├── TableView.jsx       # Table view mode
-│   └── index.js            # Exports
-└── ...                     # Shared components (ui/, Login.jsx, etc.)
+├── AthleteDetail/          # V1 - Archived (do not modify)
+│   └── ...
+├── DataGrid/               # V1 - Archived
+│   └── ...
+└── ui/                     # Shared components
 ```
 
 ---
