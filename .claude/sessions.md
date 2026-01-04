@@ -183,3 +183,33 @@
 - **Fix**: Set `university_committed = NULL` via SQL update
 - **Verification**: Future-Casting Engine now correctly shows "ESSEX COUNTY COLLEGE" for the placed comparison athlete (Lukas Laube)
 - **Status**: Complete, verified in browser
+
+### Data Quality Cleanup: university_committed Field
+- **Problem**: 26 athletes had status notes stored in `university_committed` instead of actual university names
+- **Bad values found**:
+  - 17 "UNRESPONSIVE" variations
+  - 3 "declined..." notes
+  - 5 "offer from..." variations
+  - 1 "offer" single word
+- **SQL cleanup**:
+  ```sql
+  UPDATE athletes
+  SET university_committed = NULL, updated_at = NOW()
+  WHERE UPPER(TRIM(university_committed)) = 'UNRESPONSIVE'
+     OR university_committed LIKE 'declined%'
+     OR university_committed LIKE 'offer%';
+  ```
+- **Records cleaned**: 26 total
+- **Other fields scanned** (not cleaned per user decision):
+  - `highlight_video_url`: 630+ records with "yes" instead of URLs
+  - `position_primary`: 46 records with "?", "-", single letters
+- **Status**: Complete
+
+### Comparison Tool Testing
+- Verified FaceOffCard redesign (horizontal layout, small avatars)
+- Tested with multiple athlete pairs:
+  - Julian Günther vs Yannis Golisch (83% match)
+  - Lasse Brier (GK) vs Nick Kormann (90% match)
+- Confirmed goalkeeper-specific stats display (clean sheets, goals conceded)
+- Verified AI Projected Trajectory insights working
+- **Status**: All features working correctly

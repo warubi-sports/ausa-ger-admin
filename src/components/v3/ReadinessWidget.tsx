@@ -55,7 +55,7 @@ export const ReadinessWidget: React.FC<ReadinessWidgetProps> = ({
     const total = stats.ready + stats.almost + stats.incomplete;
 
     return (
-        <div className="grid grid-cols-4 gap-3">
+        <div className="grid grid-cols-4 gap-4">
             {/* Ready Card */}
             <StatCard
                 label="Ready"
@@ -154,7 +154,7 @@ const StatCard: React.FC<StatCardProps> = ({
             onClick={onClick}
             className={`
                 group relative overflow-hidden text-left
-                px-4 py-3.5 rounded-xl
+                px-5 py-4 rounded-xl
                 bg-slate-800/30 backdrop-blur-sm
                 border transition-all duration-200
                 hover:bg-slate-800/50
@@ -165,9 +165,9 @@ const StatCard: React.FC<StatCardProps> = ({
             `}
         >
             {/* Top row: Icon + Percentage */}
-            <div className="flex items-center justify-between mb-3">
-                <div className={`p-2 rounded-lg ${colorStyles.iconBg}`}>
-                    <Icon size={16} className={colorStyles.iconColor} />
+            <div className="flex items-center justify-between mb-4">
+                <div className={`p-2.5 rounded-lg ${colorStyles.iconBg}`}>
+                    <Icon size={18} className={colorStyles.iconColor} />
                 </div>
                 <span className="text-[11px] font-medium text-slate-500 tabular-nums">
                     {percentage}%
@@ -180,7 +180,7 @@ const StatCard: React.FC<StatCardProps> = ({
             </div>
 
             {/* Label */}
-            <div className="text-xs font-medium text-slate-400 mb-3">
+            <div className="text-xs font-medium text-slate-400 mb-4">
                 {label}
             </div>
 
@@ -205,11 +205,11 @@ interface QuickWinsCardProps {
 
 const QuickWinsCard: React.FC<QuickWinsCardProps> = ({ quickFixes, onQuickFix }) => {
     return (
-        <div className="relative overflow-hidden bg-slate-800/30 backdrop-blur-sm border border-slate-700/40 rounded-xl px-4 py-3.5 flex flex-col">
+        <div className="relative overflow-hidden bg-slate-800/30 backdrop-blur-sm border border-slate-700/40 rounded-xl px-5 py-4 flex flex-col">
             {/* Top row: Icon + Count */}
-            <div className="flex items-center justify-between mb-3">
-                <div className="p-2 rounded-lg bg-indigo-500/10">
-                    <Sparkles size={16} className="text-indigo-400" />
+            <div className="flex items-center justify-between mb-4">
+                <div className="p-2.5 rounded-lg bg-indigo-500/10">
+                    <Sparkles size={18} className="text-indigo-400" />
                 </div>
                 <span className="text-[11px] font-medium text-slate-500 tabular-nums">
                     {quickFixes.length}
@@ -217,7 +217,7 @@ const QuickWinsCard: React.FC<QuickWinsCardProps> = ({ quickFixes, onQuickFix })
             </div>
 
             {/* Title */}
-            <div className="text-xs font-medium text-slate-400 mb-3">
+            <div className="text-xs font-medium text-slate-400 mb-4">
                 Quick Wins
             </div>
 
