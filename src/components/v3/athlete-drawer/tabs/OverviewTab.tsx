@@ -25,9 +25,27 @@ export interface OverviewTabProps {
     onInputChange: (field: string, value: any, nestedField?: string) => void;
     onSmartLogUpdate: (updated: Athlete) => void;
     aiAnalysis?: string | null;
+    aiAnalysisAt?: string | null;
     loadingAi?: boolean;
     onGenerateAIAnalysis?: () => void;
 }
+
+// Format relative time (e.g., "2 hours ago", "3 days ago")
+const formatRelativeTime = (dateString: string | null): string => {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+
+    if (diffMins < 1) return 'just now';
+    if (diffMins < 60) return `${diffMins}m ago`;
+    if (diffHours < 24) return `${diffHours}h ago`;
+    if (diffDays < 7) return `${diffDays}d ago`;
+    return date.toLocaleDateString();
+};
 
 export const OverviewTab: React.FC<OverviewTabProps> = ({
     formData,
@@ -38,6 +56,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
     onInputChange,
     onSmartLogUpdate,
     aiAnalysis,
+    aiAnalysisAt,
     loadingAi,
     onGenerateAIAnalysis,
 }) => {
@@ -108,10 +127,17 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             {/* AI Analysis Section */}
             <div className="bg-gradient-to-br from-slate-900 to-slate-900/80 rounded-xl border border-indigo-500/20 overflow-hidden">
                 <div className="flex items-center justify-between p-4 border-b border-slate-800">
-                    <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2">
-                        <Bot size={14} className="text-indigo-400" /> AI Placement Analysis
-                        <InfoTooltip text="AI-generated assessment of the athlete's placement potential, division fit, and key selling points for coaches." />
-                    </h4>
+                    <div className="flex items-center gap-3">
+                        <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2">
+                            <Bot size={14} className="text-indigo-400" /> AI Placement Analysis
+                            <InfoTooltip text="AI-generated assessment of the athlete's placement potential, division fit, and key selling points for coaches." />
+                        </h4>
+                        {aiAnalysisAt && !loadingAi && (
+                            <span className="text-[10px] text-slate-600 bg-slate-800/50 px-2 py-0.5 rounded">
+                                Generated {formatRelativeTime(aiAnalysisAt)}
+                            </span>
+                        )}
+                    </div>
                     {onGenerateAIAnalysis && (
                         <button
                             onClick={onGenerateAIAnalysis}

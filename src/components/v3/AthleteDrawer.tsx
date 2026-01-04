@@ -11,6 +11,7 @@ import { generateAthleteAnalysis, rewritePitch, generateLegacyPitch } from './ge
 import { calculateAthleticScore, calculateAcademicScore, findBestHistoricMatch } from './scoringEngine';
 import { DataHealthRing } from './DataHealthRing';
 import { PlacementTargets } from './PlacementTargets';
+import { updateAthlete } from '../../lib/athleteService';
 import {
     X, Trophy, Briefcase, GraduationCap, User, Activity, Send, Pencil, Save, Share2, Target
 } from 'lucide-react';
@@ -52,6 +53,7 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
 }) => {
     const [activeTab, setActiveTab] = useState<TabType>('overview');
     const [aiAnalysis, setAiAnalysis] = useState<string | null>(null);
+    const [aiAnalysisAt, setAiAnalysisAt] = useState<string | null>(null);
     const [loadingAi, setLoadingAi] = useState(false);
 
     // Pitch / Outreach State
@@ -86,6 +88,15 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
             };
             setFormData(finalData);
             setPitchText(generatePitchText(finalData));
+
+            // Load cached AI analysis if available
+            if ((athlete as any).ai_placement_analysis) {
+                setAiAnalysis((athlete as any).ai_placement_analysis);
+                setAiAnalysisAt((athlete as any).ai_placement_analysis_at || null);
+            } else {
+                setAiAnalysis(null);
+                setAiAnalysisAt(null);
+            }
         }
         setIsEditing(false);
         setPitchCopied(false);
@@ -238,7 +249,20 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
 
         try {
             const analysis = await generateAthleteAnalysis(athlete);
+            const timestamp = new Date().toISOString();
             setAiAnalysis(analysis);
+            setAiAnalysisAt(timestamp);
+
+            // Cache to Supabase
+            try {
+                await updateAthlete(athlete.id, {
+                    ai_placement_analysis: analysis,
+                    ai_placement_analysis_at: timestamp
+                });
+            } catch (cacheError) {
+                console.warn('Failed to cache AI analysis:', cacheError);
+                // Non-blocking - analysis still shows even if cache fails
+            }
         } catch (error) {
             console.error('AI Analysis error:', error);
             setAiAnalysis('<p class="text-red-400">Failed to generate AI analysis. Please try again.</p>');
@@ -286,6 +310,7 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
                             onInputChange={handleInputChange}
                             onSmartLogUpdate={handleSmartLogUpdate}
                             aiAnalysis={aiAnalysis}
+                            aiAnalysisAt={aiAnalysisAt}
                             loadingAi={loadingAi}
                             onGenerateAIAnalysis={handleGenerateAIAnalysis}
                         />
