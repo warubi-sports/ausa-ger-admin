@@ -154,7 +154,7 @@ const StatCard: React.FC<StatCardProps> = ({
             onClick={onClick}
             className={`
                 group relative overflow-hidden
-                px-4 py-3.5 rounded-xl border
+                px-5 py-4 rounded-xl border
                 transition-all duration-300 ease-out
                 hover:border-slate-600 hover:bg-slate-800/60
                 ${colorStyles.bg} ${colorStyles.border} ${colorStyles.glow}
@@ -162,21 +162,21 @@ const StatCard: React.FC<StatCardProps> = ({
             `}
         >
             {/* Content */}
-            <div className="relative z-10 flex items-center justify-between">
+            <div className="relative z-10 flex items-center justify-between gap-4">
                 <div className="text-left">
-                    <div className={`text-[11px] font-semibold uppercase tracking-wider mb-1 transition-colors ${colorStyles.text}`}>
+                    <div className={`text-[11px] font-semibold uppercase tracking-wider mb-1.5 transition-colors ${colorStyles.text}`}>
                         {label}
                     </div>
                     <div className="flex items-baseline gap-2">
-                        <span className="text-2xl font-bold text-white tabular-nums">{count}</span>
+                        <span className="text-3xl font-bold text-white tabular-nums">{count}</span>
                         <span className="text-xs text-slate-500 font-medium">{percentage}%</span>
                     </div>
                 </div>
-                <Icon size={20} className={`transition-colors ${colorStyles.icon}`} />
+                <Icon size={22} className={`transition-colors ${colorStyles.icon}`} />
             </div>
 
             {/* Progress Bar */}
-            <div className="mt-3 h-1 bg-slate-700/50 rounded-full overflow-hidden">
+            <div className="mt-4 h-1 bg-slate-700/50 rounded-full overflow-hidden">
                 <div
                     className={`h-full rounded-full transition-all duration-500 ${colorStyles.bar}`}
                     style={{ width: `${percentage}%` }}
@@ -196,14 +196,14 @@ interface QuickWinsCardProps {
 
 const QuickWinsCard: React.FC<QuickWinsCardProps> = ({ quickFixes, onQuickFix }) => {
     return (
-        <div className="relative overflow-hidden bg-slate-800/40 border border-slate-700/50 rounded-xl px-4 py-3.5 flex flex-col">
+        <div className="relative overflow-hidden bg-slate-800/40 border border-slate-700/50 rounded-xl px-5 py-4 flex flex-col">
             {/* Header */}
-            <div className="flex items-center gap-2 mb-2">
+            <div className="flex items-center gap-2 mb-3">
                 <Sparkles size={14} className="text-indigo-400" />
                 <span className="text-[11px] font-semibold text-indigo-400 uppercase tracking-wider">
                     Quick Wins
                 </span>
-                <span className="ml-auto text-xs text-slate-500 tabular-nums">
+                <span className="ml-auto text-sm text-slate-400 font-medium tabular-nums">
                     {quickFixes.length}
                 </span>
             </div>
