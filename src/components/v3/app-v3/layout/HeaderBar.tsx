@@ -87,7 +87,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                 </div>
 
                 {/* Sport Filters - Segmented control style */}
-                <div className="flex items-center p-1 ml-8 bg-slate-800/50 rounded-xl border border-slate-700/50">
+                <div className="flex items-center gap-1 p-1 ml-8 bg-slate-800/50 rounded-xl border border-slate-700/50">
                     {['All', 'Soccer', 'Golf', 'Tennis'].map(sport => (
                         <button
                             key={sport}

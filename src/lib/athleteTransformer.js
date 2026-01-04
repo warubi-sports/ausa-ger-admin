@@ -142,7 +142,13 @@ export function transformToProtoAthlete(dbAthlete, seasonStats = []) {
       strengths: parseJsonArray(a.ai_summary_strengths) || [],
       gaps: parseJsonArray(a.ai_summary_gaps) || [],
       generatedAt: a.ai_summary_generated_at || undefined,
+      placementAnalysis: a.ai_placement_analysis || undefined,
+      placementAnalysisAt: a.ai_placement_analysis_at || undefined,
     },
+
+    // Pass through raw AI placement cache for drawer (maintains snake_case for direct access)
+    ai_placement_analysis: a.ai_placement_analysis || undefined,
+    ai_placement_analysis_at: a.ai_placement_analysis_at || undefined,
 
     // Staff Assignment
     staff: {
