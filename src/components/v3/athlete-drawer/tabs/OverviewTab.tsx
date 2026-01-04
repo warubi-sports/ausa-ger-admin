@@ -62,79 +62,82 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 }) => {
     return (
         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+            {/* Placed Banner */}
             {isPlaced && (
-                <div className="bg-gradient-to-r from-amber-500/20 to-amber-600/10 border border-amber-500/30 rounded-xl p-4 flex items-center gap-4">
-                    <div className="bg-amber-500/20 p-2 rounded-full text-amber-500"><Trophy size={20}/></div>
+                <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4 flex items-center gap-4">
+                    <div className="bg-amber-500/20 p-2.5 rounded-lg text-amber-400"><Trophy size={18}/></div>
                     <div>
-                        <div className="font-bold text-amber-400">Successfully Placed at {athlete.commitment?.university}</div>
-                        <div className="text-xs text-amber-200/70">Start Date: {athlete.placement.season} • Division: {athlete.commitment?.division}</div>
+                        <div className="font-semibold text-amber-400">Successfully Placed at {athlete.commitment?.university}</div>
+                        <div className="text-xs text-amber-300/60 mt-0.5">Start Date: {athlete.placement.season} • Division: {athlete.commitment?.division}</div>
                     </div>
                 </div>
             )}
 
             {/* Highlight Video Focus Input */}
             {initialFocus === 'highlightVideo' && (
-                <div className="bg-indigo-500/10 border border-indigo-500/30 p-4 rounded-xl mb-4 animate-pulse">
-                    <div className="text-xs text-indigo-400 uppercase font-bold mb-2">Required: Highlight Video</div>
+                <div className="bg-indigo-500/10 border border-indigo-500/20 p-4 rounded-xl animate-pulse">
+                    <div className="text-xs text-indigo-400 uppercase font-semibold mb-2">Required: Highlight Video</div>
                     <input
                         autoFocus
                         type="text"
                         placeholder="Paste YouTube/Vimeo Link..."
-                        className="w-full bg-slate-950 border border-indigo-500 text-white p-2 rounded text-sm outline-none"
+                        className="w-full bg-slate-950 border border-indigo-500/50 text-white p-2.5 rounded-lg text-sm outline-none focus:border-indigo-400"
                         value={formData.links.highlightVideo || ''}
                         onChange={(e) => onInputChange('links', e.target.value, 'highlightVideo')}
                     />
                 </div>
             )}
 
-            <div className="grid grid-cols-5 gap-6">
-                <div className="col-span-3 space-y-4">
+            {/* Main Content Grid */}
+            <div className="grid grid-cols-5 gap-5">
+                {/* Left Column - Hero Card & Scores */}
+                <div className="col-span-3 space-y-5">
                     <ScoutHeroCard athlete={formData} />
 
-                    <div className="bg-slate-900 rounded-xl p-4 border border-slate-800">
-                        <div className="mb-2 flex items-center gap-2">
-                            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider">Evaluation & Grading</h4>
-                        </div>
+                    {/* Evaluation Section */}
+                    <div>
+                        <h4 className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                            Evaluation & Grading
+                        </h4>
                         <ScoreCard scores={formData.scores} onChange={onInputChange} isEditing={true} />
                     </div>
                 </div>
 
-                <div className="col-span-2 row-span-2 flex flex-col gap-4">
-                    <div className="flex-1 min-h-[400px]">
+                {/* Right Column - Smart Log */}
+                <div className="col-span-2 row-span-2">
+                    <div className="h-full min-h-[420px]">
                         <SmartLogWidget athlete={formData} onUpdate={onSmartLogUpdate} />
                     </div>
                 </div>
 
+                {/* Comparables */}
                 <div className="col-span-3">
-                    <div className="bg-slate-900 rounded-xl p-4 border border-slate-800 h-full">
-                        <ComparablesWidget athlete={athlete} allAthletes={allAthletes} />
-                    </div>
+                    <ComparablesWidget athlete={athlete} allAthletes={allAthletes} />
                 </div>
             </div>
 
+            {/* Career Consistency */}
             <div>
-                <div className="flex items-center justify-between mb-3">
-                    <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2">
-                        <Activity size={14}/> Career Consistency (4 Seasons)
-                        <InfoTooltip text="Visualizes games played and minutes across the last 4 seasons to identify consistency and availability." />
-                    </h4>
-                </div>
-                <div className="bg-slate-900 rounded-xl p-4 border border-slate-800 h-64">
+                <h4 className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                    <Activity size={12}/> Career Consistency (4 Seasons)
+                    <InfoTooltip text="Visualizes games played and minutes across the last 4 seasons to identify consistency and availability." />
+                </h4>
+                <div className="bg-slate-900/50 border border-slate-800/60 rounded-xl p-4 h-56">
                     <StatsTimeline history={athlete.history} />
                 </div>
             </div>
 
             {/* AI Analysis Section */}
-            <div className="bg-gradient-to-br from-slate-900 to-slate-900/80 rounded-xl border border-indigo-500/20 overflow-hidden">
-                <div className="flex items-center justify-between p-4 border-b border-slate-800">
+            <div className="bg-slate-900/50 border border-slate-800/60 rounded-xl overflow-hidden">
+                <div className="flex items-center justify-between px-5 py-4 border-b border-slate-800/40">
                     <div className="flex items-center gap-3">
-                        <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2">
-                            <Bot size={14} className="text-indigo-400" /> AI Placement Analysis
+                        <h4 className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-2">
+                            <Bot size={12} className="text-indigo-400" /> AI Placement Analysis
                             <InfoTooltip text="AI-generated assessment of the athlete's placement potential, division fit, and key selling points for coaches." />
                         </h4>
                         {aiAnalysisAt && !loadingAi && (
-                            <span className="text-[10px] text-slate-600 bg-slate-800/50 px-2 py-0.5 rounded">
-                                Generated {formatRelativeTime(aiAnalysisAt)}
+                            <span className="text-[10px] text-slate-600 bg-slate-800/50 px-2 py-0.5 rounded-md">
+                                {formatRelativeTime(aiAnalysisAt)}
                             </span>
                         )}
                     </div>
@@ -142,7 +145,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                         <button
                             onClick={onGenerateAIAnalysis}
                             disabled={loadingAi}
-                            className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-lg bg-indigo-500/20 text-indigo-400 hover:bg-indigo-500/30 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-lg bg-indigo-500/15 text-indigo-400 hover:bg-indigo-500/25 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                         >
                             {loadingAi ? (
                                 <>
@@ -152,17 +155,17 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                             ) : (
                                 <>
                                     <Sparkles size={12} />
-                                    {aiAnalysis ? 'Regenerate' : 'Generate Analysis'}
+                                    {aiAnalysis ? 'Regenerate' : 'Generate'}
                                 </>
                             )}
                         </button>
                     )}
                 </div>
-                <div className="p-4">
+                <div className="p-5">
                     {loadingAi ? (
-                        <div className="flex items-center justify-center py-12 text-slate-500">
-                            <Loader2 size={24} className="animate-spin mr-3" />
-                            <span>Generating AI analysis...</span>
+                        <div className="flex items-center justify-center py-10 text-slate-500">
+                            <Loader2 size={20} className="animate-spin mr-3" />
+                            <span className="text-sm">Generating AI analysis...</span>
                         </div>
                     ) : aiAnalysis ? (
                         <div
@@ -174,10 +177,10 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                             dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(aiAnalysis) }}
                         />
                     ) : (
-                        <div className="text-center py-12 text-slate-500">
-                            <Bot size={32} className="mx-auto mb-3 opacity-50" />
-                            <p className="text-sm">Click "Generate Analysis" to get AI-powered placement insights</p>
-                            <p className="text-xs mt-1 text-slate-600">Includes division fit, selling points, and gaps to address</p>
+                        <div className="text-center py-10 text-slate-500">
+                            <Bot size={28} className="mx-auto mb-3 opacity-40" />
+                            <p className="text-sm">Click "Generate" to get AI-powered placement insights</p>
+                            <p className="text-xs mt-1 text-slate-600">Division fit, selling points, and gaps to address</p>
                         </div>
                     )}
                 </div>

@@ -407,60 +407,63 @@ const DrawerHeader: React.FC<DrawerHeaderProps> = ({
     onClose,
     onFix,
 }) => (
-    <div className="bg-slate-950/90 backdrop-blur-md border-b border-slate-800 relative shadow-xl z-20">
-        <div className="p-5 flex justify-between items-center">
+    <div className="bg-slate-950 border-b border-slate-800/60 relative z-20">
+        {/* Main Header */}
+        <div className="px-6 py-5 flex justify-between items-center">
             {/* Identity */}
             <div className="flex gap-4 items-center">
                 <DataHealthRing athlete={athlete} size="xl" interactive={true} onFix={onFix} />
                 <div>
-                    <h2 className="text-2xl font-bold text-white tracking-tight leading-none mb-1 flex items-center gap-2">
+                    <h2 className="text-xl font-semibold text-white tracking-tight leading-none mb-1.5 flex items-center gap-2">
                         {athlete.fullName}
-                        {isPlaced && <Trophy size={20} className="text-amber-500 fill-amber-500/20" />}
+                        {isPlaced && <Trophy size={18} className="text-amber-400" />}
                     </h2>
-                    <div className="flex items-center gap-2 text-slate-400 text-xs font-medium">
-                        <span className={`px-1.5 py-0.5 rounded border ${isPlaced ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' : 'bg-slate-800 text-slate-300 border-slate-700'}`}>
+                    <div className="flex items-center gap-2 text-slate-400 text-[13px]">
+                        <span className={`px-2 py-0.5 rounded-md text-xs font-medium ${isPlaced ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-800/80 text-slate-300'}`}>
                             {athlete.cohort}
                         </span>
-                        <span>{athlete.sport} • {athlete.position.primary}</span>
-                        <span className="text-slate-600">•</span>
-                        <span>{athlete.citizenship}</span>
+                        <span className="text-slate-500">•</span>
+                        <span>{athlete.sport}</span>
+                        <span className="text-slate-500">•</span>
+                        <span>{athlete.position.primary}</span>
+                        <span className="text-slate-500">•</span>
+                        <span className="text-slate-500">{athlete.citizenship}</span>
                     </div>
                 </div>
             </div>
 
             {/* Actions */}
-            <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2 border-l border-slate-800 pl-4">
-                    <button
-                        onClick={() => onShare && onShare(athlete)}
-                        className="p-2 rounded-lg hover:bg-slate-800 text-slate-500 hover:text-emerald-400 transition-colors"
-                        title="Quick Share & Eval"
-                    >
-                        <Share2 size={20} />
-                    </button>
-                    <button
-                        onClick={() => isEditing ? onSave() : setIsEditing(true)}
-                        className={`p-2 rounded-lg hover:bg-slate-800 transition-colors ${isEditing ? 'text-emerald-400 bg-emerald-500/10' : 'text-slate-500 hover:text-white'}`}
-                        title="Edit Profile"
-                    >
-                        {isEditing ? <Save size={20} /> : <Pencil size={20} />}
-                    </button>
-                    <button onClick={onClose} className="p-2 text-slate-500 hover:text-white hover:bg-slate-800 rounded-lg transition-colors">
-                        <X size={20} />
-                    </button>
-                </div>
+            <div className="flex items-center gap-1">
+                <button
+                    onClick={() => onShare && onShare(athlete)}
+                    className="p-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 transition-all duration-200"
+                    title="Quick Share & Eval"
+                >
+                    <Share2 size={18} />
+                </button>
+                <button
+                    onClick={() => isEditing ? onSave() : setIsEditing(true)}
+                    className={`p-2.5 rounded-lg transition-all duration-200 ${isEditing ? 'text-emerald-400 bg-emerald-500/15' : 'text-slate-400 hover:text-white hover:bg-slate-800/60'}`}
+                    title="Edit Profile"
+                >
+                    {isEditing ? <Save size={18} /> : <Pencil size={18} />}
+                </button>
+                <div className="w-px h-6 bg-slate-800 mx-2" />
+                <button onClick={onClose} className="p-2.5 text-slate-400 hover:text-white hover:bg-slate-800/60 rounded-lg transition-all duration-200">
+                    <X size={18} />
+                </button>
             </div>
         </div>
 
-        {/* Tabs */}
-        <div className="flex px-5 gap-6 text-sm font-medium border-t border-slate-800/50">
+        {/* Tabs - Pill Style */}
+        <div className="px-6 pb-4 flex gap-1 overflow-x-auto">
             <TabButton tab="overview" activeTab={activeTab} setActiveTab={setActiveTab} icon={<User size={14}/>}>Overview</TabButton>
             <TabButton tab="athletic" activeTab={activeTab} setActiveTab={setActiveTab} icon={<Activity size={14}/>}>Athletic</TabButton>
             <TabButton tab="academic" activeTab={activeTab} setActiveTab={setActiveTab} icon={<GraduationCap size={14}/>}>Admissions</TabButton>
             <TabButton tab="targets" activeTab={activeTab} setActiveTab={setActiveTab} icon={<Target size={14}/>}>University Targets</TabButton>
             <TabButton tab="outreach" activeTab={activeTab} setActiveTab={setActiveTab} icon={<Send size={14}/>}>Outreach</TabButton>
             {isPlaced && (
-                <TabButton tab="alumni" activeTab={activeTab} setActiveTab={setActiveTab} icon={<Trophy size={14}/>} variant="amber">Alumni Check-in</TabButton>
+                <TabButton tab="alumni" activeTab={activeTab} setActiveTab={setActiveTab} icon={<Trophy size={14}/>} variant="amber">Alumni</TabButton>
             )}
             <TabButton tab="admin" activeTab={activeTab} setActiveTab={setActiveTab} icon={<Briefcase size={14}/>}>Admin</TabButton>
         </div>
@@ -481,13 +484,13 @@ interface TabButtonProps {
 const TabButton: React.FC<TabButtonProps> = ({ tab, activeTab, setActiveTab, icon, variant = 'default', children }) => {
     const isActive = activeTab === tab;
     const activeClass = variant === 'amber'
-        ? 'border-amber-500 text-amber-400 shadow-[0_2px_8px_-2px_rgba(251,191,36,0.5)]'
-        : 'border-indigo-500 text-white shadow-[0_2px_8px_-2px_rgba(99,102,241,0.5)]';
+        ? 'bg-amber-500/15 text-amber-400'
+        : 'bg-slate-800 text-white';
 
     return (
         <button
             onClick={() => setActiveTab(tab)}
-            className={`py-3 border-b-2 flex items-center gap-2 transition-all duration-200 ${isActive ? activeClass : 'border-transparent text-slate-500 hover:text-slate-300'}`}
+            className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-[13px] font-medium transition-all duration-200 whitespace-nowrap ${isActive ? activeClass : 'text-slate-500 hover:text-slate-300 hover:bg-slate-800/50'}`}
         >
             {icon} {children}
         </button>
