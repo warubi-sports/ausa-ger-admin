@@ -1,14 +1,12 @@
 /**
- * DataViewToolbar - Toolbar above the athlete table
+ * DataViewToolbar - Premium Tab Navigation
  *
- * Contains:
- * - Cohort tabs (2025, 2026, Historic)
- * - View mode toggle (List/Pipeline)
- * - Keyboard shortcut hints
+ * Clean, modern toolbar with elegant cohort tabs
+ * and contextual view controls.
  */
 
 import React from 'react';
-import { List, AlignJustify } from 'lucide-react';
+import { LayoutList, Columns3, Info } from 'lucide-react';
 import { Cohort } from '../../types';
 
 interface DataViewToolbarProps {
@@ -25,81 +23,114 @@ export const DataViewToolbar: React.FC<DataViewToolbarProps> = ({
     onToggleGrouping,
 }) => {
     return (
-        <div className="pt-4 mb-4 flex justify-between items-end shrink-0">
-            {/* Cohort Tabs */}
-            <div className="flex">
+        <div className="pt-3 pb-2 flex justify-between items-center shrink-0">
+            {/* Cohort Tabs - Pill Style */}
+            <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-800/40 border border-slate-700/40">
                 <CohortTab
-                    label="2026 Season"
+                    label="2026"
                     value="2026"
                     isActive={activeCohort === '2026'}
+                    color="indigo"
                     onClick={() => onCohortChange('2026')}
                 />
                 <CohortTab
-                    label="2025 Season"
+                    label="2025"
                     value="2025"
                     isActive={activeCohort === '2025'}
+                    color="emerald"
                     onClick={() => onCohortChange('2025')}
                 />
                 <CohortTab
-                    label="Historical Data"
+                    label="Historic"
                     value="Historic"
                     isActive={activeCohort === 'Historic'}
-                    isHistoric
+                    color="amber"
                     onClick={() => onCohortChange('Historic')}
                 />
             </div>
 
             {/* Right Side Controls */}
             <div className="flex items-center gap-3">
-                {/* Keyboard Hints */}
-                <div className="text-xs text-slate-600 flex items-center gap-2 px-3 py-1.5 rounded-md bg-slate-900/30">
-                    <div className="w-1.5 h-1.5 rounded-full bg-indigo-500/60" />
-                    Double-click to edit • Shift+Click to multi-sort
+                {/* Keyboard Hints - Subtle */}
+                <div className="hidden lg:flex items-center gap-2 text-[11px] text-slate-500">
+                    <Info size={12} className="opacity-50" />
+                    <span>Double-click to edit</span>
+                    <span className="text-slate-700">•</span>
+                    <span>Shift+Click to multi-sort</span>
                 </div>
 
                 {/* View Toggle */}
-                <button
-                    onClick={onToggleGrouping}
-                    className={`flex items-center gap-2 text-xs font-medium px-3 py-2 rounded-md border transition-all duration-200 ${
-                        !isGroupedByStatus
-                            ? 'bg-indigo-500/10 text-indigo-400 border-indigo-500/25'
-                            : 'bg-slate-900/50 text-slate-500 border-slate-800 hover:bg-slate-800/80 hover:text-slate-400'
-                    }`}
-                >
-                    {isGroupedByStatus ? <AlignJustify size={14} /> : <List size={14} />}
-                    {isGroupedByStatus ? 'Pipeline View' : 'List View'}
-                </button>
+                <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-slate-800/40 border border-slate-700/40">
+                    <button
+                        onClick={() => !isGroupedByStatus && onToggleGrouping()}
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all duration-200 ${
+                            !isGroupedByStatus
+                                ? 'bg-slate-700/80 text-white shadow-sm'
+                                : 'text-slate-500 hover:text-slate-300'
+                        }`}
+                    >
+                        <LayoutList size={13} />
+                        List
+                    </button>
+                    <button
+                        onClick={() => isGroupedByStatus && onToggleGrouping()}
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all duration-200 ${
+                            isGroupedByStatus
+                                ? 'bg-slate-700/80 text-white shadow-sm'
+                                : 'text-slate-500 hover:text-slate-300'
+                        }`}
+                    >
+                        <Columns3 size={13} />
+                        Pipeline
+                    </button>
+                </div>
             </div>
         </div>
     );
 };
 
-// --- Sub-component ---
+/* ============================================
+   CohortTab - Individual Tab Button
+   ============================================ */
 interface CohortTabProps {
     label: string;
     value: Cohort;
     isActive: boolean;
-    isHistoric?: boolean;
+    color: 'indigo' | 'emerald' | 'amber';
     onClick: () => void;
 }
 
 const CohortTab: React.FC<CohortTabProps> = ({
     label,
-    value,
     isActive,
-    isHistoric = false,
+    color,
     onClick,
-}) => (
-    <button
-        onClick={onClick}
-        className={`px-5 py-3 font-medium text-sm transition-all duration-200 border-b-2 ${
-            isActive
-                ? isHistoric
-                    ? 'border-amber-500 text-amber-400'
-                    : 'border-indigo-500 text-white'
-                : 'border-transparent text-slate-500 hover:text-slate-300'
-        }`}
-    >
-        {label}
-    </button>
-);
+}) => {
+    const colorStyles = {
+        indigo: {
+            active: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+            inactive: 'text-slate-400 hover:text-slate-200 border-transparent',
+        },
+        emerald: {
+            active: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+            inactive: 'text-slate-400 hover:text-slate-200 border-transparent',
+        },
+        amber: {
+            active: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+            inactive: 'text-slate-400 hover:text-slate-200 border-transparent',
+        },
+    }[color];
+
+    return (
+        <button
+            onClick={onClick}
+            className={`
+                px-4 py-1.5 rounded-lg text-sm font-medium
+                border transition-all duration-200
+                ${isActive ? colorStyles.active : colorStyles.inactive}
+            `}
+        >
+            {label}
+        </button>
+    );
+};

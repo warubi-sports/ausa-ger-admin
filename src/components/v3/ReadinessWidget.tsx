@@ -1,8 +1,14 @@
+/**
+ * ReadinessWidget - Premium Stats Overview
+ *
+ * Beautiful, modern cards showing athlete readiness status
+ * with subtle animations and refined visual design.
+ */
 
 import React, { useMemo } from 'react';
 import { Athlete } from './types';
-import { calculateDataHealth, ReadinessData, HealthItem } from './DataHealthRing';
-import { CheckCircle, AlertTriangle, AlertCircle, ArrowRight, X, Filter } from 'lucide-react';
+import { calculateDataHealth } from './DataHealthRing';
+import { CheckCircle2, Clock, AlertCircle, Sparkles, ArrowRight, TrendingUp } from 'lucide-react';
 
 interface ReadinessWidgetProps {
     athletes: Athlete[];
@@ -11,9 +17,13 @@ interface ReadinessWidgetProps {
     onQuickFix: (athleteId: string, fieldId: string) => void;
 }
 
-export const ReadinessWidget: React.FC<ReadinessWidgetProps> = ({ athletes, activeFilter, onFilterChange, onQuickFix }) => {
-    
-    // 1. Calculate Stats across entire fleet
+export const ReadinessWidget: React.FC<ReadinessWidgetProps> = ({
+    athletes,
+    activeFilter,
+    onFilterChange,
+    onQuickFix
+}) => {
+
     const stats = useMemo(() => {
         const data = {
             ready: 0,
@@ -27,116 +37,211 @@ export const ReadinessWidget: React.FC<ReadinessWidgetProps> = ({ athletes, acti
             if (health.status === 'Ready') data.ready++;
             else if (health.status === 'Almost') {
                 data.almost++;
-                // Identify Quick Fix Candidates (Score > 65 and missing <= 2 items)
                 if (health.score >= 65 && health.missing.length > 0 && health.missing.length <= 2) {
-                     // Prioritize Critical
-                     const fix = health.missing.find(m => m.category === 'Critical') || health.missing[0];
-                     data.quickFixes.push({
-                         athlete: a,
-                         missingField: fix.id,
-                         label: fix.label
-                     });
+                    const fix = health.missing.find(m => m.category === 'Critical') || health.missing[0];
+                    data.quickFixes.push({
+                        athlete: a,
+                        missingField: fix.id,
+                        label: fix.label
+                    });
                 }
             }
             else data.incomplete++;
         });
-        
-        // Sort quick fixes by "impact" (closest to 80%)
-        // Not strictly implemented here but implicit by filter logic
+
         return data;
     }, [athletes]);
 
-    const Card = ({ label, count, color, filterKey, icon: Icon }: any) => {
-        const isActive = activeFilter === filterKey;
-
-        // Simplified color map for cleaner design
-        const colorMap: Record<string, {
-            border: string,
-            text: string,
-            iconText: string,
-            countColor: string
-        }> = {
-            emerald: {
-                border: isActive ? 'border-emerald-500/40' : 'border-slate-700',
-                text: isActive ? 'text-emerald-400' : 'text-slate-500',
-                iconText: isActive ? 'text-emerald-400' : 'text-slate-500',
-                countColor: 'text-slate-100'
-            },
-            amber: {
-                border: isActive ? 'border-amber-500/40' : 'border-slate-700',
-                text: isActive ? 'text-amber-400' : 'text-slate-500',
-                iconText: isActive ? 'text-amber-400' : 'text-slate-500',
-                countColor: 'text-slate-100'
-            },
-            red: {
-                border: isActive ? 'border-red-500/40' : 'border-slate-700',
-                text: isActive ? 'text-red-400' : 'text-slate-500',
-                iconText: isActive ? 'text-red-400' : 'text-slate-500',
-                countColor: 'text-slate-100'
-            }
-        };
-
-        const colors = colorMap[color] || colorMap.emerald;
-
-        return (
-            <button
-                onClick={() => onFilterChange(isActive ? 'All' : filterKey)}
-                className={`flex-1 flex items-center justify-between px-5 py-4 rounded-xl border bg-slate-800/50 transition-all duration-200 group text-left
-                    ${colors.border} hover:border-slate-600`}
-            >
-                <div>
-                    <div className={`text-xs font-semibold uppercase tracking-wider leading-none mb-2 transition-colors ${colors.text}`}>
-                        {label}
-                    </div>
-                    <div className={`text-4xl font-bold tracking-tight ${colors.countColor}`}>{count}</div>
-                </div>
-                <Icon size={24} className={`transition-colors ${colors.iconText}`} strokeWidth={2} />
-            </button>
-        )
-    };
+    const total = stats.ready + stats.almost + stats.incomplete;
 
     return (
-        <div className="grid grid-cols-4 gap-4">
-            <Card label="Ready to Promote" count={stats.ready} color="emerald" filterKey="Ready" icon={CheckCircle} />
-            <Card label="Almost There" count={stats.almost} color="amber" filterKey="Almost" icon={AlertTriangle} />
-            <Card label="Needs Work" count={stats.incomplete} color="red" filterKey="Incomplete" icon={AlertCircle} />
+        <div className="grid grid-cols-4 gap-3">
+            {/* Ready Card */}
+            <StatCard
+                label="Ready"
+                count={stats.ready}
+                total={total}
+                icon={CheckCircle2}
+                color="emerald"
+                isActive={activeFilter === 'Ready'}
+                onClick={() => onFilterChange(activeFilter === 'Ready' ? 'All' : 'Ready')}
+            />
+
+            {/* Almost There Card */}
+            <StatCard
+                label="Almost"
+                count={stats.almost}
+                total={total}
+                icon={Clock}
+                color="amber"
+                isActive={activeFilter === 'Almost'}
+                onClick={() => onFilterChange(activeFilter === 'Almost' ? 'All' : 'Almost')}
+            />
+
+            {/* Needs Work Card */}
+            <StatCard
+                label="Needs Work"
+                count={stats.incomplete}
+                total={total}
+                icon={AlertCircle}
+                color="rose"
+                isActive={activeFilter === 'Incomplete'}
+                onClick={() => onFilterChange(activeFilter === 'Incomplete' ? 'All' : 'Incomplete')}
+            />
 
             {/* Quick Wins Card */}
-            <div className="bg-slate-800/50 border border-slate-700 rounded-xl px-5 py-4 flex flex-col h-full">
-                <h4 className="text-xs font-semibold text-indigo-400 uppercase tracking-wider leading-none mb-3 flex items-center gap-2">
-                    <SparklesIcon size={14} /> Quick Wins ({stats.quickFixes.length})
-                </h4>
-
-                <div className="flex-1 overflow-y-auto custom-scrollbar space-y-2">
-                    {stats.quickFixes.length === 0 ? (
-                        <div className="h-full flex items-center justify-center text-xs text-slate-500">
-                            No quick fixes available.
-                        </div>
-                    ) : (
-                        stats.quickFixes.slice(0, 3).map((item, i) => (
-                            <div key={i} className="flex items-center justify-between p-2.5 bg-slate-900/50 rounded-lg border border-slate-700/50 hover:border-slate-600 transition-all">
-                                <div className="min-w-0 flex-1 mr-3">
-                                    <div className="text-sm font-medium text-slate-300 truncate">{item.athlete.fullName}</div>
-                                    <div className="text-xs text-slate-500 mt-0.5">
-                                        Add <span className="text-indigo-400">{item.label}</span>
-                                    </div>
-                                </div>
-                                <button
-                                    onClick={(e) => { e.stopPropagation(); onQuickFix(item.athlete.id, item.missingField); }}
-                                    className="shrink-0 text-slate-500 hover:text-indigo-400 p-1.5 rounded transition-colors"
-                                    title="Fix Now"
-                                >
-                                    <ArrowRight size={14} />
-                                </button>
-                            </div>
-                        ))
-                    )}
-                </div>
-            </div>
+            <QuickWinsCard
+                quickFixes={stats.quickFixes}
+                onQuickFix={onQuickFix}
+            />
         </div>
     );
 };
 
-const SparklesIcon = ({size}:{size:number}) => (
-    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-);
+/* ============================================
+   StatCard - Individual Metric Card
+   ============================================ */
+interface StatCardProps {
+    label: string;
+    count: number;
+    total: number;
+    icon: React.FC<{ size?: number; className?: string }>;
+    color: 'emerald' | 'amber' | 'rose';
+    isActive: boolean;
+    onClick: () => void;
+}
+
+const StatCard: React.FC<StatCardProps> = ({
+    label,
+    count,
+    total,
+    icon: Icon,
+    color,
+    isActive,
+    onClick,
+}) => {
+    const percentage = total > 0 ? Math.round((count / total) * 100) : 0;
+
+    const colorStyles = {
+        emerald: {
+            bg: isActive ? 'bg-emerald-500/[0.08]' : 'bg-slate-800/40',
+            border: isActive ? 'border-emerald-500/30' : 'border-slate-700/50',
+            text: isActive ? 'text-emerald-400' : 'text-slate-400',
+            icon: isActive ? 'text-emerald-400' : 'text-slate-500',
+            bar: 'bg-emerald-500',
+            glow: isActive ? 'shadow-emerald-500/10' : '',
+        },
+        amber: {
+            bg: isActive ? 'bg-amber-500/[0.08]' : 'bg-slate-800/40',
+            border: isActive ? 'border-amber-500/30' : 'border-slate-700/50',
+            text: isActive ? 'text-amber-400' : 'text-slate-400',
+            icon: isActive ? 'text-amber-400' : 'text-slate-500',
+            bar: 'bg-amber-500',
+            glow: isActive ? 'shadow-amber-500/10' : '',
+        },
+        rose: {
+            bg: isActive ? 'bg-rose-500/[0.08]' : 'bg-slate-800/40',
+            border: isActive ? 'border-rose-500/30' : 'border-slate-700/50',
+            text: isActive ? 'text-rose-400' : 'text-slate-400',
+            icon: isActive ? 'text-rose-400' : 'text-slate-500',
+            bar: 'bg-rose-500',
+            glow: isActive ? 'shadow-rose-500/10' : '',
+        },
+    }[color];
+
+    return (
+        <button
+            onClick={onClick}
+            className={`
+                group relative overflow-hidden
+                px-4 py-3.5 rounded-xl border
+                transition-all duration-300 ease-out
+                hover:border-slate-600 hover:bg-slate-800/60
+                ${colorStyles.bg} ${colorStyles.border} ${colorStyles.glow}
+                ${isActive ? 'shadow-lg' : ''}
+            `}
+        >
+            {/* Content */}
+            <div className="relative z-10 flex items-center justify-between">
+                <div className="text-left">
+                    <div className={`text-[11px] font-semibold uppercase tracking-wider mb-1 transition-colors ${colorStyles.text}`}>
+                        {label}
+                    </div>
+                    <div className="flex items-baseline gap-2">
+                        <span className="text-2xl font-bold text-white tabular-nums">{count}</span>
+                        <span className="text-xs text-slate-500 font-medium">{percentage}%</span>
+                    </div>
+                </div>
+                <Icon size={20} className={`transition-colors ${colorStyles.icon}`} />
+            </div>
+
+            {/* Progress Bar */}
+            <div className="mt-3 h-1 bg-slate-700/50 rounded-full overflow-hidden">
+                <div
+                    className={`h-full rounded-full transition-all duration-500 ${colorStyles.bar}`}
+                    style={{ width: `${percentage}%` }}
+                />
+            </div>
+        </button>
+    );
+};
+
+/* ============================================
+   QuickWinsCard - Actionable Items
+   ============================================ */
+interface QuickWinsCardProps {
+    quickFixes: { athlete: Athlete; missingField: string; label: string }[];
+    onQuickFix: (athleteId: string, fieldId: string) => void;
+}
+
+const QuickWinsCard: React.FC<QuickWinsCardProps> = ({ quickFixes, onQuickFix }) => {
+    return (
+        <div className="relative overflow-hidden bg-slate-800/40 border border-slate-700/50 rounded-xl px-4 py-3.5 flex flex-col">
+            {/* Header */}
+            <div className="flex items-center gap-2 mb-2">
+                <Sparkles size={14} className="text-indigo-400" />
+                <span className="text-[11px] font-semibold text-indigo-400 uppercase tracking-wider">
+                    Quick Wins
+                </span>
+                <span className="ml-auto text-xs text-slate-500 tabular-nums">
+                    {quickFixes.length}
+                </span>
+            </div>
+
+            {/* List */}
+            <div className="flex-1 space-y-1.5 overflow-y-auto custom-scrollbar">
+                {quickFixes.length === 0 ? (
+                    <div className="flex items-center justify-center h-full text-xs text-slate-500 py-2">
+                        <TrendingUp size={14} className="mr-1.5 opacity-50" />
+                        All caught up
+                    </div>
+                ) : (
+                    quickFixes.slice(0, 2).map((item, i) => (
+                        <div
+                            key={i}
+                            className="group flex items-center gap-2 p-2 rounded-lg bg-slate-900/40 border border-slate-700/30 hover:border-slate-600/50 transition-all"
+                        >
+                            <div className="min-w-0 flex-1">
+                                <div className="text-xs font-medium text-slate-300 truncate">
+                                    {item.athlete.fullName}
+                                </div>
+                                <div className="text-[10px] text-slate-500">
+                                    Add {item.label}
+                                </div>
+                            </div>
+                            <button
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    onQuickFix(item.athlete.id, item.missingField);
+                                }}
+                                className="shrink-0 p-1 rounded text-slate-500 hover:text-indigo-400 hover:bg-indigo-500/10 transition-all"
+                            >
+                                <ArrowRight size={12} />
+                            </button>
+                        </div>
+                    ))
+                )}
+            </div>
+        </div>
+    );
+};
