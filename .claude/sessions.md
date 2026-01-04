@@ -163,12 +163,14 @@
 **Status:** [Complete/In Progress/Blocked]
 ```
 
-## 2026-01-03 - FaceOffCard Redesign & Spacing Fixes
+## 2026-01-03 - FaceOffCard Redesign & Import Fix
 
 - **Built**: Redesigned FaceOffCard with horizontal layout (smaller avatars, full-width stats)
-- **Merged**: Branch `claude/fix-design-spacing-t92BV` with V3 design spacing fixes
-- **Files touched**: 
-  - `src/components/v3/future-casting/sections/FaceOffCard.tsx`
+- **Fixed**: ComparisonView was importing OLD FaceOffCard from `./comparison-view` instead of NEW from `./future-casting`
+- **Root cause**: Two FaceOffCard files existed - fixed by updating import in ComparisonView.tsx
+- **Files touched**:
+  - `src/components/v3/future-casting/sections/FaceOffCard.tsx` - New design
+  - `src/components/v3/ComparisonView.tsx` - Fixed import to use new FaceOffCard
   - `src/components/v3/AppV3.tsx`
   - `src/components/v3/app-v3/layout/AthleteTable.tsx`
   - `src/components/v3/app-v3/layout/CoachRequestBanner.tsx`

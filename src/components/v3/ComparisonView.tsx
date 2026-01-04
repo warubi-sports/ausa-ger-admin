@@ -14,13 +14,13 @@ import html2canvas from 'html2canvas';
 import {
     FormRow,
     PitchDrawer,
-    FaceOffCard,
     FormGuide,
     ProjectionCard,
     ToneType,
     CopyStateType,
     FormGuideData,
 } from './comparison-view';
+import { FaceOffCard } from './future-casting';
 
 interface ComparisonViewProps {
     athletes: Athlete[];
