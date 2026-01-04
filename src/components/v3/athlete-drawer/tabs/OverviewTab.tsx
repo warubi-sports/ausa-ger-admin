@@ -1,8 +1,7 @@
 /**
- * OverviewTab - Main athlete overview with scores and insights
+ * OverviewTab - Premium Athlete Overview
  *
- * Displays ScoutHeroCard, ScoreCard, SmartLogWidget, ComparablesWidget,
- * and career consistency timeline.
+ * Spacious, elegant layout with refined visual hierarchy.
  */
 
 import React from 'react';
@@ -13,7 +12,6 @@ import { ScoutHeroCard } from '../../ScoutHeroCard';
 import { StatsTimeline } from '../../StatsTimeline';
 import { ComparablesWidget } from '../../ComparablesWidget';
 import { SmartLogWidget } from '../../SmartLogWidget';
-import { InfoTooltip } from '../../InfoTooltip';
 import DOMPurify from 'dompurify';
 
 export interface OverviewTabProps {
@@ -30,7 +28,6 @@ export interface OverviewTabProps {
     onGenerateAIAnalysis?: () => void;
 }
 
-// Format relative time (e.g., "2 hours ago", "3 days ago")
 const formatRelativeTime = (dateString: string | null): string => {
     if (!dateString) return '';
     const date = new Date(dateString);
@@ -61,117 +58,163 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
     onGenerateAIAnalysis,
 }) => {
     return (
-        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
             {/* Placed Banner */}
             {isPlaced && (
-                <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4 flex items-center gap-4">
-                    <div className="bg-amber-500/20 p-2.5 rounded-lg text-amber-400"><Trophy size={18}/></div>
-                    <div>
-                        <div className="font-semibold text-amber-400">Successfully Placed at {athlete.commitment?.university}</div>
-                        <div className="text-xs text-amber-300/60 mt-0.5">Start Date: {athlete.placement.season} • Division: {athlete.commitment?.division}</div>
+                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border border-amber-500/20 p-5">
+                    <div className="absolute top-0 left-0 w-1 h-full bg-amber-500" />
+                    <div className="flex items-center gap-4 pl-4">
+                        <div className="p-3 rounded-xl bg-amber-500/20 text-amber-400">
+                            <Trophy size={20} />
+                        </div>
+                        <div>
+                            <h3 className="text-lg font-semibold text-amber-400">
+                                Successfully Placed
+                            </h3>
+                            <p className="text-sm text-amber-300/60 mt-0.5">
+                                {athlete.commitment?.university} • {athlete.commitment?.division} • {athlete.placement.season}
+                            </p>
+                        </div>
                     </div>
                 </div>
             )}
 
-            {/* Highlight Video Focus Input */}
+            {/* Highlight Video Focus */}
             {initialFocus === 'highlightVideo' && (
-                <div className="bg-indigo-500/10 border border-indigo-500/20 p-4 rounded-xl animate-pulse">
-                    <div className="text-xs text-indigo-400 uppercase font-semibold mb-2">Required: Highlight Video</div>
+                <div className="rounded-2xl bg-indigo-500/10 border border-indigo-500/30 p-5 animate-pulse">
+                    <label className="text-xs uppercase tracking-wider text-indigo-400 font-semibold">
+                        Required: Highlight Video
+                    </label>
                     <input
                         autoFocus
                         type="text"
-                        placeholder="Paste YouTube/Vimeo Link..."
-                        className="w-full bg-slate-950 border border-indigo-500/50 text-white p-2.5 rounded-lg text-sm outline-none focus:border-indigo-400"
+                        placeholder="Paste YouTube or Vimeo link..."
+                        className="mt-3 w-full bg-slate-950/80 border border-indigo-500/40 text-white px-4 py-3 rounded-xl text-sm outline-none focus:border-indigo-400 transition-colors"
                         value={formData.links.highlightVideo || ''}
                         onChange={(e) => onInputChange('links', e.target.value, 'highlightVideo')}
                     />
                 </div>
             )}
 
-            {/* Main Content Grid - 2 Column Layout */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                {/* Left Column */}
-                <div className="space-y-4">
+            {/* Main Grid */}
+            <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
+                {/* Left Column - Main Content */}
+                <div className="xl:col-span-3 space-y-6">
                     <ScoutHeroCard athlete={formData} />
                     <ScoreCard scores={formData.scores} onChange={onInputChange} isEditing={true} />
                     <ComparablesWidget athlete={athlete} allAthletes={allAthletes} />
                 </div>
 
                 {/* Right Column - Smart Log */}
-                <div className="lg:row-span-2">
-                    <SmartLogWidget athlete={formData} onUpdate={onSmartLogUpdate} />
+                <div className="xl:col-span-2">
+                    <div className="sticky top-0">
+                        <SmartLogWidget athlete={formData} onUpdate={onSmartLogUpdate} />
+                    </div>
                 </div>
             </div>
 
             {/* Career Consistency */}
-            <div>
-                <h4 className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2">
-                    <Activity size={12}/> Career Consistency (4 Seasons)
-                    <InfoTooltip text="Visualizes games played and minutes across the last 4 seasons to identify consistency and availability." />
-                </h4>
-                <div className="bg-slate-900/50 border border-slate-800/60 rounded-xl p-4 h-56">
+            <section>
+                <SectionHeader
+                    icon={<Activity size={14} />}
+                    title="Career Consistency"
+                    subtitle="4 seasons"
+                />
+                <div className="rounded-2xl bg-gradient-to-b from-slate-900/80 to-slate-900/40 border border-slate-800/50 p-6 h-60">
                     <StatsTimeline history={athlete.history} />
                 </div>
-            </div>
+            </section>
 
-            {/* AI Analysis Section */}
-            <div className="bg-slate-900/50 border border-slate-800/60 rounded-xl overflow-hidden">
-                <div className="flex items-center justify-between px-5 py-4 border-b border-slate-800/40">
-                    <div className="flex items-center gap-3">
-                        <h4 className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-2">
-                            <Bot size={12} className="text-indigo-400" /> AI Placement Analysis
-                            <InfoTooltip text="AI-generated assessment of the athlete's placement potential, division fit, and key selling points for coaches." />
-                        </h4>
-                        {aiAnalysisAt && !loadingAi && (
-                            <span className="text-[10px] text-slate-600 bg-slate-800/50 px-2 py-0.5 rounded-md">
-                                {formatRelativeTime(aiAnalysisAt)}
-                            </span>
-                        )}
-                    </div>
+            {/* AI Analysis */}
+            <section>
+                <div className="flex items-center justify-between mb-4">
+                    <SectionHeader
+                        icon={<Bot size={14} className="text-indigo-400" />}
+                        title="AI Placement Analysis"
+                        timestamp={aiAnalysisAt && !loadingAi ? formatRelativeTime(aiAnalysisAt) : undefined}
+                    />
                     {onGenerateAIAnalysis && (
                         <button
                             onClick={onGenerateAIAnalysis}
                             disabled={loadingAi}
-                            className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-lg bg-indigo-500/15 text-indigo-400 hover:bg-indigo-500/25 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                            className="flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-xl bg-indigo-500/15 text-indigo-400 hover:bg-indigo-500/25 border border-indigo-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
                         >
                             {loadingAi ? (
                                 <>
-                                    <Loader2 size={12} className="animate-spin" />
+                                    <Loader2 size={14} className="animate-spin" />
                                     Analyzing...
                                 </>
                             ) : (
                                 <>
-                                    <Sparkles size={12} />
-                                    {aiAnalysis ? 'Regenerate' : 'Generate'}
+                                    <Sparkles size={14} />
+                                    {aiAnalysis ? 'Regenerate' : 'Generate Analysis'}
                                 </>
                             )}
                         </button>
                     )}
                 </div>
-                <div className="p-5">
-                    {loadingAi ? (
-                        <div className="flex items-center justify-center py-10 text-slate-500">
-                            <Loader2 size={20} className="animate-spin mr-3" />
-                            <span className="text-sm">Generating AI analysis...</span>
-                        </div>
-                    ) : aiAnalysis ? (
-                        <div
-                            className="prose prose-sm prose-invert max-w-none
-                                prose-headings:text-indigo-400 prose-headings:font-bold prose-headings:text-sm prose-headings:mt-4 prose-headings:mb-2
-                                prose-p:text-slate-300 prose-p:leading-relaxed prose-p:my-2
-                                prose-strong:text-white
-                                prose-ul:my-2 prose-li:text-slate-300 prose-li:my-0.5"
-                            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(aiAnalysis) }}
-                        />
-                    ) : (
-                        <div className="text-center py-10 text-slate-500">
-                            <Bot size={28} className="mx-auto mb-3 opacity-40" />
-                            <p className="text-sm">Click "Generate" to get AI-powered placement insights</p>
-                            <p className="text-xs mt-1 text-slate-600">Division fit, selling points, and gaps to address</p>
-                        </div>
-                    )}
+
+                <div className="rounded-2xl bg-gradient-to-b from-slate-900/80 to-slate-900/40 border border-slate-800/50 overflow-hidden">
+                    <div className="p-6">
+                        {loadingAi ? (
+                            <div className="flex flex-col items-center justify-center py-16 text-slate-500">
+                                <div className="relative">
+                                    <Loader2 size={32} className="animate-spin text-indigo-400" />
+                                    <div className="absolute inset-0 blur-xl bg-indigo-500/20" />
+                                </div>
+                                <p className="text-sm mt-4">Generating AI analysis...</p>
+                            </div>
+                        ) : aiAnalysis ? (
+                            <div
+                                className="prose prose-sm prose-invert max-w-none
+                                    prose-headings:text-indigo-400 prose-headings:font-semibold prose-headings:text-base prose-headings:mt-6 prose-headings:mb-3
+                                    prose-p:text-slate-300 prose-p:leading-relaxed prose-p:my-3
+                                    prose-strong:text-white prose-strong:font-semibold
+                                    prose-ul:my-3 prose-li:text-slate-300 prose-li:my-1"
+                                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(aiAnalysis) }}
+                            />
+                        ) : (
+                            <div className="flex flex-col items-center justify-center py-16 text-center">
+                                <div className="p-4 rounded-2xl bg-slate-800/30 text-slate-600 mb-4">
+                                    <Bot size={32} />
+                                </div>
+                                <p className="text-sm text-slate-400 font-medium">
+                                    Generate AI-powered placement insights
+                                </p>
+                                <p className="text-xs text-slate-600 mt-1.5 max-w-xs">
+                                    Division fit assessment, key selling points, and profile gaps
+                                </p>
+                            </div>
+                        )}
+                    </div>
                 </div>
-            </div>
+            </section>
         </div>
     );
 };
+
+// --- Section Header ---
+
+const SectionHeader: React.FC<{
+    icon: React.ReactNode;
+    title: string;
+    subtitle?: string;
+    timestamp?: string;
+}> = ({ icon, title, subtitle, timestamp }) => (
+    <div className="flex items-center gap-3 mb-4">
+        <span className="text-slate-500">{icon}</span>
+        <h3 className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+            {title}
+        </h3>
+        {subtitle && (
+            <span className="text-[10px] text-slate-600 bg-slate-800/50 px-2 py-0.5 rounded-md">
+                {subtitle}
+            </span>
+        )}
+        {timestamp && (
+            <span className="text-[10px] text-slate-600 bg-slate-800/50 px-2 py-0.5 rounded-md">
+                {timestamp}
+            </span>
+        )}
+    </div>
+);

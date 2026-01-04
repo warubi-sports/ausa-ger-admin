@@ -1,12 +1,12 @@
 /**
- * ScoutHeroCard - Premium Athlete Summary Card
+ * ScoutHeroCard - Premium Athlete Summary
  *
- * Clean, minimal card with AI summary, key info, and quick actions.
+ * Refined luxury aesthetic with generous spacing and purposeful hierarchy.
  */
 
 import React, { useState } from 'react';
 import { Athlete } from './types';
-import { Copy, Check, Youtube, ExternalLink, MapPin, User, DollarSign, GraduationCap } from 'lucide-react';
+import { Copy, Check, Play, ExternalLink } from 'lucide-react';
 
 interface ScoutHeroCardProps {
     athlete: Athlete;
@@ -15,89 +15,104 @@ interface ScoutHeroCardProps {
 export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
     const [copied, setCopied] = useState(false);
 
-    // One-Liner Logic
-    const oneLiner = athlete.ai.quickSummary || athlete.scores.notes || `${athlete.cohort} ${athlete.position.primary} from ${athlete.citizenship}.`;
+    const summary = athlete.ai.quickSummary || athlete.scores.notes ||
+        `${athlete.cohort} ${athlete.position.primary} from ${athlete.citizenship}.`;
 
     const handleCopy = () => {
-        const lines = [
+        const text = [
             athlete.fullName,
             athlete.cohort === 'Historic' ? 'Graduate' : athlete.cohort,
             `${athlete.strongFoot} footed`,
-            `Position: ${athlete.position.primary}${athlete.position.secondary ? ` , ${athlete.position.secondary}` : ''}`,
+            `Position: ${athlete.position.primary}${athlete.position.secondary ? `, ${athlete.position.secondary}` : ''}`,
             `Profile: ${athlete.links.profile || ''}`,
             `Video: ${athlete.links.highlightVideo || ''}`,
             `Major: ${athlete.academic.major || 'Undecided'}`,
             athlete.academic.toefl ? `TOEFL: ${athlete.academic.toefl}` : null,
-            `Budget: ${athlete.budget.max > 0 ? `${(athlete.budget.max/1000).toFixed(0)}k` : 'Full Scholarship'}`
-        ].filter(Boolean);
-        navigator.clipboard.writeText(lines.join('\n'));
+            `Budget: ${athlete.budget.max > 0 ? `$${(athlete.budget.max/1000).toFixed(0)}k` : 'Full Scholarship'}`
+        ].filter(Boolean).join('\n');
+        navigator.clipboard.writeText(text);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
     };
 
+    const hasVideo = !!athlete.links.highlightVideo;
+    const hasProfile = !!athlete.links.profile;
+
     return (
-        <div className="bg-slate-900/50 border border-slate-800/60 rounded-xl overflow-hidden">
-            {/* AI Summary */}
-            <div className="p-4 border-b border-slate-800/40">
-                <p className="text-sm text-slate-300 leading-relaxed line-clamp-3">
-                    "{oneLiner}"
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-slate-900/80 to-slate-900/40 border border-slate-800/50 backdrop-blur-sm">
+            {/* Subtle top accent line */}
+            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-slate-700/50 to-transparent" />
+
+            {/* Content */}
+            <div className="p-6">
+                {/* AI Summary */}
+                <p className="text-[15px] text-slate-300 leading-relaxed font-light tracking-wide">
+                    {summary}
                 </p>
+
+                {/* Strength Tags */}
                 {athlete.ai.strengths.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 mt-3">
-                        {athlete.ai.strengths.slice(0, 3).map(s => (
-                            <span key={s} className="text-[9px] uppercase font-semibold tracking-wide bg-indigo-500/15 text-indigo-400 px-2 py-0.5 rounded">
+                    <div className="flex flex-wrap gap-2 mt-5">
+                        {athlete.ai.strengths.slice(0, 4).map(s => (
+                            <span
+                                key={s}
+                                className="text-[10px] uppercase font-medium tracking-wider text-indigo-400/90 bg-indigo-500/10 px-2.5 py-1 rounded-full border border-indigo-500/20"
+                            >
                                 {s}
                             </span>
                         ))}
                     </div>
                 )}
-            </div>
 
-            {/* Key Info Row */}
-            <div className="grid grid-cols-4 divide-x divide-slate-800/40">
-                <InfoItem
-                    icon={<User size={12} />}
-                    label="Position"
-                    value={athlete.position.primary}
-                />
-                <InfoItem
-                    icon={<MapPin size={12} />}
-                    label="Country"
-                    value={athlete.citizenship || '—'}
-                />
-                <InfoItem
-                    icon={<GraduationCap size={12} />}
-                    label="Major"
-                    value={athlete.academic.major || 'Undecided'}
-                />
-                <InfoItem
-                    icon={<DollarSign size={12} />}
-                    label="Budget"
-                    value={athlete.budget.max > 0 ? `$${(athlete.budget.max/1000).toFixed(0)}k` : 'Full'}
-                    highlight
-                />
-            </div>
+                {/* Divider */}
+                <div className="my-6 h-px bg-gradient-to-r from-slate-800/80 via-slate-700/40 to-slate-800/80" />
 
-            {/* Actions Row */}
-            <div className="flex items-center justify-between p-3 border-t border-slate-800/40 bg-slate-950/30">
-                <div className="flex gap-2">
-                    <ActionButton
-                        href={athlete.links.highlightVideo}
-                        icon={<Youtube size={14} />}
-                        label="Video"
-                        variant="red"
-                    />
-                    <ActionButton
-                        href={athlete.links.profile}
-                        icon={<ExternalLink size={14} />}
-                        label="Profile"
+                {/* Key Stats - Horizontal Layout */}
+                <div className="grid grid-cols-2 gap-x-8 gap-y-4">
+                    <StatRow label="Position" value={athlete.position.primary} />
+                    <StatRow label="Country" value={athlete.citizenship || '—'} />
+                    <StatRow label="Major" value={athlete.academic.major || 'Undecided'} />
+                    <StatRow
+                        label="Budget"
+                        value={athlete.budget.max > 0 ? `$${(athlete.budget.max/1000).toFixed(0)}k / year` : 'Full Scholarship'}
+                        accent="emerald"
                     />
                 </div>
+            </div>
+
+            {/* Actions Footer */}
+            <div className="px-6 py-4 bg-slate-950/40 border-t border-slate-800/40 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                    <ActionLink
+                        href={athlete.links.highlightVideo}
+                        icon={<Play size={14} />}
+                        label="Watch Video"
+                        active={hasVideo}
+                        accent
+                    />
+                    <ActionLink
+                        href={athlete.links.profile}
+                        icon={<ExternalLink size={14} />}
+                        label="Full Profile"
+                        active={hasProfile}
+                    />
+                </div>
+
                 <button
                     onClick={handleCopy}
-                    className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-slate-400 hover:text-white hover:bg-slate-800/60 rounded-lg transition-all"
+                    className="flex items-center gap-2 text-xs font-medium text-slate-500 hover:text-slate-300 transition-colors duration-200"
                 >
-                    {copied ? <><Check size={12} className="text-emerald-400" /> Copied</> : <><Copy size={12} /> Copy</>}
+                    {copied ? (
+                        <>
+                            <Check size={14} className="text-emerald-400" />
+                            <span className="text-emerald-400">Copied</span>
+                        </>
+                    ) : (
+                        <>
+                            <Copy size={14} />
+                            <span>Copy Info</span>
+                        </>
+                    )}
                 </button>
             </div>
         </div>
@@ -106,34 +121,48 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
 
 // --- Sub-components ---
 
-const InfoItem: React.FC<{ icon: React.ReactNode; label: string; value: string; highlight?: boolean }> = ({ icon, label, value, highlight }) => (
-    <div className="p-3 text-center">
-        <div className="flex items-center justify-center gap-1 text-slate-500 mb-1">
-            {icon}
-            <span className="text-[9px] uppercase font-medium tracking-wide">{label}</span>
-        </div>
-        <div className={`text-xs font-medium truncate ${highlight ? 'text-emerald-400' : 'text-white'}`} title={value}>
+const StatRow: React.FC<{
+    label: string;
+    value: string;
+    accent?: 'emerald' | 'indigo'
+}> = ({ label, value, accent }) => (
+    <div className="flex items-baseline justify-between gap-4">
+        <span className="text-[11px] uppercase tracking-wider text-slate-500 font-medium">
+            {label}
+        </span>
+        <span className={`text-sm font-medium truncate ${
+            accent === 'emerald' ? 'text-emerald-400' :
+            accent === 'indigo' ? 'text-indigo-400' :
+            'text-slate-200'
+        }`}>
             {value}
-        </div>
+        </span>
     </div>
 );
 
-const ActionButton: React.FC<{ href?: string; icon: React.ReactNode; label: string; variant?: 'red' | 'default' }> = ({ href, icon, label, variant = 'default' }) => {
-    const hasLink = !!href;
-    const baseClass = "flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all";
-    const colorClass = variant === 'red'
-        ? (hasLink ? 'bg-red-500/15 text-red-400 hover:bg-red-500/25' : 'bg-slate-800/50 text-slate-600')
-        : (hasLink ? 'bg-slate-800/60 text-slate-300 hover:bg-slate-700/60' : 'bg-slate-800/50 text-slate-600');
+const ActionLink: React.FC<{
+    href?: string;
+    icon: React.ReactNode;
+    label: string;
+    active: boolean;
+    accent?: boolean;
+}> = ({ href, icon, label, active, accent }) => {
+    const baseStyles = "flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg transition-all duration-200";
+    const activeStyles = accent
+        ? "bg-red-500/15 text-red-400 hover:bg-red-500/25 border border-red-500/20"
+        : "bg-slate-800/60 text-slate-300 hover:bg-slate-700/60 border border-slate-700/50";
+    const inactiveStyles = "bg-slate-800/30 text-slate-600 cursor-not-allowed border border-slate-800/30";
 
     return (
         <a
-            href={href || '#'}
+            href={active ? href : '#'}
             target="_blank"
             rel="noreferrer"
-            className={`${baseClass} ${colorClass} ${!hasLink ? 'cursor-not-allowed' : ''}`}
-            onClick={(e) => !hasLink && e.preventDefault()}
+            className={`${baseStyles} ${active ? activeStyles : inactiveStyles}`}
+            onClick={(e) => !active && e.preventDefault()}
         >
-            {icon} {label}
+            {icon}
+            {label}
         </a>
     );
 };
