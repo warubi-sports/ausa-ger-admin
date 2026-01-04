@@ -124,7 +124,7 @@ export const ALL_COLUMNS: ColumnDef[] = [
     { id: 'budget_notes', label: 'Budget Notes', category: 'Financial', width: 'min-w-[200px]', sortable: true, type: 'text', editable: true },
 
     // Staff
-    { id: 'scout', label: 'Assigned Scout', category: 'Staff', width: 'min-w-[130px]', sortable: true, type: 'text', editable: true },
+    { id: 'scout', label: 'Assign', category: 'Staff', width: 'min-w-[100px]', sortable: true, type: 'text', editable: true },
     { id: 'agent', label: 'Sales Agent', category: 'Staff', width: 'min-w-[130px]', sortable: true, type: 'text', editable: true },
 
     // Links

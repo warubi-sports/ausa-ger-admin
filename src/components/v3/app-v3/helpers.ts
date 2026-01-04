@@ -16,7 +16,7 @@ export const getStatusColor = (status: string): string => {
         case 'Indecisive':
             return 'text-amber-300 border-amber-500/20 bg-amber-500/10';
         case 'Placed':
-            return 'text-amber-400 border-amber-500/20 bg-amber-500/10';
+            return 'text-emerald-400 border-emerald-500/20 bg-emerald-500/10';
         case 'Unresponsive':
             return 'text-red-400 border-red-500/20 bg-red-500/10';
         case 'Lost':

@@ -30,7 +30,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     return (
         <aside className="w-56 bg-slate-950 border-r border-slate-800/60 flex flex-col shrink-0">
             {/* Logo */}
-            <div className="p-5 border-b border-slate-800/40">
+            <div className="p-6 border-b border-slate-800/40">
                 <h1 className="text-lg font-bold text-white tracking-tight flex items-center gap-3">
                     <span className="w-8 h-8 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-lg flex items-center justify-center text-white text-sm font-bold shadow-md shadow-indigo-500/20">
                         A
@@ -39,9 +39,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </h1>
             </div>
 
-            <nav className="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto">
+            <nav className="flex-1 px-3 py-6 space-y-2 overflow-y-auto">
                 {/* Cohorts Section */}
-                <div className="px-2 py-2 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                <div className="px-2 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                     Cohorts
                 </div>
                 {(['2026', '2025', 'Historic'] as Cohort[]).map((c) => {
@@ -50,7 +50,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         <button
                             key={c}
                             onClick={() => onCohortChange(c)}
-                            className={`relative w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium rounded-r-lg transition-all duration-200 ${
+                            className={`relative w-full flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${
                                 isActive
                                     ? 'bg-indigo-500/10 text-indigo-400'
                                     : 'text-slate-500 hover:bg-slate-800/60 hover:text-slate-300'
@@ -69,12 +69,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 })}
 
                 {/* Analysis Section */}
-                <div className="mt-6 px-2 py-2 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                <div className="mt-8 px-2 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                     Analysis
                 </div>
                 <button
                     onClick={() => onViewModeChange('comparison')}
-                    className={`relative w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium rounded-r-lg transition-all duration-200 ${
+                    className={`relative w-full flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-r-lg transition-all duration-200 ${
                         viewMode === 'comparison'
                             ? 'bg-indigo-500/10 text-indigo-400'
                             : 'text-slate-500 hover:bg-slate-800/60 hover:text-slate-300'
