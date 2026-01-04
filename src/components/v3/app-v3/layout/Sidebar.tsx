@@ -52,21 +52,18 @@ const NavItem: React.FC<NavItemProps> = ({
             activeText: 'text-indigo-400',
             activeBorder: 'border-indigo-500/20',
             activeGlow: 'shadow-indigo-500/10',
-            indicator: 'bg-indigo-400',
         },
         emerald: {
             activeBg: 'from-emerald-500/[0.08] to-emerald-500/[0.02]',
             activeText: 'text-emerald-400',
             activeBorder: 'border-emerald-500/20',
             activeGlow: 'shadow-emerald-500/10',
-            indicator: 'bg-emerald-400',
         },
         amber: {
             activeBg: 'from-amber-500/[0.08] to-amber-500/[0.02]',
             activeText: 'text-amber-400',
             activeBorder: 'border-amber-500/20',
             activeGlow: 'shadow-amber-500/10',
-            indicator: 'bg-amber-400',
         },
     }[accentColor] || accentClasses.indigo;
 
@@ -86,16 +83,6 @@ const NavItem: React.FC<NavItemProps> = ({
                     : 'border border-transparent hover:bg-white/[0.02]'
                 }
             `}>
-                {/* Active indicator line */}
-                <div className={`
-                    absolute left-0 top-1/2 -translate-y-1/2 w-[2px] rounded-full
-                    transition-all duration-300 ease-out
-                    ${isActive
-                        ? `h-5 ${accentClasses.indicator} opacity-100`
-                        : 'h-0 bg-slate-600 opacity-0'
-                    }
-                `} />
-
                 {/* Icon container */}
                 <div className={`
                     relative flex items-center justify-center w-8 h-8 rounded-lg
@@ -239,7 +226,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     />
                     <NavItem
                         icon={<Clock size={16} strokeWidth={1.5} />}
-                        label="Historic"
+                        label="Historic Placement"
                         sublabel="Past placements"
                         isActive={activeCohort === 'Historic' && viewMode === 'dashboard'}
                         onClick={() => onCohortChange('Historic')}
