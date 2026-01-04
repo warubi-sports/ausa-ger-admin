@@ -44,19 +44,19 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
             <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-slate-700/50 to-transparent" />
 
             {/* Content */}
-            <div className="p-6">
+            <div className="p-8">
                 {/* AI Summary */}
-                <p className="text-[15px] text-slate-300 leading-relaxed font-light tracking-wide">
+                <p className="text-base text-slate-300 leading-relaxed font-light">
                     {summary}
                 </p>
 
                 {/* Strength Tags */}
                 {athlete.ai.strengths.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mt-5">
+                    <div className="flex flex-wrap gap-2.5 mt-6">
                         {athlete.ai.strengths.slice(0, 4).map(s => (
                             <span
                                 key={s}
-                                className="text-[10px] uppercase font-medium tracking-wider text-indigo-400/90 bg-indigo-500/10 px-2.5 py-1 rounded-full border border-indigo-500/20"
+                                className="text-[10px] uppercase font-semibold tracking-wider text-indigo-400 bg-indigo-500/10 px-3 py-1.5 rounded-full border border-indigo-500/20"
                             >
                                 {s}
                             </span>
@@ -65,16 +65,16 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
                 )}
 
                 {/* Divider */}
-                <div className="my-6 h-px bg-gradient-to-r from-slate-800/80 via-slate-700/40 to-slate-800/80" />
+                <div className="my-8 h-px bg-gradient-to-r from-slate-800/80 via-slate-700/40 to-slate-800/80" />
 
-                {/* Key Stats - Horizontal Layout */}
-                <div className="grid grid-cols-2 gap-x-8 gap-y-4">
-                    <StatRow label="Position" value={athlete.position.primary} />
-                    <StatRow label="Country" value={athlete.citizenship || '—'} />
-                    <StatRow label="Major" value={athlete.academic.major || 'Undecided'} />
-                    <StatRow
+                {/* Key Stats - 4-Column Layout */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
+                    <StatBlock label="Position" value={athlete.position.primary} />
+                    <StatBlock label="Country" value={athlete.citizenship || '—'} />
+                    <StatBlock label="Major" value={athlete.academic.major || 'Undecided'} />
+                    <StatBlock
                         label="Budget"
-                        value={athlete.budget.max > 0 ? `$${(athlete.budget.max/1000).toFixed(0)}k / year` : 'Full Scholarship'}
+                        value={athlete.budget.max > 0 ? `$${(athlete.budget.max/1000).toFixed(0)}k/yr` : 'Full Scholarship'}
                         accent="emerald"
                     />
                 </div>
@@ -121,16 +121,16 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
 
 // --- Sub-components ---
 
-const StatRow: React.FC<{
+const StatBlock: React.FC<{
     label: string;
     value: string;
     accent?: 'emerald' | 'indigo'
 }> = ({ label, value, accent }) => (
-    <div className="flex items-baseline justify-between gap-4">
-        <span className="text-[11px] uppercase tracking-wider text-slate-500 font-medium">
+    <div className="space-y-1.5">
+        <span className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold block">
             {label}
         </span>
-        <span className={`text-sm font-medium truncate ${
+        <span className={`text-sm font-medium block truncate ${
             accent === 'emerald' ? 'text-emerald-400' :
             accent === 'indigo' ? 'text-indigo-400' :
             'text-slate-200'

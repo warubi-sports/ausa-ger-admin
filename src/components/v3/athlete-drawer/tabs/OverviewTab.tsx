@@ -96,21 +96,17 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 </div>
             )}
 
-            {/* Main Grid */}
-            <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
-                {/* Left Column - Main Content */}
-                <div className="xl:col-span-3 space-y-6">
-                    <ScoutHeroCard athlete={formData} />
+            {/* Main Content - Full Width */}
+            <div className="space-y-6">
+                <ScoutHeroCard athlete={formData} />
+
+                {/* Two Column: Scores + Smart Log */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <ScoreCard scores={formData.scores} onChange={onInputChange} isEditing={true} />
-                    <ComparablesWidget athlete={athlete} allAthletes={allAthletes} />
+                    <SmartLogWidget athlete={formData} onUpdate={onSmartLogUpdate} />
                 </div>
 
-                {/* Right Column - Smart Log */}
-                <div className="xl:col-span-2">
-                    <div className="sticky top-0">
-                        <SmartLogWidget athlete={formData} onUpdate={onSmartLogUpdate} />
-                    </div>
-                </div>
+                <ComparablesWidget athlete={athlete} allAthletes={allAthletes} />
             </div>
 
             {/* Career Consistency */}

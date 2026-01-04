@@ -24,16 +24,16 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({ scores, onChange }) => {
     };
 
     return (
-        <div className="rounded-2xl bg-gradient-to-b from-slate-900/80 to-slate-900/40 border border-slate-800/50 overflow-hidden">
+        <div className="rounded-2xl bg-gradient-to-b from-slate-900/80 to-slate-900/40 border border-slate-800/50 overflow-hidden h-full">
             {/* Header */}
             <div className="px-6 py-4 border-b border-slate-800/40">
-                <h3 className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+                <h3 className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">
                     Evaluation Scores
                 </h3>
             </div>
 
             {/* Score Items */}
-            <div className="p-6 space-y-5">
+            <div className="p-6 space-y-6">
                 <ScoreRow
                     icon={<Eye size={16} />}
                     label="Eye Test"
