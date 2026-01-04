@@ -83,19 +83,16 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                     </button>
                 </div>
 
-                {/* Gradient divider */}
-                <div className="h-6 w-px bg-gradient-to-b from-transparent via-slate-700/60 to-transparent" />
-
-                {/* Sport Filters */}
-                <div className="flex gap-1.5">
+                {/* Sport Filters - Simple text tabs */}
+                <div className="flex items-center gap-4 ml-6">
                     {['All', 'Soccer', 'Golf', 'Tennis'].map(sport => (
                         <button
                             key={sport}
                             onClick={() => onSportChange(sport)}
-                            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                            className={`text-sm font-medium transition-colors duration-200 ${
                                 activeSport === sport
-                                    ? 'bg-indigo-500/15 text-indigo-300 ring-1 ring-indigo-500/30'
-                                    : 'text-slate-500 hover:text-slate-300 hover:bg-slate-800/60'
+                                    ? 'text-slate-100'
+                                    : 'text-slate-500 hover:text-slate-300'
                             }`}
                         >
                             {sport}
