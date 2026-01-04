@@ -88,31 +88,18 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 </div>
             )}
 
-            {/* Main Content Grid */}
-            <div className="grid grid-cols-5 gap-5">
-                {/* Left Column - Hero Card & Scores */}
-                <div className="col-span-3 space-y-5">
+            {/* Main Content Grid - 2 Column Layout */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {/* Left Column */}
+                <div className="space-y-4">
                     <ScoutHeroCard athlete={formData} />
-
-                    {/* Evaluation Section */}
-                    <div>
-                        <h4 className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2">
-                            Evaluation & Grading
-                        </h4>
-                        <ScoreCard scores={formData.scores} onChange={onInputChange} isEditing={true} />
-                    </div>
+                    <ScoreCard scores={formData.scores} onChange={onInputChange} isEditing={true} />
+                    <ComparablesWidget athlete={athlete} allAthletes={allAthletes} />
                 </div>
 
                 {/* Right Column - Smart Log */}
-                <div className="col-span-2 row-span-2">
-                    <div className="h-full min-h-[420px]">
-                        <SmartLogWidget athlete={formData} onUpdate={onSmartLogUpdate} />
-                    </div>
-                </div>
-
-                {/* Comparables */}
-                <div className="col-span-3">
-                    <ComparablesWidget athlete={athlete} allAthletes={allAthletes} />
+                <div className="lg:row-span-2">
+                    <SmartLogWidget athlete={formData} onUpdate={onSmartLogUpdate} />
                 </div>
             </div>
 
