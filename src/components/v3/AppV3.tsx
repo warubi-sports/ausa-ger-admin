@@ -194,7 +194,9 @@ const App: React.FC = () => {
             <main className="flex-1 flex flex-col min-w-0">
 
                 {viewMode === 'comparison' ? (
-                    <ComparisonView athletes={athletes} />
+                    <Suspense fallback={<div className="flex items-center justify-center p-8"><Loader2 className="animate-spin" /></div>}>
+                        <ComparisonView athletes={athletes} />
+                    </Suspense>
                 ) : (
                     <>
                         {/* Top Bar */}
@@ -270,48 +272,51 @@ const App: React.FC = () => {
                 )}
             </main>
 
-            {/* Slide-over Drawer with Edit Capability */}
-            {selectedAthlete && (
-                <AthleteDrawer
-                    athlete={selectedAthlete}
-                    allAthletes={athletes}
-                    initialFocus={athleteFocusField}
-                    onClose={() => { setSelectedAthlete(null); setAthleteFocusField(null); }}
-                    onSave={handleUpdateAthlete}
-                    onShare={(athlete) => setShareAthlete(athlete)}
+            {/* Lazy-loaded components wrapped in Suspense */}
+            <Suspense fallback={null}>
+                {/* Slide-over Drawer with Edit Capability */}
+                {selectedAthlete && (
+                    <AthleteDrawer
+                        athlete={selectedAthlete}
+                        allAthletes={athletes}
+                        initialFocus={athleteFocusField}
+                        onClose={() => { setSelectedAthlete(null); setAthleteFocusField(null); }}
+                        onSave={handleUpdateAthlete}
+                        onShare={(athlete) => setShareAthlete(athlete)}
+                    />
+                )}
+
+                {/* Placement Modal - Triggered when status changes to 'Placed' */}
+                <PlacementModal
+                    isOpen={!!placingAthlete}
+                    athlete={placingAthlete}
+                    onClose={() => setPlacingAthlete(null)}
+                    onConfirm={handlePlacementConfirm}
                 />
-            )}
 
-            {/* Placement Modal - Triggered when status changes to 'Placed' */}
-            <PlacementModal
-                isOpen={!!placingAthlete}
-                athlete={placingAthlete}
-                onClose={() => setPlacingAthlete(null)}
-                onConfirm={handlePlacementConfirm}
-            />
+                {/* Quick Share Modal */}
+                <QuickShareModal
+                    athlete={shareAthlete}
+                    onClose={() => setShareAthlete(null)}
+                />
 
-            {/* Quick Share Modal */}
-            <QuickShareModal
-                athlete={shareAthlete}
-                onClose={() => setShareAthlete(null)}
-            />
+                {/* Feedback Modal */}
+                <FeedbackModal isOpen={isFeedbackOpen} onClose={() => setIsFeedbackOpen(false)} />
 
-            {/* Feedback Modal */}
-            <FeedbackModal isOpen={isFeedbackOpen} onClose={() => setIsFeedbackOpen(false)} />
+                {/* Add Athlete Modal */}
+                <AddAthleteModal
+                    isOpen={isAddModalOpen}
+                    onClose={() => setIsAddModalOpen(false)}
+                    onAdd={handleAddAthlete}
+                />
 
-            {/* Add Athlete Modal */}
-            <AddAthleteModal
-                isOpen={isAddModalOpen}
-                onClose={() => setIsAddModalOpen(false)}
-                onAdd={handleAddAthlete}
-            />
-
-            {/* Import Modal */}
-            <DataImportModal
-                isOpen={isImportModalOpen}
-                onClose={() => setIsImportModalOpen(false)}
-                onImport={handleImportAthletes}
-            />
+                {/* Import Modal */}
+                <DataImportModal
+                    isOpen={isImportModalOpen}
+                    onClose={() => setIsImportModalOpen(false)}
+                    onImport={handleImportAthletes}
+                />
+            </Suspense>
         </div>
     );
 };
