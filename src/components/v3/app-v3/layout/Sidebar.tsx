@@ -51,20 +51,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             <button
                                 key={c}
                                 onClick={() => onCohortChange(c)}
-                                className={`relative w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-all duration-200 ${
+                                className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-all duration-200 ${
                                     isActive
-                                        ? 'bg-indigo-500/15 text-indigo-300 shadow-sm'
+                                        ? 'bg-indigo-500/15 text-indigo-300'
                                         : 'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200'
                                 }`}
                             >
-                                {/* Left accent bar */}
-                                {isActive && (
-                                    <div className="absolute left-0 top-2 bottom-2 w-[3px] bg-indigo-500 rounded-full shadow-[0_0_10px_rgba(99,102,241,0.6)]" />
-                                )}
                                 <div className={`w-2 h-2 rounded-full transition-all ${
-                                    isActive ? 'bg-indigo-400 shadow-sm shadow-indigo-400/50' : 'bg-slate-600'
+                                    isActive ? 'bg-indigo-400' : 'bg-slate-600'
                                 }`} />
-                                {c === 'Historic' ? 'Historic' : `${c} Placement`}
+                                {c === 'Historic' ? 'Historic Placement' : `${c} Placement`}
                             </button>
                         );
                     })}
@@ -76,16 +72,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </div>
                 <button
                     onClick={() => onViewModeChange('comparison')}
-                    className={`relative w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-all duration-200 ${
+                    className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-all duration-200 ${
                         viewMode === 'comparison'
-                            ? 'bg-indigo-500/15 text-indigo-300 shadow-sm'
+                            ? 'bg-indigo-500/15 text-indigo-300'
                             : 'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200'
                     }`}
                 >
-                    {/* Left accent bar */}
-                    {viewMode === 'comparison' && (
-                        <div className="absolute left-0 top-2 bottom-2 w-[3px] bg-indigo-500 rounded-full shadow-[0_0_10px_rgba(99,102,241,0.6)]" />
-                    )}
                     <TrendingUp size={15} className="opacity-80" /> Comparison Tool
                 </button>
             </nav>

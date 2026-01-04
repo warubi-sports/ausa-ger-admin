@@ -49,42 +49,30 @@ export const ReadinessWidget: React.FC<ReadinessWidgetProps> = ({ athletes, acti
     const Card = ({ label, count, color, filterKey, icon: Icon }: any) => {
         const isActive = activeFilter === filterKey;
 
-        // Map colors to Tailwind classes with enhanced visual treatments
+        // Simplified color map for cleaner design
         const colorMap: Record<string, {
-            bg: string,
             border: string,
             text: string,
-            iconBg: string,
             iconText: string,
-            shadow: string,
             countColor: string
         }> = {
             emerald: {
-                bg: isActive ? 'bg-gradient-to-br from-emerald-500/15 to-emerald-600/5' : 'bg-slate-900/60',
-                border: isActive ? 'border-emerald-500/40' : 'border-slate-800',
+                border: isActive ? 'border-emerald-500/40' : 'border-slate-700',
                 text: isActive ? 'text-emerald-400' : 'text-slate-500',
-                iconBg: isActive ? 'bg-emerald-500/20' : 'bg-slate-800',
                 iconText: isActive ? 'text-emerald-400' : 'text-slate-500',
-                shadow: isActive ? 'shadow-lg shadow-emerald-500/10' : 'shadow-sm',
-                countColor: isActive ? 'text-emerald-50' : 'text-slate-200'
+                countColor: 'text-slate-100'
             },
             amber: {
-                bg: isActive ? 'bg-gradient-to-br from-amber-500/15 to-amber-600/5' : 'bg-slate-900/60',
-                border: isActive ? 'border-amber-500/40' : 'border-slate-800',
+                border: isActive ? 'border-amber-500/40' : 'border-slate-700',
                 text: isActive ? 'text-amber-400' : 'text-slate-500',
-                iconBg: isActive ? 'bg-amber-500/20' : 'bg-slate-800',
                 iconText: isActive ? 'text-amber-400' : 'text-slate-500',
-                shadow: isActive ? 'shadow-lg shadow-amber-500/10' : 'shadow-sm',
-                countColor: isActive ? 'text-amber-50' : 'text-slate-200'
+                countColor: 'text-slate-100'
             },
             red: {
-                bg: isActive ? 'bg-gradient-to-br from-red-500/15 to-red-600/5' : 'bg-slate-900/60',
-                border: isActive ? 'border-red-500/40' : 'border-slate-800',
+                border: isActive ? 'border-red-500/40' : 'border-slate-700',
                 text: isActive ? 'text-red-400' : 'text-slate-500',
-                iconBg: isActive ? 'bg-red-500/20' : 'bg-slate-800',
                 iconText: isActive ? 'text-red-400' : 'text-slate-500',
-                shadow: isActive ? 'shadow-lg shadow-red-500/10' : 'shadow-sm',
-                countColor: isActive ? 'text-red-50' : 'text-slate-200'
+                countColor: 'text-slate-100'
             }
         };
 
@@ -93,22 +81,16 @@ export const ReadinessWidget: React.FC<ReadinessWidgetProps> = ({ athletes, acti
         return (
             <button
                 onClick={() => onFilterChange(isActive ? 'All' : filterKey)}
-                className={`relative flex-1 flex items-center justify-between px-5 py-4 rounded-xl border transition-all duration-300 group text-left overflow-hidden
-                    ${colors.bg} ${colors.border} ${colors.shadow}
-                    hover:border-slate-600 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 active:scale-[0.98]`}
+                className={`flex-1 flex items-center justify-between px-5 py-4 rounded-xl border bg-slate-800/50 transition-all duration-200 group text-left
+                    ${colors.border} hover:border-slate-600`}
             >
-                {/* Subtle top highlight */}
-                <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/5 to-transparent" />
-
-                <div className="relative z-10">
-                    <div className={`text-sm font-semibold uppercase tracking-wider leading-none mb-3 transition-colors ${colors.text}`}>
+                <div>
+                    <div className={`text-xs font-semibold uppercase tracking-wider leading-none mb-2 transition-colors ${colors.text}`}>
                         {label}
                     </div>
-                    <div className={`text-5xl font-bold tracking-tight ${colors.countColor}`}>{count}</div>
+                    <div className={`text-4xl font-bold tracking-tight ${colors.countColor}`}>{count}</div>
                 </div>
-                <div className={`relative z-10 w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-200 ${colors.iconBg} group-hover:scale-105`}>
-                    <Icon size={22} className={`transition-colors ${colors.iconText}`} strokeWidth={2.5} />
-                </div>
+                <Icon size={24} className={`transition-colors ${colors.iconText}`} strokeWidth={2} />
             </button>
         )
     };
@@ -119,33 +101,29 @@ export const ReadinessWidget: React.FC<ReadinessWidgetProps> = ({ athletes, acti
             <Card label="Almost There" count={stats.almost} color="amber" filterKey="Almost" icon={AlertTriangle} />
             <Card label="Needs Work" count={stats.incomplete} color="red" filterKey="Incomplete" icon={AlertCircle} />
 
-            {/* Quick Wins Card - Matching visual treatment */}
-            <div className="relative bg-slate-900/60 border border-slate-800 rounded-xl px-5 py-4 flex flex-col h-full overflow-hidden shadow-sm">
-                {/* Subtle top highlight */}
-                <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/5 to-transparent" />
-
-                <h4 className="text-sm font-semibold text-indigo-400 uppercase tracking-wider leading-none mb-4 flex items-center gap-2 relative z-10">
-                    <SparklesIcon size={14} /> Quick Wins
-                    <span className="ml-auto text-slate-500 font-normal normal-case text-xs">{stats.quickFixes.length} available</span>
+            {/* Quick Wins Card */}
+            <div className="bg-slate-800/50 border border-slate-700 rounded-xl px-5 py-4 flex flex-col h-full">
+                <h4 className="text-xs font-semibold text-indigo-400 uppercase tracking-wider leading-none mb-3 flex items-center gap-2">
+                    <SparklesIcon size={14} /> Quick Wins ({stats.quickFixes.length})
                 </h4>
 
-                <div className="flex-1 overflow-y-auto custom-scrollbar -mr-2 pr-2 space-y-2.5 relative z-10">
+                <div className="flex-1 overflow-y-auto custom-scrollbar space-y-2">
                     {stats.quickFixes.length === 0 ? (
-                        <div className="h-full flex items-center justify-center text-xs text-slate-600">
-                            All profiles are optimized!
+                        <div className="h-full flex items-center justify-center text-xs text-slate-500">
+                            No quick fixes available.
                         </div>
                     ) : (
                         stats.quickFixes.slice(0, 3).map((item, i) => (
-                            <div key={i} className="flex items-center justify-between p-3 bg-slate-800/40 rounded-lg border border-slate-700/40 hover:border-indigo-500/30 hover:bg-slate-800/60 transition-all group">
+                            <div key={i} className="flex items-center justify-between p-2.5 bg-slate-900/50 rounded-lg border border-slate-700/50 hover:border-slate-600 transition-all">
                                 <div className="min-w-0 flex-1 mr-3">
-                                    <div className="text-sm font-medium text-slate-300 truncate leading-tight">{item.athlete.fullName}</div>
-                                    <div className="text-xs text-slate-500 leading-tight mt-1">
-                                        Add <span className="text-indigo-400 font-medium">{item.label}</span>
+                                    <div className="text-sm font-medium text-slate-300 truncate">{item.athlete.fullName}</div>
+                                    <div className="text-xs text-slate-500 mt-0.5">
+                                        Add <span className="text-indigo-400">{item.label}</span>
                                     </div>
                                 </div>
                                 <button
                                     onClick={(e) => { e.stopPropagation(); onQuickFix(item.athlete.id, item.missingField); }}
-                                    className="shrink-0 bg-slate-700/60 hover:bg-indigo-500/20 text-slate-500 hover:text-indigo-400 p-2 rounded-md transition-all hover:-translate-y-px hover:shadow-md active:translate-y-0 active:scale-95"
+                                    className="shrink-0 text-slate-500 hover:text-indigo-400 p-1.5 rounded transition-colors"
                                     title="Fix Now"
                                 >
                                     <ArrowRight size={14} />
