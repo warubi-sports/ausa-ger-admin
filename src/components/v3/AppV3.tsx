@@ -216,6 +216,7 @@ const App: React.FC = () => {
                             <CoachRequestBanner
                                 filters={coachFilters}
                                 onClear={handleClearCoachFilters}
+                                resultCount={filteredAthletes.length}
                             />
                         )}
 

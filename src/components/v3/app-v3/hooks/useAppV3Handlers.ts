@@ -132,13 +132,14 @@ export function useAppV3Handlers(props: UseAppV3HandlersProps) {
         }
     };
 
-    // AI magic search
+    // AI magic search with improved feedback
     const handleMagicSearch = async (searchQuery: string) => {
         if (!searchQuery.trim()) return;
         setIsMagicSearching(true);
         try {
             const filters = await parseCoachCriteria(searchQuery);
             if (filters) {
+                // AI successfully parsed the query
                 setCoachFilters(filters);
                 if (filters.cohort && filters.cohort !== activeCohort) {
                     handleCohortChange(filters.cohort);
@@ -156,10 +157,17 @@ export function useAppV3Handlers(props: UseAppV3HandlersProps) {
                 setSortConfigs([{ key: 'match_score', direction: 'desc' }]);
                 setIsGroupedByStatus(false);
             } else {
-                alert("No complex criteria found. Filtering by text.");
+                // AI couldn't parse - create fallback filter to show feedback banner
+                setCoachFilters({
+                    summary: `Text search: "${searchQuery}"`,
+                } as any);
             }
         } catch (e) {
-            console.error(e);
+            console.error('AI Search Error:', e);
+            // On error, still provide feedback via fallback filter
+            setCoachFilters({
+                summary: `Search failed - showing text results for "${searchQuery}"`,
+            } as any);
         } finally {
             setIsMagicSearching(false);
         }
