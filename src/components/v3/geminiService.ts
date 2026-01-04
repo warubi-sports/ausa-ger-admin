@@ -25,34 +25,63 @@ function parseJsonFromText(text: string): any {
 export const generateAthleteAnalysis = async (athlete: Athlete): Promise<string> => {
   try {
     const prompt = `
-      You are a world-class sports scout and recruitment analyst for US College Sports.
-      Analyze the following athlete profile for a college coach.
+You are a senior college athletics placement consultant with 15+ years of experience evaluating international student-athletes for NCAA, NAIA, and NJCAA programs. You've placed hundreds of athletes and know exactly what coaches look for.
 
-      Athlete: ${athlete.fullName}
-      Sport: ${athlete.sport}
-      Position: ${athlete.position.primary}
-      Cohort: ${athlete.cohort}
+ATHLETE PROFILE:
+Name: ${athlete.fullName}
+Sport: ${athlete.sport}
+Position: ${athlete.position.primary}${athlete.position.secondary ? ` (Secondary: ${athlete.position.secondary})` : ''}
+Recruitment Year: ${athlete.cohort}
 
-      Scores (Scale 0-10):
-      - Athletic: ${athlete.scores.athletic} (Algorithm)
-      - Academic: ${athlete.scores.academic} (Algorithm)
-      - Eye Test: ${athlete.scores.eyeTest} (Scout Grade)
-      - Scout Notes: ${athlete.scores.notes}
+EVALUATION SCORES (0-10 scale):
+- Athletic Score: ${athlete.scores.athletic || 'Not evaluated'} (algorithm-based)
+- Academic Score: ${athlete.scores.academic || 'Not evaluated'} (algorithm-based)
+- Eye Test: ${athlete.scores.eyeTest || 'Not rated'} (scout assessment)
+${athlete.scores.notes ? `- Scout Notes: ${athlete.scores.notes}` : ''}
 
-      History:
-      ${JSON.stringify(athlete.history)}
+PLAYING HISTORY:
+${athlete.history ? JSON.stringify(athlete.history) : 'No history available'}
 
-      Eligibility Status: ${athlete.eligibility.status} (${athlete.eligibility.notes})
+ELIGIBILITY: ${athlete.eligibility.status || 'Unknown'}${athlete.eligibility.notes ? ` - ${athlete.eligibility.notes}` : ''}
 
-      Please provide a concise but impactful summary covering:
-      1. **The "Pitch"**: Why this athlete is a great fit (highlight strengths).
-      2. **Areas for Improvement**: What specific stats or academic areas need work.
-      3. **Comparison**: How they compare to a typical D1 vs D2 recruit based on this data.
+Provide a professional assessment that a placement consultant would share with their team. Be direct and honest - coaches appreciate straight talk.
 
-      Format the response in clean HTML using <h4>, <ul>, <li>, and <p> tags for easy rendering. Keep it professional and encouraging but realistic.
+FORMAT YOUR RESPONSE WITH THESE EXACT SECTIONS:
+
+<h4>Quick Take</h4>
+<p>[2-3 sentences max. What's the headline? Is this athlete placement-ready or needs work? What type of program fits them?]</p>
+
+<h4>Division Fit</h4>
+<ul>
+<li><strong>Best fit:</strong> [D1/D2/D3/NAIA/NJCAA and why in 10 words or less]</li>
+<li><strong>Stretch goal:</strong> [Higher division possibility, if any, and what's needed]</li>
+</ul>
+
+<h4>Selling Points</h4>
+<ul>
+<li>[Top strength coaches will notice - be specific]</li>
+<li>[Second strength - athletic, academic, or character-based]</li>
+<li>[Third strength if applicable]</li>
+</ul>
+
+<h4>Gaps to Address</h4>
+<ul>
+<li>[Most critical gap for placement - be specific about what's missing]</li>
+<li>[Secondary gap if significant]</li>
+</ul>
+
+<h4>Next Steps</h4>
+<p>[1-2 actionable items: what does this athlete need to do or what do we need to collect to improve their placement chances?]</p>
+
+RULES:
+- Be concise - coaches skim, they don't read essays
+- Never use emojis or exclamation marks
+- Be realistic - overpromising hurts everyone
+- If data is missing, say so directly
+- Focus on placement viability, not potential
     `;
 
-    const response = await callGemini(prompt, 'Athlete Analysis', { temperature: 0.7 });
+    const response = await callGemini(prompt, 'Athlete Analysis', { temperature: 0.5 });
     return response || "Analysis could not be generated at this time.";
   } catch (error) {
     console.error("Gemini API Error:", error);
