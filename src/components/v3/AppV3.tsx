@@ -225,7 +225,7 @@ const App: React.FC = () => {
                         )}
 
                         {/* Data View */}
-                        <div className="flex-1 overflow-hidden flex flex-col pl-8 pr-6 pb-6">
+                        <div className="flex-1 overflow-hidden flex flex-col px-8 pb-6">
 
                             {/* READINESS WIDGET - Only for active pipelines */}
                             {activeCohort !== 'Historic' && !coachFilters && (

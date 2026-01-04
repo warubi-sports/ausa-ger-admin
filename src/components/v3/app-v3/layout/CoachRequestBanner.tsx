@@ -23,7 +23,7 @@ export const CoachRequestBanner: React.FC<CoachRequestBannerProps> = ({
     const activeFilterKeys = Object.keys(filters).filter(k => k !== 'summary');
 
     return (
-        <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-6 py-3 flex items-center justify-between animate-in slide-in-from-top-2 shadow-lg">
+        <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-8 py-3 flex items-center justify-between animate-in slide-in-from-top-2 shadow-lg">
             <div className="flex items-center gap-3">
                 <div className="p-1.5 bg-white/20 rounded-lg">
                     <Sparkles className="text-indigo-100" size={16} />

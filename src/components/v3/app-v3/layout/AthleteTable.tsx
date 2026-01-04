@@ -163,7 +163,7 @@ interface GroupHeaderProps {
 
 const GroupHeader: React.FC<GroupHeaderProps> = ({ status, count, isCollapsed, visibleColumnIds, onToggle }) => (
     <tr className="bg-slate-800/50 hover:bg-slate-800 cursor-pointer transition-colors" onClick={onToggle}>
-        <td className="sticky left-0 z-40 bg-slate-900 border-r border-slate-800 px-4 py-2 border-b border-slate-700/50 shadow-[4px_0_8px_-2px_rgba(0,0,0,0.5)]">
+        <td className="sticky left-0 z-40 bg-slate-900 border-r border-slate-800 px-4 py-3 border-b border-slate-700/50 shadow-[4px_0_8px_-2px_rgba(0,0,0,0.5)]">
             <div className="flex items-center gap-2">
                 {isCollapsed ? <ChevronRight size={16} className="text-slate-400" /> : <ChevronUp size={16} className="text-slate-400" />}
                 <span className={`px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wide border ${getStatusColor(status)}`}>
@@ -171,7 +171,7 @@ const GroupHeader: React.FC<GroupHeaderProps> = ({ status, count, isCollapsed, v
                 </span>
             </div>
         </td>
-        <td colSpan={visibleColumnIds.length + 1} className="px-4 py-2 border-b border-slate-700/50">
+        <td colSpan={visibleColumnIds.length + 1} className="px-4 py-3 border-b border-slate-700/50">
             <div className="flex items-center gap-2">
                 <span className="text-xs text-slate-500 font-mono">({count})</span>
                 <div className="h-px bg-slate-700 flex-1 ml-2 opacity-50" />
