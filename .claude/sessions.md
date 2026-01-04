@@ -176,3 +176,10 @@
   - `src/components/v3/app-v3/layout/CoachRequestBanner.tsx`
 - **Commits**: `56b475f` (FaceOffCard), `e8fb6f8` (spacing fixes merge)
 - **Status**: Complete, deployed to Vercel
+
+### Data Fix: Yannis Golisch "UNRESPONSIVE" Issue
+- **Problem**: Yannis Golisch showing "UNRESPONSIVE" in Comparison Tool FaceOffCard
+- **Root cause**: `university_committed` field had "UNRESPONSIVE" (status note in wrong field)
+- **Fix**: Set `university_committed = NULL` via SQL update
+- **Verification**: Future-Casting Engine now correctly shows "ESSEX COUNTY COLLEGE" for the placed comparison athlete (Lukas Laube)
+- **Status**: Complete, verified in browser

@@ -230,6 +230,23 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
         setActiveTab('outreach');
     };
 
+    const handleGenerateAIAnalysis = async () => {
+        if (!athlete || loadingAi) return;
+
+        setLoadingAi(true);
+        setAiAnalysis(null);
+
+        try {
+            const analysis = await generateAthleteAnalysis(athlete);
+            setAiAnalysis(analysis);
+        } catch (error) {
+            console.error('AI Analysis error:', error);
+            setAiAnalysis('<p class="text-red-400">Failed to generate AI analysis. Please try again.</p>');
+        } finally {
+            setLoadingAi(false);
+        }
+    };
+
     // --- Render ---
 
     return (
@@ -268,6 +285,9 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
                             isPlaced={isPlaced}
                             onInputChange={handleInputChange}
                             onSmartLogUpdate={handleSmartLogUpdate}
+                            aiAnalysis={aiAnalysis}
+                            loadingAi={loadingAi}
+                            onGenerateAIAnalysis={handleGenerateAIAnalysis}
                         />
                     )}
 
