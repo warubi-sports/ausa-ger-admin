@@ -28,7 +28,7 @@ interface HeaderBarProps {
     showColumnMenu: boolean;
     visibleColumnIds: ColumnId[];
     onSearchChange: (query: string) => void;
-    onSearchSubmit: () => void;
+    onSearchSubmit: (query: string) => void;
     onSportChange: (sport: string) => void;
     onAddAthleteOpen: () => void;
     onColumnMenuToggle: () => void;
@@ -67,10 +67,10 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                             transition-all duration-200"
                         value={searchQuery}
                         onChange={(e) => onSearchChange(e.target.value)}
-                        onKeyDown={(e) => e.key === 'Enter' && onSearchSubmit()}
+                        onKeyDown={(e) => e.key === 'Enter' && onSearchSubmit(searchQuery)}
                     />
                     <button
-                        onClick={onSearchSubmit}
+                        onClick={() => onSearchSubmit(searchQuery)}
                         disabled={isMagicSearching || !searchQuery}
                         className={`absolute right-2.5 top-1/2 -translate-y-1/2 p-2 rounded-lg transition-all duration-200 ${
                             coachFilters

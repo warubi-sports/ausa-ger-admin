@@ -1,19 +1,21 @@
 
-import React, { useState } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import { Athlete, Cohort, CoachRequestFilters } from './types';
 import { useAthleteData } from './useAthleteData';
 import { useAuth } from '../../lib/auth';
 import { Login } from '../Login';
-import { AthleteDrawer } from './AthleteDrawer';
-import { FeedbackModal } from './FeedbackModal';
-import { AddAthleteModal } from './AddAthleteModal';
-import { DataImportModal } from './DataImportModal';
-import { PlacementModal } from './PlacementModal';
-import { QuickShareModal } from './QuickShareModal';
 import { ReadinessWidget } from './ReadinessWidget';
-import { ComparisonView } from './ComparisonView';
 import { parseCoachCriteria } from './geminiService';
 import { Loader2 } from 'lucide-react';
+
+// Lazy load heavy components for better initial bundle size
+const AthleteDrawer = lazy(() => import('./AthleteDrawer').then(m => ({ default: m.AthleteDrawer })));
+const ComparisonView = lazy(() => import('./ComparisonView').then(m => ({ default: m.ComparisonView })));
+const FeedbackModal = lazy(() => import('./FeedbackModal').then(m => ({ default: m.FeedbackModal })));
+const AddAthleteModal = lazy(() => import('./AddAthleteModal').then(m => ({ default: m.AddAthleteModal })));
+const DataImportModal = lazy(() => import('./DataImportModal').then(m => ({ default: m.DataImportModal })));
+const PlacementModal = lazy(() => import('./PlacementModal').then(m => ({ default: m.PlacementModal })));
+const QuickShareModal = lazy(() => import('./QuickShareModal').then(m => ({ default: m.QuickShareModal })));
 
 // Extracted modules
 import {
