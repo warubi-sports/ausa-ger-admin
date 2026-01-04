@@ -643,14 +643,12 @@ function App() {
         <AuthProvider>
           <Routes>
             <Route path="/showcase" element={<Showcase />} />
+            {/* V1 Legacy - moved to /v1 */}
+            <Route path="/v1/*" element={<AppContent />} />
+            {/* V2 Fallback - kept at /v2 */}
             <Route path="/v2" element={
               <Suspense fallback={<div className="loading-container"><Icon name="Loader2" size="xl" className="spinner" /></div>}>
                 <AppPreview />
-              </Suspense>
-            } />
-            <Route path="/v3" element={
-              <Suspense fallback={<div className="loading-container"><Icon name="Loader2" size="xl" className="spinner" /></div>}>
-                <AppV3 />
               </Suspense>
             } />
             <Route path="/pulse" element={
@@ -663,7 +661,12 @@ function App() {
                 <PulseAdmin />
               </Suspense>
             } />
-            <Route path="/*" element={<AppContent />} />
+            {/* V3 - Now the default at / */}
+            <Route path="/*" element={
+              <Suspense fallback={<div className="loading-container"><Icon name="Loader2" size="xl" className="spinner" /></div>}>
+                <AppV3 />
+              </Suspense>
+            } />
           </Routes>
         </AuthProvider>
       </ToastProvider>
