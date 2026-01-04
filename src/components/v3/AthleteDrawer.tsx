@@ -162,19 +162,26 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
 
         setPitchTone(newTone);
         setIsRewritingPitch(true);
-        if (newTone === 'Legacy-Match') {
-            const alumni = findBestHistoricMatch(athlete, allAthletes);
-            if (alumni) {
-                const legacyPitch = await generateLegacyPitch(athlete, alumni);
-                setPitchText(legacyPitch || "Could not generate legacy pitch.");
+        try {
+            if (newTone === 'Legacy-Match') {
+                const alumni = findBestHistoricMatch(athlete, allAthletes);
+                if (alumni) {
+                    const legacyPitch = await generateLegacyPitch(athlete, alumni);
+                    setPitchText(legacyPitch || "Could not generate legacy pitch.");
+                } else {
+                    setPitchText("No sufficient alumni match found to generate this pitch.");
+                }
             } else {
-                setPitchText("No sufficient alumni match found to generate this pitch.");
+                const rewritten = await rewritePitch(generatePitchText(formData), newTone);
+                setPitchText(rewritten);
             }
-        } else {
-            const rewritten = await rewritePitch(generatePitchText(formData), newTone);
-            setPitchText(rewritten);
+        } catch (error) {
+            console.error('Pitch rewrite error:', error);
+            // Keep the original pitch text on error
+            setPitchText(generatePitchText(formData));
+        } finally {
+            setIsRewritingPitch(false);
         }
-        setIsRewritingPitch(false);
     };
 
     const handleCopyPitch = () => {

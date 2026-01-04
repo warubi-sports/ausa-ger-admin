@@ -162,3 +162,15 @@
 
 **Status:** [Complete/In Progress/Blocked]
 ```
+
+## 2026-01-03 - FaceOffCard Redesign & Spacing Fixes
+
+- **Built**: Redesigned FaceOffCard with horizontal layout (smaller avatars, full-width stats)
+- **Merged**: Branch `claude/fix-design-spacing-t92BV` with V3 design spacing fixes
+- **Files touched**: 
+  - `src/components/v3/future-casting/sections/FaceOffCard.tsx`
+  - `src/components/v3/AppV3.tsx`
+  - `src/components/v3/app-v3/layout/AthleteTable.tsx`
+  - `src/components/v3/app-v3/layout/CoachRequestBanner.tsx`
+- **Commits**: `56b475f` (FaceOffCard), `e8fb6f8` (spacing fixes merge)
+- **Status**: Complete, deployed to Vercel
