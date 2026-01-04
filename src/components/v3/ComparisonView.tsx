@@ -5,11 +5,12 @@
  * Orchestrates the comparison workflow with extracted components.
  */
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { Athlete, SeasonStat } from './types';
-import { Sparkles, Mail, History, ChevronDown, ChevronUp } from 'lucide-react';
+import { Sparkles, Mail, History, ChevronDown, ChevronUp, Bot, Loader2 } from 'lucide-react';
 import { findBestHistoricMatch, calculateProjection, calculateSimilarity, getLeagueMultiplier } from './scoringEngine';
 import { SeasonRow, HeaderRow, calculateSeasonImpact } from './SeasonRow';
+import { generateComparisonSummary, generateLegacyPitch } from './geminiService';
 import html2canvas from 'html2canvas';
 import {
     FormRow,
@@ -40,6 +41,11 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({ athletes }) => {
     const [pitchText, setPitchText] = useState('');
     const [copyState, setCopyState] = useState<CopyStateType>('idle');
 
+    // AI State
+    const [aiSummary, setAiSummary] = useState<string | null>(null);
+    const [isGeneratingAI, setIsGeneratingAI] = useState(false);
+    const [aiError, setAiError] = useState<string | null>(null);
+
     const leftAthlete = athletes.find((a) => a.id === leftId);
     const rightAthlete = athletes.find((a) => a.id === rightId);
 
@@ -52,6 +58,33 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({ athletes }) => {
             }
         }
     }, [leftId, manualOverride, athletes]);
+
+    // 1b. AI COMPARISON SUMMARY GENERATOR
+    const generateAISummary = useCallback(async () => {
+        if (!leftAthlete || !rightAthlete) return;
+
+        setIsGeneratingAI(true);
+        setAiError(null);
+
+        try {
+            const summary = await generateComparisonSummary(leftAthlete, rightAthlete);
+            setAiSummary(summary);
+        } catch (error) {
+            console.error('AI Summary Error:', error);
+            setAiError('Failed to generate AI summary');
+            setAiSummary(null);
+        } finally {
+            setIsGeneratingAI(false);
+        }
+    }, [leftAthlete, rightAthlete]);
+
+    // Trigger AI summary when athletes change
+    useEffect(() => {
+        if (leftAthlete && rightAthlete) {
+            setAiSummary(null); // Clear previous summary
+            generateAISummary();
+        }
+    }, [leftId, rightId]);
 
     // 2. SIMILARITY SCORE
     const similarityScore = useMemo(() => {
@@ -171,36 +204,46 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({ athletes }) => {
         return data;
     }, [histories, projection, rightAthlete]);
 
-    // 8. PITCH GENERATOR
+    // 8. PITCH GENERATOR (AI-Powered for Legacy tone)
+    const [isGeneratingPitch, setIsGeneratingPitch] = useState(false);
+
     useEffect(() => {
         if (!leftAthlete || !rightAthlete || !showPitchDrawer) return;
 
         const match = similarityScore;
         const pos = leftAthlete.position.primary;
-        const diffHeight = leftAthlete.heightCm - rightAthlete.heightCm;
-        const betterHeight = diffHeight > 0;
-        const betterGPA = leftAthlete.academic.gpa > rightAthlete.academic.gpa;
         const sosDiff = formGuide ? formGuide.sosDiff : 0;
 
-        let text = '';
-
-        if (activeTone === 'Legacy') {
-            text = `Subject: The next ${rightAthlete.lastName}? (${leftAthlete.cohort} ${pos})
+        const generatePitch = async () => {
+            if (activeTone === 'Legacy') {
+                // Use AI-powered legacy pitch generation
+                setIsGeneratingPitch(true);
+                setPitchText('Generating AI pitch...');
+                try {
+                    const aiPitch = await generateLegacyPitch(leftAthlete, rightAthlete);
+                    if (aiPitch) {
+                        setPitchText(aiPitch);
+                    } else {
+                        // Fallback to template if AI fails
+                        setPitchText(`Subject: The next ${rightAthlete.lastName}? (${leftAthlete.cohort} ${pos})
 
 Hi Coach,
 
 I have a ${leftAthlete.cohort} ${pos}, ${leftAthlete.fullName}, who is tracking at a ${match}% statistical match to ${rightAthlete.fullName} (Placed at ${rightAthlete.commitment?.university}).
 
-Actually, ${leftAthlete.firstName} matches ${rightAthlete.firstName}'s profile closely but ${betterHeight ? `is ${diffHeight}cm taller` : betterGPA ? `has a higher GPA (${leftAthlete.academic.gpa})` : 'tests better physically'}.
-
 Based on the data, he projects as a "${projection?.trajectory}" level recruit for your program.
 
-Attached is the direct side-by-side comparison.
-
 Best,
-[Your Name]`;
-        } else if (activeTone === 'Upgrade') {
-            text = `Subject: Upgrade on the ${rightAthlete.lastName} profile?
+[Your Name]`);
+                    }
+                } catch (error) {
+                    console.error('AI Pitch Error:', error);
+                    setPitchText('Error generating AI pitch. Please try again.');
+                } finally {
+                    setIsGeneratingPitch(false);
+                }
+            } else if (activeTone === 'Upgrade') {
+                setPitchText(`Subject: Upgrade on the ${rightAthlete.lastName} profile?
 
 Coach - take a look at ${leftAthlete.fullName}.
 
@@ -211,15 +254,18 @@ He is "College Ready" right now.
 Projected Impact: ${projection?.minutes}' Freshman Minutes.
 
 Profile: ${leftAthlete.links.profile || 'Link'}
-`;
-        } else {
-            text = `🚀 ${leftAthlete.cohort} ${pos} Alert: ${leftAthlete.lastName}
-📊 ${match}% Match to ${rightAthlete.fullName} (${rightAthlete.commitment?.university})
-🔥 Strength of Schedule: ${sosDiff > 0 ? '+' : ''}${sosDiff.toFixed(1)}x vs Alumni
-📈 Projected: ${projection?.trajectory}
-🔗 ${leftAthlete.links.profile || 'Link'}`;
-        }
-        setPitchText(text);
+`);
+            } else {
+                // SMS tone - quick format
+                setPitchText(`${leftAthlete.cohort} ${pos} Alert: ${leftAthlete.lastName}
+${match}% Match to ${rightAthlete.fullName} (${rightAthlete.commitment?.university})
+Strength of Schedule: ${sosDiff > 0 ? '+' : ''}${sosDiff.toFixed(1)}x vs Alumni
+Projected: ${projection?.trajectory}
+Profile: ${leftAthlete.links.profile || 'Link'}`);
+            }
+        };
+
+        generatePitch();
     }, [activeTone, showPitchDrawer, leftAthlete, rightAthlete, similarityScore, projection, formGuide]);
 
     const handleCopyText = () => {
@@ -327,6 +373,40 @@ Profile: ${leftAthlete.links.profile || 'Link'}
                             rightAthlete={rightAthlete}
                             similarityScore={similarityScore}
                         />
+
+                        {/* AI COMPARISON SUMMARY */}
+                        <div className="bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border border-indigo-500/30 rounded-xl p-4">
+                            <div className="flex items-center gap-2 mb-3">
+                                <Bot className="text-indigo-400" size={18} />
+                                <span className="font-bold text-white text-sm">AI Placement Insight</span>
+                                {isGeneratingAI && (
+                                    <Loader2 className="text-indigo-400 animate-spin ml-auto" size={16} />
+                                )}
+                            </div>
+                            {isGeneratingAI ? (
+                                <div className="text-slate-400 text-sm italic">
+                                    Analyzing athlete profiles...
+                                </div>
+                            ) : aiError ? (
+                                <div className="text-red-400 text-sm">
+                                    {aiError}
+                                    <button
+                                        onClick={generateAISummary}
+                                        className="ml-2 text-indigo-400 hover:text-indigo-300 underline"
+                                    >
+                                        Retry
+                                    </button>
+                                </div>
+                            ) : aiSummary ? (
+                                <p className="text-slate-300 text-sm leading-relaxed">
+                                    {aiSummary.replace(/<\/?strong>/g, '')}
+                                </p>
+                            ) : (
+                                <div className="text-slate-500 text-sm italic">
+                                    No AI summary available
+                                </div>
+                            )}
+                        </div>
 
                         {/* FORM GUIDE */}
                         {formGuide && (

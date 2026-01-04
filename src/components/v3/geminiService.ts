@@ -252,30 +252,35 @@ Do not include any preamble or explanation. Output only the email.
 export const generateComparisonSummary = async (a: Athlete, b: Athlete): Promise<string> => {
   try {
     const prompt = `
-        Act as a concise College Sports Scout.
-        Compare these two athletes for a coach.
+You are a senior college athletics placement consultant advising your team on two athletes for the same roster spot.
 
-        Athlete A: ${a.fullName}
-        - Pos: ${a.position.primary}
-        - Athletic Score: ${a.scores.athletic}/10
-        - Academic GPA: ${a.academic.gpa}
-        - Budget Needed: ${a.budget.min}
-        - Style/Notes: ${a.scores.notes}
+ATHLETE A: ${a.fullName}
+- Position: ${a.position.primary}${a.position.secondary ? ` / ${a.position.secondary}` : ''}
+- Athletic Score: ${a.scores.athletic || 'Not rated'}/10
+- Academic: GPA ${a.academic.gpa || 'N/A'}${a.academic.sat ? `, SAT ${a.academic.sat}` : ''}
+- Budget: $${a.budget.min?.toLocaleString() || '?'}${a.budget.max ? ` - $${a.budget.max.toLocaleString()}` : ''}
+- Scout Notes: ${a.scores.notes || 'None'}
 
-        Athlete B: ${b.fullName}
-        - Pos: ${b.position.primary}
-        - Athletic Score: ${b.scores.athletic}/10
-        - Academic GPA: ${b.academic.gpa}
-        - Budget Needed: ${b.budget.min}
-        - Style/Notes: ${b.scores.notes}
+ATHLETE B: ${b.fullName}
+- Position: ${b.position.primary}${b.position.secondary ? ` / ${b.position.secondary}` : ''}
+- Athletic Score: ${b.scores.athletic || 'Not rated'}/10
+- Academic: GPA ${b.academic.gpa || 'N/A'}${b.academic.sat ? `, SAT ${b.academic.sat}` : ''}
+- Budget: $${b.budget.min?.toLocaleString() || '?'}${b.budget.max ? ` - $${b.budget.max.toLocaleString()}` : ''}
+- Scout Notes: ${b.scores.notes || 'None'}
 
-        Provide a 2-sentence trade-off summary.
-        Format: "Choose **[A]** if you need [Strength]. Choose **[B]** if you prefer [Strength]."
-        Focus on the biggest differentiator (e.g. Budget vs Talent, or Academics vs Speed).
-        Do not use introduction text.
+Provide a direct 2-sentence comparison that helps a coach decide.
+
+FORMAT (use exactly):
+Choose <strong>${a.firstName}</strong> if [specific strength or scenario]. Choose <strong>${b.firstName}</strong> if [specific strength or scenario].
+
+RULES:
+- Focus on the single biggest differentiator (budget vs talent, academics vs athleticism, etc.)
+- Be specific - avoid vague terms like "better" or "stronger"
+- No introduction, no emojis, no fluff
+- If data is missing for meaningful comparison, say so directly
     `;
 
-    const response = await callGemini(prompt, 'Athlete Comparison', { temperature: 0.7 });
+    const response = await callGemini(prompt, 'Athlete Comparison', { temperature: 0.5 });
     return response || "Comparison unavailable.";
   } catch (e) {
     return "Comparison unavailable.";
@@ -285,24 +290,34 @@ export const generateComparisonSummary = async (a: Athlete, b: Athlete): Promise
 export const generateLegacyPitch = async (target: Athlete, alumni: Athlete): Promise<string> => {
   try {
     const prompt = `
-        Write a 1-paragraph "Sales Pitch" for a college coach about a new recruit, comparing them to a successful alumni.
+You are a senior college athletics placement consultant crafting a comparison pitch for a coach. Your agency previously placed a similar athlete at their program - now you're presenting their potential successor.
 
-        Candidate: ${target.fullName} (${target.cohort})
-        - Height: ${target.heightCm}cm
-        - Athletic Score: ${target.scores.athletic}
-        - Best Trait: ${target.ai.strengths[0] || 'Potential'}
+NEW CANDIDATE: ${target.fullName} (${target.cohort})
+- Position: ${target.position.primary}
+- Height: ${target.heightCm ? `${target.heightCm}cm` : 'Not recorded'}
+- Athletic Score: ${target.scores.athletic || 'Not rated'}/10
+- Key Strength: ${target.ai?.strengths?.[0] || 'High potential'}
 
-        Alumni Match: ${alumni.fullName} (Placed at ${alumni.commitment?.university})
-        - Height: ${alumni.heightCm}cm
-        - Athletic Score: ${alumni.scores.athletic}
-        - Success: Placed in ${alumni.placement.year}
+SUCCESSFUL PLACEMENT: ${alumni.fullName}
+- Placed at: ${alumni.commitment?.university || 'Unknown program'}
+- Placement Year: ${alumni.placement?.year || 'Previous cycle'}
+- Height: ${alumni.heightCm ? `${alumni.heightCm}cm` : 'N/A'}
+- Athletic Score: ${alumni.scores.athletic || 'N/A'}/10
 
-        Goal: Convince the coach that ${target.firstName} is the "next ${alumni.lastName}".
-        Tone: Objective, data-driven, exciting.
-        Keep it under 60 words.
+Write a 2-3 sentence pitch that connects the new candidate to the successful placement. This is for internal use - help the placement team see the comparison angle.
+
+FORMAT:
+A single paragraph that: (1) references the past success, (2) draws a specific parallel, (3) suggests why this candidate could replicate that success.
+
+RULES:
+- Maximum 60 words
+- Be specific about the similarity (height, position, playing style, etc.)
+- Professional tone - no hype words like "amazing" or "incredible"
+- If the comparison is weak (missing data), acknowledge it honestly
+- No emojis
     `;
 
-    const response = await callGemini(prompt, 'Legacy Pitch Generator', { temperature: 0.7 });
+    const response = await callGemini(prompt, 'Legacy Pitch Generator', { temperature: 0.5 });
     return response || "";
   } catch (e) {
     return "";
