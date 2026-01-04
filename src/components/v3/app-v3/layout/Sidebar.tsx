@@ -1,12 +1,19 @@
 /**
- * Sidebar - Premium navigation sidebar
+ * Sidebar - Obsidian Studio Design
  *
- * Design inspired by Linear, Raycast, and Vercel
- * Features: Glassmorphism, micro-animations, sophisticated active states
+ * A refined, editorial dark interface with strategic light accents,
+ * sophisticated motion, and premium typographic hierarchy.
  */
 
-import React from 'react';
-import { MessageSquarePlus, TrendingUp, Calendar, Clock, Sparkles } from 'lucide-react';
+import React, { useState } from 'react';
+import {
+    MessageCircle,
+    BarChart3,
+    Users2,
+    Clock,
+    ChevronRight,
+    Zap
+} from 'lucide-react';
 import { Cohort } from '../../types';
 
 interface SidebarProps {
@@ -17,79 +24,139 @@ interface SidebarProps {
     onFeedbackOpen: () => void;
 }
 
-// Navigation item component for consistent styling
-const NavItem: React.FC<{
+/* ============================================
+   NavItem - Refined navigation element
+   ============================================ */
+interface NavItemProps {
     icon: React.ReactNode;
     label: string;
+    sublabel?: string;
     isActive: boolean;
     onClick: () => void;
-    badge?: string;
-}> = ({ icon, label, isActive, onClick, badge }) => (
-    <button
-        onClick={onClick}
-        className={`
-            group relative w-full flex items-center gap-3 px-3 py-2 rounded-lg
-            text-[13px] font-medium transition-all duration-200 ease-out
-            ${isActive
-                ? 'text-white'
-                : 'text-slate-400 hover:text-slate-200'
-            }
-        `}
-    >
-        {/* Active background with glow */}
-        {isActive && (
-            <>
-                <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/20 via-indigo-500/10 to-transparent rounded-lg" />
-                <div className="absolute inset-0 bg-indigo-500/5 rounded-lg backdrop-blur-sm" />
-                <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 bg-indigo-400 rounded-r-full shadow-[0_0_8px_rgba(129,140,248,0.5)]" />
-            </>
-        )}
+    accentColor?: string;
+}
 
-        {/* Hover background */}
-        <div className={`
-            absolute inset-0 rounded-lg transition-opacity duration-200
-            bg-white/[0.03] opacity-0 group-hover:opacity-100
-            ${isActive ? 'opacity-0 group-hover:opacity-0' : ''}
-        `} />
+const NavItem: React.FC<NavItemProps> = ({
+    icon,
+    label,
+    sublabel,
+    isActive,
+    onClick,
+    accentColor = 'indigo'
+}) => {
+    const [isHovered, setIsHovered] = useState(false);
 
-        {/* Icon */}
-        <span className={`
-            relative z-10 transition-all duration-200
-            ${isActive
-                ? 'text-indigo-400'
-                : 'text-slate-500 group-hover:text-slate-400 group-hover:scale-110'
-            }
-        `}>
-            {icon}
-        </span>
+    const accentClasses = {
+        indigo: {
+            activeBg: 'from-indigo-500/[0.08] to-indigo-500/[0.02]',
+            activeText: 'text-indigo-400',
+            activeBorder: 'border-indigo-500/20',
+            activeGlow: 'shadow-indigo-500/10',
+            indicator: 'bg-indigo-400',
+        },
+        emerald: {
+            activeBg: 'from-emerald-500/[0.08] to-emerald-500/[0.02]',
+            activeText: 'text-emerald-400',
+            activeBorder: 'border-emerald-500/20',
+            activeGlow: 'shadow-emerald-500/10',
+            indicator: 'bg-emerald-400',
+        },
+        amber: {
+            activeBg: 'from-amber-500/[0.08] to-amber-500/[0.02]',
+            activeText: 'text-amber-400',
+            activeBorder: 'border-amber-500/20',
+            activeGlow: 'shadow-amber-500/10',
+            indicator: 'bg-amber-400',
+        },
+    }[accentColor] || accentClasses.indigo;
 
-        {/* Label */}
-        <span className="relative z-10 flex-1 text-left">{label}</span>
-
-        {/* Optional badge */}
-        {badge && (
-            <span className={`
-                relative z-10 px-1.5 py-0.5 text-[10px] font-semibold rounded
+    return (
+        <button
+            onClick={onClick}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+            className="group relative w-full text-left"
+        >
+            {/* Container */}
+            <div className={`
+                relative flex items-center gap-3 px-3 py-2.5 rounded-xl
+                transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]
                 ${isActive
-                    ? 'bg-indigo-500/30 text-indigo-300'
-                    : 'bg-slate-700/50 text-slate-500'
+                    ? `bg-gradient-to-r ${accentClasses.activeBg} border ${accentClasses.activeBorder} shadow-lg ${accentClasses.activeGlow}`
+                    : 'border border-transparent hover:bg-white/[0.02]'
                 }
             `}>
-                {badge}
-            </span>
-        )}
-    </button>
-);
+                {/* Active indicator line */}
+                <div className={`
+                    absolute left-0 top-1/2 -translate-y-1/2 w-[2px] rounded-full
+                    transition-all duration-300 ease-out
+                    ${isActive
+                        ? `h-5 ${accentClasses.indicator} opacity-100`
+                        : 'h-0 bg-slate-600 opacity-0'
+                    }
+                `} />
 
-// Section header component
-const SectionHeader: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-    <div className="px-3 mb-1.5 mt-6 first:mt-0">
-        <span className="text-[10px] font-semibold text-slate-600 uppercase tracking-[0.12em]">
+                {/* Icon container */}
+                <div className={`
+                    relative flex items-center justify-center w-8 h-8 rounded-lg
+                    transition-all duration-300 ease-out
+                    ${isActive
+                        ? `bg-white/[0.05] ${accentClasses.activeText}`
+                        : 'text-slate-500 group-hover:text-slate-300'
+                    }
+                    ${isHovered && !isActive ? 'scale-105' : ''}
+                `}>
+                    {icon}
+                </div>
+
+                {/* Text content */}
+                <div className="flex-1 min-w-0">
+                    <div className={`
+                        text-[13px] font-medium tracking-[-0.01em]
+                        transition-colors duration-200
+                        ${isActive ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'}
+                    `}>
+                        {label}
+                    </div>
+                    {sublabel && (
+                        <div className="text-[10px] text-slate-600 mt-0.5 truncate">
+                            {sublabel}
+                        </div>
+                    )}
+                </div>
+
+                {/* Chevron for active */}
+                <ChevronRight className={`
+                    w-4 h-4 transition-all duration-300
+                    ${isActive
+                        ? `${accentClasses.activeText} opacity-100 translate-x-0`
+                        : 'text-slate-600 opacity-0 -translate-x-2 group-hover:opacity-50 group-hover:translate-x-0'
+                    }
+                `} />
+            </div>
+        </button>
+    );
+};
+
+/* ============================================
+   Section Header
+   ============================================ */
+const SectionHeader: React.FC<{
+    children: React.ReactNode;
+    icon?: React.ReactNode;
+}> = ({ children, icon }) => (
+    <div className="flex items-center gap-2 px-3 pt-6 pb-2">
+        {icon && <span className="text-slate-700">{icon}</span>}
+        <span className="text-[10px] font-semibold text-slate-600 uppercase tracking-[0.15em]">
             {children}
         </span>
+        <div className="flex-1 h-px bg-gradient-to-r from-slate-800 to-transparent ml-2" />
     </div>
 );
 
+/* ============================================
+   Main Sidebar Component
+   ============================================ */
 export const Sidebar: React.FC<SidebarProps> = ({
     activeCohort,
     viewMode,
@@ -98,107 +165,130 @@ export const Sidebar: React.FC<SidebarProps> = ({
     onFeedbackOpen,
 }) => {
     return (
-        <aside className="w-[260px] flex flex-col shrink-0 relative">
-            {/* Layered background for depth */}
-            <div className="absolute inset-0 bg-[#0a0a0f]" />
-            <div className="absolute inset-0 bg-gradient-to-b from-slate-900/50 via-transparent to-slate-900/30" />
-            <div className="absolute inset-y-0 right-0 w-px bg-gradient-to-b from-slate-700/0 via-slate-700/50 to-slate-700/0" />
+        <aside className="w-[256px] flex flex-col shrink-0 relative overflow-hidden">
+            {/* Deep background */}
+            <div className="absolute inset-0 bg-[#09090b]" />
 
-            {/* Subtle noise texture overlay */}
-            <div
-                className="absolute inset-0 opacity-[0.015] pointer-events-none"
-                style={{
-                    backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
-                }}
-            />
+            {/* Subtle gradient overlay */}
+            <div className="absolute inset-0 bg-gradient-to-br from-slate-900/40 via-transparent to-indigo-950/20" />
 
-            {/* Logo Section */}
-            <div className="relative h-16 px-5 flex items-center">
+            {/* Ambient glow - top */}
+            <div className="absolute -top-24 -left-24 w-48 h-48 bg-indigo-500/[0.03] rounded-full blur-3xl" />
+
+            {/* Right border - refined */}
+            <div className="absolute inset-y-0 right-0 w-px bg-gradient-to-b from-transparent via-slate-800/60 to-transparent" />
+
+            {/* ===== Logo Section ===== */}
+            <div className="relative px-4 pt-5 pb-4">
                 <div className="flex items-center gap-3">
-                    {/* Logo Mark - Glassmorphic */}
-                    <div className="relative group">
+                    {/* Logo Mark */}
+                    <div className="relative">
+                        {/* Glow */}
+                        <div className="absolute -inset-2 bg-indigo-500/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity" />
+
+                        {/* Logo */}
                         <div className="
-                            w-9 h-9 rounded-[10px] flex items-center justify-center
+                            relative w-10 h-10 rounded-xl
                             bg-gradient-to-br from-indigo-500 via-violet-500 to-purple-600
-                            shadow-lg shadow-indigo-500/25
-                            ring-1 ring-white/20 ring-inset
-                            transition-transform duration-300 group-hover:scale-105
+                            flex items-center justify-center
+                            shadow-lg shadow-indigo-500/20
+                            ring-1 ring-inset ring-white/10
                         ">
-                            <span className="text-white text-sm font-bold">A</span>
+                            <span className="text-white text-base font-bold tracking-tight">A</span>
+
+                            {/* Inner shine */}
+                            <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-white/20 via-transparent to-transparent" />
                         </div>
-                        {/* Glow effect */}
-                        <div className="absolute -inset-1 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-xl blur-xl opacity-20 group-hover:opacity-30 transition-opacity" />
                     </div>
 
-                    {/* Brand */}
+                    {/* Brand text */}
                     <div className="flex flex-col">
-                        <span className="text-[14px] font-semibold text-white tracking-[-0.01em]">
+                        <span className="text-[15px] font-semibold text-white tracking-[-0.02em]">
                             Athletes USA
                         </span>
-                        <span className="text-[10px] text-slate-500 font-medium tracking-wide">
+                        <span className="text-[10px] text-slate-500 tracking-[0.02em]">
                             Scout Dashboard
                         </span>
                     </div>
                 </div>
             </div>
 
-            {/* Navigation */}
-            <nav className="relative flex-1 px-3 py-2 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-700/50 scrollbar-track-transparent">
-                {/* Cohorts */}
-                <SectionHeader>Cohorts</SectionHeader>
-                <div className="space-y-0.5">
+            {/* ===== Navigation ===== */}
+            <nav className="relative flex-1 px-2.5 overflow-y-auto">
+                {/* Cohorts Section */}
+                <SectionHeader icon={<Users2 size={10} />}>
+                    Recruitment
+                </SectionHeader>
+
+                <div className="space-y-1">
                     <NavItem
-                        icon={<Calendar size={16} strokeWidth={1.75} />}
+                        icon={<Zap size={16} strokeWidth={1.5} />}
                         label="2026 Placement"
+                        sublabel="Current cycle"
                         isActive={activeCohort === '2026' && viewMode === 'dashboard'}
                         onClick={() => onCohortChange('2026')}
-                        badge="NEW"
+                        accentColor="indigo"
                     />
                     <NavItem
-                        icon={<Calendar size={16} strokeWidth={1.75} />}
+                        icon={<Users2 size={16} strokeWidth={1.5} />}
                         label="2025 Placement"
+                        sublabel="Active athletes"
                         isActive={activeCohort === '2025' && viewMode === 'dashboard'}
                         onClick={() => onCohortChange('2025')}
+                        accentColor="emerald"
                     />
                     <NavItem
-                        icon={<Clock size={16} strokeWidth={1.75} />}
+                        icon={<Clock size={16} strokeWidth={1.5} />}
                         label="Historic"
+                        sublabel="Past placements"
                         isActive={activeCohort === 'Historic' && viewMode === 'dashboard'}
                         onClick={() => onCohortChange('Historic')}
+                        accentColor="amber"
                     />
                 </div>
 
-                {/* Analysis */}
-                <SectionHeader>Analysis</SectionHeader>
-                <div className="space-y-0.5">
+                {/* Analysis Section */}
+                <SectionHeader icon={<BarChart3 size={10} />}>
+                    Analysis
+                </SectionHeader>
+
+                <div className="space-y-1">
                     <NavItem
-                        icon={<TrendingUp size={16} strokeWidth={1.75} />}
+                        icon={<BarChart3 size={16} strokeWidth={1.5} />}
                         label="Comparison Tool"
+                        sublabel="Compare athletes"
                         isActive={viewMode === 'comparison'}
                         onClick={() => onViewModeChange('comparison')}
+                        accentColor="indigo"
                     />
                 </div>
             </nav>
 
-            {/* Footer */}
+            {/* ===== Footer ===== */}
             <div className="relative p-3">
-                {/* Top border with gradient */}
-                <div className="absolute top-0 left-3 right-3 h-px bg-gradient-to-r from-transparent via-slate-700/50 to-transparent" />
+                {/* Top line */}
+                <div className="absolute top-0 inset-x-4 h-px bg-gradient-to-r from-transparent via-slate-800/50 to-transparent" />
 
                 <button
                     onClick={onFeedbackOpen}
                     className="
-                        w-full flex items-center justify-center gap-2
-                        px-3 py-2 rounded-lg
-                        text-[12px] font-medium text-slate-400
-                        bg-white/[0.02] hover:bg-white/[0.05]
-                        border border-slate-700/30 hover:border-slate-600/50
-                        transition-all duration-200
-                        group
+                        group relative w-full flex items-center justify-center gap-2
+                        px-4 py-2.5 rounded-xl
+                        text-[12px] font-medium
+                        bg-gradient-to-r from-slate-800/50 to-slate-800/30
+                        border border-slate-700/30
+                        text-slate-400
+                        hover:text-slate-200 hover:border-slate-600/50
+                        hover:shadow-lg hover:shadow-indigo-500/5
+                        transition-all duration-300 ease-out
+                        overflow-hidden
                     "
                 >
-                    <Sparkles size={13} className="text-slate-500 group-hover:text-indigo-400 transition-colors" />
-                    <span className="group-hover:text-slate-300 transition-colors">Send Feedback</span>
+                    {/* Hover gradient */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/0 via-indigo-500/5 to-indigo-500/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+
+                    <MessageCircle size={14} className="relative z-10 group-hover:text-indigo-400 transition-colors" />
+                    <span className="relative z-10">Send Feedback</span>
                 </button>
             </div>
         </aside>
