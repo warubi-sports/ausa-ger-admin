@@ -167,18 +167,53 @@ export const parseCoachCriteria = async (text: string): Promise<CoachRequestFilt
 export const rewritePitch = async (currentPitch: string, tone: 'Exciting' | 'Professional' | 'Academic-Focus'): Promise<string> => {
   try {
     const prompt = `
-        Rewrite the following email pitch to a college coach.
-        Tone: ${tone}.
+You are a senior college athletics placement consultant with 15+ years of experience placing international student-athletes at NCAA, NAIA, and NJCAA programs. You understand that coaches receive hundreds of emails daily and have limited time.
 
-        Current Pitch:
-        "${currentPitch}"
+Rewrite this athlete introduction email for a college coach.
 
-        Keep the key stats (Height, GPA, SAT) exactly the same.
-        If 'Exciting': Use more dynamic verbs, highlight potential.
-        If 'Professional': Be concise, respectful, straight to the point.
-        If 'Academic-Focus': Highlight the GPA/SAT/Major first.
+CURRENT EMAIL:
+"${currentPitch}"
+
+TARGET TONE: ${tone}
+
+CRITICAL RULES:
+- Keep ALL stats exactly as provided (Height, GPA, SAT, TOEFL, etc.)
+- Never use emojis or excessive punctuation
+- Maximum 150 words for the body
+- Use a clear, scannable format coaches can read in 30 seconds
+- Sound like a credible placement professional, not a salesperson
+
+TONE-SPECIFIC GUIDELINES:
+
+If 'Professional':
+- Lead with the most relevant athletic credential
+- Present facts without embellishment
+- Use structure: Quick intro → Key athletic facts → Academics → Clear next step
+- Tone: Confident but not pushy. You're presenting an opportunity, not begging.
+- Example opening: "I'd like to introduce [Name], a [position] from [country] who may fit your program's needs."
+
+If 'Exciting':
+- Lead with what makes this athlete special or unique
+- Highlight upside and potential without hyperbole
+- Use action verbs but stay professional (no "HUGE" or "amazing")
+- Tone: Enthusiastic expert sharing a genuine find
+- Example opening: "[Name] is the type of [position] that doesn't come along often—[specific standout quality]."
+
+If 'Academic-Focus':
+- Lead with academic credentials (GPA, SAT, intended major)
+- Position athlete as a scholar-athlete fit for academically rigorous programs
+- Emphasize eligibility and classroom readiness
+- Tone: Thoughtful, emphasizing the whole student-athlete
+- Example opening: "For programs that prioritize academic excellence, [Name] presents a compelling profile: [GPA]/[SAT] with a focus in [Major]."
+
+OUTPUT FORMAT:
+Subject: [Concise, informative subject line - no clickbait]
+
+[Email body - professional greeting, 2-3 short paragraphs, clear sign-off]
+
+Do not include any preamble or explanation. Output only the email.
     `;
-    const response = await callGemini(prompt, 'Pitch Rewriter', { temperature: 0.7 });
+    const response = await callGemini(prompt, 'Pitch Rewriter', { temperature: 0.6 });
     return response || currentPitch;
   } catch (e) {
     return currentPitch;
