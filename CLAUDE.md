@@ -749,6 +749,12 @@ Environment variables are missing in Vercel. The code falls back to `placeholder
   - `scripts/FUPA-SCRAPING.md` - Complete scraping documentation
   - Handles German name quirks: umlauts (ö→oe), middle names, nicknames
   - Rate-limited (2.5s delay), progress saves every 10 athletes
+- ✅ **AI Placement Analysis Cache** - Persist Gemini analyses in Supabase (Jan 2026)
+  - `ai_placement_analysis` (TEXT) - Cached Gemini placement analysis HTML
+  - `ai_placement_analysis_at` (TIMESTAMPTZ) - Cache timestamp
+  - Loaded via `athleteTransformer.js`, displayed in `OverviewTab.tsx`
+  - Shows "Generated Xm ago" timestamp and "Regenerate" button when cached
+  - Saves API costs by avoiding redundant Gemini calls
 
 ---
 
