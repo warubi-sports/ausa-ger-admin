@@ -124,28 +124,28 @@ const StatCard: React.FC<StatCardProps> = ({
 
     const colorStyles = {
         emerald: {
-            bg: isActive ? 'bg-emerald-500/[0.08]' : 'bg-slate-800/40',
-            border: isActive ? 'border-emerald-500/30' : 'border-slate-700/50',
-            text: isActive ? 'text-emerald-400' : 'text-slate-400',
-            icon: isActive ? 'text-emerald-400' : 'text-slate-500',
+            iconBg: 'bg-emerald-500/10',
+            iconColor: 'text-emerald-400',
             bar: 'bg-emerald-500',
-            glow: isActive ? 'shadow-emerald-500/10' : '',
+            barBg: 'bg-emerald-500/20',
+            activeBorder: 'border-emerald-500/40',
+            activeRing: 'ring-emerald-500/20',
         },
         amber: {
-            bg: isActive ? 'bg-amber-500/[0.08]' : 'bg-slate-800/40',
-            border: isActive ? 'border-amber-500/30' : 'border-slate-700/50',
-            text: isActive ? 'text-amber-400' : 'text-slate-400',
-            icon: isActive ? 'text-amber-400' : 'text-slate-500',
+            iconBg: 'bg-amber-500/10',
+            iconColor: 'text-amber-400',
             bar: 'bg-amber-500',
-            glow: isActive ? 'shadow-amber-500/10' : '',
+            barBg: 'bg-amber-500/20',
+            activeBorder: 'border-amber-500/40',
+            activeRing: 'ring-amber-500/20',
         },
         rose: {
-            bg: isActive ? 'bg-rose-500/[0.08]' : 'bg-slate-800/40',
-            border: isActive ? 'border-rose-500/30' : 'border-slate-700/50',
-            text: isActive ? 'text-rose-400' : 'text-slate-400',
-            icon: isActive ? 'text-rose-400' : 'text-slate-500',
+            iconBg: 'bg-rose-500/10',
+            iconColor: 'text-rose-400',
             bar: 'bg-rose-500',
-            glow: isActive ? 'shadow-rose-500/10' : '',
+            barBg: 'bg-rose-500/20',
+            activeBorder: 'border-rose-500/40',
+            activeRing: 'ring-rose-500/20',
         },
     }[color];
 
@@ -153,32 +153,41 @@ const StatCard: React.FC<StatCardProps> = ({
         <button
             onClick={onClick}
             className={`
-                group relative overflow-hidden
-                px-5 py-4 rounded-xl border
-                transition-all duration-300 ease-out
-                hover:border-slate-600 hover:bg-slate-800/60
-                ${colorStyles.bg} ${colorStyles.border} ${colorStyles.glow}
-                ${isActive ? 'shadow-lg' : ''}
+                group relative overflow-hidden text-left
+                px-4 py-3.5 rounded-xl
+                bg-slate-800/30 backdrop-blur-sm
+                border transition-all duration-200
+                hover:bg-slate-800/50
+                ${isActive
+                    ? `${colorStyles.activeBorder} ring-2 ${colorStyles.activeRing}`
+                    : 'border-slate-700/40 hover:border-slate-600/60'
+                }
             `}
         >
-            {/* Content */}
-            <div className="relative z-10 flex items-center justify-between gap-4">
-                <div className="text-left">
-                    <div className={`text-[11px] font-semibold uppercase tracking-wider mb-1.5 transition-colors ${colorStyles.text}`}>
-                        {label}
-                    </div>
-                    <div className="flex items-baseline gap-2">
-                        <span className="text-3xl font-bold text-white tabular-nums">{count}</span>
-                        <span className="text-xs text-slate-500 font-medium">{percentage}%</span>
-                    </div>
+            {/* Top row: Icon + Percentage */}
+            <div className="flex items-center justify-between mb-3">
+                <div className={`p-2 rounded-lg ${colorStyles.iconBg}`}>
+                    <Icon size={16} className={colorStyles.iconColor} />
                 </div>
-                <Icon size={22} className={`transition-colors ${colorStyles.icon}`} />
+                <span className="text-[11px] font-medium text-slate-500 tabular-nums">
+                    {percentage}%
+                </span>
+            </div>
+
+            {/* Count */}
+            <div className="text-2xl font-bold text-white tabular-nums mb-1">
+                {count}
+            </div>
+
+            {/* Label */}
+            <div className="text-xs font-medium text-slate-400 mb-3">
+                {label}
             </div>
 
             {/* Progress Bar */}
-            <div className="mt-4 h-1 bg-slate-700/50 rounded-full overflow-hidden">
+            <div className={`h-1.5 rounded-full overflow-hidden ${colorStyles.barBg}`}>
                 <div
-                    className={`h-full rounded-full transition-all duration-500 ${colorStyles.bar}`}
+                    className={`h-full rounded-full transition-all duration-500 ease-out ${colorStyles.bar}`}
                     style={{ width: `${percentage}%` }}
                 />
             </div>
@@ -196,50 +205,49 @@ interface QuickWinsCardProps {
 
 const QuickWinsCard: React.FC<QuickWinsCardProps> = ({ quickFixes, onQuickFix }) => {
     return (
-        <div className="relative overflow-hidden bg-slate-800/40 border border-slate-700/50 rounded-xl px-5 py-4 flex flex-col">
-            {/* Header */}
-            <div className="flex items-center gap-2 mb-3">
-                <Sparkles size={14} className="text-indigo-400" />
-                <span className="text-[11px] font-semibold text-indigo-400 uppercase tracking-wider">
-                    Quick Wins
-                </span>
-                <span className="ml-auto text-sm text-slate-400 font-medium tabular-nums">
+        <div className="relative overflow-hidden bg-slate-800/30 backdrop-blur-sm border border-slate-700/40 rounded-xl px-4 py-3.5 flex flex-col">
+            {/* Top row: Icon + Count */}
+            <div className="flex items-center justify-between mb-3">
+                <div className="p-2 rounded-lg bg-indigo-500/10">
+                    <Sparkles size={16} className="text-indigo-400" />
+                </div>
+                <span className="text-[11px] font-medium text-slate-500 tabular-nums">
                     {quickFixes.length}
                 </span>
             </div>
 
-            {/* List */}
-            <div className="flex-1 space-y-1.5 overflow-y-auto custom-scrollbar">
+            {/* Title */}
+            <div className="text-xs font-medium text-slate-400 mb-3">
+                Quick Wins
+            </div>
+
+            {/* Content */}
+            <div className="flex-1">
                 {quickFixes.length === 0 ? (
-                    <div className="flex items-center justify-center h-full text-xs text-slate-500 py-2">
-                        <TrendingUp size={14} className="mr-1.5 opacity-50" />
-                        All caught up
+                    <div className="flex items-center gap-2 text-xs text-slate-500">
+                        <TrendingUp size={14} className="text-emerald-500/60" />
+                        <span>All caught up</span>
                     </div>
                 ) : (
-                    quickFixes.slice(0, 2).map((item, i) => (
-                        <div
-                            key={i}
-                            className="group flex items-center gap-2 p-2 rounded-lg bg-slate-900/40 border border-slate-700/30 hover:border-slate-600/50 transition-all"
-                        >
-                            <div className="min-w-0 flex-1">
-                                <div className="text-xs font-medium text-slate-300 truncate">
-                                    {item.athlete.fullName}
-                                </div>
-                                <div className="text-[10px] text-slate-500">
-                                    Add {item.label}
-                                </div>
-                            </div>
-                            <button
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    onQuickFix(item.athlete.id, item.missingField);
-                                }}
-                                className="shrink-0 p-1 rounded text-slate-500 hover:text-indigo-400 hover:bg-indigo-500/10 transition-all"
+                    <div className="space-y-1.5">
+                        {quickFixes.slice(0, 2).map((item, i) => (
+                            <div
+                                key={i}
+                                className="group flex items-center gap-2 p-2 rounded-lg bg-slate-900/30 hover:bg-slate-900/50 transition-colors cursor-pointer"
+                                onClick={() => onQuickFix(item.athlete.id, item.missingField)}
                             >
-                                <ArrowRight size={12} />
-                            </button>
-                        </div>
-                    ))
+                                <div className="min-w-0 flex-1">
+                                    <div className="text-xs font-medium text-slate-300 truncate">
+                                        {item.athlete.fullName}
+                                    </div>
+                                    <div className="text-[10px] text-slate-500">
+                                        Add {item.label}
+                                    </div>
+                                </div>
+                                <ArrowRight size={12} className="text-slate-600 group-hover:text-indigo-400 transition-colors shrink-0" />
+                            </div>
+                        ))}
+                    </div>
                 )}
             </div>
         </div>
