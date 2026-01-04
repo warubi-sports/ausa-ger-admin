@@ -58,11 +58,11 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
             <div className="flex items-center gap-5 flex-1 mr-8">
                 {/* Search Input */}
                 <div className="relative flex-1 max-w-2xl group">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors duration-200" size={17} />
+                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-400 transition-colors duration-200 pointer-events-none" size={18} />
                     <input
                         type="text"
                         placeholder="Search athletes or use AI (e.g. '2026 GK under 15k')"
-                        className="bg-slate-900/60 border border-slate-700/50 text-white text-sm pl-11 pr-12 py-3 rounded-xl w-full
+                        className="bg-slate-900/60 border border-slate-700/50 text-white text-sm pl-12 pr-12 py-3 rounded-xl w-full
                             placeholder:text-slate-500 focus:bg-slate-900 focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none
                             transition-all duration-200"
                         value={searchQuery}
