@@ -152,52 +152,15 @@ export const FMStatBlock: React.FC<FMStatBlockProps> = ({
     label,
     value,
     accent = 'default',
-    size = 'md',
 }) => {
-    const accentColors = {
-        cyan: 'text-[var(--fm-cyan)]',
-        pink: 'text-[var(--fm-pink)]',
-        green: 'text-[var(--fm-green)]',
-        default: 'text-slate-200',
-    };
-
-    const sizeClasses = {
-        sm: { label: 'text-[9px]', value: 'text-xs' },
-        md: { label: 'text-[10px]', value: 'text-sm' },
-        lg: { label: 'text-[11px]', value: 'text-base' },
-    };
+    const accentClass = accent === 'cyan' ? 'accent-cyan' : accent === 'pink' ? 'accent-pink' : '';
 
     return (
-        <div className="
-            bg-[#0d0d1a]
-            border border-[var(--fm-border)]/50
-            rounded-md
-            px-4 py-3
-            h-[68px]
-            min-w-0
-            overflow-hidden
-            flex flex-col justify-center
-            shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]
-        ">
-            <span className={`
-                ${sizeClasses[size].label}
-                uppercase tracking-wider
-                text-slate-500 font-semibold
-                block
-            `}>
-                {label}
-            </span>
-            <span
-                className={`
-                    ${sizeClasses[size].value}
-                    font-semibold
-                    ${accentColors[accent]}
-                    block truncate
-                `}
-                title={String(value || '—')}
-            >
+        <div className="fm-stat-block">
+            <div className="fm-stat-block-label">{label}</div>
+            <div className={`fm-stat-block-value ${accentClass}`} title={String(value || '—')}>
                 {value || '—'}
-            </span>
+            </div>
         </div>
     );
 };

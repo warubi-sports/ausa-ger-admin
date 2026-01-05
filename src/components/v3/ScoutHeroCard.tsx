@@ -76,7 +76,7 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
                 <div className="my-6 h-px bg-gradient-to-r from-transparent via-[var(--fm-border)] to-transparent" />
 
                 {/* Key Stats - FM Stat Blocks */}
-                <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
+                <div className="fm-stat-grid">
                     <FMStatBlock label="Position" value={athlete.position.primary} />
                     <FMStatBlock label="Country" value={athlete.citizenship || '—'} />
                     <FMStatBlock label="Major" value={athlete.academic.major || 'Undecided'} />

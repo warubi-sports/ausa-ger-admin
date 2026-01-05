@@ -324,6 +324,61 @@
   box-shadow: inset 0 0 0 1px rgba(233, 30, 99, 0.3);
 }
 
+/* FM Stat Grid - Consistent equal-width columns */
+.fm-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+.fm-stat-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.fm-stat-grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* FM Stat Block - Individual stat display */
+.fm-stat-block {
+  background: var(--fm-bg-header);
+  border: 1px solid var(--fm-border);
+  border-radius: 4px;
+  padding: 12px 16px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.fm-stat-block-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--fm-text-muted);
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fm-stat-block-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fm-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fm-stat-block-value.accent-cyan {
+  color: var(--fm-cyan);
+}
+
+.fm-stat-block-value.accent-pink {
+  color: var(--fm-pink);
+}
+
 /* FM Position Badge */
 .fm-pos-badge {
   display: inline-flex;
