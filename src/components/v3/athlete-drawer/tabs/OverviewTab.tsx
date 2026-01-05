@@ -123,7 +123,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <ScoutHeroCard athlete={formData} />
 
             {/* Two Column: Scores + Smart Log */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
                 <ScoreCard scores={formData.scores} onChange={onInputChange} isEditing={true} />
                 <SmartLogWidget athlete={formData} onUpdate={onSmartLogUpdate} />
             </div>

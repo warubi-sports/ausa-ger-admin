@@ -130,7 +130,7 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
                     </>
                 ) : (
                     <div className="animate-in fade-in zoom-in-95 duration-200">
-                        <div className="bg-[var(--fm-bg-header)] rounded border border-[var(--fm-border)] p-4 mb-4">
+                        <div className="bg-[var(--fm-bg-header)] rounded border border-[var(--fm-border)] p-5 mb-4">
                             <div className="text-[9px] text-slate-500 mb-3 font-bold uppercase tracking-widest">
                                 Proposed Changes
                             </div>
@@ -140,7 +140,7 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
                                     {preview.detectedChanges.map((change, idx) => (
                                         <div key={idx} className="
                                             flex items-center gap-2 text-[11px]
-                                            bg-[var(--fm-bg-tertiary)] p-2.5 rounded
+                                            bg-[var(--fm-bg-tertiary)] p-3 rounded
                                             border border-[var(--fm-border)]/50
                                         ">
                                             <span className="text-slate-500 font-mono text-[10px]">{change.field}:</span>
@@ -196,12 +196,12 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
                     </h4>
                 </div>
 
-                <div className="relative pl-4 border-l border-[var(--fm-border)]/50 space-y-4">
+                <div className="relative pl-5 border-l border-[var(--fm-border)]/50 space-y-4">
                     {athlete.activityLog?.map((log) => (
                         <div key={log.id} className="relative group">
                             {/* Timeline dot */}
                             <div className={`
-                                absolute -left-[17px] top-0.5 w-2.5 h-2.5 rounded-full
+                                absolute -left-[18px] top-0.5 w-2.5 h-2.5 rounded-full
                                 border-2 border-[var(--fm-bg-secondary)]
                                 ${log.type === 'Update' ? 'bg-[var(--fm-green)]' : 'bg-slate-600'}
                             `} />

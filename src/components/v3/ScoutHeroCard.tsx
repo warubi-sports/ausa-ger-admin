@@ -50,7 +50,7 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
             <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--fm-pink)]/30 to-transparent" />
 
             {/* Content */}
-            <div className="p-7">
+            <div className="p-6">
                 {/* AI Summary */}
                 <p className="text-[15px] text-slate-300 leading-relaxed">
                     {summary}
@@ -80,7 +80,7 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
                 <div className="my-6 h-px bg-gradient-to-r from-transparent via-[var(--fm-border)] to-transparent" />
 
                 {/* Key Stats - FM Stat Blocks */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                     <FMStatBlock label="Position" value={athlete.position.primary} />
                     <FMStatBlock label="Country" value={athlete.citizenship || '—'} />
                     <FMStatBlock label="Major" value={athlete.academic.major || 'Undecided'} />
@@ -157,10 +157,11 @@ const FMStatBlock: React.FC<{
 
     return (
         <div className="
-            bg-[var(--fm-bg-primary)]
-            border border-[var(--fm-border)]/50
+            bg-[var(--fm-bg-secondary)]
+            border border-[var(--fm-border)]
             rounded
-            px-4 py-3
+            px-4 py-3.5
+            min-h-[68px]
             shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]
         ">
             <span className="

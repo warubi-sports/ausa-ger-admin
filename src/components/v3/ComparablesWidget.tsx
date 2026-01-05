@@ -43,7 +43,7 @@ export const ComparablesWidget: React.FC<ComparablesWidgetProps> = ({ athlete, a
                 shadow-[0_4px_20px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)]
                 flex items-center justify-center
             ">
-                <div className="text-center p-8">
+                <div className="text-center p-6">
                     <div className="
                         w-12 h-12 mx-auto mb-3 rounded-lg
                         bg-[var(--fm-bg-header)] flex items-center justify-center
@@ -80,7 +80,7 @@ export const ComparablesWidget: React.FC<ComparablesWidgetProps> = ({ athlete, a
             {/* Content */}
             <div className="p-6">
                 {/* Match Header */}
-                <div className="flex items-start justify-between mb-4">
+                <div className="flex items-start justify-between gap-4 mb-4">
                     <div className="flex-1 min-w-0">
                         <div className="text-white font-semibold text-base truncate">
                             {comparable.fullName}
@@ -94,7 +94,7 @@ export const ComparablesWidget: React.FC<ComparablesWidgetProps> = ({ athlete, a
 
                     {/* Match Score */}
                     <div className="
-                        text-center ml-4 px-4 py-2 rounded
+                        text-center px-4 py-2 rounded
                         bg-[var(--fm-bg-header)]
                         border border-[var(--fm-cyan)]/30
                         shadow-[inset_0_2px_4px_rgba(0,0,0,0.3),0_0_12px_rgba(0,212,255,0.15)]
