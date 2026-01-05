@@ -26,7 +26,7 @@ export const FMPanel: React.FC<FMPanelProps> = ({
         bg-gradient-to-b from-[#16162e] to-[#121226]
         border border-[var(--fm-border)]
         shadow-[0_4px_20px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)]
-        ${noPadding ? '' : 'p-6'}
+        ${noPadding ? '' : 'space-xl'}
         ${className}
     `}>
         {children}
@@ -62,12 +62,12 @@ export const FMPanelWithHeader: React.FC<FMPanelWithHeaderProps> = ({
     `}>
         {/* Dark header */}
         <div className="
-            px-6 py-4
+            space-x-xl space-y-lg
             bg-[#0a0a14]
             border-b border-[var(--fm-border)]
             flex items-center justify-between
         ">
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-sm">
                 {icon && <span className="text-slate-500">{icon}</span>}
                 <h3 className="text-[10px] uppercase tracking-widest font-bold text-slate-400">
                     {title}
@@ -82,7 +82,7 @@ export const FMPanelWithHeader: React.FC<FMPanelWithHeaderProps> = ({
         </div>
 
         {/* Content */}
-        <div className="p-6">
+        <div className="space-xl">
             {children}
         </div>
     </div>
@@ -117,8 +117,8 @@ export const FMSectionHeader: React.FC<FMSectionHeaderProps> = ({
     timestamp,
     action,
 }) => (
-    <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-2.5">
+    <div className="flex items-center justify-between mb-xl">
+        <div className="flex items-center gap-sm">
             {icon && <span className="text-[var(--fm-pink)]">{icon}</span>}
             <h3 className="text-[10px] uppercase tracking-widest font-bold text-slate-400">
                 {title}

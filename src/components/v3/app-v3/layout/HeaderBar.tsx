@@ -52,13 +52,13 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
             <Row gap="xl" className="flex-1 mr-6">
                 {/* Search Input */}
                 <div className="relative flex-1 max-w-xl group">
-                    <div className="absolute left-3 top-1/2 -translate-y-1/2 z-10 pointer-events-none">
+                    <div className="absolute left-4 top-1/2 -translate-y-1/2 z-10 pointer-events-none">
                         <Search className="text-slate-500 group-focus-within:text-[var(--fm-pink)] transition-colors" size={16} />
                     </div>
                     <input
                         type="text"
                         placeholder="Search athletes or use AI (e.g. '2026 GK under 15k')"
-                        className="layout-input pl-10 pr-12"
+                        className="layout-input search-input-space pr-12 w-full"
                         value={searchQuery}
                         onChange={(e) => onSearchChange(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && onSearchSubmit(searchQuery)}
@@ -78,12 +78,12 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                 </div>
 
                 {/* Sport Filters */}
-                <Row gap="xs" className="p-1 bg-[var(--fm-bg-secondary)] rounded-lg border border-[var(--fm-border)]">
+                <Row gap="xs" className="space-xs bg-[var(--fm-bg-secondary)] rounded-lg border border-[var(--fm-border)]">
                     {['All', 'Soccer', 'Golf', 'Tennis'].map(sport => (
                         <button
                             key={sport}
                             onClick={() => onSportChange(sport)}
-                            className={`px-3 py-2 text-xs font-medium rounded transition-all ${
+                            className={`btn-space-md text-xs font-medium rounded transition-all ${
                                 activeSport === sport
                                     ? 'bg-[var(--fm-pink-dim)] text-[var(--fm-pink)] border border-[var(--fm-pink)]/30'
                                     : 'text-slate-500 hover:text-slate-300 border border-transparent'

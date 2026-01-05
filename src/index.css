@@ -206,7 +206,7 @@
 .fm-panel-header {
   background: linear-gradient(180deg, #1e1e3a 0%, #14142a 100%);
   border-bottom: 1px solid var(--fm-border);
-  padding: 12px 16px;
+  padding: var(--space-md) var(--space-lg);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -333,9 +333,9 @@
 .fm-tabs {
   display: flex;
   width: 100%;
-  gap: 2px;
+  gap: var(--space-xs);
   background: transparent;
-  padding: 4px 0;
+  padding: var(--space-xs) 0;
 }
 
 .fm-tab {
@@ -344,8 +344,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 8px 16px;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-lg);
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
@@ -373,7 +373,7 @@
 .fm-stat-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-md);
   width: 100%;
 }
 
@@ -390,7 +390,7 @@
   background: var(--fm-bg-header);
   border: 1px solid var(--fm-border);
   border-radius: 4px;
-  padding: 12px 16px;
+  padding: var(--space-md) var(--space-lg);
   min-width: 0;
   overflow: hidden;
 }
@@ -890,6 +890,71 @@
   color: var(--fm-text-muted);
   margin-top: 4px;
 }
+
+/* ============================================
+   SPACING UTILITY CLASSES
+   Bridge between Tailwind and CSS Variables
+   Use these instead of raw p-*, px-*, py-*, gap-*
+   ============================================ */
+
+/* Padding utilities - use CSS variable scale */
+.space-xs { padding: var(--space-xs); }       /* 4px */
+.space-sm { padding: var(--space-sm); }       /* 8px */
+.space-md { padding: var(--space-md); }       /* 12px */
+.space-lg { padding: var(--space-lg); }       /* 16px */
+.space-xl { padding: var(--space-xl); }       /* 24px */
+.space-2xl { padding: var(--space-2xl); }     /* 32px */
+
+/* Horizontal padding */
+.space-x-xs { padding-left: var(--space-xs); padding-right: var(--space-xs); }
+.space-x-sm { padding-left: var(--space-sm); padding-right: var(--space-sm); }
+.space-x-md { padding-left: var(--space-md); padding-right: var(--space-md); }
+.space-x-lg { padding-left: var(--space-lg); padding-right: var(--space-lg); }
+.space-x-xl { padding-left: var(--space-xl); padding-right: var(--space-xl); }
+
+/* Vertical padding */
+.space-y-xs { padding-top: var(--space-xs); padding-bottom: var(--space-xs); }
+.space-y-sm { padding-top: var(--space-sm); padding-bottom: var(--space-sm); }
+.space-y-md { padding-top: var(--space-md); padding-bottom: var(--space-md); }
+.space-y-lg { padding-top: var(--space-lg); padding-bottom: var(--space-lg); }
+.space-y-xl { padding-top: var(--space-xl); padding-bottom: var(--space-xl); }
+
+/* Gap utilities */
+.gap-xs { gap: var(--space-xs); }
+.gap-sm { gap: var(--space-sm); }
+.gap-md { gap: var(--space-md); }
+.gap-lg { gap: var(--space-lg); }
+.gap-xl { gap: var(--space-xl); }
+
+/* Margin utilities */
+.mb-xs { margin-bottom: var(--space-xs); }
+.mb-sm { margin-bottom: var(--space-sm); }
+.mb-md { margin-bottom: var(--space-md); }
+.mb-lg { margin-bottom: var(--space-lg); }
+.mb-xl { margin-bottom: var(--space-xl); }
+
+.mt-xs { margin-top: var(--space-xs); }
+.mt-sm { margin-top: var(--space-sm); }
+.mt-md { margin-top: var(--space-md); }
+.mt-lg { margin-top: var(--space-lg); }
+.mt-xl { margin-top: var(--space-xl); }
+
+/* Component-specific button padding (comfortable defaults) */
+.btn-space-sm { padding: var(--space-xs) var(--space-sm); }       /* 4px 8px - compact */
+.btn-space-md { padding: var(--space-sm) var(--space-md); }       /* 8px 12px - default */
+.btn-space-lg { padding: var(--space-sm) var(--space-lg); }       /* 8px 16px - spacious */
+.btn-space-xl { padding: var(--space-md) var(--space-xl); }       /* 12px 24px - prominent */
+
+/* Tab button spacing (consistent across app) */
+.tab-space { padding: var(--space-sm) var(--space-lg); }          /* 8px 16px */
+.tab-space-compact { padding: 6px var(--space-md); }              /* 6px 12px */
+
+/* Input spacing */
+.input-space { padding: var(--space-md) var(--space-lg); }        /* 12px 16px */
+.input-space-compact { padding: var(--space-sm) var(--space-md); } /* 8px 12px */
+
+/* Search input with icon - proper left padding */
+.search-input-space { padding: var(--space-md) var(--space-lg) var(--space-md) 44px; } /* 12px 16px 12px 44px */
 
 /* ========================================
    SCOUTVISION PRO - PREMIUM UTILITIES

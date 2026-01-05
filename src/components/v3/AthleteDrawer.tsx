@@ -419,10 +419,10 @@ const DrawerHeader: React.FC<DrawerHeaderProps> = ({
         {/* FM-style gradient header bar */}
         <div className="fm-panel-header px-6 py-5 flex justify-between items-start">
             {/* Identity - FM Player Card style */}
-            <div className="flex gap-4 items-center">
+            <div className="flex gap-lg items-center">
                 <DataHealthRing athlete={athlete} size="xl" interactive={true} onFix={onFix} />
                 <div>
-                    <h2 className="text-xl font-bold text-white tracking-tight leading-none mb-2 flex items-center gap-3">
+                    <h2 className="text-xl font-bold text-white tracking-tight leading-none mb-2 flex items-center gap-md">
                         {athlete.fullName}
                         {isPlaced && (
                             <span className="fm-status fm-status-placed flex items-center gap-1.5">
@@ -468,7 +468,7 @@ const DrawerHeader: React.FC<DrawerHeaderProps> = ({
         </div>
 
         {/* FM-style Tab Navigation */}
-        <div className="fm-tabs px-6 py-3 bg-[var(--fm-bg-primary)] border-b border-[var(--fm-border)]">
+        <div className="fm-tabs space-x-xl space-y-md bg-[var(--fm-bg-primary)] border-b border-[var(--fm-border)]">
             <TabButton tab="overview" activeTab={activeTab} setActiveTab={setActiveTab} icon={<User size={13}/>}>Overview</TabButton>
             <TabButton tab="athletic" activeTab={activeTab} setActiveTab={setActiveTab} icon={<Activity size={13}/>}>Athletic</TabButton>
             <TabButton tab="academic" activeTab={activeTab} setActiveTab={setActiveTab} icon={<GraduationCap size={13}/>}>Admissions</TabButton>

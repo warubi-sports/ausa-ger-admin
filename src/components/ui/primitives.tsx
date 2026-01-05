@@ -18,11 +18,11 @@ interface StackProps {
 }
 
 const gapMap = {
-  xs: 'gap-1',   // 4px
-  sm: 'gap-2',   // 8px
-  md: 'gap-3',   // 12px
-  lg: 'gap-4',   // 16px
-  xl: 'gap-6',   // 24px
+  xs: 'gap-xs',   // 4px - uses CSS variable
+  sm: 'gap-sm',   // 8px - uses CSS variable
+  md: 'gap-md',   // 12px - uses CSS variable
+  lg: 'gap-lg',   // 16px - uses CSS variable
+  xl: 'gap-xl',   // 24px - uses CSS variable
 };
 
 /** Vertical stack with consistent gap */
@@ -69,9 +69,9 @@ interface ContainerProps {
 
 const paddingMap = {
   none: '',
-  sm: 'p-3',    // 12px
-  md: 'p-4',    // 16px
-  lg: 'p-6',    // 24px
+  sm: 'space-md',    // 12px - uses CSS variable
+  md: 'space-lg',    // 16px - uses CSS variable
+  lg: 'space-xl',    // 24px - uses CSS variable
 };
 
 /** Panel - main content container */
@@ -207,9 +207,9 @@ export const Grid: React.FC<GridProps> = ({ children, cols = 2, gap = 'md', clas
     4: 'grid-cols-4',
   };
   const gapMapGrid = {
-    sm: 'gap-2',
-    md: 'gap-4',
-    lg: 'gap-6',
+    sm: 'gap-sm',   // 8px - uses CSS variable
+    md: 'gap-lg',   // 16px - uses CSS variable
+    lg: 'gap-xl',   // 24px - uses CSS variable
   };
   return (
     <div className={`grid ${colsMap[cols]} ${gapMapGrid[gap]} ${className}`}>
@@ -229,7 +229,7 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 export const Input: React.FC<InputProps> = ({ error, className = '', ...props }) => (
   <input
     className={`
-      w-full px-4 py-3
+      w-full input-space
       bg-[var(--fm-bg-tertiary)]
       border ${error ? 'border-red-500/50' : 'border-[var(--fm-border)]'}
       rounded-md
@@ -261,8 +261,8 @@ export const Button: React.FC<ButtonProps> = ({
     ghost: 'text-slate-400 hover:text-white hover:bg-white/5',
   };
   const sizes = {
-    sm: 'px-3 py-1.5 text-xs gap-1.5',
-    md: 'px-5 py-2.5 text-sm gap-2.5',  /* More breathing room for text + icon */
+    sm: 'btn-space-md text-xs gap-sm',   // 8px 12px - comfortable compact
+    md: 'btn-space-lg text-sm gap-sm',   // 8px 16px - spacious default
   };
 
   return (
@@ -313,7 +313,7 @@ export const StatBlock: React.FC<StatBlockProps> = ({ label, value, accent = 'de
   };
 
   return (
-    <div className="bg-[var(--fm-bg-header)] border border-[var(--fm-border)] rounded p-3">
+    <div className="bg-[var(--fm-bg-header)] border border-[var(--fm-border)] rounded space-md">
       <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 mb-1">
         {label}
       </div>

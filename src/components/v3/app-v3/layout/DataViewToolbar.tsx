@@ -57,10 +57,10 @@ export const DataViewToolbar: React.FC<DataViewToolbarProps> = ({
                 </div>
 
                 {/* View Toggle - FM style */}
-                <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)]">
+                <div className="flex items-center gap-1 p-1 rounded-lg bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)]">
                     <button
                         onClick={() => !isGroupedByStatus && onToggleGrouping()}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium transition-all ${
+                        className={`flex items-center gap-sm btn-space-md rounded text-xs font-medium transition-all ${
                             !isGroupedByStatus
                                 ? 'bg-[var(--fm-pink-dim)] text-[var(--fm-pink)] border border-[var(--fm-pink)]/30'
                                 : 'text-slate-500 hover:text-slate-300 border border-transparent'
@@ -71,7 +71,7 @@ export const DataViewToolbar: React.FC<DataViewToolbarProps> = ({
                     </button>
                     <button
                         onClick={() => isGroupedByStatus && onToggleGrouping()}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium transition-all ${
+                        className={`flex items-center gap-sm btn-space-md rounded text-xs font-medium transition-all ${
                             isGroupedByStatus
                                 ? 'bg-[var(--fm-pink-dim)] text-[var(--fm-pink)] border border-[var(--fm-pink)]/30'
                                 : 'text-slate-500 hover:text-slate-300 border border-transparent'
@@ -105,7 +105,7 @@ const CohortTab: React.FC<CohortTabProps> = ({
         <button
             onClick={onClick}
             className={`
-                px-4 py-1.5 rounded text-xs font-medium
+                tab-space rounded text-xs font-medium
                 border transition-all
                 ${isActive
                     ? 'bg-[var(--fm-pink-dim)] text-[var(--fm-pink)] border-[var(--fm-pink)]/30'
