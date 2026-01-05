@@ -10,7 +10,7 @@ import { Loader2 } from 'lucide-react';
 
 // Lazy load heavy components for better initial bundle size
 const AthleteDrawer = lazy(() => import('./AthleteDrawerV2').then(m => ({ default: m.AthleteDrawerV2 })));
-const ComparisonView = lazy(() => import('./ComparisonView').then(m => ({ default: m.ComparisonView })));
+const ComparisonView = lazy(() => import('./ComparisonViewV2').then(m => ({ default: m.ComparisonViewV2 })));
 const FeedbackModal = lazy(() => import('./FeedbackModal').then(m => ({ default: m.FeedbackModal })));
 const AddAthleteModal = lazy(() => import('./AddAthleteModal').then(m => ({ default: m.AddAthleteModal })));
 const DataImportModal = lazy(() => import('./DataImportModal').then(m => ({ default: m.DataImportModal })));
