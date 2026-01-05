@@ -79,7 +79,7 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
         ">
             {/* Header */}
             <div className="
-                px-5 py-3.5
+                px-6 py-4
                 bg-[#0a0a14]
                 border-b border-[var(--fm-border)]
                 flex items-center gap-2
@@ -91,7 +91,7 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
             </div>
 
             {/* Input Area */}
-            <div className="p-5 border-b border-[var(--fm-border)]/50">
+            <div className="p-6 border-b border-[var(--fm-border)]/50">
                 {!preview ? (
                     <>
                         <textarea
@@ -188,7 +188,7 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
             </div>
 
             {/* Activity Timeline */}
-            <div className="flex-1 overflow-y-auto custom-scrollbar p-5">
+            <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
                 <div className="flex items-center gap-2 mb-4">
                     <History size={12} className="text-slate-500" />
                     <h4 className="text-[9px] font-bold text-slate-500 uppercase tracking-wider">

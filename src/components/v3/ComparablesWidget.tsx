@@ -66,7 +66,7 @@ export const ComparablesWidget: React.FC<ComparablesWidgetProps> = ({ athlete, a
         ">
             {/* Header */}
             <div className="
-                px-5 py-3.5
+                px-6 py-4
                 bg-[#0a0a14]
                 border-b border-[var(--fm-border)]
                 flex items-center gap-2
@@ -78,7 +78,7 @@ export const ComparablesWidget: React.FC<ComparablesWidgetProps> = ({ athlete, a
             </div>
 
             {/* Content */}
-            <div className="p-5">
+            <div className="p-6">
                 {/* Match Header */}
                 <div className="flex items-start justify-between mb-4">
                     <div className="flex-1 min-w-0">
@@ -122,7 +122,7 @@ export const ComparablesWidget: React.FC<ComparablesWidgetProps> = ({ athlete, a
 
             {/* Footer Action */}
             <div className="
-                px-5 py-3.5
+                px-6 py-4
                 bg-[#0a0a14]/50
                 border-t border-[var(--fm-border)]/50
             ">

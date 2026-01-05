@@ -26,7 +26,7 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({ scores, onChange }) => {
         ">
             {/* Dark header */}
             <div className="
-                px-5 py-3.5
+                px-6 py-4
                 bg-[#0a0a14]
                 border-b border-[var(--fm-border)]
             ">
@@ -36,7 +36,7 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({ scores, onChange }) => {
             </div>
 
             {/* Score Items */}
-            <div className="p-5 space-y-5">
+            <div className="p-6 space-y-5">
                 <FMScoreRow
                     icon={<Eye size={15} />}
                     label="Eye Test"
@@ -67,7 +67,7 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({ scores, onChange }) => {
 
             {/* Footer with legend */}
             <div className="
-                px-5 py-3
+                px-6 py-4
                 bg-[#0a0a14]/50
                 border-t border-[var(--fm-border)]/50
                 flex items-center justify-center gap-4

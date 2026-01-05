@@ -50,7 +50,7 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
             <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--fm-pink)]/30 to-transparent" />
 
             {/* Content */}
-            <div className="p-6">
+            <div className="p-7">
                 {/* AI Summary */}
                 <p className="text-[15px] text-slate-300 leading-relaxed">
                     {summary}
@@ -94,7 +94,7 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
 
             {/* Actions Footer */}
             <div className="
-                px-5 py-3.5
+                px-6 py-4
                 bg-[#0a0a14]
                 border-t border-[var(--fm-border)]
                 flex items-center justify-between
@@ -160,7 +160,7 @@ const FMStatBlock: React.FC<{
             bg-[#0d0d1a]
             border border-[var(--fm-border)]/50
             rounded
-            px-3.5 py-2.5
+            px-4 py-3
             shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]
         ">
             <span className="
