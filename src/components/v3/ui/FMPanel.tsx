@@ -174,6 +174,7 @@ export const FMStatBlock: React.FC<FMStatBlockProps> = ({
             rounded-md
             px-4 py-3
             h-[68px]
+            min-w-0
             flex flex-col justify-center
             shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]
         ">
