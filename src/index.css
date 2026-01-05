@@ -89,6 +89,52 @@
   --font-display: 'Bebas Neue', sans-serif;
   --font-mono: 'JetBrains Mono', 'SF Mono', 'Monaco', monospace;
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* ============================================
+     FOOTBALL MANAGER THEME
+     Deep navy aesthetic with pink/cyan accents
+     ============================================ */
+
+  /* FM Backgrounds - Darker, more game-like */
+  --fm-bg-primary: #0d0d1a;
+  --fm-bg-secondary: #141428;
+  --fm-bg-tertiary: #1c1c38;
+  --fm-bg-header: #0a0a14;
+  --fm-bg-hover: rgba(233, 30, 99, 0.08);
+  --fm-bg-selected: rgba(233, 30, 99, 0.15);
+
+  /* FM Accent Colors - Signature FM pink/cyan */
+  --fm-pink: #e91e63;
+  --fm-pink-hover: #f06292;
+  --fm-pink-dim: rgba(233, 30, 99, 0.15);
+  --fm-pink-glow: 0 0 20px rgba(233, 30, 99, 0.4);
+
+  --fm-cyan: #00d4ff;
+  --fm-cyan-dim: rgba(0, 212, 255, 0.15);
+  --fm-cyan-glow: 0 0 20px rgba(0, 212, 255, 0.4);
+
+  /* FM Score Colors */
+  --fm-score-high: #00d4ff;      /* 8+ cyan */
+  --fm-score-good: #4caf50;      /* 6-8 green */
+  --fm-score-mid: #ffca28;       /* 4-6 yellow */
+  --fm-score-low: #ef5350;       /* <4 red */
+
+  /* FM Position Colors */
+  --fm-pos-gk: #ffca28;          /* Goalkeeper - gold */
+  --fm-pos-def: #2196f3;         /* Defender - blue */
+  --fm-pos-mid: #4caf50;         /* Midfielder - green */
+  --fm-pos-fwd: #ff9800;         /* Forward - orange */
+  --fm-pos-wing: #9c27b0;        /* Winger - purple */
+
+  /* FM Star Rating */
+  --fm-star-filled: #ffd700;
+  --fm-star-half: #ffd700;
+  --fm-star-empty: #3d3d5c;
+
+  /* FM Text */
+  --fm-text-primary: #e8e8e8;
+  --fm-text-secondary: #9e9e9e;
+  --fm-text-muted: #616161;
 }
 
 /* ========================================

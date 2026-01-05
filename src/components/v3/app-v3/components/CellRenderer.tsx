@@ -15,6 +15,7 @@ import { Athlete } from '../../types';
 import { ColumnId, ColumnDef, ALL_COLUMNS } from '../config/columns';
 import { DataHealthRing } from '../../DataHealthRing';
 import { getStatusColor, getAge, getScoreColor, getEditPath, getInitialEditValue } from '../helpers';
+import { StarRating, PositionBadge } from '../../ui';
 
 interface EditingCell {
     id: string;
@@ -264,15 +265,16 @@ export const CellRenderer: React.FC<CellRendererProps> = ({
 // --- Sub-components ---
 
 const MatchScoreCell: React.FC<{ score: number }> = ({ score }) => {
-    let scoreColor = 'text-slate-500';
-    if (score >= 90) scoreColor = 'text-pink-500 font-bold';
-    else if (score >= 70) scoreColor = 'text-emerald-400 font-bold';
-    else if (score >= 50) scoreColor = 'text-yellow-500';
+    // FM-style match score colors
+    let scoreColor = 'text-[var(--fm-text-muted)]';
+    if (score >= 90) scoreColor = 'text-[var(--fm-pink)] font-bold';
+    else if (score >= 70) scoreColor = 'text-[var(--fm-cyan)] font-bold';
+    else if (score >= 50) scoreColor = 'text-[var(--fm-score-mid)]';
 
     return (
         <div className="flex items-center gap-2">
-            <span className={`text-lg ${scoreColor}`}>{score}%</span>
-            {score >= 90 && <Sparkles size={12} className="text-pink-500 animate-pulse" />}
+            <span className={`text-lg tabular-nums ${scoreColor}`}>{score}%</span>
+            {score >= 90 && <Sparkles size={12} className="text-[var(--fm-pink)] animate-pulse" />}
         </div>
     );
 };
@@ -288,12 +290,22 @@ const EligibilityCell: React.FC<{ eligibility: { status: string } }> = ({ eligib
 );
 
 const ScoresCompositeCell: React.FC<{ scores: { athletic: number; academic: number; eyeTest: number } }> = ({ scores }) => (
-    <div className="flex items-center gap-3">
-        <span className={`font-bold tabular-nums ${getScoreColor(scores.athletic)}`}>{scores.athletic || 0}</span>
-        <span className={`font-bold tabular-nums ${getScoreColor(scores.academic)}`}>{scores.academic || 0}</span>
-        <span className={`font-bold tabular-nums ${getScoreColor(scores.eyeTest)}`}>{scores.eyeTest || 0}</span>
+    <div className="flex items-center gap-2">
+        <StarRating score={scores.athletic || 0} size="xs" />
+        <StarRating score={scores.academic || 0} size="xs" />
+        <span className={`font-bold tabular-nums text-xs min-w-[18px] ${getFMScoreColor(scores.eyeTest)}`}>
+            {scores.eyeTest || '-'}
+        </span>
     </div>
 );
+
+// FM-style score color helper
+const getFMScoreColor = (score: number): string => {
+    if (score >= 8) return 'text-[var(--fm-score-high)]';
+    if (score >= 6) return 'text-[var(--fm-score-good)]';
+    if (score >= 4) return 'text-[var(--fm-score-mid)]';
+    return 'text-[var(--fm-score-low)]';
+};
 
 const LinksCell: React.FC<{ links: { highlightVideo?: string; pipedrive?: string } }> = ({ links }) => (
     <div className="flex items-center gap-1.5">
@@ -307,9 +319,9 @@ const LinksCell: React.FC<{ links: { highlightVideo?: string; pipedrive?: string
 );
 
 const PositionCell: React.FC<{ position: { primary: string; secondary?: string }; onDoubleClick?: () => void; cellClass: string }> = ({ position, onDoubleClick, cellClass }) => (
-    <div onDoubleClick={onDoubleClick} className={`flex items-center gap-2 ${cellClass}`}>
-        <span className="bg-slate-700/80 px-2.5 py-1 rounded text-xs text-indigo-300 font-medium">{position.primary}</span>
-        {position.secondary && <span className="bg-slate-800/50 px-2 py-0.5 rounded text-xs text-slate-500">{position.secondary}</span>}
+    <div onDoubleClick={onDoubleClick} className={`flex items-center gap-1.5 ${cellClass}`}>
+        <PositionBadge position={position.primary} size="sm" />
+        {position.secondary && <PositionBadge position={position.secondary} variant="secondary" size="xs" />}
     </div>
 );
 

@@ -47,6 +47,26 @@ export interface AcademicBreakdown {
   total: number;
 }
 
+// Match Explanation for Comparison Tool
+export interface MatchFactor {
+  score: number;       // 0-100 for this factor
+  weight: number;      // Weight in overall score (e.g., 30)
+  label: string;       // Human-readable explanation (e.g., "Both Regionalliga performers")
+}
+
+export interface MatchBreakdown {
+  factors: {
+    athletic: MatchFactor;
+    league: MatchFactor;
+    height: MatchFactor;
+    gpa: MatchFactor;
+  };
+  confidence: 'High' | 'Medium' | 'Low';
+  risks: string[];
+  story: string;
+  prediction: string;
+}
+
 export interface EvaluationScores {
   athletic: number; // The "Head" (Calculated 0-10)
   academic: number; // The "Head" (Calculated 0-10)

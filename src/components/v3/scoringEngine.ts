@@ -1,6 +1,6 @@
 
 // ... (Previous existing code: imports, league bonuses, etc.) ...
-import { Athlete, CoachRequestFilters, AthleticBreakdown, AcademicBreakdown, University } from './types';
+import { Athlete, CoachRequestFilters, AthleticBreakdown, AcademicBreakdown, University, MatchBreakdown } from './types';
 
 // 1. LEAGUE MULTIPLIERS (The "Resume" Factor)
 const LEAGUE_BONUS: Record<string, number> = {
@@ -314,6 +314,10 @@ export const calculateCoachFitScore = (athlete: Athlete, filters: CoachRequestFi
 
 export const calculateSimilarity = (target: Athlete, candidate: Athlete): number => {
     if (target.id === candidate.id) return 0;
+
+    // Must match: gender, sport, position category
+    if (target.gender && candidate.gender && target.gender !== candidate.gender) return 0;
+    if (target.sport && candidate.sport && target.sport !== candidate.sport) return 0;
     if (getPositionCategory(target.position.primary) !== getPositionCategory(candidate.position.primary)) return 0;
 
     let score = 0;
@@ -338,9 +342,117 @@ export const calculateSimilarity = (target: Athlete, candidate: Athlete): number
     return Math.round(score);
 }
 
+// --- MATCH BREAKDOWN: Explains WHY athletes match ---
+export const calculateSimilarityBreakdown = (prospect: Athlete, alumni: Athlete): MatchBreakdown | null => {
+    // Early exit if fundamentally incompatible
+    if (prospect.id === alumni.id) return null;
+    if (prospect.gender && alumni.gender && prospect.gender !== alumni.gender) return null;
+    if (prospect.sport && alumni.sport && prospect.sport !== alumni.sport) return null;
+    if (getPositionCategory(prospect.position.primary) !== getPositionCategory(alumni.position.primary)) return null;
+
+    // Calculate individual factor scores
+    const scoreDiff = Math.abs(prospect.scores.athletic - alumni.scores.athletic);
+    const athleticScore = Math.round(Math.max(0, 100 - (scoreDiff * 50)));
+
+    const getLevel = (a: Athlete) => a.history.length ? getLeagueMultiplier(a.history[a.history.length - 1].league) : 0;
+    const prospectLevel = getLevel(prospect);
+    const alumniLevel = getLevel(alumni);
+    const levelDiff = Math.abs(prospectLevel - alumniLevel);
+    const leagueScore = Math.round(Math.max(0, 100 - (levelDiff * 66)));
+
+    const heightDiff = Math.abs((prospect.heightCm || 0) - (alumni.heightCm || 0));
+    const heightScore = Math.round(Math.max(0, 100 - (heightDiff * 5)));
+
+    const gpaDiff = Math.abs((prospect.academic.gpa || 0) - (alumni.academic.gpa || 0));
+    const gpaScore = Math.round(Math.max(0, 100 - (gpaDiff * 30)));
+
+    // Generate human-readable labels
+    const getLeagueName = (a: Athlete) => a.history.length ? a.history[a.history.length - 1].league : 'Unknown';
+    const prospectLeague = getLeagueName(prospect);
+    const alumniLeague = getLeagueName(alumni);
+
+    const athleticLabel = scoreDiff < 1
+        ? 'Nearly identical statistical profile'
+        : scoreDiff < 2
+            ? `Similar output (${prospect.scores.athletic.toFixed(1)} vs ${alumni.scores.athletic.toFixed(1)})`
+            : `Different levels (${prospect.scores.athletic.toFixed(1)} vs ${alumni.scores.athletic.toFixed(1)})`;
+
+    const leagueLabel = prospectLeague === alumniLeague
+        ? `Both ${prospectLeague} performers`
+        : levelDiff < 0.5
+            ? `Similar tier (${prospectLeague} ↔ ${alumniLeague})`
+            : `Different levels (${prospectLeague} vs ${alumniLeague})`;
+
+    const heightLabel = heightDiff === 0
+        ? 'Same height'
+        : heightDiff <= 3
+            ? `${heightDiff}cm difference (${prospect.heightCm || '?'} vs ${alumni.heightCm || '?'})`
+            : `${heightDiff}cm apart (${prospect.heightCm || '?'} vs ${alumni.heightCm || '?'})`;
+
+    const gpaLabel = gpaDiff < 0.2
+        ? `Both ${prospect.academic.gpa?.toFixed(1) || '?'}+ GPA scholars`
+        : gpaDiff < 0.5
+            ? `Similar academics (${prospect.academic.gpa?.toFixed(1) || '?'} vs ${alumni.academic.gpa?.toFixed(1) || '?'})`
+            : `Different GPA levels`;
+
+    // Calculate confidence
+    let dataPoints = 0;
+    const risks: string[] = [];
+
+    if (prospect.history.length >= 2) dataPoints++;
+    if (prospect.heightCm > 0) dataPoints++;
+    if (prospect.academic.gpa > 0) dataPoints++;
+    if (prospect.links?.highlightVideo) dataPoints++;
+    else risks.push('No highlight video');
+
+    if (prospect.academic.toefl && prospect.academic.toefl < 70) risks.push('TOEFL below 70');
+    if (!prospect.academic.sat) risks.push('SAT pending');
+    if (!alumni.collegeCareer) risks.push('No college outcome data');
+
+    const confidence: 'High' | 'Medium' | 'Low' =
+        dataPoints >= 4 && risks.length === 0 ? 'High' :
+        dataPoints >= 2 ? 'Medium' : 'Low';
+
+    // Generate story
+    const position = prospect.position.primary;
+    const trajectory = alumni.collegeCareer?.trajectory || 'placed athlete';
+    const university = alumni.commitment?.university || 'a US college';
+
+    const story = leagueScore >= 80
+        ? `Both are ${position}s from ${prospectLeague} who performed at similar competitive levels – ${alumni.firstName} became a ${trajectory} at ${university}.`
+        : `${prospect.firstName} shows statistical similarities to ${alumni.firstName}, who became a ${trajectory} at ${university}.`;
+
+    // Generate prediction
+    const similarity = calculateSimilarity(prospect, alumni);
+    const division = alumni.collegeCareer?.conferenceLevel || 'college';
+    const minutes = alumni.collegeCareer?.minutesPlayedFreshman || 0;
+    const prediction = similarity >= 80
+        ? `Strong ${similarity}% match predicts similar ${division} outcome. Expect ${Math.round(minutes * 0.9)}+ freshman minutes.`
+        : similarity >= 65
+            ? `Good ${similarity}% match suggests comparable ${division} trajectory with ~${Math.round(minutes * 0.75)} projected freshman minutes.`
+            : `Moderate ${similarity}% match – outcome may vary. Alumni had ${minutes} freshman minutes at ${division}.`;
+
+    return {
+        factors: {
+            athletic: { score: athleticScore, weight: 30, label: athleticLabel },
+            league: { score: leagueScore, weight: 30, label: leagueLabel },
+            height: { score: heightScore, weight: 20, label: heightLabel },
+            gpa: { score: gpaScore, weight: 20, label: gpaLabel },
+        },
+        confidence,
+        risks,
+        story,
+        prediction,
+    };
+};
+
 export const findBestHistoricMatch = (target: Athlete, allAthletes: Athlete[]): Athlete | null => {
-    const candidates = allAthletes.filter(a => 
-        (a.status === 'Placed' || a.cohort === 'Historic') && a.id !== target.id
+    // Pre-filter: must be placed/historic, same gender, same sport
+    const candidates = allAthletes.filter(a =>
+        a.id !== target.id &&
+        (a.status === 'Placed' || a.cohort === 'Historic') &&
+        (!target.gender || !a.gender || a.gender === target.gender) &&
+        (!target.sport || !a.sport || a.sport === target.sport)
     );
     if (candidates.length === 0) return null;
 

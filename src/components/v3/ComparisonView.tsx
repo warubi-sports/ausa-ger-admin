@@ -8,7 +8,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { Athlete, SeasonStat } from './types';
 import { Sparkles, Mail, History, ChevronDown, ChevronUp, Bot, Loader2 } from 'lucide-react';
-import { findBestHistoricMatch, calculateProjection, calculateSimilarity, getLeagueMultiplier } from './scoringEngine';
+import { findBestHistoricMatch, calculateProjection, calculateSimilarity, calculateSimilarityBreakdown, getLeagueMultiplier } from './scoringEngine';
 import { SeasonRow, HeaderRow, calculateSeasonImpact } from './SeasonRow';
 import { generateComparisonSummary, generateLegacyPitch } from './geminiService';
 import html2canvas from 'html2canvas';
@@ -17,6 +17,7 @@ import {
     PitchDrawer,
     FormGuide,
     ProjectionCard,
+    MatchInsightCard,
     ToneType,
     CopyStateType,
     FormGuideData,
@@ -102,6 +103,12 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({ athletes, initia
     const similarityScore = useMemo(() => {
         if (!leftAthlete || !rightAthlete) return 0;
         return calculateSimilarity(leftAthlete, rightAthlete);
+    }, [leftAthlete, rightAthlete]);
+
+    // 2b. MATCH BREAKDOWN (explains WHY they match)
+    const matchBreakdown = useMemo(() => {
+        if (!leftAthlete || !rightAthlete) return null;
+        return calculateSimilarityBreakdown(leftAthlete, rightAthlete);
     }, [leftAthlete, rightAthlete]);
 
     // 3. PROJECTION DATA
@@ -385,6 +392,16 @@ Profile: ${leftAthlete.links.profile || 'Link'}`);
                             rightAthlete={rightAthlete}
                             similarityScore={similarityScore}
                         />
+
+                        {/* MATCH INSIGHT - Why They Match */}
+                        {matchBreakdown && (
+                            <MatchInsightCard
+                                prospect={leftAthlete}
+                                alumni={rightAthlete}
+                                breakdown={matchBreakdown}
+                                similarityScore={similarityScore}
+                            />
+                        )}
 
                         {/* AI COMPARISON SUMMARY */}
                         <div className="bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border border-indigo-500/30 rounded-xl p-4">

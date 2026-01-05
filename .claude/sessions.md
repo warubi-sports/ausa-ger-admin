@@ -233,3 +233,84 @@
 - ✅ Historic tab: 700+ athletes loaded with university placements
 
 **Status**: Complete, deployed to Vercel
+
+---
+
+## 2026-01-04 - UI Polish for Team Demo
+
+**Purpose**: Make V3 look polished for team demo (avoid "amateur" impression)
+
+**What was fixed**:
+- **HeaderBar.tsx**: Refined search input with inner shadow and focus glow
+- **ReadinessWidget.tsx**: Added multi-layer shadows and staggered slideUp animations
+- **OverviewTab.tsx**: Career Consistency section only shows when athlete has history data
+- **ComparablesWidget.tsx**: Increased name truncation width (150px → 220px)
+- **index.css**: Added `slideUp` and `fadeIn` keyframe animations
+
+**Visual improvements**:
+- Stat cards animate in with staggered delays (50/100/150/200ms)
+- Hover states lift cards slightly with enhanced shadow
+- Search input has depth with inner shadow + focus ring
+- Empty sections no longer display
+
+**Files modified**:
+- `src/components/v3/ReadinessWidget.tsx`
+- `src/components/v3/app-v3/layout/HeaderBar.tsx`
+- `src/components/v3/athlete-drawer/tabs/OverviewTab.tsx`
+- `src/components/v3/ComparablesWidget.tsx`
+- `src/index.css`
+
+**Commit**: `f94cfb8` - "Polish UI for team demo: shadows, animations, refined inputs"
+
+---
+
+## 2026-01-04 - ComparisonView Match Clarity
+
+**Problem**: Coaches couldn't understand WHY athletes were matched:
+1. Bug: Boys matching girls (no gender filter)
+2. Bug: Cross-sport matching possible (no sport filter)
+3. UX: Match % was meaningless without explanation
+
+**What was built**:
+
+### Bug Fixes (scoringEngine.ts)
+- Added gender filter to `calculateSimilarity()` - returns 0 if genders don't match
+- Added sport filter to `calculateSimilarity()` - returns 0 if sports don't match
+- Added pre-filtering in `findBestHistoricMatch()` for performance
+
+### New MatchBreakdown System (types.ts + scoringEngine.ts)
+- `MatchFactor` interface: score (0-100), weight, human-readable label
+- `MatchBreakdown` interface: factors, confidence, risks, story, prediction
+- `calculateSimilarityBreakdown()` function returns:
+  - **Factor scores**: Athletic (30%), League (30%), Height (20%), GPA (20%)
+  - **Factor labels**: e.g., "Both Regionalliga performers", "3cm difference"
+  - **Confidence**: High/Medium/Low based on data completeness
+  - **Risks**: Missing video, TOEFL pending, no college outcome data
+  - **Story**: Template-based plain English explanation
+  - **Prediction**: What the match means (e.g., "88% match predicts D1 outcome")
+
+### New MatchInsightCard Component
+- Location: `src/components/v3/comparison-view/components/MatchInsightCard.tsx`
+- Shows factor breakdown with progress bars (sorted by strength)
+- Story section in quoted format
+- Prediction section with prospect's name
+- Confidence badge + risk pills
+
+### Integration (ComparisonView.tsx)
+- Added `matchBreakdown` useMemo
+- Renders MatchInsightCard between FaceOffCard and AI Summary
+
+**Files modified**:
+- `src/components/v3/scoringEngine.ts` - Bug fixes + breakdown function
+- `src/components/v3/types.ts` - MatchBreakdown + MatchFactor interfaces
+- `src/components/v3/comparison-view/components/MatchInsightCard.tsx` - NEW
+- `src/components/v3/comparison-view/components/index.ts` - Export
+- `src/components/v3/comparison-view/index.ts` - Barrel export
+- `src/components/v3/ComparisonView.tsx` - Integration
+
+**Result**: Coaches can now scan and understand match value in 3 seconds:
+- WHY they match (factor breakdown)
+- WHAT it means (story + prediction)
+- HOW confident (confidence + risks)
+
+**Status**: Complete, ready for testing

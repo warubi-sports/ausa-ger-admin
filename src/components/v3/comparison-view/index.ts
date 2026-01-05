@@ -14,6 +14,7 @@ export {
     FaceOffCard,
     FormGuide,
     ProjectionCard,
+    MatchInsightCard,
 } from './components';
 
 export type { ToneType, CopyStateType, FormGuideData } from './components';
