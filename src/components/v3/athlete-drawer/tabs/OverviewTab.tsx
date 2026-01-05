@@ -73,7 +73,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                     <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-amber-400 to-amber-600" />
                     <div className="flex items-center gap-4 p-6">
                         <div className="
-                            p-3 rounded-lg
+                            p-4 rounded-lg
                             bg-amber-500/20 text-amber-400
                             shadow-[inset_0_2px_4px_rgba(0,0,0,0.2)]
                         ">
@@ -163,7 +163,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                                 onClick={onGenerateAIAnalysis}
                                 disabled={loadingAi}
                                 className="
-                                    flex items-center gap-2 px-4 py-2
+                                    flex items-center gap-2 px-4 py-2.5
                                     text-[10px] font-bold uppercase tracking-wider rounded
                                     bg-[var(--fm-pink)]/15 text-[var(--fm-pink)]
                                     hover:bg-[var(--fm-pink)]/25
@@ -234,10 +234,10 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                         ) : (
                             <div className="flex flex-col items-center justify-center py-16 text-center">
                                 <div className="
-                                    p-4 rounded-lg
+                                    p-6 rounded-lg
                                     bg-[var(--fm-bg-header)] text-slate-600
                                     shadow-[inset_0_2px_4px_rgba(0,0,0,0.4)]
-                                    mb-4
+                                    mb-6
                                 ">
                                     <Bot size={32} />
                                 </div>
@@ -265,7 +265,7 @@ const FMSectionHeader: React.FC<{
     timestamp?: string;
     action?: React.ReactNode;
 }> = ({ icon, title, badge, timestamp, action }) => (
-    <div className="flex items-center justify-between mb-4">
+    <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2.5">
             <span className="text-[var(--fm-pink)]">{icon}</span>
             <h3 className="text-[10px] uppercase tracking-widest font-bold text-slate-400">

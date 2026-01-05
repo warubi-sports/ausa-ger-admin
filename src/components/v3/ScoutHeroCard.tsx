@@ -54,7 +54,7 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
 
                 {/* Strength Tags */}
                 {athlete.ai.strengths.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mt-5">
+                    <div className="flex flex-wrap gap-2.5 mt-6">
                         {athlete.ai.strengths.slice(0, 4).map(s => (
                             <span
                                 key={s}
@@ -95,7 +95,7 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
                 border-t border-[var(--fm-border)]
                 flex items-center justify-between
             ">
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-3">
                     <ActionLink
                         href={athlete.links.highlightVideo}
                         icon={<Play size={13} />}
@@ -148,7 +148,7 @@ const ActionLink: React.FC<{
     active: boolean;
     accent?: boolean;
 }> = ({ href, icon, label, active, accent }) => {
-    const baseStyles = "flex items-center gap-1.5 px-3 py-2 text-[11px] font-medium rounded transition-all duration-200";
+    const baseStyles = "flex items-center gap-1.5 px-3 py-2.5 text-[11px] font-medium rounded transition-all duration-200";
     const activeStyles = accent
         ? "bg-[var(--fm-pink)]/15 text-[var(--fm-pink)] hover:bg-[var(--fm-pink)]/25 border border-[var(--fm-pink)]/30"
         : "bg-[var(--fm-bg-tertiary)] text-slate-300 hover:bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)]";

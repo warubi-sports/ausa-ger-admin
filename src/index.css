@@ -379,6 +379,65 @@
   color: var(--fm-pink);
 }
 
+/* ================================================
+   FM DRAWER LAYOUT SYSTEM
+   Consistent spacing throughout drawer panels
+   ================================================ */
+
+/* Drawer content container - standardized padding */
+.fm-drawer-content {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Drawer section - each major content block */
+.fm-drawer-section {
+  width: 100%;
+}
+
+/* Drawer card - replaces inline FMPanel styles */
+.fm-drawer-card {
+  background: linear-gradient(180deg, #16162e 0%, #121226 100%);
+  border: 1px solid var(--fm-border);
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  overflow: hidden;
+}
+
+/* Card header - dark header bar */
+.fm-drawer-card-header {
+  padding: 16px 24px;
+  background: #0a0a14;
+  border-bottom: 1px solid var(--fm-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fm-drawer-card-header h3 {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--fm-text-muted);
+  margin: 0;
+}
+
+/* Card body - content area */
+.fm-drawer-card-body {
+  padding: 24px;
+}
+
+/* Grid layouts inside drawer */
+.fm-drawer-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
 /* FM Position Badge */
 .fm-pos-badge {
   display: inline-flex;

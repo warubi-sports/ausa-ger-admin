@@ -306,7 +306,7 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
                 />
 
                 {/* Content - FM style scrolling area */}
-                <div className="flex-1 overflow-y-auto custom-scrollbar px-6 py-6 space-y-6 bg-[var(--fm-bg-secondary)]">
+                <div className="flex-1 overflow-y-auto custom-scrollbar fm-drawer-content bg-[var(--fm-bg-secondary)]">
                     {activeTab === 'overview' && (
                         <OverviewTab
                             formData={formData}
@@ -468,7 +468,7 @@ const DrawerHeader: React.FC<DrawerHeaderProps> = ({
         </div>
 
         {/* FM-style Tab Navigation */}
-        <div className="fm-tabs px-6 py-2 bg-[var(--fm-bg-primary)] border-b border-[var(--fm-border)]">
+        <div className="fm-tabs px-6 py-3 bg-[var(--fm-bg-primary)] border-b border-[var(--fm-border)]">
             <TabButton tab="overview" activeTab={activeTab} setActiveTab={setActiveTab} icon={<User size={13}/>}>Overview</TabButton>
             <TabButton tab="athletic" activeTab={activeTab} setActiveTab={setActiveTab} icon={<Activity size={13}/>}>Athletic</TabButton>
             <TabButton tab="academic" activeTab={activeTab} setActiveTab={setActiveTab} icon={<GraduationCap size={13}/>}>Admissions</TabButton>
