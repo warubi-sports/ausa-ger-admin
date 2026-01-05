@@ -1,8 +1,8 @@
 /**
- * FMPanel - Football Manager Style Panel Container
+ * FMPanel - Football Manager Style Panel Components
  *
- * Layered depth with inner shadows, dark headers, and FM aesthetic.
- * Use this as the base container for all drawer sections.
+ * Uses drawer__* CSS classes for consistent spacing.
+ * All styling via CSS variables - no inline Tailwind spacing.
  */
 
 import React from 'react';
@@ -21,15 +21,8 @@ export const FMPanel: React.FC<FMPanelProps> = ({
     className = '',
     noPadding = false,
 }) => (
-    <div className={`
-        rounded-lg overflow-hidden
-        bg-gradient-to-b from-[#16162e] to-[#121226]
-        border border-[var(--fm-border)]
-        shadow-[0_4px_20px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)]
-        ${noPadding ? '' : 'space-xl'}
-        ${className}
-    `}>
-        {children}
+    <div className={`drawer__card ${className}`}>
+        {noPadding ? children : <div className="drawer__card-body">{children}</div>}
     </div>
 );
 
@@ -53,36 +46,21 @@ export const FMPanelWithHeader: React.FC<FMPanelWithHeaderProps> = ({
     children,
     className = '',
 }) => (
-    <div className={`
-        rounded-lg overflow-hidden
-        bg-gradient-to-b from-[#16162e] to-[#121226]
-        border border-[var(--fm-border)]
-        shadow-[0_4px_20px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)]
-        ${className}
-    `}>
+    <div className={`drawer__card ${className}`}>
         {/* Dark header */}
-        <div className="
-            space-x-xl space-y-lg
-            bg-[#0a0a14]
-            border-b border-[var(--fm-border)]
-            flex items-center justify-between
-        ">
-            <div className="flex items-center gap-sm">
-                {icon && <span className="text-slate-500">{icon}</span>}
-                <h3 className="text-[10px] uppercase tracking-widest font-bold text-slate-400">
-                    {title}
-                </h3>
+        <div className="drawer__card-header">
+            <div className="drawer__card-title">
+                {icon && <span className="drawer__section-title">{icon}</span>}
+                <h3 className="drawer__section-title">{title}</h3>
                 {badge && (
-                    <span className="text-[9px] font-medium text-slate-600 bg-slate-800/50 px-3 py-1 rounded">
-                        {badge}
-                    </span>
+                    <span className="drawer__badge">{badge}</span>
                 )}
             </div>
             {action}
         </div>
 
         {/* Content */}
-        <div className="space-xl">
+        <div className="drawer__card-body">
             {children}
         </div>
     </div>
@@ -92,11 +70,7 @@ export const FMPanelWithHeader: React.FC<FMPanelWithHeaderProps> = ({
  * FM Section Divider
  */
 export const FMDivider: React.FC<{ className?: string }> = ({ className = '' }) => (
-    <div className={`
-        h-px w-full
-        bg-gradient-to-r from-transparent via-[var(--fm-border)] to-transparent
-        ${className}
-    `} />
+    <div className={`drawer__divider ${className}`} />
 );
 
 /**
@@ -117,22 +91,12 @@ export const FMSectionHeader: React.FC<FMSectionHeaderProps> = ({
     timestamp,
     action,
 }) => (
-    <div className="flex items-center justify-between mb-xl">
-        <div className="flex items-center gap-sm">
-            {icon && <span className="text-[var(--fm-pink)]">{icon}</span>}
-            <h3 className="text-[10px] uppercase tracking-widest font-bold text-slate-400">
-                {title}
-            </h3>
-            {subtitle && (
-                <span className="text-[9px] font-medium text-slate-600 bg-[var(--fm-bg-tertiary)] px-3 py-1 rounded">
-                    {subtitle}
-                </span>
-            )}
-            {timestamp && (
-                <span className="text-[9px] text-slate-600">
-                    {timestamp}
-                </span>
-            )}
+    <div className="drawer__section-header">
+        <div className="drawer__section-title">
+            {icon}
+            <span>{title}</span>
+            {subtitle && <span className="drawer__badge">{subtitle}</span>}
+            {timestamp && <span className="drawer__score-bar-sublabel">{timestamp}</span>}
         </div>
         {action}
     </div>
@@ -140,12 +104,12 @@ export const FMSectionHeader: React.FC<FMSectionHeaderProps> = ({
 
 /**
  * FM Stat Block - For key-value displays
+ * Uses drawer__stat CSS classes
  */
 interface FMStatBlockProps {
     label: string;
     value: string | number;
-    accent?: 'cyan' | 'pink' | 'green' | 'default';
-    size?: 'sm' | 'md' | 'lg';
+    accent?: 'cyan' | 'pink' | 'green' | 'yellow' | 'default';
 }
 
 export const FMStatBlock: React.FC<FMStatBlockProps> = ({
@@ -153,12 +117,12 @@ export const FMStatBlock: React.FC<FMStatBlockProps> = ({
     value,
     accent = 'default',
 }) => {
-    const accentClass = accent === 'cyan' ? 'accent-cyan' : accent === 'pink' ? 'accent-pink' : '';
+    const accentClass = accent !== 'default' ? `drawer__stat-value--${accent}` : '';
 
     return (
-        <div className="fm-stat-block">
-            <div className="fm-stat-block-label">{label}</div>
-            <div className={`fm-stat-block-value ${accentClass}`} title={String(value || '—')}>
+        <div className="drawer__stat">
+            <div className="drawer__stat-label">{label}</div>
+            <div className={`drawer__stat-value ${accentClass}`} title={String(value || '—')}>
                 {value || '—'}
             </div>
         </div>

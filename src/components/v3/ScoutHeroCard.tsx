@@ -1,8 +1,8 @@
 /**
  * ScoutHeroCard - FM-Style Athlete Summary
  *
- * Premium card with FM depth, stat blocks with inner shadows,
- * and refined visual hierarchy.
+ * Uses drawer__* CSS classes for consistent spacing.
+ * Premium card with FM depth, stat blocks with inner shadows.
  */
 
 import React, { useState } from 'react';
@@ -41,25 +41,22 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
     const hasProfile = !!athlete.links.profile;
 
     return (
-        <FMPanel noPadding className="relative">
+        <FMPanel noPadding className="drawer__hero">
             {/* Subtle top accent glow */}
-            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--fm-pink)]/30 to-transparent" />
+            <div className="drawer__hero-glow" />
 
             {/* Content */}
-            <div className="layout-card-body">
+            <div className="drawer__card-body">
                 {/* AI Summary */}
-                <p className="text-[15px] text-slate-300 leading-relaxed">
+                <p className="drawer__hero-summary">
                     {summary}
                 </p>
 
                 {/* Strength Tags */}
                 {athlete.ai.strengths.length > 0 && (
-                    <div className="layout-row mt-6 flex-wrap">
+                    <div className="drawer__hero-tags">
                         {athlete.ai.strengths.slice(0, 4).map(s => (
-                            <span
-                                key={s}
-                                className="text-[9px] uppercase font-bold tracking-widest text-[var(--fm-pink)] bg-[var(--fm-pink)]/10 px-3 py-1.5 rounded border border-[var(--fm-pink)]/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
-                            >
+                            <span key={s} className="drawer__hero-tag">
                                 {s}
                             </span>
                         ))}
@@ -67,10 +64,10 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
                 )}
 
                 {/* Divider */}
-                <div className="my-6 h-px bg-gradient-to-r from-transparent via-[var(--fm-border)] to-transparent" />
+                <div className="drawer__hero-divider" />
 
                 {/* Key Stats - FM Stat Blocks */}
-                <div className="layout-stat-grid">
+                <div className="drawer__grid drawer__grid--4">
                     <FMStatBlock label="Position" value={athlete.position.primary} />
                     <FMStatBlock label="Country" value={athlete.citizenship || '—'} />
                     <FMStatBlock label="Major" value={athlete.academic.major || 'Undecided'} />
@@ -83,8 +80,8 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
             </div>
 
             {/* Actions Footer */}
-            <div className="layout-card-header">
-                <div className="layout-row">
+            <div className="drawer__actions">
+                <div className="drawer__action-group">
                     <ActionLink
                         href={athlete.links.highlightVideo}
                         icon={<Play size={13} />}
@@ -102,12 +99,12 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
 
                 <button
                     onClick={handleCopy}
-                    className="layout-row-sm text-[11px] font-medium text-slate-500 hover:text-slate-300 transition-colors duration-200 px-3 py-1.5 rounded hover:bg-[var(--fm-bg-tertiary)]"
+                    className={`drawer__copy-btn ${copied ? 'drawer__copy-btn--success' : ''}`}
                 >
                     {copied ? (
                         <>
-                            <Check size={13} className="text-[var(--fm-green)]" />
-                            <span className="text-[var(--fm-green)]">Copied</span>
+                            <Check size={13} />
+                            <span>Copied</span>
                         </>
                     ) : (
                         <>
@@ -130,18 +127,18 @@ const ActionLink: React.FC<{
     active: boolean;
     accent?: boolean;
 }> = ({ href, icon, label, active, accent }) => {
-    const baseStyles = "layout-row-sm px-3 py-2.5 text-[11px] font-medium rounded transition-all duration-200";
-    const activeStyles = accent
-        ? "bg-[var(--fm-pink)]/15 text-[var(--fm-pink)] hover:bg-[var(--fm-pink)]/25 border border-[var(--fm-pink)]/30"
-        : "bg-[var(--fm-bg-tertiary)] text-slate-300 hover:bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)]";
-    const inactiveStyles = "bg-[var(--fm-bg-primary)] text-slate-600 cursor-not-allowed border border-[var(--fm-border)]/50";
+    const stateClass = !active
+        ? 'drawer__action-btn--disabled'
+        : accent
+            ? 'drawer__action-btn--primary'
+            : 'drawer__action-btn--secondary';
 
     return (
         <a
             href={active ? href : '#'}
             target="_blank"
             rel="noreferrer"
-            className={`${baseStyles} ${active ? activeStyles : inactiveStyles}`}
+            className={`drawer__action-btn ${stateClass}`}
             onClick={(e) => !active && e.preventDefault()}
         >
             {icon}

@@ -1,14 +1,14 @@
 /**
- * ScoreCard - FM-Style Evaluation Display (Premium)
+ * ScoreCard - FM-Style Evaluation Display
  *
- * Chunky 14px attribute bars with value overlay,
- * dark header, FM depth styling.
+ * Uses drawer__* CSS classes for consistent spacing.
+ * Chunky 10px attribute bars with value overlay, FM color coding.
  */
 
 import React from 'react';
 import { EvaluationScores } from './types';
 import { Eye, Zap, GraduationCap } from 'lucide-react';
-import { FMScoreRow, FMPanel } from './ui';
+import { FMScoreRow, FMPanelWithHeader } from './ui';
 
 interface ScoreCardProps {
     scores: EvaluationScores;
@@ -18,20 +18,12 @@ interface ScoreCardProps {
 
 export const ScoreCard: React.FC<ScoreCardProps> = ({ scores, onChange }) => {
     return (
-        <FMPanel noPadding className="h-full">
-            {/* Dark header */}
-            <div className="
-                px-6 py-4
-                bg-[var(--fm-bg-header)]
-                border-b border-[var(--fm-border)]
-            ">
-                <h3 className="text-[10px] uppercase tracking-widest font-bold text-slate-400">
-                    Evaluation Scores
-                </h3>
-            </div>
-
+        <FMPanelWithHeader
+            title="Evaluation Scores"
+            className="h-full"
+        >
             {/* Score Items */}
-            <div className="p-6 space-y-6">
+            <div className="drawer__section-content">
                 <FMScoreRow
                     icon={<Eye size={15} />}
                     label="Eye Test"
@@ -41,7 +33,7 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({ scores, onChange }) => {
                     onChange={(val) => onChange?.('eyeTest', val)}
                 />
 
-                <div className="h-px bg-[var(--fm-border)]/50" />
+                <div className="drawer__divider" />
 
                 <FMScoreRow
                     icon={<Zap size={15} />}
@@ -50,7 +42,7 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({ scores, onChange }) => {
                     value={scores.athletic}
                 />
 
-                <div className="h-px bg-[var(--fm-border)]/50" />
+                <div className="drawer__divider" />
 
                 <FMScoreRow
                     icon={<GraduationCap size={15} />}
@@ -60,25 +52,20 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({ scores, onChange }) => {
                 />
             </div>
 
-            {/* Footer with legend */}
-            <div className="
-                px-6 py-4
-                bg-[var(--fm-bg-header)]/50
-                border-t border-[var(--fm-border)]/50
-                flex items-center justify-center gap-4
-            ">
-                <LegendDot color="bg-cyan-400" label="8+" />
-                <LegendDot color="bg-green-500" label="6-8" />
-                <LegendDot color="bg-amber-500" label="4-6" />
-                <LegendDot color="bg-red-500" label="<4" />
+            {/* Legend */}
+            <div className="drawer__legend">
+                <LegendDot color="cyan" label="8+" />
+                <LegendDot color="green" label="6-8" />
+                <LegendDot color="amber" label="4-6" />
+                <LegendDot color="red" label="<4" />
             </div>
-        </FMPanel>
+        </FMPanelWithHeader>
     );
 };
 
 const LegendDot: React.FC<{ color: string; label: string }> = ({ color, label }) => (
-    <div className="flex items-center gap-1.5">
-        <div className={`w-2 h-2 rounded-full ${color}`} />
-        <span className="text-[9px] text-slate-600 font-medium">{label}</span>
+    <div className="drawer__legend-item">
+        <div className={`drawer__legend-dot drawer__legend-dot--${color}`} />
+        <span className="drawer__legend-label">{label}</span>
     </div>
 );
