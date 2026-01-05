@@ -438,7 +438,7 @@ const DrawerHeader: React.FC<DrawerHeaderProps> = ({
                         <span className={`px-2.5 py-1 rounded-lg text-xs font-medium tracking-wide ${
                             isPlaced
                                 ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                                : 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20'
+                                : 'bg-[var(--fm-pink-dim)] text-[var(--fm-pink)] border border-[var(--fm-pink)]/20'
                         }`}>
                             {athlete.cohort}
                         </span>
@@ -514,7 +514,7 @@ const TabButton: React.FC<TabButtonProps> = ({ tab, activeTab, setActiveTab, ico
         if (variant === 'amber') {
             return 'bg-amber-500/15 text-amber-400 border-amber-500/30 shadow-sm shadow-amber-500/10';
         }
-        return 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30 shadow-sm shadow-indigo-500/10';
+        return 'bg-[var(--fm-pink-dim)] text-[var(--fm-pink)] border-[var(--fm-pink)]/30 shadow-sm shadow-[var(--fm-pink)]/10';
     };
 
     return (

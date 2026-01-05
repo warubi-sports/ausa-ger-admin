@@ -65,7 +65,7 @@ export const AthleteTable: React.FC<AthleteTableProps> = ({
     onRetry,
 }) => {
     return (
-        <div className="flex-1 overflow-auto custom-scrollbar bg-slate-900/80 border border-slate-800/80 rounded-xl shadow-lg shadow-black/20 relative">
+        <div className="flex-1 overflow-auto custom-scrollbar bg-[var(--fm-bg-primary)] border border-slate-800/80 rounded-xl shadow-lg shadow-black/20 relative">
             <table className="w-full text-left text-sm whitespace-nowrap">
                 <TableHeader
                     visibleColumnIds={visibleColumnIds}
@@ -142,7 +142,7 @@ const LoadingRow: React.FC<{ colSpan: number; activeCohort: string; onRetry?: ()
     <tr>
         <td colSpan={colSpan} className="p-16 text-center">
             <div className="flex flex-col items-center gap-4">
-                <Loader2 size={40} className="animate-spin text-indigo-400" />
+                <Loader2 size={40} className="animate-spin text-[var(--fm-pink)]" />
                 <div className="text-slate-400">
                     <p className="font-medium">Loading {activeCohort === 'Historic' ? 'historical data' : 'athletes'}...</p>
                     {activeCohort === 'Historic' && (
@@ -177,7 +177,7 @@ const ErrorRow: React.FC<{ colSpan: number; error: string; onRetry?: () => void 
                 {onRetry && (
                     <button
                         onClick={onRetry}
-                        className="mt-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg transition-colors flex items-center gap-2 font-medium"
+                        className="mt-2 px-5 py-2.5 bg-[var(--fm-pink)] hover:bg-[var(--fm-pink-hover)] text-white rounded-lg transition-colors flex items-center gap-2 font-medium"
                     >
                         <RefreshCw size={16} />
                         Try Again
@@ -194,8 +194,8 @@ const EmptyRow: React.FC<{ colSpan: number; coachFilters: CoachRequestFilters | 
             <div className="flex flex-col items-center gap-3">
                 <Search size={32} className="opacity-20" />
                 <p>No athletes found matching your current filters.</p>
-                {coachFilters && <p className="text-indigo-400 text-xs">Try clearing the magic search request.</p>}
-                {readinessFilter !== 'All' && <p className="text-indigo-400 text-xs">Showing only: <strong>{readinessFilter}</strong> profiles.</p>}
+                {coachFilters && <p className="text-[var(--fm-pink)] text-xs">Try clearing the magic search request.</p>}
+                {readinessFilter !== 'All' && <p className="text-[var(--fm-pink)] text-xs">Showing only: <strong>{readinessFilter}</strong> profiles.</p>}
             </div>
         </td>
     </tr>
@@ -210,8 +210,8 @@ interface GroupHeaderProps {
 }
 
 const GroupHeader: React.FC<GroupHeaderProps> = ({ status, count, isCollapsed, visibleColumnIds, onToggle }) => (
-    <tr className="bg-slate-800/50 hover:bg-slate-800 cursor-pointer transition-colors" onClick={onToggle}>
-        <td className="sticky left-0 z-40 bg-slate-900 border-r border-slate-800 px-4 py-3 border-b border-slate-700/50 shadow-[4px_0_8px_-2px_rgba(0,0,0,0.5)]">
+    <tr className="bg-[var(--fm-bg-secondary)] hover:bg-[var(--fm-bg-tertiary)] cursor-pointer transition-colors" onClick={onToggle}>
+        <td className="sticky left-0 z-40 bg-[var(--fm-bg-primary)] border-r border-slate-800 px-4 py-3 border-b border-slate-700/50 shadow-[4px_0_8px_-2px_rgba(0,0,0,0.5)]">
             <div className="flex items-center gap-2">
                 {isCollapsed ? <ChevronRight size={16} className="text-slate-400" /> : <ChevronUp size={16} className="text-slate-400" />}
                 <span className={`px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wide border ${getStatusColor(status)}`}>

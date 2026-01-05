@@ -57,8 +57,9 @@ export const DataHealthRing: React.FC<DataHealthRingProps> = ({
     const circumference = 2 * Math.PI * radius;
     const offset = circumference - (score / 100) * circumference;
 
+    // FM-style ring colors
     const ringColor =
-        status === 'Ready' ? 'text-emerald-400' : status === 'Almost' ? 'text-amber-400' : 'text-red-400';
+        status === 'Ready' ? 'text-[var(--fm-cyan)]' : status === 'Almost' ? 'text-[var(--fm-score-mid)]' : 'text-[var(--fm-score-low)]';
 
     return (
         <div className={`relative inline-flex items-center justify-center ${className}`} ref={popoverRef}>
@@ -154,8 +155,9 @@ const HealthPopover: React.FC<HealthPopoverProps> = ({
     onToggleCompleted,
     onFix,
 }) => {
+    // FM-style popover header colors
     const bgColor =
-        status === 'Ready' ? 'bg-emerald-500/10' : status === 'Incomplete' ? 'bg-red-500/10' : 'bg-yellow-500/10';
+        status === 'Ready' ? 'bg-[var(--fm-cyan-dim)]' : status === 'Incomplete' ? 'bg-red-500/10' : 'bg-yellow-500/10';
 
     return (
         <div
@@ -244,7 +246,7 @@ const MissingItemRow: React.FC<{ item: HealthItem; onFix: (id: string) => void }
 
             <button
                 onClick={() => onFix(item.id)}
-                className="text-[10px] bg-indigo-600 hover:bg-indigo-500 text-white px-2 py-1 rounded transition-colors flex items-center gap-1 shadow-sm"
+                className="text-[10px] bg-[var(--fm-pink)] hover:bg-[var(--fm-pink-hover)] text-white px-2 py-1 rounded transition-colors flex items-center gap-1 shadow-sm"
             >
                 Fix Now <ChevronRight size={10} />
             </button>

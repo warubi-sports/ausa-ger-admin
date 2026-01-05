@@ -1,13 +1,14 @@
 /**
- * ScoreCard - Elegant Evaluation Display
+ * ScoreCard - FM-Style Evaluation Display
  *
- * Clean horizontal progress bars with refined typography.
- * Replaces cramped ring layout with scannable rows.
+ * Uses FM-inspired attribute bars with color coding.
+ * Integrates with the FM theme for consistent styling.
  */
 
 import React from 'react';
 import { EvaluationScores } from './types';
 import { Eye, Zap, GraduationCap } from 'lucide-react';
+import { AttributeBar } from './ui';
 
 interface ScoreCardProps {
     scores: EvaluationScores;
@@ -16,17 +17,18 @@ interface ScoreCardProps {
 }
 
 export const ScoreCard: React.FC<ScoreCardProps> = ({ scores, onChange }) => {
+    // FM-style color system
     const getColor = (score: number) => {
-        if (score >= 8) return { bg: 'bg-emerald-500', text: 'text-emerald-400' };
-        if (score >= 6) return { bg: 'bg-indigo-500', text: 'text-indigo-400' };
-        if (score >= 4) return { bg: 'bg-amber-500', text: 'text-amber-400' };
-        return { bg: 'bg-slate-600', text: 'text-slate-400' };
+        if (score >= 8) return { bg: 'bg-[var(--fm-score-high)]', text: 'text-[var(--fm-score-high)]', var: 'cyan' as const };
+        if (score >= 6) return { bg: 'bg-[var(--fm-score-good)]', text: 'text-[var(--fm-score-good)]', var: 'green' as const };
+        if (score >= 4) return { bg: 'bg-[var(--fm-score-mid)]', text: 'text-[var(--fm-score-mid)]', var: 'yellow' as const };
+        return { bg: 'bg-[var(--fm-score-low)]', text: 'text-[var(--fm-score-low)]', var: 'red' as const };
     };
 
     return (
-        <div className="rounded-2xl bg-gradient-to-b from-slate-900/80 to-slate-900/40 border border-slate-800/50 overflow-hidden h-full">
+        <div className="rounded-2xl bg-gradient-to-b from-[var(--fm-bg-secondary)] to-[var(--fm-bg-primary)] border border-slate-800/50 overflow-hidden h-full">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-800/40">
+            <div className="px-6 py-4 border-b border-slate-800/40 bg-[var(--fm-bg-header)]">
                 <h3 className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">
                     Evaluation Scores
                 </h3>
@@ -101,16 +103,16 @@ const ScoreRow: React.FC<ScoreRowProps> = ({
                 </span>
             </div>
 
-            {/* Progress Bar */}
-            <div className="relative h-2 bg-slate-800/80 rounded-full overflow-hidden">
+            {/* FM-Style Progress Bar */}
+            <div className="relative h-2.5 bg-[var(--fm-bg-tertiary)] rounded-full overflow-hidden">
                 <div
                     className={`absolute inset-y-0 left-0 ${colors.bg} rounded-full transition-all duration-500 ease-out`}
                     style={{ width: `${percentage}%` }}
                 />
                 {/* Shimmer effect */}
                 <div
-                    className={`absolute inset-y-0 left-0 bg-gradient-to-r from-transparent via-white/10 to-transparent rounded-full transition-all duration-500`}
-                    style={{ width: `${percentage}%` }}
+                    className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent rounded-full"
+                    style={{ width: `${percentage}%`, transform: 'skewX(-20deg)' }}
                 />
             </div>
 
