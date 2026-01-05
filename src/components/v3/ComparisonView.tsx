@@ -25,12 +25,24 @@ import { FaceOffCard } from './future-casting';
 
 interface ComparisonViewProps {
     athletes: Athlete[];
+    initialSelection?: { prospectId: string; matchId: string } | null;
 }
 
-export const ComparisonView: React.FC<ComparisonViewProps> = ({ athletes }) => {
-    const [leftId, setLeftId] = useState<string>(athletes.length > 0 ? athletes[0].id : '');
-    const [rightId, setRightId] = useState<string>('');
-    const [manualOverride, setManualOverride] = useState(false);
+export const ComparisonView: React.FC<ComparisonViewProps> = ({ athletes, initialSelection }) => {
+    const [leftId, setLeftId] = useState<string>(
+        initialSelection?.prospectId || (athletes.length > 0 ? athletes[0].id : '')
+    );
+    const [rightId, setRightId] = useState<string>(initialSelection?.matchId || '');
+    const [manualOverride, setManualOverride] = useState(!!initialSelection?.matchId);
+
+    // Handle external navigation from "View Comp" button
+    useEffect(() => {
+        if (initialSelection?.prospectId && initialSelection?.matchId) {
+            setLeftId(initialSelection.prospectId);
+            setRightId(initialSelection.matchId);
+            setManualOverride(true);
+        }
+    }, [initialSelection?.prospectId, initialSelection?.matchId]);
 
     // UI State
     const [showHistory, setShowHistory] = useState(false);

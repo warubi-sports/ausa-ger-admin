@@ -206,7 +206,7 @@ const App: React.FC = () => {
 
                 {viewMode === 'comparison' ? (
                     <Suspense fallback={<div className="flex items-center justify-center p-8"><Loader2 className="animate-spin" /></div>}>
-                        <ComparisonView athletes={athletes} />
+                        <ComparisonView athletes={athletes} initialSelection={comparisonInitial} />
                     </Suspense>
                 ) : (
                     <>
@@ -296,6 +296,7 @@ const App: React.FC = () => {
                         onClose={() => { setSelectedAthlete(null); setAthleteFocusField(null); }}
                         onSave={handleUpdateAthlete}
                         onShare={(athlete) => setShareAthlete(athlete)}
+                        onViewComparison={handleViewComparison}
                     />
                 )}
 
