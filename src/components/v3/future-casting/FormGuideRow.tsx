@@ -16,10 +16,10 @@ interface FormGuideRowProps {
 }
 
 const TIER_STYLES: Record<string, string> = {
-    'ELITE': 'bg-gradient-to-r from-purple-500/20 to-amber-500/20 border-purple-500/30 text-purple-300',
-    'HIGH': 'bg-indigo-500/20 border-indigo-500/30 text-indigo-300',
-    'MID': 'bg-blue-500/20 border-blue-500/30 text-blue-300',
-    'LOW': 'bg-slate-700/50 border-slate-600/30 text-slate-400',
+    'ELITE': 'bg-[var(--fm-pink-dim)] border-[var(--fm-pink)]/30 text-[var(--fm-pink)]',
+    'HIGH': 'bg-[var(--fm-cyan)]/15 border-[var(--fm-cyan)]/30 text-[var(--fm-cyan)]',
+    'MID': 'bg-[var(--fm-yellow)]/15 border-[var(--fm-yellow)]/30 text-[var(--fm-yellow)]',
+    'LOW': 'bg-[var(--fm-bg-tertiary)] border-[var(--fm-border)] text-slate-400',
 };
 
 export const FormGuideRow: React.FC<FormGuideRowProps> = ({ stat, position, isAlumni = false }) => {
@@ -35,16 +35,16 @@ export const FormGuideRow: React.FC<FormGuideRowProps> = ({ stat, position, isAl
             <span className={`px-1.5 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider border ${TIER_STYLES[label] || TIER_STYLES.LOW}`}>
                 {label}
             </span>
-            <div className="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div className="flex-1 h-1 bg-[var(--fm-bg-primary)] rounded-full overflow-hidden">
                 <div
-                    className={`h-full rounded-full transition-all duration-500 ${
-                        isAlumni ? 'bg-gradient-to-r from-amber-500 to-amber-400' : 'bg-gradient-to-r from-teal-500 to-cyan-400'
+                    className={`h-full rounded-full transition-all duration-300 ${
+                        isAlumni ? 'bg-amber-500' : 'bg-[var(--fm-cyan)]'
                     }`}
                     style={{ width: `${Math.min(100, (stat.minutes / 2500) * 100)}%` }}
                 />
             </div>
-            <div className="w-6 h-6 rounded bg-slate-800 flex items-center justify-center">
-                <span className="text-[10px] font-bold text-white">{rating}</span>
+            <div className="w-5 h-5 rounded bg-[var(--fm-bg-tertiary)] flex items-center justify-center">
+                <span className="text-[9px] font-bold text-white">{rating}</span>
             </div>
         </div>
     );

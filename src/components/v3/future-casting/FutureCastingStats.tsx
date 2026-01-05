@@ -30,16 +30,16 @@ export const StatItem: React.FC<StatItemProps> = ({
     const isEqual = Math.abs(diff) < 0.01;
 
     return (
-        <div className="flex items-center justify-between py-1.5 border-b border-slate-800/50 last:border-0">
+        <div className="flex items-center justify-between py-1.5 border-b border-[var(--fm-border)]/50 last:border-0">
             <div className="flex items-center gap-1.5">
                 {!isEqual && (
                     <span className={`text-[9px] font-bold px-1 py-0.5 rounded ${
-                        isBetter ? 'bg-teal-500/20 text-teal-400' : 'bg-rose-500/20 text-rose-400'
+                        isBetter ? 'bg-[var(--fm-green)]/20 text-[var(--fm-green)]' : 'bg-[var(--fm-red)]/20 text-[var(--fm-red)]'
                     }`}>
                         {diff > 0 ? '+' : ''}{diff.toFixed(unit === 's' ? 2 : 0)}
                     </span>
                 )}
-                <span className={`text-xs font-bold ${isBetter || isEqual ? 'text-white' : 'text-slate-400'}`}>
+                <span className={`text-xs font-bold ${isBetter || isEqual ? 'text-white' : 'text-slate-500'}`}>
                     {prospectVal}{unit}
                 </span>
             </div>
@@ -70,16 +70,16 @@ export const StatRow: React.FC<StatRowProps> = ({
     const isEqual = diff === 0;
 
     return (
-        <div className={`grid grid-cols-3 py-1.5 border-b border-slate-800/50 last:border-0 items-center ${highlight ? 'bg-slate-800/30 -mx-3 px-3' : ''}`}>
+        <div className={`grid grid-cols-3 py-1.5 border-b border-[var(--fm-border)]/50 last:border-0 items-center ${highlight ? 'bg-[var(--fm-bg-tertiary)]/50 -mx-3 px-3' : ''}`}>
             <div className="flex items-center justify-center gap-1">
                 {!isEqual && (
                     <span className={`text-[8px] font-bold px-1 py-0.5 rounded ${
-                        isBetter ? 'bg-teal-500/20 text-teal-400' : 'bg-rose-500/20 text-rose-400'
+                        isBetter ? 'bg-[var(--fm-green)]/20 text-[var(--fm-green)]' : 'bg-[var(--fm-red)]/20 text-[var(--fm-red)]'
                     }`}>
                         {diff > 0 ? '+' : ''}{diff}
                     </span>
                 )}
-                <span className={`text-xs font-mono font-bold ${isBetter || isEqual ? 'text-white' : 'text-slate-400'}`}>{left}</span>
+                <span className={`text-xs font-mono font-bold ${isBetter || isEqual ? 'text-white' : 'text-slate-500'}`}>{left}</span>
             </div>
             <span className="text-[8px] font-bold text-slate-500 uppercase tracking-wider text-center">{label}</span>
             <span className="text-xs font-mono font-bold text-slate-500 text-center">{right}</span>

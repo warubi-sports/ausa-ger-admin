@@ -22,17 +22,17 @@ export const AthleteAvatar: React.FC<AthleteAvatarProps> = ({ athlete, isAlumni 
     return (
         <div className="relative">
             <div className={`
-                w-16 h-16 rounded-xl flex items-center justify-center text-xl font-black
+                w-14 h-14 rounded-lg flex items-center justify-center text-lg font-black border
                 ${isAlumni
-                    ? 'bg-gradient-to-br from-teal-500 to-cyan-600 text-white shadow-[0_0_20px_rgba(20,184,166,0.3)]'
-                    : 'bg-gradient-to-br from-slate-700 to-slate-800 text-teal-400 border border-slate-600'
+                    ? 'bg-amber-500/20 text-amber-400 border-amber-500/30'
+                    : 'bg-[var(--fm-cyan)]/20 text-[var(--fm-cyan)] border-[var(--fm-cyan)]/30'
                 }
             `}>
                 {initials}
             </div>
             {isAlumni && (
-                <div className="absolute -top-1 -right-1 w-5 h-5 bg-amber-400 rounded-full flex items-center justify-center shadow-lg border-2 border-slate-900">
-                    <Crown size={10} className="text-slate-900" fill="currentColor" />
+                <div className="absolute -top-1 -right-1 w-4 h-4 bg-[var(--fm-pink)] rounded-full flex items-center justify-center border border-[var(--fm-bg-primary)]">
+                    <Crown size={8} className="text-white" fill="currentColor" />
                 </div>
             )}
         </div>
@@ -47,36 +47,36 @@ interface MatchScoreRingProps {
 export const MatchScoreRing: React.FC<MatchScoreRingProps> = ({ score }) => {
     const circumference = 2 * Math.PI * 38;
     const strokeDashoffset = circumference - (score / 100) * circumference;
+    const getColor = () => {
+        if (score >= 90) return '#e91e63'; // FM pink
+        if (score >= 75) return '#00d4ff'; // FM cyan
+        if (score >= 60) return '#ffca28'; // FM yellow
+        return '#64748b';
+    };
 
     return (
-        <div className="relative w-24 h-24 flex items-center justify-center">
+        <div className="relative w-20 h-20 flex items-center justify-center">
             <svg className="absolute inset-0 -rotate-90" viewBox="0 0 100 100">
                 <circle
                     cx="50" cy="50" r="38"
                     fill="none"
-                    stroke="rgba(100, 116, 139, 0.2)"
-                    strokeWidth="5"
+                    stroke="rgba(100, 116, 139, 0.15)"
+                    strokeWidth="4"
                 />
                 <circle
                     cx="50" cy="50" r="38"
                     fill="none"
-                    stroke="url(#scoreGradient)"
-                    strokeWidth="5"
+                    stroke={getColor()}
+                    strokeWidth="4"
                     strokeLinecap="round"
                     strokeDasharray={circumference}
                     strokeDashoffset={strokeDashoffset}
-                    className="transition-all duration-1000 ease-out"
+                    className="transition-all duration-700 ease-out"
                 />
-                <defs>
-                    <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="#14b8a6" />
-                        <stop offset="100%" stopColor="#22d3ee" />
-                    </linearGradient>
-                </defs>
             </svg>
             <div className="text-center">
-                <div className="text-2xl font-black text-white tracking-tight">{score}%</div>
-                <div className="text-[8px] font-bold text-slate-400 uppercase tracking-wider">Match Score</div>
+                <div className="text-xl font-black text-white tracking-tight">{score}%</div>
+                <div className="text-[7px] font-bold text-slate-500 uppercase tracking-wider">Match</div>
             </div>
         </div>
     );
@@ -89,23 +89,23 @@ interface TrendBadgeProps {
 
 export const TrendBadge: React.FC<TrendBadgeProps> = ({ trend }) => {
     const styles = {
-        up: 'bg-teal-500/20 text-teal-400 border-teal-500/30',
-        down: 'bg-rose-500/20 text-rose-400 border-rose-500/30',
-        flat: 'bg-slate-700/50 text-slate-400 border-slate-600/30',
+        up: 'bg-[var(--fm-green)]/15 text-[var(--fm-green)] border-[var(--fm-green)]/30',
+        down: 'bg-[var(--fm-red)]/15 text-[var(--fm-red)] border-[var(--fm-red)]/30',
+        flat: 'bg-[var(--fm-bg-tertiary)] text-slate-400 border-[var(--fm-border)]',
     };
     const icons = {
-        up: <ArrowUpRight size={10} />,
-        down: <ArrowDownRight size={10} />,
-        flat: <Minus size={10} />,
+        up: <ArrowUpRight size={9} />,
+        down: <ArrowDownRight size={9} />,
+        flat: <Minus size={9} />,
     };
     const labels = {
-        up: 'Trending Up',
-        down: 'Cooling Off',
-        flat: 'Consistent',
+        up: 'Up',
+        down: 'Down',
+        flat: 'Flat',
     };
 
     return (
-        <div className={`flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border ${styles[trend]}`}>
+        <div className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider border ${styles[trend]}`}>
             {icons[trend]} {labels[trend]}
         </div>
     );

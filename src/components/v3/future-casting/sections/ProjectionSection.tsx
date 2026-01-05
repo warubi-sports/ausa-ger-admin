@@ -36,67 +36,64 @@ export const ProjectionSection: React.FC<ProjectionSectionProps> = ({
 }) => (
     <div className="grid grid-cols-3 gap-4">
         {/* Chart Section */}
-        <div className="col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-4 relative overflow-hidden">
-            {/* Glow effect */}
-            <div className="absolute top-0 right-0 w-48 h-48 bg-teal-500/5 rounded-full blur-3xl" />
-
-            <div className="relative flex justify-between items-start mb-3">
+        <div className="col-span-2 bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] rounded-lg overflow-hidden">
+            {/* Header */}
+            <div className="px-4 py-2.5 bg-[var(--fm-bg-tertiary)] border-b border-[var(--fm-border)] flex justify-between items-center">
                 <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded bg-teal-500/20 flex items-center justify-center">
-                        <TrendingUp className="w-3 h-3 text-teal-400" />
-                    </div>
-                    <div>
-                        <h3 className="text-xs font-bold text-white">Projected Trajectory</h3>
-                        <p className="text-[10px] text-slate-500 mt-0.5 max-w-sm">
-                            Based on a {projection.probability}% statistical match, {leftAthlete.firstName} projects as a{' '}
-                            <span className="text-teal-400 font-semibold">{projection.trajectory}</span> at the{' '}
-                            {rightAthlete.collegeCareer?.conferenceLevel || 'collegiate'} level.
-                        </p>
-                    </div>
+                    <TrendingUp className="w-4 h-4 text-[var(--fm-pink)]" />
+                    <span className="text-xs font-bold text-white uppercase tracking-wider">Projected Trajectory</span>
                 </div>
                 <div className="text-right">
-                    <div className="text-2xl font-black text-teal-400 tracking-tight">{projection.minutes}'</div>
-                    <div className="text-[9px] font-bold text-slate-500 uppercase tracking-wider">Proj. Freshman Mins</div>
+                    <span className="text-lg font-black text-[var(--fm-cyan)]">{projection.minutes}'</span>
+                    <span className="text-[9px] font-bold text-slate-500 ml-1">Proj. Mins</span>
                 </div>
             </div>
 
-            <div className="h-36 w-full bg-slate-950/50 rounded-lg border border-slate-800 p-2">
-                <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={chartData}>
-                        <defs>
-                            <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stopColor="#f59e0b" stopOpacity={0.4} />
-                                <stop offset="100%" stopColor="#f59e0b" stopOpacity={0} />
-                            </linearGradient>
-                        </defs>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
-                        <XAxis dataKey="name" tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} />
-                        <YAxis tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} width={30} />
-                        <Tooltip
-                            contentStyle={{
-                                backgroundColor: '#0f172a',
-                                border: '1px solid #334155',
-                                borderRadius: '6px',
-                                fontSize: '10px'
-                            }}
-                        />
-                        <Area
-                            type="monotone"
-                            dataKey="alumni"
-                            stroke="#f59e0b"
-                            strokeWidth={2}
-                            fill="url(#chartGradient)"
-                            name="Alumni Path"
-                        />
-                    </AreaChart>
-                </ResponsiveContainer>
+            <div className="p-4">
+                <p className="text-[10px] text-slate-400 mb-3 max-w-md">
+                    Based on a {projection.probability}% statistical match, {leftAthlete.firstName} projects as a{' '}
+                    <span className="text-[var(--fm-cyan)] font-semibold">{projection.trajectory}</span> at the{' '}
+                    {rightAthlete.collegeCareer?.conferenceLevel || 'collegiate'} level.
+                </p>
+
+                <div className="h-32 w-full bg-[var(--fm-bg-primary)] rounded-lg border border-[var(--fm-border)] p-2">
+                    <ResponsiveContainer width="100%" height="100%">
+                        <AreaChart data={chartData}>
+                            <defs>
+                                <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stopColor="#e91e63" stopOpacity={0.3} />
+                                    <stop offset="100%" stopColor="#e91e63" stopOpacity={0} />
+                                </linearGradient>
+                            </defs>
+                            <CartesianGrid strokeDasharray="3 3" stroke="#1c1c38" vertical={false} />
+                            <XAxis dataKey="name" tick={{ fill: '#64748b', fontSize: 9 }} axisLine={false} tickLine={false} />
+                            <YAxis tick={{ fill: '#64748b', fontSize: 9 }} axisLine={false} tickLine={false} width={25} />
+                            <Tooltip
+                                contentStyle={{
+                                    backgroundColor: '#141428',
+                                    border: '1px solid #2a2a4a',
+                                    borderRadius: '4px',
+                                    fontSize: '10px'
+                                }}
+                            />
+                            <Area
+                                type="monotone"
+                                dataKey="alumni"
+                                stroke="#e91e63"
+                                strokeWidth={2}
+                                fill="url(#chartGradient)"
+                                name="Alumni Path"
+                            />
+                        </AreaChart>
+                    </ResponsiveContainer>
+                </div>
             </div>
         </div>
 
         {/* Stats Comparison Table */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
-            <div className="grid grid-cols-3 bg-slate-950 p-2 border-b border-slate-800">
-                <span className="text-[9px] font-bold text-teal-400 uppercase tracking-widest text-center">You</span>
+        <div className="bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] rounded-lg overflow-hidden">
+            <div className="grid grid-cols-3 bg-[var(--fm-bg-tertiary)] p-2 border-b border-[var(--fm-border)]">
+                <span className="text-[9px] font-bold text-[var(--fm-cyan)] uppercase tracking-widest text-center">You</span>
                 <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest text-center">Metric</span>
                 <span className="text-[9px] font-bold text-amber-400 uppercase tracking-widest text-center">Match</span>
             </div>

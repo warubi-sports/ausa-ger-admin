@@ -27,30 +27,30 @@ const PlayerCard: React.FC<{
 
     return (
         <div className={`
-            relative flex items-center gap-4 p-4 rounded-xl
+            relative flex items-center gap-4 p-4 rounded-lg
+            bg-[var(--fm-bg-tertiary)] border
             ${isProspect
-                ? 'bg-gradient-to-r from-cyan-900/30 to-cyan-900/10 border border-cyan-500/20'
-                : 'bg-gradient-to-r from-amber-900/30 to-amber-900/10 border border-amber-500/20'
+                ? 'border-[var(--fm-cyan)]/30'
+                : 'border-amber-500/30'
             }
         `}>
             {/* Avatar */}
             <div className="relative">
                 <div className={`
-                    w-16 h-16 rounded-lg flex items-center justify-center text-xl font-black
-                    shadow-lg
+                    w-14 h-14 rounded-lg flex items-center justify-center text-lg font-black
                     ${isProspect
-                        ? 'bg-gradient-to-br from-cyan-500 to-teal-600 text-white shadow-cyan-500/30'
-                        : 'bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-amber-500/30'
+                        ? 'bg-[var(--fm-cyan)]/20 text-[var(--fm-cyan)] border border-[var(--fm-cyan)]/30'
+                        : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
                     }
                 `}>
                     {initials}
                 </div>
                 {/* Type badge */}
                 <div className={`
-                    absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded text-[8px] font-black uppercase
+                    absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded text-[8px] font-bold uppercase
                     ${isProspect
-                        ? 'bg-cyan-500 text-cyan-950'
-                        : 'bg-amber-500 text-amber-950'
+                        ? 'bg-[var(--fm-cyan)] text-slate-900'
+                        : 'bg-amber-500 text-slate-900'
                     }
                 `}>
                     {isProspect ? 'YOU' : 'MATCH'}
@@ -66,13 +66,13 @@ const PlayerCard: React.FC<{
                     <span className={`
                         px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide
                         ${isProspect
-                            ? 'bg-cyan-500/20 text-cyan-400'
+                            ? 'bg-[var(--fm-cyan)]/20 text-[var(--fm-cyan)]'
                             : 'bg-amber-500/20 text-amber-400'
                         }
                     `}>
                         {athlete.position?.primary || 'TBD'}
                     </span>
-                    <span className="text-xs text-slate-400">
+                    <span className="text-[10px] text-slate-500">
                         {isProspect ? `${athlete.cohort} Cycle` : athlete.commitment?.university || 'Placed'}
                     </span>
                 </div>
@@ -86,28 +86,21 @@ const PlayerCard: React.FC<{
    ============================================ */
 const MatchBadge: React.FC<{ score: number }> = ({ score }) => {
     const getColor = () => {
-        if (score >= 90) return { bg: 'from-emerald-500 to-green-600', ring: 'ring-emerald-400', text: 'text-emerald-400' };
-        if (score >= 75) return { bg: 'from-cyan-500 to-teal-600', ring: 'ring-cyan-400', text: 'text-cyan-400' };
-        if (score >= 60) return { bg: 'from-amber-500 to-orange-600', ring: 'ring-amber-400', text: 'text-amber-400' };
-        return { bg: 'from-slate-500 to-slate-600', ring: 'ring-slate-400', text: 'text-slate-400' };
+        if (score >= 90) return 'text-[var(--fm-pink)] border-[var(--fm-pink)]/50 bg-[var(--fm-pink-dim)]';
+        if (score >= 75) return 'text-[var(--fm-cyan)] border-[var(--fm-cyan)]/50 bg-[var(--fm-cyan)]/10';
+        if (score >= 60) return 'text-[var(--fm-yellow)] border-[var(--fm-yellow)]/50 bg-[var(--fm-yellow)]/10';
+        return 'text-slate-400 border-slate-600 bg-slate-800';
     };
-    const colors = getColor();
 
     return (
-        <div className="relative flex flex-col items-center">
-            {/* Glow */}
-            <div className={`absolute inset-0 bg-gradient-to-r ${colors.bg} blur-2xl opacity-30`} />
-
-            {/* Main badge */}
-            <div className={`
-                relative w-20 h-20 rounded-2xl
-                bg-gradient-to-br ${colors.bg}
-                flex flex-col items-center justify-center
-                shadow-2xl ring-2 ${colors.ring} ring-opacity-50
-            `}>
-                <span className="text-3xl font-black text-white">{score}%</span>
-                <span className="text-[8px] font-bold text-white/70 uppercase tracking-widest">Match</span>
-            </div>
+        <div className={`
+            relative w-20 h-20 rounded-xl
+            bg-[var(--fm-bg-tertiary)] border-2
+            flex flex-col items-center justify-center
+            ${getColor()}
+        `}>
+            <span className="text-2xl font-black">{score}%</span>
+            <span className="text-[8px] font-bold text-slate-500 uppercase tracking-widest">Match</span>
         </div>
     );
 };
@@ -134,18 +127,18 @@ const StatBar: React.FC<{
     const equal = left === right;
 
     return (
-        <div className="group py-2.5 px-3 rounded-lg hover:bg-white/[0.02] transition-colors">
+        <div className="group py-2 px-3 rounded hover:bg-[var(--fm-bg-tertiary)] transition-colors">
             <div className="flex items-center gap-3">
                 {/* Left value */}
                 <div className="w-16 flex items-center gap-1">
                     <span className={`
                         text-sm font-bold tabular-nums
-                        ${leftBetter ? 'text-emerald-400' : equal ? 'text-white' : 'text-slate-400'}
+                        ${leftBetter ? 'text-[var(--fm-green)]' : equal ? 'text-white' : 'text-slate-500'}
                     `}>
                         {leftValue ?? '—'}{unit}
                     </span>
                     {leftBetter && (
-                        <span className="text-[8px] text-emerald-400">▲</span>
+                        <span className="text-[8px] text-[var(--fm-green)]">▲</span>
                     )}
                 </div>
 
@@ -154,7 +147,7 @@ const StatBar: React.FC<{
                     {/* Label row */}
                     <div className="flex items-center justify-center gap-1.5">
                         <span className="text-slate-600">{icon}</span>
-                        <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+                        <span className="text-[9px] font-semibold text-slate-500 uppercase tracking-wider">
                             {label}
                         </span>
                     </div>
@@ -162,23 +155,23 @@ const StatBar: React.FC<{
                     {/* Progress bars */}
                     <div className="flex items-center gap-1">
                         {/* Left bar (reversed) */}
-                        <div className="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden flex justify-end">
+                        <div className="flex-1 h-1 bg-[var(--fm-bg-primary)] rounded-full overflow-hidden flex justify-end">
                             <div
-                                className={`h-full rounded-full transition-all duration-500 ${
-                                    leftBetter ? 'bg-gradient-to-l from-emerald-500 to-emerald-400' : 'bg-gradient-to-l from-cyan-500 to-cyan-400'
+                                className={`h-full rounded-full transition-all duration-300 ${
+                                    leftBetter ? 'bg-[var(--fm-green)]' : 'bg-[var(--fm-cyan)]'
                                 }`}
                                 style={{ width: `${leftPercent}%` }}
                             />
                         </div>
 
                         {/* Divider */}
-                        <div className="w-px h-3 bg-slate-700" />
+                        <div className="w-px h-2.5 bg-[var(--fm-border)]" />
 
                         {/* Right bar */}
-                        <div className="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div className="flex-1 h-1 bg-[var(--fm-bg-primary)] rounded-full overflow-hidden">
                             <div
-                                className={`h-full rounded-full transition-all duration-500 ${
-                                    rightBetter ? 'bg-gradient-to-r from-emerald-500 to-emerald-400' : 'bg-gradient-to-r from-amber-500 to-amber-400'
+                                className={`h-full rounded-full transition-all duration-300 ${
+                                    rightBetter ? 'bg-[var(--fm-green)]' : 'bg-amber-500'
                                 }`}
                                 style={{ width: `${rightPercent}%` }}
                             />
@@ -189,11 +182,11 @@ const StatBar: React.FC<{
                 {/* Right value */}
                 <div className="w-16 flex items-center justify-end gap-1">
                     {rightBetter && (
-                        <span className="text-[8px] text-emerald-400">▲</span>
+                        <span className="text-[8px] text-[var(--fm-green)]">▲</span>
                     )}
                     <span className={`
                         text-sm font-bold tabular-nums
-                        ${rightBetter ? 'text-emerald-400' : equal ? 'text-white' : 'text-slate-400'}
+                        ${rightBetter ? 'text-[var(--fm-green)]' : equal ? 'text-white' : 'text-slate-500'}
                     `}>
                         {rightValue ?? '—'}{unit}
                     </span>
@@ -213,28 +206,28 @@ const PositionRow: React.FC<{
     const match = leftPos === rightPos;
 
     return (
-        <div className="py-2.5 px-3 rounded-lg bg-slate-800/30">
+        <div className="py-2 px-3 rounded bg-[var(--fm-bg-primary)]/50">
             <div className="flex items-center gap-3">
                 <div className="w-16">
-                    <span className="px-2 py-1 rounded text-xs font-bold bg-cyan-500/20 text-cyan-400">
+                    <span className="px-2 py-1 rounded text-[10px] font-bold bg-[var(--fm-cyan)]/20 text-[var(--fm-cyan)]">
                         {leftPos || '—'}
                     </span>
                 </div>
 
                 <div className="flex-1 flex items-center justify-center gap-1.5">
-                    <Target size={12} className="text-slate-600" />
-                    <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+                    <Target size={11} className="text-slate-600" />
+                    <span className="text-[9px] font-semibold text-slate-500 uppercase tracking-wider">
                         Position
                     </span>
                     {match && (
-                        <span className="ml-1 px-1 py-0.5 rounded text-[8px] font-bold bg-emerald-500/20 text-emerald-400">
+                        <span className="ml-1 px-1.5 py-0.5 rounded text-[8px] font-bold bg-[var(--fm-green)]/20 text-[var(--fm-green)]">
                             MATCH
                         </span>
                     )}
                 </div>
 
                 <div className="w-16 flex justify-end">
-                    <span className="px-2 py-1 rounded text-xs font-bold bg-amber-500/20 text-amber-400">
+                    <span className="px-2 py-1 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400">
                         {rightPos || '—'}
                     </span>
                 </div>
@@ -252,34 +245,22 @@ export const FaceOffCard: React.FC<FaceOffCardProps> = ({
     similarityScore
 }) => {
     return (
-        <div className="relative overflow-hidden rounded-2xl bg-[#0c1929] border border-[#1a3a5c]">
-            {/* Background texture */}
-            <div
-                className="absolute inset-0 opacity-[0.03]"
-                style={{
-                    backgroundImage: `radial-gradient(circle at 2px 2px, #3b82f6 1px, transparent 0)`,
-                    backgroundSize: '24px 24px',
-                }}
-            />
-
-            {/* Top accent line */}
-            <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-cyan-500 via-blue-500 to-amber-500" />
-
+        <div className="relative overflow-hidden rounded-lg bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)]">
             {/* Content */}
             <div className="relative">
                 {/* Header */}
-                <div className="px-6 py-4 border-b border-[#1a3a5c]/60 bg-gradient-to-b from-[#122236] to-transparent">
+                <div className="px-5 py-3 border-b border-[var(--fm-border)] bg-[var(--fm-bg-tertiary)]">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                            <Zap className="text-cyan-400" size={18} />
-                            <h2 className="text-sm font-bold text-white uppercase tracking-wider">
+                            <Zap className="text-[var(--fm-pink)]" size={16} />
+                            <h2 className="text-xs font-bold text-white uppercase tracking-wider">
                                 Player Comparison
                             </h2>
                         </div>
-                        <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-slate-800/50">
-                            <Trophy size={12} className="text-amber-400" />
-                            <span className="text-[10px] font-bold text-slate-400">
-                                FUTURE-CASTING ENGINE
+                        <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-[var(--fm-bg-primary)]">
+                            <Trophy size={11} className="text-[var(--fm-pink)]" />
+                            <span className="text-[9px] font-bold text-slate-500 uppercase tracking-wider">
+                                Future-Casting
                             </span>
                         </div>
                     </div>
@@ -304,11 +285,11 @@ export const FaceOffCard: React.FC<FaceOffCardProps> = ({
                 </div>
 
                 {/* Stats Section */}
-                <div className="px-6 pb-5">
-                    <div className="rounded-xl bg-[#0a1420] border border-[#1a3a5c]/40 overflow-hidden">
+                <div className="px-5 pb-4">
+                    <div className="rounded-lg bg-[var(--fm-bg-primary)] border border-[var(--fm-border)] overflow-hidden">
                         {/* Section header */}
-                        <div className="px-4 py-2 bg-[#122236]/50 border-b border-[#1a3a5c]/40">
-                            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                        <div className="px-3 py-2 bg-[var(--fm-bg-tertiary)] border-b border-[var(--fm-border)]">
+                            <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">
                                 Attribute Comparison
                             </span>
                         </div>
