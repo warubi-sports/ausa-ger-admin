@@ -1,6 +1,7 @@
 /**
  * ComparablesWidget - FM-Style Comparable Alumni Display
  *
+ * Uses drawer__* CSS classes for consistent spacing.
  * Shows best historic match with FM panel styling.
  */
 
@@ -8,7 +9,6 @@ import React, { useMemo } from 'react';
 import { Athlete } from './types';
 import { Trophy, TrendingUp, ArrowRight, AlertCircle } from 'lucide-react';
 import { calculateSimilarity } from './scoringEngine';
-import { FMPanel } from './ui';
 
 interface ComparablesWidgetProps {
     athlete: Athlete;
@@ -37,99 +37,69 @@ export const ComparablesWidget: React.FC<ComparablesWidgetProps> = ({ athlete, a
 
     if (!comparable || comparable.similarity < 50) {
         return (
-            <FMPanel className="h-full flex items-center justify-center">
-                <div className="text-center p-6">
-                    <div className="
-                        w-12 h-12 mx-auto mb-3 rounded-lg
-                        bg-[var(--fm-bg-header)] flex items-center justify-center
-                        shadow-[inset_0_2px_4px_rgba(0,0,0,0.4)]
-                    ">
-                        <AlertCircle size={20} className="text-slate-600" />
+            <div className="drawer__card drawer__card--centered">
+                <div className="drawer__empty-state">
+                    <div className="drawer__empty-icon">
+                        <AlertCircle size={20} />
                     </div>
-                    <p className="text-[11px] text-slate-500">No historic matches found yet.</p>
+                    <p>No historic matches found yet.</p>
                 </div>
-            </FMPanel>
+            </div>
         );
     }
 
     return (
-        <FMPanel noPadding>
+        <div className="drawer__comparable">
             {/* Header */}
-            <div className="
-                px-6 py-4
-                bg-[var(--fm-bg-header)]
-                border-b border-[var(--fm-border)]
-                flex items-center gap-2
-            ">
-                <TrendingUp size={14} className="text-[var(--fm-pink)]" />
-                <h3 className="text-[10px] uppercase tracking-widest font-bold text-slate-400">
-                    Comparable Alumni
-                </h3>
+            <div className="drawer__comparable-header">
+                <TrendingUp size={14} className="drawer__comparable-icon" />
+                <h3 className="drawer__section-title">Comparable Alumni</h3>
             </div>
 
             {/* Content */}
-            <div className="p-6">
+            <div className="drawer__comparable-body">
                 {/* Match Header */}
-                <div className="flex items-start justify-between gap-4 mb-4">
-                    <div className="flex-1 min-w-0">
-                        <div className="text-white font-semibold text-base truncate">
+                <div className="drawer__comparable-match">
+                    <div className="drawer__comparable-info">
+                        <div className="drawer__comparable-name">
                             {comparable.fullName}
                         </div>
-                        <div className="text-[11px] text-slate-500 mt-0.5">
+                        <div className="drawer__comparable-meta">
                             {comparable.commitment ? comparable.commitment.university : 'Placed Athlete'}
-                            <span className="mx-1.5 opacity-50">•</span>
+                            <span className="drawer__comparable-divider">•</span>
                             {comparable.cohort}
                         </div>
                     </div>
 
                     {/* Match Score */}
-                    <div className="
-                        text-center px-4 py-2 rounded
-                        bg-[var(--fm-bg-header)]
-                        border border-[var(--fm-cyan)]/30
-                        shadow-[inset_0_2px_4px_rgba(0,0,0,0.3),0_0_12px_rgba(0,212,255,0.15)]
-                    ">
-                        <div className="text-2xl font-bold text-[var(--fm-cyan)] tabular-nums">
+                    <div className="drawer__comparable-score">
+                        <div className="drawer__comparable-score-value">
                             {comparable.similarity}%
                         </div>
-                        <div className="text-[9px] text-slate-500 uppercase font-bold tracking-wider">
+                        <div className="drawer__comparable-score-label">
                             Match
                         </div>
                     </div>
                 </div>
 
                 {/* Trophy Icon + Quote */}
-                <div className="
-                    relative bg-[var(--fm-bg-header)]/50 rounded p-4
-                    border border-[var(--fm-border)]/30
-                ">
-                    <Trophy size={40} className="absolute right-3 top-3 text-[var(--fm-border)]/20" />
-                    <p className="text-[11px] text-slate-400 italic leading-relaxed pr-12">
+                <div className="drawer__comparable-quote">
+                    <Trophy size={40} className="drawer__comparable-trophy" />
+                    <p>
                         "{comparable.scores.notes?.substring(0, 100) || 'Similar profile characteristics.'}..."
                     </p>
                 </div>
             </div>
 
             {/* Footer Action */}
-            <div className="
-                px-6 py-4
-                bg-[var(--fm-bg-header)]/50
-                border-t border-[var(--fm-border)]/50
-            ">
+            <div className="drawer__comparable-footer">
                 <button
                     onClick={() => onViewComparison?.(athlete.id, comparable.id)}
-                    className="
-                        w-full flex items-center justify-center gap-2
-                        text-[11px] font-semibold text-[var(--fm-pink)]
-                        hover:text-white transition-colors duration-200
-                        py-2 rounded
-                        bg-[var(--fm-pink)]/10 hover:bg-[var(--fm-pink)]/20
-                        border border-[var(--fm-pink)]/25
-                    "
+                    className="drawer__comparable-btn"
                 >
                     View Full Comparison <ArrowRight size={13} />
                 </button>
             </div>
-        </FMPanel>
+        </div>
     );
 };

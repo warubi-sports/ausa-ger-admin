@@ -143,16 +143,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                             <button
                                 onClick={onGenerateAIAnalysis}
                                 disabled={loadingAi}
-                                className="drawer__btn"
-                                style={{
-                                    background: 'rgba(236, 72, 153, 0.15)',
-                                    color: 'var(--fm-pink)',
-                                    borderColor: 'rgba(236, 72, 153, 0.3)',
-                                    fontSize: '0.625rem',
-                                    textTransform: 'uppercase',
-                                    letterSpacing: '0.08em',
-                                    padding: 'var(--space-sm) var(--space-lg)',
-                                }}
+                                className="drawer__btn-action"
                             >
                                 {loadingAi ? (
                                     <>

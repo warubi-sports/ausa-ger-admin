@@ -69,6 +69,20 @@ Green colored confirmation buttons.
 }
 ```
 
+### `drawer__btn-action` (Small Accented Actions)
+Small pink-accented buttons for inline actions like "Regenerate".
+
+```css
+.drawer__btn-action {
+  background: rgba(236, 72, 153, 0.15);
+  color: var(--fm-pink);
+  border: 1px solid rgba(236, 72, 153, 0.3);
+  font-size: 0.625rem;
+  text-transform: uppercase;
+  /* For "Regenerate", "Refresh" type buttons */
+}
+```
+
 ---
 
 ## Layout Classes
@@ -281,6 +295,27 @@ When migrating a component to drawer__* classes:
 
 ---
 
+## Comparable Alumni Widget
+
+```css
+.drawer__comparable { /* Main container with amber accent bar */ }
+.drawer__comparable-header { /* Header with icon and title */ }
+.drawer__comparable-body { /* Content area */ }
+.drawer__comparable-match { /* Flex row: athlete info + score */ }
+.drawer__comparable-info { /* Name and meta text */ }
+.drawer__comparable-name { /* Athlete name (1rem bold) */ }
+.drawer__comparable-meta { /* University • Cohort text */ }
+.drawer__comparable-score { /* Score box with percentage */ }
+.drawer__comparable-score-value { /* Large 1.5rem percentage */ }
+.drawer__comparable-score-label { /* "Match" label */ }
+.drawer__comparable-quote { /* Trophy + quote area */ }
+.drawer__comparable-trophy { /* Trophy icon styling */ }
+.drawer__comparable-footer { /* Action button row */ }
+.drawer__comparable-btn { /* Amber "View Full Comparison" button */ }
+```
+
+---
+
 ## Files Using This System
 
 | File | Status |
@@ -294,7 +329,7 @@ When migrating a component to drawer__* classes:
 | `AlumniTab.tsx` | ✅ Migrated |
 | `SmartLogWidget.tsx` | ✅ Migrated |
 | `ScoreCard.tsx` | ✅ Uses drawer classes |
-| `ComparablesWidget.tsx` | Uses FMPanel (inline Tailwind OK) |
+| `ComparablesWidget.tsx` | ✅ Migrated |
 
 ---
 
