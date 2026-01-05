@@ -39,9 +39,9 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
     const hasProfile = !!athlete.links.profile;
 
     return (
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-slate-900/80 to-slate-900/40 border border-slate-800/50 backdrop-blur-sm">
+        <div className="relative overflow-hidden rounded-lg bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)]">
             {/* Subtle top accent line */}
-            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-slate-700/50 to-transparent" />
+            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--fm-border)] to-transparent" />
 
             {/* Content */}
             <div className="p-8">
@@ -56,7 +56,7 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
                         {athlete.ai.strengths.slice(0, 4).map(s => (
                             <span
                                 key={s}
-                                className="text-[10px] uppercase font-semibold tracking-wider text-indigo-400 bg-indigo-500/10 px-3 py-1.5 rounded-full border border-indigo-500/20"
+                                className="text-[10px] uppercase font-semibold tracking-wider text-[var(--fm-pink)] bg-[var(--fm-pink-dim)] px-3 py-1.5 rounded-full border border-[var(--fm-pink)]/30"
                             >
                                 {s}
                             </span>
@@ -65,7 +65,7 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
                 )}
 
                 {/* Divider */}
-                <div className="my-8 h-px bg-gradient-to-r from-slate-800/80 via-slate-700/40 to-slate-800/80" />
+                <div className="my-8 h-px bg-[var(--fm-border)]" />
 
                 {/* Key Stats - 4-Column Layout */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
@@ -81,7 +81,7 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
             </div>
 
             {/* Actions Footer */}
-            <div className="px-6 py-4 bg-slate-950/40 border-t border-slate-800/40 flex items-center justify-between">
+            <div className="px-6 py-4 bg-[var(--fm-bg-tertiary)] border-t border-[var(--fm-border)] flex items-center justify-between">
                 <div className="flex items-center gap-3">
                     <ActionLink
                         href={athlete.links.highlightVideo}
@@ -104,8 +104,8 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
                 >
                     {copied ? (
                         <>
-                            <Check size={14} className="text-emerald-400" />
-                            <span className="text-emerald-400">Copied</span>
+                            <Check size={14} className="text-[var(--fm-green)]" />
+                            <span className="text-[var(--fm-green)]">Copied</span>
                         </>
                     ) : (
                         <>
@@ -131,8 +131,8 @@ const StatBlock: React.FC<{
             {label}
         </span>
         <span className={`text-sm font-medium block truncate ${
-            accent === 'emerald' ? 'text-emerald-400' :
-            accent === 'indigo' ? 'text-indigo-400' :
+            accent === 'emerald' ? 'text-[var(--fm-green)]' :
+            accent === 'indigo' ? 'text-[var(--fm-pink)]' :
             'text-slate-200'
         }`}>
             {value}
@@ -149,9 +149,9 @@ const ActionLink: React.FC<{
 }> = ({ href, icon, label, active, accent }) => {
     const baseStyles = "flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg transition-all duration-200";
     const activeStyles = accent
-        ? "bg-red-500/15 text-red-400 hover:bg-red-500/25 border border-red-500/20"
-        : "bg-slate-800/60 text-slate-300 hover:bg-slate-700/60 border border-slate-700/50";
-    const inactiveStyles = "bg-slate-800/30 text-slate-600 cursor-not-allowed border border-slate-800/30";
+        ? "bg-[var(--fm-pink-dim)] text-[var(--fm-pink)] hover:bg-[var(--fm-pink)]/25 border border-[var(--fm-pink)]/30"
+        : "bg-[var(--fm-bg-tertiary)] text-slate-300 hover:bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)]";
+    const inactiveStyles = "bg-[var(--fm-bg-primary)] text-slate-600 cursor-not-allowed border border-[var(--fm-border)]";
 
     return (
         <a

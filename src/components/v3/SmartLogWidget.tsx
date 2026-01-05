@@ -79,15 +79,15 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
         <div className="flex flex-col h-full">
             
             {/* 1. INPUT AREA */}
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 mb-6 shadow-lg relative z-20">
-                <h3 className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-2 flex items-center gap-2">
+            <div className="bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] rounded-lg p-4 mb-6 shadow-lg relative z-20">
+                <h3 className="text-xs font-bold text-[var(--fm-pink)] uppercase tracking-wider mb-2 flex items-center gap-2">
                     <Sparkles size={14}/> Smart Scout Log
                 </h3>
-                
+
                 {!preview ? (
                     <>
-                        <textarea 
-                            className="w-full bg-slate-950 border border-slate-700 rounded-lg p-3 text-sm text-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none min-h-[80px] resize-none"
+                        <textarea
+                            className="w-full bg-[var(--fm-bg-primary)] border border-[var(--fm-border)] rounded-lg p-3 text-sm text-slate-200 focus:ring-2 focus:ring-[var(--fm-pink)] focus:outline-none min-h-[80px] resize-none"
                             placeholder="Type unstructured notes... e.g. 'Call with Mom. Budget max is 15k. GPA improved to 3.4.'"
                             value={inputText}
                             onChange={(e) => setInputText(e.target.value)}
@@ -97,10 +97,10 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
                         />
                         <div className="flex justify-between items-center mt-2">
                             <span className="text-[10px] text-slate-500">⌘ + Enter to log</span>
-                            <button 
+                            <button
                                 onClick={handleAnalyze}
                                 disabled={!inputText.trim() || isAnalyzing}
-                                className="bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white px-4 py-1.5 rounded-lg text-xs font-bold flex items-center gap-2 transition-all"
+                                className="bg-[var(--fm-pink)] hover:bg-[var(--fm-pink)]/80 disabled:opacity-50 text-white px-4 py-1.5 rounded-lg text-xs font-bold flex items-center gap-2 transition-all"
                             >
                                 {isAnalyzing ? <Loader2 size={14} className="animate-spin"/> : <Send size={14}/>}
                                 Log Update
@@ -109,17 +109,17 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
                     </>
                 ) : (
                     <div className="animate-in fade-in zoom-in-95 duration-200">
-                        <div className="bg-slate-950 rounded-lg p-3 border border-slate-700 mb-3">
+                        <div className="bg-[var(--fm-bg-primary)] rounded-lg p-3 border border-[var(--fm-border)] mb-3">
                             <div className="text-xs text-slate-400 mb-2 font-bold uppercase">Proposed Changes</div>
-                            
+
                             {preview.detectedChanges.length > 0 ? (
                                 <div className="space-y-2">
                                     {preview.detectedChanges.map((change, idx) => (
-                                        <div key={idx} className="flex items-center gap-2 text-xs bg-slate-900 p-2 rounded border border-slate-800">
+                                        <div key={idx} className="flex items-center gap-2 text-xs bg-[var(--fm-bg-secondary)] p-2 rounded border border-[var(--fm-border)]">
                                             <span className="text-slate-400 font-mono">{change.field}:</span>
-                                            <span className="text-red-400 line-through decoration-red-500/50">{String(change.oldVal || '-')}</span>
+                                            <span className="text-[var(--fm-red)] line-through decoration-[var(--fm-red)]/50">{String(change.oldVal || '-')}</span>
                                             <ArrowRight size={10} className="text-slate-600"/>
-                                            <span className="text-emerald-400 font-bold">{String(change.newVal)}</span>
+                                            <span className="text-[var(--fm-green)] font-bold">{String(change.newVal)}</span>
                                         </div>
                                     ))}
                                 </div>
@@ -127,22 +127,22 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
                                 <div className="text-xs text-slate-500 italic">No data fields detected. Just logging a note.</div>
                             )}
 
-                            <div className="mt-3 pt-2 border-t border-slate-800">
+                            <div className="mt-3 pt-2 border-t border-[var(--fm-border)]">
                                 <div className="text-[10px] text-slate-500 uppercase font-bold mb-1">Log Summary</div>
                                 <div className="text-xs text-slate-300 italic">"{preview.summaryNote}"</div>
                             </div>
                         </div>
 
                         <div className="flex gap-2">
-                            <button 
+                            <button
                                 onClick={() => setPreview(null)}
-                                className="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 py-2 rounded-lg text-xs font-medium"
+                                className="flex-1 bg-[var(--fm-bg-tertiary)] hover:bg-[var(--fm-bg-secondary)] text-slate-300 py-2 rounded-lg text-xs font-medium"
                             >
                                 Cancel
                             </button>
-                            <button 
+                            <button
                                 onClick={handleCommit}
-                                className="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-2"
+                                className="flex-1 bg-[var(--fm-green)] hover:bg-[var(--fm-green)]/80 text-white py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-2"
                             >
                                 <CheckCircle size={14}/> Confirm Update
                             </button>
@@ -157,18 +157,18 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
                     <History size={14}/> Activity History
                 </h4>
                 
-                <div className="relative pl-4 border-l border-slate-800 space-y-6">
+                <div className="relative pl-4 border-l border-[var(--fm-border)] space-y-6">
                     {athlete.activityLog?.map((log) => (
                         <div key={log.id} className="relative group">
                             {/* Dot */}
-                            <div className={`absolute -left-[21px] top-0 w-3 h-3 rounded-full border-2 border-slate-900 ${log.type === 'Update' ? 'bg-emerald-500' : 'bg-slate-600'}`}></div>
-                            
+                            <div className={`absolute -left-[21px] top-0 w-3 h-3 rounded-full border-2 border-[var(--fm-bg-secondary)] ${log.type === 'Update' ? 'bg-[var(--fm-green)]' : 'bg-slate-600'}`}></div>
+
                             <div className="flex justify-between items-start mb-1">
                                 <div className="text-xs font-bold text-slate-300">{log.type === 'Update' ? 'Data Update' : 'Scout Note'}</div>
                                 <div className="text-[10px] text-slate-500 font-mono">{formatDate(log.timestamp)}</div>
                             </div>
-                            
-                            <p className="text-sm text-slate-400 leading-relaxed bg-slate-900/50 p-3 rounded-lg border border-slate-800/50 group-hover:border-slate-700 transition-colors">
+
+                            <p className="text-sm text-slate-400 leading-relaxed bg-[var(--fm-bg-secondary)]/50 p-3 rounded-lg border border-[var(--fm-border)]/50 group-hover:border-[var(--fm-border)] transition-colors">
                                 {log.content}
                             </p>
 
@@ -176,7 +176,7 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
                             {log.fieldChanges && log.fieldChanges.length > 0 && (
                                 <div className="mt-2 flex flex-wrap gap-2">
                                     {log.fieldChanges.map((change, i) => (
-                                        <span key={i} className="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded font-mono">
+                                        <span key={i} className="text-[10px] bg-[var(--fm-green)]/10 text-[var(--fm-green)] border border-[var(--fm-green)]/20 px-2 py-0.5 rounded font-mono">
                                             {change.field.split('.').pop()}: {change.newVal}
                                         </span>
                                     ))}

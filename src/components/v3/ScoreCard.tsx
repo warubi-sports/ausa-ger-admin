@@ -26,9 +26,9 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({ scores, onChange }) => {
     };
 
     return (
-        <div className="rounded-2xl bg-gradient-to-b from-[var(--fm-bg-secondary)] to-[var(--fm-bg-primary)] border border-slate-800/50 overflow-hidden h-full">
+        <div className="rounded-lg bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] overflow-hidden h-full">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-800/40 bg-[var(--fm-bg-header)]">
+            <div className="px-6 py-4 border-b border-[var(--fm-border)] bg-[var(--fm-bg-tertiary)]">
                 <h3 className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">
                     Evaluation Scores
                 </h3>

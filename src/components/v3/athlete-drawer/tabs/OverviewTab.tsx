@@ -63,10 +63,10 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
             {/* Placed Banner */}
             {isPlaced && (
-                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border border-amber-500/20 p-5">
+                <div className="relative overflow-hidden rounded-lg bg-amber-500/10 border border-amber-500/30 p-5">
                     <div className="absolute top-0 left-0 w-1 h-full bg-amber-500" />
                     <div className="flex items-center gap-4 pl-4">
-                        <div className="p-3 rounded-xl bg-amber-500/20 text-amber-400">
+                        <div className="p-3 rounded-lg bg-amber-500/20 text-amber-400">
                             <Trophy size={20} />
                         </div>
                         <div>
@@ -83,15 +83,15 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
             {/* Highlight Video Focus */}
             {initialFocus === 'highlightVideo' && (
-                <div className="rounded-2xl bg-indigo-500/10 border border-indigo-500/30 p-5 animate-pulse">
-                    <label className="text-xs uppercase tracking-wider text-indigo-400 font-semibold">
+                <div className="rounded-lg bg-[var(--fm-pink-dim)] border border-[var(--fm-pink)]/30 p-5 animate-pulse">
+                    <label className="text-xs uppercase tracking-wider text-[var(--fm-pink)] font-semibold">
                         Required: Highlight Video
                     </label>
                     <input
                         autoFocus
                         type="text"
                         placeholder="Paste YouTube or Vimeo link..."
-                        className="mt-3 w-full bg-slate-950/80 border border-indigo-500/40 text-white px-4 py-3 rounded-xl text-sm outline-none focus:border-indigo-400 transition-colors"
+                        className="mt-3 w-full bg-[var(--fm-bg-primary)] border border-[var(--fm-pink)]/40 text-white px-4 py-3 rounded-lg text-sm outline-none focus:border-[var(--fm-pink)] transition-colors"
                         value={formData.links.highlightVideo || ''}
                         onChange={(e) => onInputChange('links', e.target.value, 'highlightVideo')}
                     />
@@ -119,7 +119,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                         title="Career Consistency"
                         subtitle={`${athlete.history.length} season${athlete.history.length !== 1 ? 's' : ''}`}
                     />
-                    <div className="rounded-2xl bg-gradient-to-b from-slate-900/80 to-slate-900/40 border border-slate-800/50 p-6 h-60">
+                    <div className="rounded-lg bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] p-6 h-60">
                         <StatsTimeline history={athlete.history} />
                     </div>
                 </section>
@@ -129,7 +129,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <section>
                 <div className="flex items-center justify-between mb-4">
                     <SectionHeader
-                        icon={<Bot size={14} className="text-indigo-400" />}
+                        icon={<Bot size={14} className="text-[var(--fm-pink)]" />}
                         title="AI Placement Analysis"
                         timestamp={aiAnalysisAt && !loadingAi ? formatRelativeTime(aiAnalysisAt) : undefined}
                     />
@@ -137,7 +137,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                         <button
                             onClick={onGenerateAIAnalysis}
                             disabled={loadingAi}
-                            className="flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-xl bg-indigo-500/15 text-indigo-400 hover:bg-indigo-500/25 border border-indigo-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                            className="flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg bg-[var(--fm-pink-dim)] text-[var(--fm-pink)] hover:bg-[var(--fm-pink)]/25 border border-[var(--fm-pink)]/30 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
                         >
                             {loadingAi ? (
                                 <>
@@ -154,20 +154,20 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                     )}
                 </div>
 
-                <div className="rounded-2xl bg-gradient-to-b from-slate-900/80 to-slate-900/40 border border-slate-800/50 overflow-hidden">
+                <div className="rounded-lg bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] overflow-hidden">
                     <div className="p-6">
                         {loadingAi ? (
                             <div className="flex flex-col items-center justify-center py-16 text-slate-500">
                                 <div className="relative">
-                                    <Loader2 size={32} className="animate-spin text-indigo-400" />
-                                    <div className="absolute inset-0 blur-xl bg-indigo-500/20" />
+                                    <Loader2 size={32} className="animate-spin text-[var(--fm-pink)]" />
+                                    <div className="absolute inset-0 blur-xl bg-[var(--fm-pink)]/20" />
                                 </div>
                                 <p className="text-sm mt-4">Generating AI analysis...</p>
                             </div>
                         ) : aiAnalysis ? (
                             <div
                                 className="prose prose-sm prose-invert max-w-none
-                                    prose-headings:text-indigo-400 prose-headings:font-semibold prose-headings:text-base prose-headings:mt-6 prose-headings:mb-3
+                                    prose-headings:text-[var(--fm-pink)] prose-headings:font-semibold prose-headings:text-base prose-headings:mt-6 prose-headings:mb-3
                                     prose-p:text-slate-300 prose-p:leading-relaxed prose-p:my-3
                                     prose-strong:text-white prose-strong:font-semibold
                                     prose-ul:my-3 prose-li:text-slate-300 prose-li:my-1"
@@ -175,7 +175,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                             />
                         ) : (
                             <div className="flex flex-col items-center justify-center py-16 text-center">
-                                <div className="p-4 rounded-2xl bg-slate-800/30 text-slate-600 mb-4">
+                                <div className="p-4 rounded-lg bg-[var(--fm-bg-tertiary)] text-slate-600 mb-4">
                                     <Bot size={32} />
                                 </div>
                                 <p className="text-sm text-slate-400 font-medium">
@@ -207,12 +207,12 @@ const SectionHeader: React.FC<{
             {title}
         </h3>
         {subtitle && (
-            <span className="text-[10px] text-slate-600 bg-slate-800/50 px-2 py-0.5 rounded-md">
+            <span className="text-[10px] text-slate-600 bg-[var(--fm-bg-tertiary)] px-2 py-0.5 rounded">
                 {subtitle}
             </span>
         )}
         {timestamp && (
-            <span className="text-[10px] text-slate-600 bg-slate-800/50 px-2 py-0.5 rounded-md">
+            <span className="text-[10px] text-slate-600 bg-[var(--fm-bg-tertiary)] px-2 py-0.5 rounded">
                 {timestamp}
             </span>
         )}

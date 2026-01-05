@@ -12,14 +12,14 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     const data = payload[0].payload;
     return (
-      <div className="bg-slate-900 border border-slate-700 p-3 rounded-lg shadow-xl text-xs">
+      <div className="bg-[#141428] border border-[#2a2a4a] p-3 rounded-lg shadow-xl text-xs">
         <p className="font-bold text-white mb-1">{data.season} - {data.team}</p>
         <p className="text-slate-400">{data.league} ({data.level})</p>
-        <div className="my-2 h-px bg-slate-800"></div>
+        <div className="my-2 h-px bg-[#2a2a4a]"></div>
         <div className="grid grid-cols-2 gap-x-4 gap-y-1">
-            <span className="text-indigo-400">Matches:</span> <span className="text-white text-right">{data.games}</span>
-            <span className="text-indigo-400">Starts:</span> <span className="text-white text-right">{data.starts}</span>
-            <span className="text-emerald-400">Minutes:</span> <span className="text-white text-right">{data.minutes}'</span>
+            <span className="text-[#e91e63]">Matches:</span> <span className="text-white text-right">{data.games}</span>
+            <span className="text-[#e91e63]">Starts:</span> <span className="text-white text-right">{data.starts}</span>
+            <span className="text-[#00d4ff]">Minutes:</span> <span className="text-white text-right">{data.minutes}'</span>
             {(data.goals > 0 || data.assists > 0) && (
                 <>
                     <span className="text-amber-400">G/A:</span> <span className="text-white text-right">{data.goals} / {data.assists}</span>
@@ -27,7 +27,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
             )}
              {(data.cleanSheets !== undefined) && (
                 <>
-                    <span className="text-blue-400">Clean Sheets:</span> <span className="text-white text-right">{data.cleanSheets}</span>
+                    <span className="text-[#00d4ff]">Clean Sheets:</span> <span className="text-white text-right">{data.cleanSheets}</span>
                 </>
             )}
         </div>
@@ -51,7 +51,7 @@ export const StatsTimeline: React.FC<StatsTimelineProps> = ({ history }) => {
     <div className="h-56 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={sortedHistory} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="#1c1c38" vertical={false} />
           <XAxis 
             dataKey="season" 
             tick={{ fill: '#94a3b8', fontSize: 10 }} 
@@ -74,8 +74,8 @@ export const StatsTimeline: React.FC<StatsTimelineProps> = ({ history }) => {
           <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(255, 255, 255, 0.05)' }} />
           <Legend wrapperStyle={{ fontSize: '10px', paddingTop: '10px' }} />
           
-          <Bar yAxisId="left" dataKey="games" name="Games" fill="#6366f1" radius={[4, 4, 0, 0]} barSize={20} />
-          <Bar yAxisId="right" dataKey="minutes" name="Minutes" fill="#10b981" radius={[4, 4, 0, 0]} barSize={20} />
+          <Bar yAxisId="left" dataKey="games" name="Games" fill="#e91e63" radius={[4, 4, 0, 0]} barSize={20} />
+          <Bar yAxisId="right" dataKey="minutes" name="Minutes" fill="#00d4ff" radius={[4, 4, 0, 0]} barSize={20} />
         </BarChart>
       </ResponsiveContainer>
     </div>
