@@ -42,7 +42,7 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
     return (
         <div className="
             relative overflow-hidden rounded-lg
-            bg-gradient-to-b from-[#16162e] to-[#121226]
+            bg-gradient-to-b from-[var(--fm-bg-secondary)] to-[var(--fm-bg-primary)]
             border border-[var(--fm-border)]
             shadow-[0_4px_20px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)]
         ">
@@ -63,7 +63,7 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
                             <span
                                 key={s}
                                 className="
-                                    text-[9px] uppercase font-bold tracking-wider
+                                    text-[9px] uppercase font-bold tracking-widest
                                     text-[var(--fm-pink)] bg-[var(--fm-pink)]/10
                                     px-3 py-1.5 rounded
                                     border border-[var(--fm-pink)]/25
@@ -95,7 +95,7 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
             {/* Actions Footer */}
             <div className="
                 px-6 py-4
-                bg-[#0a0a14]
+                bg-[var(--fm-bg-header)]
                 border-t border-[var(--fm-border)]
                 flex items-center justify-between
             ">
@@ -157,14 +157,14 @@ const FMStatBlock: React.FC<{
 
     return (
         <div className="
-            bg-[#0d0d1a]
+            bg-[var(--fm-bg-primary)]
             border border-[var(--fm-border)]/50
             rounded
             px-4 py-3
             shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]
         ">
             <span className="
-                text-[9px] uppercase tracking-wider
+                text-[9px] uppercase tracking-widest
                 text-slate-500 font-semibold
                 block mb-0.5
             ">

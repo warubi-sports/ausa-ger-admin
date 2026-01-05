@@ -98,7 +98,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                     border border-[var(--fm-pink)]/30 p-5
                     animate-pulse
                 ">
-                    <label className="text-[10px] uppercase tracking-wider text-[var(--fm-pink)] font-bold">
+                    <label className="text-[10px] uppercase tracking-widest text-[var(--fm-pink)] font-bold">
                         Required: Highlight Video
                     </label>
                     <input
@@ -106,7 +106,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                         type="text"
                         placeholder="Paste YouTube or Vimeo link..."
                         className="
-                            mt-3 w-full bg-[#0a0a14]
+                            mt-3 w-full bg-[var(--fm-bg-header)]
                             border border-[var(--fm-pink)]/40 text-white
                             px-4 py-3 rounded text-sm
                             outline-none focus:border-[var(--fm-pink)]
@@ -141,7 +141,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                     />
                     <div className="
                         rounded-lg overflow-hidden h-60
-                        bg-gradient-to-b from-[#16162e] to-[#121226]
+                        bg-gradient-to-b from-[var(--fm-bg-secondary)] to-[var(--fm-bg-primary)]
                         border border-[var(--fm-border)]
                         shadow-[0_4px_20px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)]
                         p-6
@@ -190,7 +190,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
                 <div className="
                     rounded-lg overflow-hidden
-                    bg-gradient-to-b from-[#16162e] to-[#121226]
+                    bg-gradient-to-b from-[var(--fm-bg-secondary)] to-[var(--fm-bg-primary)]
                     border border-[var(--fm-border)]
                     shadow-[0_4px_20px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)]
                 ">
@@ -235,7 +235,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                             <div className="flex flex-col items-center justify-center py-16 text-center">
                                 <div className="
                                     p-4 rounded-lg
-                                    bg-[#0a0a14] text-slate-600
+                                    bg-[var(--fm-bg-header)] text-slate-600
                                     shadow-[inset_0_2px_4px_rgba(0,0,0,0.4)]
                                     mb-4
                                 ">

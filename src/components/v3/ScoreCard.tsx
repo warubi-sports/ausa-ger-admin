@@ -20,14 +20,14 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({ scores, onChange }) => {
     return (
         <div className="
             rounded-lg overflow-hidden h-full
-            bg-gradient-to-b from-[#16162e] to-[#121226]
+            bg-gradient-to-b from-[var(--fm-bg-secondary)] to-[var(--fm-bg-primary)]
             border border-[var(--fm-border)]
             shadow-[0_4px_20px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)]
         ">
             {/* Dark header */}
             <div className="
                 px-6 py-4
-                bg-[#0a0a14]
+                bg-[var(--fm-bg-header)]
                 border-b border-[var(--fm-border)]
             ">
                 <h3 className="text-[10px] uppercase tracking-widest font-bold text-slate-400">
@@ -68,7 +68,7 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({ scores, onChange }) => {
             {/* Footer with legend */}
             <div className="
                 px-6 py-4
-                bg-[#0a0a14]/50
+                bg-[var(--fm-bg-header)]/50
                 border-t border-[var(--fm-border)]/50
                 flex items-center justify-center gap-4
             ">

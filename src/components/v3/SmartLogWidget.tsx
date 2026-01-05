@@ -73,14 +73,14 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
     return (
         <div className="
             flex flex-col h-full rounded-lg overflow-hidden
-            bg-gradient-to-b from-[#16162e] to-[#121226]
+            bg-gradient-to-b from-[var(--fm-bg-secondary)] to-[var(--fm-bg-primary)]
             border border-[var(--fm-border)]
             shadow-[0_4px_20px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)]
         ">
             {/* Header */}
             <div className="
                 px-6 py-4
-                bg-[#0a0a14]
+                bg-[var(--fm-bg-header)]
                 border-b border-[var(--fm-border)]
                 flex items-center gap-2
             ">
@@ -96,7 +96,7 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
                     <>
                         <textarea
                             className="
-                                w-full bg-[#0a0a14] border border-[var(--fm-border)]
+                                w-full bg-[var(--fm-bg-header)] border border-[var(--fm-border)]
                                 rounded px-4 py-3 text-sm text-slate-200
                                 placeholder:text-slate-600
                                 focus:ring-1 focus:ring-[var(--fm-pink)]/50 focus:border-[var(--fm-pink)]/50
@@ -130,8 +130,8 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
                     </>
                 ) : (
                     <div className="animate-in fade-in zoom-in-95 duration-200">
-                        <div className="bg-[#0a0a14] rounded border border-[var(--fm-border)] p-4 mb-4">
-                            <div className="text-[9px] text-slate-500 mb-3 font-bold uppercase tracking-wider">
+                        <div className="bg-[var(--fm-bg-header)] rounded border border-[var(--fm-border)] p-4 mb-4">
+                            <div className="text-[9px] text-slate-500 mb-3 font-bold uppercase tracking-widest">
                                 Proposed Changes
                             </div>
 
@@ -155,7 +155,7 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
                             )}
 
                             <div className="mt-4 pt-3 border-t border-[var(--fm-border)]/50">
-                                <div className="text-[9px] text-slate-500 uppercase font-bold mb-1">Log Summary</div>
+                                <div className="text-[9px] text-slate-500 uppercase font-bold tracking-widest mb-1">Log Summary</div>
                                 <div className="text-[12px] text-slate-300 italic">"{preview.summaryNote}"</div>
                             </div>
                         </div>
@@ -191,7 +191,7 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
             <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
                 <div className="flex items-center gap-2 mb-4">
                     <History size={12} className="text-slate-500" />
-                    <h4 className="text-[9px] font-bold text-slate-500 uppercase tracking-wider">
+                    <h4 className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">
                         Activity History
                     </h4>
                 </div>
@@ -218,7 +218,7 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
 
                             <p className="
                                 text-[11px] text-slate-400 leading-relaxed
-                                bg-[#0a0a14]/50 p-3 rounded
+                                bg-[var(--fm-bg-header)]/50 p-3 rounded
                                 border border-[var(--fm-border)]/30
                                 group-hover:border-[var(--fm-border)]/60 transition-colors
                             ">

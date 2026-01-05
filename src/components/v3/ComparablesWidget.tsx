@@ -38,7 +38,7 @@ export const ComparablesWidget: React.FC<ComparablesWidgetProps> = ({ athlete, a
         return (
             <div className="
                 rounded-lg overflow-hidden h-full
-                bg-gradient-to-b from-[#16162e] to-[#121226]
+                bg-gradient-to-b from-[var(--fm-bg-secondary)] to-[var(--fm-bg-primary)]
                 border border-[var(--fm-border)]
                 shadow-[0_4px_20px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)]
                 flex items-center justify-center
@@ -46,7 +46,7 @@ export const ComparablesWidget: React.FC<ComparablesWidgetProps> = ({ athlete, a
                 <div className="text-center p-8">
                     <div className="
                         w-12 h-12 mx-auto mb-3 rounded-lg
-                        bg-[#0a0a14] flex items-center justify-center
+                        bg-[var(--fm-bg-header)] flex items-center justify-center
                         shadow-[inset_0_2px_4px_rgba(0,0,0,0.4)]
                     ">
                         <AlertCircle size={20} className="text-slate-600" />
@@ -60,14 +60,14 @@ export const ComparablesWidget: React.FC<ComparablesWidgetProps> = ({ athlete, a
     return (
         <div className="
             rounded-lg overflow-hidden
-            bg-gradient-to-b from-[#16162e] to-[#121226]
+            bg-gradient-to-b from-[var(--fm-bg-secondary)] to-[var(--fm-bg-primary)]
             border border-[var(--fm-border)]
             shadow-[0_4px_20px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)]
         ">
             {/* Header */}
             <div className="
                 px-6 py-4
-                bg-[#0a0a14]
+                bg-[var(--fm-bg-header)]
                 border-b border-[var(--fm-border)]
                 flex items-center gap-2
             ">
@@ -95,7 +95,7 @@ export const ComparablesWidget: React.FC<ComparablesWidgetProps> = ({ athlete, a
                     {/* Match Score */}
                     <div className="
                         text-center ml-4 px-4 py-2 rounded
-                        bg-[#0a0a14]
+                        bg-[var(--fm-bg-header)]
                         border border-[var(--fm-cyan)]/30
                         shadow-[inset_0_2px_4px_rgba(0,0,0,0.3),0_0_12px_rgba(0,212,255,0.15)]
                     ">
@@ -110,7 +110,7 @@ export const ComparablesWidget: React.FC<ComparablesWidgetProps> = ({ athlete, a
 
                 {/* Trophy Icon + Quote */}
                 <div className="
-                    relative bg-[#0a0a14]/50 rounded p-4
+                    relative bg-[var(--fm-bg-header)]/50 rounded p-4
                     border border-[var(--fm-border)]/30
                 ">
                     <Trophy size={40} className="absolute right-3 top-3 text-[var(--fm-border)]/20" />
@@ -123,7 +123,7 @@ export const ComparablesWidget: React.FC<ComparablesWidgetProps> = ({ athlete, a
             {/* Footer Action */}
             <div className="
                 px-6 py-4
-                bg-[#0a0a14]/50
+                bg-[var(--fm-bg-header)]/50
                 border-t border-[var(--fm-border)]/50
             ">
                 <button
