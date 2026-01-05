@@ -128,8 +128,8 @@ const App: React.FC = () => {
     // Auth guards - AFTER all hooks
     if (authLoading) {
         return (
-            <div className="flex h-screen items-center justify-center bg-slate-950">
-                <Loader2 className="animate-spin text-indigo-400" size={48} />
+            <div className="flex h-screen items-center justify-center bg-[var(--fm-bg-primary)]">
+                <Loader2 className="animate-spin text-[var(--fm-pink)]" size={48} />
             </div>
         );
     }
@@ -190,7 +190,7 @@ const App: React.FC = () => {
     };
 
     return (
-        <div className="flex h-screen bg-slate-950 text-slate-200 overflow-hidden">
+        <div className="flex h-screen bg-[var(--fm-bg-primary)] text-slate-200 overflow-hidden">
 
             {/* Sidebar Navigation */}
             <Sidebar

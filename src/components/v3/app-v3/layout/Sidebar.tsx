@@ -1,8 +1,8 @@
 /**
- * Sidebar - Obsidian Studio Design
+ * Sidebar - FM-Style Navigation
  *
- * A refined, editorial dark interface with strategic light accents,
- * sophisticated motion, and premium typographic hierarchy.
+ * Football Manager-inspired navigation with pink accents,
+ * deep navy backgrounds, and clean typography.
  */
 
 import React, { useState } from 'react';
@@ -46,24 +46,25 @@ const NavItem: React.FC<NavItemProps> = ({
 }) => {
     const [isHovered, setIsHovered] = useState(false);
 
+    // FM-style accent colors - pink primary
     const accentClasses = {
         indigo: {
-            activeBg: 'from-indigo-500/[0.08] to-indigo-500/[0.02]',
-            activeText: 'text-indigo-400',
-            activeBorder: 'border-indigo-500/20',
-            activeGlow: 'shadow-indigo-500/10',
+            activeBg: 'from-[var(--fm-pink)]/[0.12] to-[var(--fm-pink)]/[0.02]',
+            activeText: 'text-[var(--fm-pink)]',
+            activeBorder: 'border-[var(--fm-pink)]/25',
+            activeGlow: 'shadow-[var(--fm-pink)]/15',
         },
         emerald: {
-            activeBg: 'from-emerald-500/[0.08] to-emerald-500/[0.02]',
-            activeText: 'text-emerald-400',
-            activeBorder: 'border-emerald-500/20',
-            activeGlow: 'shadow-emerald-500/10',
+            activeBg: 'from-[var(--fm-cyan)]/[0.12] to-[var(--fm-cyan)]/[0.02]',
+            activeText: 'text-[var(--fm-cyan)]',
+            activeBorder: 'border-[var(--fm-cyan)]/25',
+            activeGlow: 'shadow-[var(--fm-cyan)]/15',
         },
         amber: {
-            activeBg: 'from-amber-500/[0.08] to-amber-500/[0.02]',
+            activeBg: 'from-amber-500/[0.12] to-amber-500/[0.02]',
             activeText: 'text-amber-400',
-            activeBorder: 'border-amber-500/20',
-            activeGlow: 'shadow-amber-500/10',
+            activeBorder: 'border-amber-500/25',
+            activeGlow: 'shadow-amber-500/15',
         },
     }[accentColor] || accentClasses.indigo;
 
@@ -152,39 +153,39 @@ export const Sidebar: React.FC<SidebarProps> = ({
     onFeedbackOpen,
 }) => {
     return (
-        <aside className="w-[256px] flex flex-col shrink-0 relative overflow-hidden">
-            {/* Deep background */}
-            <div className="absolute inset-0 bg-[#09090b]" />
+        <aside className="w-[240px] flex flex-col shrink-0 relative overflow-hidden">
+            {/* FM-style deep background */}
+            <div className="absolute inset-0 bg-[var(--fm-bg-primary)]" />
 
-            {/* Subtle gradient overlay */}
-            <div className="absolute inset-0 bg-gradient-to-br from-slate-900/40 via-transparent to-indigo-950/20" />
+            {/* FM gradient overlay */}
+            <div className="absolute inset-0 bg-gradient-to-b from-[var(--fm-bg-secondary)] via-transparent to-transparent opacity-60" />
 
-            {/* Ambient glow - top */}
-            <div className="absolute -top-24 -left-24 w-48 h-48 bg-indigo-500/[0.03] rounded-full blur-3xl" />
+            {/* FM pink ambient glow - top */}
+            <div className="absolute -top-20 -left-20 w-40 h-40 bg-[var(--fm-pink)]/[0.04] rounded-full blur-3xl" />
 
-            {/* Right border - refined */}
-            <div className="absolute inset-y-0 right-0 w-px bg-gradient-to-b from-transparent via-slate-800/60 to-transparent" />
+            {/* Right border - FM style */}
+            <div className="absolute inset-y-0 right-0 w-px bg-[var(--fm-border)]" />
 
             {/* ===== Logo Section ===== */}
             <div className="relative px-4 pt-5 pb-4">
                 <div className="flex items-center gap-3">
-                    {/* Logo Mark */}
+                    {/* FM-style Logo Mark */}
                     <div className="relative">
                         {/* Glow */}
-                        <div className="absolute -inset-2 bg-indigo-500/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity" />
+                        <div className="absolute -inset-2 bg-[var(--fm-pink)]/20 rounded-xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity" />
 
                         {/* Logo */}
                         <div className="
-                            relative w-10 h-10 rounded-xl
-                            bg-gradient-to-br from-indigo-500 via-violet-500 to-purple-600
+                            relative w-9 h-9 rounded-lg
+                            bg-gradient-to-br from-[var(--fm-pink)] to-[#c2185b]
                             flex items-center justify-center
-                            shadow-lg shadow-indigo-500/20
+                            shadow-lg shadow-[var(--fm-pink)]/25
                             ring-1 ring-inset ring-white/10
                         ">
-                            <span className="text-white text-base font-bold tracking-tight">A</span>
+                            <span className="text-white text-sm font-bold tracking-tight">A</span>
 
                             {/* Inner shine */}
-                            <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-white/20 via-transparent to-transparent" />
+                            <div className="absolute inset-0 rounded-lg bg-gradient-to-br from-white/15 via-transparent to-transparent" />
                         </div>
                     </div>
 
@@ -260,22 +261,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onClick={onFeedbackOpen}
                     className="
                         group relative w-full flex items-center justify-center gap-2
-                        px-4 py-2.5 rounded-xl
-                        text-[12px] font-medium
-                        bg-gradient-to-r from-slate-800/50 to-slate-800/30
-                        border border-slate-700/30
-                        text-slate-400
-                        hover:text-slate-200 hover:border-slate-600/50
-                        hover:shadow-lg hover:shadow-indigo-500/5
-                        transition-all duration-300 ease-out
+                        px-4 py-2 rounded-lg
+                        text-[11px] font-medium uppercase tracking-wide
+                        bg-[var(--fm-bg-secondary)]
+                        border border-[var(--fm-border)]
+                        text-slate-500
+                        hover:text-slate-200 hover:border-[var(--fm-pink)]/30
+                        hover:shadow-lg hover:shadow-[var(--fm-pink)]/5
+                        transition-all duration-200
                         overflow-hidden
                     "
                 >
-                    {/* Hover gradient */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/0 via-indigo-500/5 to-indigo-500/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                    {/* FM hover gradient */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-[var(--fm-pink)]/0 via-[var(--fm-pink)]/5 to-[var(--fm-pink)]/0 opacity-0 group-hover:opacity-100 transition-opacity" />
 
-                    <MessageCircle size={14} className="relative z-10 group-hover:text-indigo-400 transition-colors" />
-                    <span className="relative z-10">Send Feedback</span>
+                    <MessageCircle size={13} className="relative z-10 group-hover:text-[var(--fm-pink)] transition-colors" />
+                    <span className="relative z-10">Feedback</span>
                 </button>
             </div>
         </aside>

@@ -283,9 +283,9 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
                 onClick={onClose}
             />
 
-            {/* Drawer Panel - Refined shadow and border */}
+            {/* Drawer Panel - FM Player Profile Panel */}
             <div
-                className="fixed inset-y-0 right-0 w-[820px] max-w-full bg-gradient-to-b from-slate-950 via-slate-950 to-slate-950/95 shadow-[0_0_80px_rgba(0,0,0,0.8)] border-l border-slate-800/60 z-[75] overflow-hidden flex flex-col animate-in slide-in-from-right-full duration-400 ease-out"
+                className="fixed inset-y-0 right-0 w-[820px] max-w-full bg-[var(--fm-bg-primary)] shadow-[var(--fm-shadow)] border-l border-[var(--fm-border)] z-[75] overflow-hidden flex flex-col animate-in slide-in-from-right-full duration-400 ease-out"
                 style={{ animationFillMode: 'forwards' }}>
 
                 {/* Header */}
@@ -305,8 +305,8 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
                     }}
                 />
 
-                {/* Content - Refined scrolling area */}
-                <div className="flex-1 overflow-y-auto custom-scrollbar px-6 py-8 space-y-8 bg-gradient-to-b from-slate-950/50 to-slate-950/30">
+                {/* Content - FM style scrolling area */}
+                <div className="flex-1 overflow-y-auto custom-scrollbar px-6 py-6 space-y-6 bg-[var(--fm-bg-secondary)]">
                     {activeTab === 'overview' && (
                         <OverviewTab
                             formData={formData}
@@ -415,83 +415,69 @@ const DrawerHeader: React.FC<DrawerHeaderProps> = ({
     onClose,
     onFix,
 }) => (
-    <div className="relative z-20 bg-gradient-to-b from-slate-900/80 to-slate-950 border-b border-slate-800/40">
-        {/* Subtle top accent line */}
-        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-slate-700/30 to-transparent" />
-
-        {/* Main Header */}
-        <div className="px-6 py-6 flex justify-between items-start">
-            {/* Identity */}
-            <div className="flex gap-5 items-center">
+    <div className="relative z-20">
+        {/* FM-style gradient header bar */}
+        <div className="fm-panel-header px-6 py-5 flex justify-between items-start">
+            {/* Identity - FM Player Card style */}
+            <div className="flex gap-4 items-center">
                 <DataHealthRing athlete={athlete} size="xl" interactive={true} onFix={onFix} />
                 <div>
-                    <h2 className="text-[22px] font-semibold text-white tracking-tight leading-none mb-2 flex items-center gap-3">
+                    <h2 className="text-xl font-bold text-white tracking-tight leading-none mb-2 flex items-center gap-3">
                         {athlete.fullName}
                         {isPlaced && (
-                            <span className="flex items-center gap-1.5 px-2.5 py-1 bg-amber-500/10 rounded-lg border border-amber-500/20">
-                                <Trophy size={14} className="text-amber-400" />
-                                <span className="text-xs font-medium text-amber-400 tracking-wide">PLACED</span>
+                            <span className="fm-status fm-status-placed flex items-center gap-1.5">
+                                <Trophy size={12} />
+                                <span>PLACED</span>
                             </span>
                         )}
                     </h2>
-                    <div className="flex items-center gap-3 text-[13px]">
-                        <span className={`px-2.5 py-1 rounded-lg text-xs font-medium tracking-wide ${
-                            isPlaced
-                                ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                                : 'bg-[var(--fm-pink-dim)] text-[var(--fm-pink)] border border-[var(--fm-pink)]/20'
-                        }`}>
+                    <div className="flex items-center gap-2 text-xs">
+                        <span className={`fm-status ${isPlaced ? 'fm-status-placed' : 'fm-status-active'}`}>
                             {athlete.cohort}
                         </span>
                         <span className="text-slate-400">{athlete.sport}</span>
                         <span className="text-slate-600">•</span>
-                        <span className="text-slate-300 font-medium">{athlete.position.primary}</span>
+                        <span className="text-slate-200 font-semibold">{athlete.position.primary}</span>
                         <span className="text-slate-600">•</span>
                         <span className="text-slate-500">{athlete.citizenship}</span>
                     </div>
                 </div>
             </div>
 
-            {/* Actions - Refined button group */}
+            {/* Actions - FM style buttons */}
             <div className="flex items-center gap-2">
                 <button
                     onClick={() => onShare && onShare(athlete)}
-                    className="p-2.5 rounded-xl text-slate-500 hover:text-slate-200 hover:bg-slate-800/50 transition-all duration-200"
+                    className="fm-btn p-2"
                     title="Quick Share & Eval"
                 >
-                    <Share2 size={18} />
+                    <Share2 size={16} />
                 </button>
                 <button
                     onClick={() => isEditing ? onSave() : setIsEditing(true)}
-                    className={`p-2.5 rounded-xl transition-all duration-200 ${
-                        isEditing
-                            ? 'text-emerald-400 bg-emerald-500/15 border border-emerald-500/20'
-                            : 'text-slate-500 hover:text-slate-200 hover:bg-slate-800/50'
-                    }`}
+                    className={`fm-btn p-2 ${isEditing ? 'text-[var(--fm-cyan)] border-[var(--fm-cyan)]/30' : ''}`}
                     title={isEditing ? "Save Changes" : "Edit Profile"}
                 >
-                    {isEditing ? <Save size={18} /> : <Pencil size={18} />}
+                    {isEditing ? <Save size={16} /> : <Pencil size={16} />}
                 </button>
-                <div className="w-px h-8 bg-slate-800/60 mx-1" />
-                <button
-                    onClick={onClose}
-                    className="p-2.5 text-slate-500 hover:text-slate-200 hover:bg-slate-800/50 rounded-xl transition-all duration-200"
-                >
-                    <X size={18} />
+                <div className="w-px h-6 bg-[var(--fm-border)] mx-1" />
+                <button onClick={onClose} className="fm-btn p-2">
+                    <X size={16} />
                 </button>
             </div>
         </div>
 
-        {/* Tabs - Refined pill navigation */}
-        <div className="px-6 pb-5 flex gap-1.5 overflow-x-auto scrollbar-none">
-            <TabButton tab="overview" activeTab={activeTab} setActiveTab={setActiveTab} icon={<User size={14}/>}>Overview</TabButton>
-            <TabButton tab="athletic" activeTab={activeTab} setActiveTab={setActiveTab} icon={<Activity size={14}/>}>Athletic</TabButton>
-            <TabButton tab="academic" activeTab={activeTab} setActiveTab={setActiveTab} icon={<GraduationCap size={14}/>}>Admissions</TabButton>
-            <TabButton tab="targets" activeTab={activeTab} setActiveTab={setActiveTab} icon={<Target size={14}/>}>Targets</TabButton>
-            <TabButton tab="outreach" activeTab={activeTab} setActiveTab={setActiveTab} icon={<Send size={14}/>}>Outreach</TabButton>
+        {/* FM-style Tab Navigation */}
+        <div className="fm-tabs px-5 py-2 bg-[var(--fm-bg-primary)] border-b border-[var(--fm-border)]">
+            <TabButton tab="overview" activeTab={activeTab} setActiveTab={setActiveTab} icon={<User size={13}/>}>Overview</TabButton>
+            <TabButton tab="athletic" activeTab={activeTab} setActiveTab={setActiveTab} icon={<Activity size={13}/>}>Athletic</TabButton>
+            <TabButton tab="academic" activeTab={activeTab} setActiveTab={setActiveTab} icon={<GraduationCap size={13}/>}>Admissions</TabButton>
+            <TabButton tab="targets" activeTab={activeTab} setActiveTab={setActiveTab} icon={<Target size={13}/>}>Targets</TabButton>
+            <TabButton tab="outreach" activeTab={activeTab} setActiveTab={setActiveTab} icon={<Send size={13}/>}>Outreach</TabButton>
             {isPlaced && (
-                <TabButton tab="alumni" activeTab={activeTab} setActiveTab={setActiveTab} icon={<Trophy size={14}/>} variant="amber">Alumni</TabButton>
+                <TabButton tab="alumni" activeTab={activeTab} setActiveTab={setActiveTab} icon={<Trophy size={13}/>} variant="amber">Alumni</TabButton>
             )}
-            <TabButton tab="admin" activeTab={activeTab} setActiveTab={setActiveTab} icon={<Briefcase size={14}/>}>Admin</TabButton>
+            <TabButton tab="admin" activeTab={activeTab} setActiveTab={setActiveTab} icon={<Briefcase size={13}/>}>Admin</TabButton>
         </div>
     </div>
 );
@@ -510,28 +496,17 @@ interface TabButtonProps {
 const TabButton: React.FC<TabButtonProps> = ({ tab, activeTab, setActiveTab, icon, variant = 'default', children }) => {
     const isActive = activeTab === tab;
 
-    const getActiveStyles = () => {
-        if (variant === 'amber') {
-            return 'bg-amber-500/15 text-amber-400 border-amber-500/30 shadow-sm shadow-amber-500/10';
-        }
-        return 'bg-[var(--fm-pink-dim)] text-[var(--fm-pink)] border-[var(--fm-pink)]/30 shadow-sm shadow-[var(--fm-pink)]/10';
-    };
+    // FM-style tab with active state
+    const activeClass = variant === 'amber'
+        ? 'fm-tab active !bg-amber-500/15 !text-amber-400 !border-amber-500/30'
+        : 'fm-tab active';
 
     return (
         <button
             onClick={() => setActiveTab(tab)}
-            className={`
-                px-4 py-2 rounded-xl flex items-center gap-2 text-[13px] font-medium
-                transition-all duration-200 whitespace-nowrap border
-                ${isActive
-                    ? getActiveStyles()
-                    : 'text-slate-500 border-transparent hover:text-slate-300 hover:bg-slate-800/40 hover:border-slate-700/50'
-                }
-            `}
+            className={isActive ? activeClass : 'fm-tab'}
         >
-            <span className={`transition-colors duration-200 ${isActive ? '' : 'opacity-60'}`}>
-                {icon}
-            </span>
+            <span className={isActive ? '' : 'opacity-60'}>{icon}</span>
             {children}
         </button>
     );

@@ -135,6 +135,321 @@
   --fm-text-primary: #e8e8e8;
   --fm-text-secondary: #9e9e9e;
   --fm-text-muted: #616161;
+
+  /* FM Borders & Shadows */
+  --fm-border: #2a2a4a;
+  --fm-border-light: #3a3a5a;
+  --fm-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  --fm-shadow-panel: 0 2px 8px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* ============================================
+   FOOTBALL MANAGER COMPONENTS
+   Full FM game aesthetic
+   ============================================ */
+
+/* FM Panel - The core container */
+.fm-panel {
+  background: linear-gradient(180deg, var(--fm-bg-secondary) 0%, var(--fm-bg-primary) 100%);
+  border: 1px solid var(--fm-border);
+  border-radius: 4px;
+  box-shadow: var(--fm-shadow-panel);
+  overflow: hidden;
+}
+
+/* FM Panel Header - Gradient header bar */
+.fm-panel-header {
+  background: linear-gradient(180deg, #1e1e3a 0%, #14142a 100%);
+  border-bottom: 1px solid var(--fm-border);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fm-panel-header h2,
+.fm-panel-header h3 {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--fm-text-secondary);
+  margin: 0;
+}
+
+/* FM Table - Squad list styling */
+.fm-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.fm-table thead {
+  background: linear-gradient(180deg, #1a1a35 0%, #12122a 100%);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.fm-table th {
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--fm-text-muted);
+  border-bottom: 2px solid var(--fm-border);
+  white-space: nowrap;
+}
+
+.fm-table th:first-child {
+  border-left: 3px solid transparent;
+}
+
+/* FM Table Rows */
+.fm-table tbody tr {
+  background: var(--fm-bg-primary);
+  border-bottom: 1px solid rgba(42, 42, 74, 0.5);
+  transition: all 0.15s ease;
+}
+
+.fm-table tbody tr:nth-child(even) {
+  background: rgba(20, 20, 40, 0.5);
+}
+
+.fm-table tbody tr:hover {
+  background: linear-gradient(90deg, rgba(233, 30, 99, 0.12) 0%, rgba(233, 30, 99, 0.06) 100%);
+  border-left-color: var(--fm-pink);
+}
+
+.fm-table tbody tr:hover td:first-child {
+  border-left: 3px solid var(--fm-pink);
+}
+
+.fm-table td {
+  padding: 10px 12px;
+  color: var(--fm-text-primary);
+  border-bottom: 1px solid rgba(42, 42, 74, 0.3);
+}
+
+.fm-table td:first-child {
+  border-left: 3px solid transparent;
+  transition: border-color 0.15s ease;
+}
+
+/* FM Attribute Bar */
+.fm-attr-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fm-attr-bar-track {
+  flex: 1;
+  height: 6px;
+  background: var(--fm-bg-tertiary);
+  border-radius: 3px;
+  overflow: hidden;
+  position: relative;
+}
+
+.fm-attr-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.4s ease;
+  position: relative;
+}
+
+.fm-attr-bar-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transform: skewX(-20deg);
+}
+
+.fm-attr-bar-value {
+  min-width: 28px;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  text-align: right;
+}
+
+/* FM Score Colors - Use on value text */
+.fm-score-high { color: var(--fm-score-high); }
+.fm-score-good { color: var(--fm-score-good); }
+.fm-score-mid { color: var(--fm-score-mid); }
+.fm-score-low { color: var(--fm-score-low); }
+
+/* FM Tabs */
+.fm-tabs {
+  display: flex;
+  gap: 2px;
+  background: var(--fm-bg-header);
+  padding: 4px;
+  border-radius: 4px;
+}
+
+.fm-tab {
+  padding: 8px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--fm-text-muted);
+  background: transparent;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.fm-tab:hover {
+  color: var(--fm-text-secondary);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.fm-tab.active {
+  color: var(--fm-pink);
+  background: var(--fm-pink-dim);
+  box-shadow: inset 0 0 0 1px rgba(233, 30, 99, 0.3);
+}
+
+/* FM Position Badge */
+.fm-pos-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-radius: 3px;
+  border: 1px solid;
+}
+
+.fm-pos-gk { background: rgba(255, 202, 40, 0.15); color: var(--fm-pos-gk); border-color: rgba(255, 202, 40, 0.3); }
+.fm-pos-def { background: rgba(33, 150, 243, 0.15); color: var(--fm-pos-def); border-color: rgba(33, 150, 243, 0.3); }
+.fm-pos-mid { background: rgba(76, 175, 80, 0.15); color: var(--fm-pos-mid); border-color: rgba(76, 175, 80, 0.3); }
+.fm-pos-fwd { background: rgba(255, 152, 0, 0.15); color: var(--fm-pos-fwd); border-color: rgba(255, 152, 0, 0.3); }
+.fm-pos-wing { background: rgba(156, 39, 176, 0.15); color: var(--fm-pos-wing); border-color: rgba(156, 39, 176, 0.3); }
+
+/* FM Button */
+.fm-btn {
+  padding: 8px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-radius: 3px;
+  border: 1px solid var(--fm-border);
+  background: linear-gradient(180deg, #2a2a4a 0%, #1a1a3a 100%);
+  color: var(--fm-text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.fm-btn:hover {
+  background: linear-gradient(180deg, #3a3a5a 0%, #2a2a4a 100%);
+  color: var(--fm-text-primary);
+  border-color: var(--fm-border-light);
+}
+
+.fm-btn-primary {
+  background: linear-gradient(180deg, var(--fm-pink) 0%, #c2185b 100%);
+  border-color: var(--fm-pink);
+  color: white;
+}
+
+.fm-btn-primary:hover {
+  background: linear-gradient(180deg, var(--fm-pink-hover) 0%, var(--fm-pink) 100%);
+  box-shadow: var(--fm-pink-glow);
+}
+
+/* FM Status Badge */
+.fm-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-radius: 3px;
+}
+
+.fm-status-placed {
+  background: rgba(76, 175, 80, 0.15);
+  color: #4caf50;
+  border: 1px solid rgba(76, 175, 80, 0.3);
+}
+
+.fm-status-active {
+  background: var(--fm-pink-dim);
+  color: var(--fm-pink);
+  border: 1px solid rgba(233, 30, 99, 0.3);
+}
+
+/* FM Ring/Circle Progress */
+.fm-ring {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fm-ring-bg {
+  stroke: var(--fm-bg-tertiary);
+}
+
+.fm-ring-progress {
+  transition: stroke-dashoffset 0.6s ease;
+}
+
+.fm-ring-ready { stroke: var(--fm-cyan); }
+.fm-ring-almost { stroke: var(--fm-score-mid); }
+.fm-ring-incomplete { stroke: var(--fm-score-low); }
+
+/* FM Divider */
+.fm-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--fm-border), transparent);
+  margin: 16px 0;
+}
+
+/* FM Stats Grid */
+.fm-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 12px;
+}
+
+.fm-stat-item {
+  background: var(--fm-bg-tertiary);
+  border-radius: 4px;
+  padding: 12px;
+  text-align: center;
+}
+
+.fm-stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--fm-text-primary);
+}
+
+.fm-stat-label {
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--fm-text-muted);
+  margin-top: 4px;
 }
 
 /* ========================================

@@ -65,8 +65,8 @@ export const AthleteTable: React.FC<AthleteTableProps> = ({
     onRetry,
 }) => {
     return (
-        <div className="flex-1 overflow-auto custom-scrollbar bg-[var(--fm-bg-primary)] border border-slate-800/80 rounded-xl shadow-lg shadow-black/20 relative">
-            <table className="w-full text-left text-sm whitespace-nowrap">
+        <div className="flex-1 overflow-auto custom-scrollbar fm-panel relative">
+            <table className="fm-table whitespace-nowrap">
                 <TableHeader
                     visibleColumnIds={visibleColumnIds}
                     sortConfigs={sortConfigs}

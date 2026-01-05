@@ -290,10 +290,14 @@ const EligibilityCell: React.FC<{ eligibility: { status: string } }> = ({ eligib
 );
 
 const ScoresCompositeCell: React.FC<{ scores: { athletic: number; academic: number; eyeTest: number } }> = ({ scores }) => (
-    <div className="flex items-center gap-2">
-        <StarRating score={scores.athletic || 0} size="xs" />
-        <StarRating score={scores.academic || 0} size="xs" />
-        <span className={`font-bold tabular-nums text-xs min-w-[18px] ${getFMScoreColor(scores.eyeTest)}`}>
+    <div className="flex items-center gap-3">
+        <span className={`font-bold tabular-nums text-sm ${getFMScoreColor(scores.athletic)}`}>
+            {scores.athletic?.toFixed(1) || '-'}
+        </span>
+        <span className={`font-bold tabular-nums text-sm ${getFMScoreColor(scores.academic)}`}>
+            {scores.academic?.toFixed(1) || '-'}
+        </span>
+        <span className={`font-bold tabular-nums text-sm ${getFMScoreColor(scores.eyeTest)}`}>
             {scores.eyeTest || '-'}
         </span>
     </div>
