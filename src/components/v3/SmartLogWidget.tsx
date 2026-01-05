@@ -8,6 +8,7 @@ import React, { useState } from 'react';
 import { Athlete, ActivityLog } from './types';
 import { parseAthleteUpdate } from './geminiService';
 import { Send, Sparkles, Loader2, ArrowRight, CheckCircle, History, MessageSquare } from 'lucide-react';
+import { FMPanel } from './ui';
 
 interface SmartLogWidgetProps {
     athlete: Athlete;
@@ -71,12 +72,7 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
     };
 
     return (
-        <div className="
-            flex flex-col h-full rounded-lg overflow-hidden
-            bg-gradient-to-b from-[var(--fm-bg-secondary)] to-[var(--fm-bg-primary)]
-            border border-[var(--fm-border)]
-            shadow-[0_4px_20px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)]
-        ">
+        <FMPanel noPadding className="flex flex-col h-full">
             {/* Header */}
             <div className="
                 px-6 py-4
@@ -247,6 +243,6 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
                     )}
                 </div>
             </div>
-        </div>
+        </FMPanel>
     );
 };

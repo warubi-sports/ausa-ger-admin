@@ -8,7 +8,7 @@
 import React from 'react';
 import { EvaluationScores } from './types';
 import { Eye, Zap, GraduationCap } from 'lucide-react';
-import { FMScoreRow } from './ui';
+import { FMScoreRow, FMPanel } from './ui';
 
 interface ScoreCardProps {
     scores: EvaluationScores;
@@ -18,12 +18,7 @@ interface ScoreCardProps {
 
 export const ScoreCard: React.FC<ScoreCardProps> = ({ scores, onChange }) => {
     return (
-        <div className="
-            rounded-lg overflow-hidden h-full
-            bg-gradient-to-b from-[var(--fm-bg-secondary)] to-[var(--fm-bg-primary)]
-            border border-[var(--fm-border)]
-            shadow-[0_4px_20px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)]
-        ">
+        <FMPanel noPadding className="h-full">
             {/* Dark header */}
             <div className="
                 px-6 py-4
@@ -77,7 +72,7 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({ scores, onChange }) => {
                 <LegendDot color="bg-amber-500" label="4-6" />
                 <LegendDot color="bg-red-500" label="<4" />
             </div>
-        </div>
+        </FMPanel>
     );
 };
 

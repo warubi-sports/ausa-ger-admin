@@ -8,7 +8,7 @@
 import React, { useState } from 'react';
 import { Athlete } from './types';
 import { Copy, Check, Play, ExternalLink } from 'lucide-react';
-import { FMStatBlock } from './ui';
+import { FMStatBlock, FMPanel } from './ui';
 
 interface ScoutHeroCardProps {
     athlete: Athlete;
@@ -41,12 +41,7 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
     const hasProfile = !!athlete.links.profile;
 
     return (
-        <div className="
-            relative overflow-hidden rounded-lg
-            bg-gradient-to-b from-[var(--fm-bg-secondary)] to-[var(--fm-bg-primary)]
-            border border-[var(--fm-border)]
-            shadow-[0_4px_20px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)]
-        ">
+        <FMPanel noPadding className="relative">
             {/* Subtle top accent glow */}
             <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--fm-pink)]/30 to-transparent" />
 
@@ -139,7 +134,7 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
                     )}
                 </button>
             </div>
-        </div>
+        </FMPanel>
     );
 };
 

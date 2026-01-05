@@ -8,6 +8,7 @@ import React, { useMemo } from 'react';
 import { Athlete } from './types';
 import { Trophy, TrendingUp, ArrowRight, AlertCircle } from 'lucide-react';
 import { calculateSimilarity } from './scoringEngine';
+import { FMPanel } from './ui';
 
 interface ComparablesWidgetProps {
     athlete: Athlete;
@@ -36,13 +37,7 @@ export const ComparablesWidget: React.FC<ComparablesWidgetProps> = ({ athlete, a
 
     if (!comparable || comparable.similarity < 50) {
         return (
-            <div className="
-                rounded-lg overflow-hidden h-full
-                bg-gradient-to-b from-[var(--fm-bg-secondary)] to-[var(--fm-bg-primary)]
-                border border-[var(--fm-border)]
-                shadow-[0_4px_20px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)]
-                flex items-center justify-center
-            ">
+            <FMPanel className="h-full flex items-center justify-center">
                 <div className="text-center p-6">
                     <div className="
                         w-12 h-12 mx-auto mb-3 rounded-lg
@@ -53,17 +48,12 @@ export const ComparablesWidget: React.FC<ComparablesWidgetProps> = ({ athlete, a
                     </div>
                     <p className="text-[11px] text-slate-500">No historic matches found yet.</p>
                 </div>
-            </div>
+            </FMPanel>
         );
     }
 
     return (
-        <div className="
-            rounded-lg overflow-hidden
-            bg-gradient-to-b from-[var(--fm-bg-secondary)] to-[var(--fm-bg-primary)]
-            border border-[var(--fm-border)]
-            shadow-[0_4px_20px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)]
-        ">
+        <FMPanel noPadding>
             {/* Header */}
             <div className="
                 px-6 py-4
@@ -140,6 +130,6 @@ export const ComparablesWidget: React.FC<ComparablesWidgetProps> = ({ athlete, a
                     View Full Comparison <ArrowRight size={13} />
                 </button>
             </div>
-        </div>
+        </FMPanel>
     );
 };
