@@ -15094,6 +15094,35 @@ h4, h5, h6 {
   gap: var(--space-xl);
 }
 
+/* === TAB CONTENT (Individual tab layouts) === */
+.drawer__tab-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  animation: fadeSlideIn 0.3s ease;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* === DIVIDER LIST (Season rows, etc.) === */
+.drawer__divider-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.drawer__divider-list > * + * {
+  border-top: 1px solid var(--fm-border);
+}
+
 /* === DRAWER CARDS === */
 .drawer__card {
   background: var(--fm-bg-secondary);
@@ -15670,6 +15699,158 @@ h4, h5, h6 {
 
 .drawer__copy-btn--success {
   color: var(--fm-green);
+}
+
+/* === FORM FIELDS (Editable inputs, Athletic tab, etc.) === */
+.drawer__field {
+  background: var(--fm-bg-header);
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--fm-border);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 72px;
+  transition: all 0.2s ease;
+}
+
+.drawer__field:hover {
+  border-color: var(--fm-border-hover, rgba(255,255,255,0.15));
+}
+
+.drawer__field--editing {
+  background: var(--fm-bg-tertiary);
+  border-color: var(--fm-cyan);
+  box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.1);
+}
+
+.drawer__field-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fm-text-muted);
+  margin-bottom: var(--space-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.drawer__field-label--editing {
+  color: var(--fm-cyan);
+}
+
+.drawer__field-value {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--fm-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.drawer__field-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(6, 182, 212, 0.3);
+  color: var(--fm-text-primary);
+  font-size: 1rem;
+  font-weight: 600;
+  padding-bottom: var(--space-xs);
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.drawer__field-input:focus {
+  border-color: var(--fm-cyan);
+}
+
+.drawer__field-input::placeholder {
+  color: var(--fm-text-muted);
+  font-weight: 400;
+}
+
+/* Form grid layouts */
+.drawer__form-grid {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.drawer__form-grid--2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.drawer__form-grid--3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* Select field styling */
+.drawer__field-select {
+  width: 100%;
+  background: var(--fm-bg-header);
+  border: 1px solid var(--fm-border);
+  border-radius: var(--radius-md);
+  color: var(--fm-text-primary);
+  font-size: 1rem;
+  font-weight: 600;
+  padding: var(--space-sm) var(--space-md);
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.drawer__field-select:hover:not(:disabled) {
+  border-color: var(--fm-cyan);
+}
+
+.drawer__field-select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Mono variant for IDs and dates */
+.drawer__field-value--mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.875rem;
+}
+
+/* === SECTION HEADERS (Pro-Level History, etc.) === */
+.drawer__section-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+}
+
+.drawer__section-title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--fm-text-muted);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* === EMPTY STATE === */
+.drawer__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3xl) var(--space-xl);
+  color: var(--fm-text-muted);
+}
+
+.drawer__empty-icon {
+  opacity: 0.5;
+  margin-bottom: var(--space-md);
+}
+
+.drawer__empty-text {
+  font-size: 0.875rem;
 }
 
 /* === MOBILE RESPONSIVE === */

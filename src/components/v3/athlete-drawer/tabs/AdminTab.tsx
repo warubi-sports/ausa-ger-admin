@@ -1,6 +1,7 @@
 /**
  * AdminTab - Staff assignment and process management
  *
+ * Uses drawer__* CSS classes for consistent spacing.
  * Displays scout/sales assignment, pipeline status, and metadata.
  */
 
@@ -21,53 +22,88 @@ export const AdminTab: React.FC<AdminTabProps> = ({
     onInputChange,
 }) => {
     return (
-        <div className="layout-stack animate-in fade-in slide-in-from-bottom-2 duration-300">
+        <div className="drawer__tab-content">
             {/* Staffing Section */}
-            <section className="layout-card">
-                <h3 className="layout-section-title layout-row-sm mb-4">
-                    <Briefcase size={14}/> Staff Assignment
-                </h3>
-                <div className="layout-form-row">
-                    <EditableInput label="Lead Scout" value={formData.staff.scoutName} field="staff" nestedField="scoutName" icon={<User size={14}/>} isEditing={isEditing} onChange={onInputChange} />
-                    <EditableInput label="Sales Agent" value={formData.staff.salesAgentName} field="staff" nestedField="salesAgentName" icon={<DollarSign size={14}/>} isEditing={isEditing} onChange={onInputChange} />
+            <section className="drawer__card">
+                <div className="drawer__card-header">
+                    <h3 className="drawer__section-title">
+                        <Briefcase size={14}/> Staff Assignment
+                    </h3>
+                </div>
+                <div className="drawer__card-body">
+                    <div className="drawer__form-grid drawer__form-grid--2">
+                        <EditableInput
+                            label="Lead Scout"
+                            value={formData.staff.scoutName}
+                            field="staff"
+                            nestedField="scoutName"
+                            icon={<User size={14}/>}
+                            isEditing={isEditing}
+                            onChange={onInputChange}
+                        />
+                        <EditableInput
+                            label="Sales Agent"
+                            value={formData.staff.salesAgentName}
+                            field="staff"
+                            nestedField="salesAgentName"
+                            icon={<DollarSign size={14}/>}
+                            isEditing={isEditing}
+                            onChange={onInputChange}
+                        />
+                    </div>
                 </div>
             </section>
 
             {/* Process Section */}
-            <section className="layout-card">
-                <h3 className="layout-section-title layout-row-sm mb-4">
-                    <Activity size={14}/> Process Management
-                </h3>
-                <div className="layout-form-row">
-                    <div className="layout-form-group">
-                        <label className="layout-form-label">Pipeline Status</label>
-                        <select
-                            disabled={!isEditing}
-                            value={formData.status}
-                            onChange={(e) => onInputChange('status', e.target.value)}
-                            className="layout-input disabled:opacity-50"
-                        >
-                            <option>Building Profile</option>
-                            <option>Ready to Promote</option>
-                            <option>Indecisive</option>
-                            <option>Placed</option>
-                            <option>Unresponsive</option>
-                            <option>Lost</option>
-                        </select>
+            <section className="drawer__card">
+                <div className="drawer__card-header">
+                    <h3 className="drawer__section-title">
+                        <Activity size={14}/> Process Management
+                    </h3>
+                </div>
+                <div className="drawer__card-body">
+                    <div className="drawer__form-grid drawer__form-grid--2">
+                        <div className="drawer__field">
+                            <label className="drawer__field-label">Pipeline Status</label>
+                            <select
+                                disabled={!isEditing}
+                                value={formData.status}
+                                onChange={(e) => onInputChange('status', e.target.value)}
+                                className="drawer__field-select"
+                            >
+                                <option>Building Profile</option>
+                                <option>Ready to Promote</option>
+                                <option>Indecisive</option>
+                                <option>Placed</option>
+                                <option>Unresponsive</option>
+                                <option>Lost</option>
+                            </select>
+                        </div>
+                        <EditableInput
+                            label="Transfer Status"
+                            value={formData.transferStatus}
+                            field="transferStatus"
+                            icon={<RefreshCw size={14}/>}
+                            isEditing={isEditing}
+                            onChange={onInputChange}
+                        />
                     </div>
-                    <EditableInput label="Transfer Status" value={formData.transferStatus} field="transferStatus" icon={<RefreshCw size={14}/>} isEditing={isEditing} onChange={onInputChange} />
                 </div>
             </section>
 
             {/* Metadata */}
-            <div className="layout-form-row text-xs font-mono">
-                <div className="layout-card layout-stack-sm">
-                    <div className="layout-form-label">Created At</div>
-                    <div className="text-white">{formData.created_at || '2024-01-01'}</div>
+            <div className="drawer__form-grid drawer__form-grid--2">
+                <div className="drawer__field">
+                    <div className="drawer__field-label">Created At</div>
+                    <div className="drawer__field-value drawer__field-value--mono">
+                        {formData.created_at || '2024-01-01'}
+                    </div>
                 </div>
-                <div className="layout-card layout-stack-sm">
-                    <div className="layout-form-label">Internal ID</div>
-                    <div className="text-white">{formData.athleteId}</div>
+                <div className="drawer__field">
+                    <div className="drawer__field-label">Internal ID</div>
+                    <div className="drawer__field-value drawer__field-value--mono">
+                        {formData.athleteId}
+                    </div>
                 </div>
             </div>
         </div>

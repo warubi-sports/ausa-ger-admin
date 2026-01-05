@@ -1,8 +1,8 @@
 /**
  * EditableInput - Inline editable form field
  *
+ * Uses drawer__field-* CSS classes for consistent spacing.
  * Displays as read-only by default, switches to input when editing.
- * Supports auto-focus for quick-fix workflows.
  */
 
 import React, { useEffect, useRef } from 'react';
@@ -38,35 +38,40 @@ export const EditableInput: React.FC<EditableInputProps> = ({
     useEffect(() => {
         if (autoFocus && isEditing && inputRef.current) {
             inputRef.current.focus();
-            // Highlight effect
-            inputRef.current.classList.add('ring-2', 'ring-indigo-500');
-            setTimeout(() => inputRef.current?.classList.remove('ring-2', 'ring-indigo-500'), 2000);
+            inputRef.current.select();
         }
     }, [autoFocus, isEditing]);
 
     if (!isEditing) {
         return (
-            <div className="bg-slate-800/50 p-3 rounded-lg border border-slate-700/50 flex flex-col justify-center h-full group">
-                <div className="text-xs text-slate-500 uppercase tracking-wide mb-1 flex items-center gap-1.5">
+            <div className="drawer__field">
+                <div className="drawer__field-label">
                     {icon} {label}
                     {tooltip && <InfoTooltip text={tooltip} />}
                 </div>
-                <div className="text-white font-medium text-sm truncate" title={value}>{value || '-'}</div>
+                <div className="drawer__field-value" title={String(value || '')}>
+                    {value || '-'}
+                </div>
             </div>
         );
     }
 
     return (
-        <div className="bg-slate-800 p-3 rounded-lg border border-indigo-500/50 shadow-inner bg-slate-900/50">
-            <div className="text-xs text-indigo-400 uppercase tracking-wide mb-1 flex items-center gap-1.5">
+        <div className="drawer__field drawer__field--editing">
+            <div className="drawer__field-label drawer__field-label--editing">
                 {icon} {label}
             </div>
             <input
                 ref={inputRef}
                 type={type}
-                className="w-full bg-transparent border-b border-indigo-500/30 text-white text-sm pb-1 focus:outline-none focus:border-indigo-500"
+                className="drawer__field-input"
                 value={value || ''}
-                onChange={(e) => onChange(field, type === 'number' ? Number(e.target.value) : e.target.value, nestedField)}
+                placeholder={`Enter ${label.toLowerCase()}...`}
+                onChange={(e) => onChange(
+                    field,
+                    type === 'number' ? Number(e.target.value) : e.target.value,
+                    nestedField
+                )}
             />
         </div>
     );
