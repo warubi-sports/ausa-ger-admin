@@ -306,7 +306,7 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
                 />
 
                 {/* Content - FM style scrolling area */}
-                <div className="flex-1 overflow-y-auto custom-scrollbar px-6 py-6 space-y-6 bg-[var(--fm-bg-secondary)]">
+                <div className="flex-1 overflow-y-auto custom-scrollbar px-8 py-8 space-y-8 bg-[var(--fm-bg-secondary)]">
                     {activeTab === 'overview' && (
                         <OverviewTab
                             formData={formData}

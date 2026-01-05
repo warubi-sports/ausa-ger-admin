@@ -39,7 +39,7 @@ export const ComparablesWidget: React.FC<ComparablesWidgetProps> = ({ athlete, a
 
     if (!comparable || comparable.similarity < 50) {
         return (
-            <div className="bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] rounded-lg p-4 relative overflow-hidden h-full flex items-center justify-center text-center">
+            <div className="bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] rounded-lg p-5 relative overflow-hidden h-full flex items-center justify-center text-center">
                  <div className="text-slate-500 text-xs">
                      <AlertCircle className="mx-auto mb-2 opacity-50" size={24}/>
                      No historic matches found yet.
@@ -49,7 +49,7 @@ export const ComparablesWidget: React.FC<ComparablesWidgetProps> = ({ athlete, a
     }
 
     return (
-        <div className="bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] rounded-lg p-4 relative overflow-hidden group h-full flex flex-col justify-between">
+        <div className="bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] rounded-lg p-5 relative overflow-hidden group h-full flex flex-col justify-between">
             <div className="absolute top-0 right-0 p-3 opacity-5">
                 <Trophy size={60} />
             </div>

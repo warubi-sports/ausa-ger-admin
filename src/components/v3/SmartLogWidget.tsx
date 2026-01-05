@@ -79,7 +79,7 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
         <div className="flex flex-col h-full">
             
             {/* 1. INPUT AREA */}
-            <div className="bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] rounded-lg p-4 mb-6 shadow-lg relative z-20">
+            <div className="bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] rounded-lg p-5 mb-6 shadow-lg relative z-20">
                 <h3 className="text-xs font-bold text-[var(--fm-pink)] uppercase tracking-wider mb-2 flex items-center gap-2">
                     <Sparkles size={14}/> Smart Scout Log
                 </h3>

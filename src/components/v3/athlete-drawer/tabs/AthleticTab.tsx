@@ -29,8 +29,8 @@ export const AthleticTab: React.FC<AthleticTabProps> = ({
     const isGoalkeeper = ['GK', 'Goalkeeper'].some(p => athlete.position.primary.includes(p));
 
     return (
-        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
-            <div className="grid grid-cols-3 gap-4">
+        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
+            <div className="grid grid-cols-3 gap-5">
                 <EditableInput label="Sport" value={formData.sport} field="sport" icon={<Trophy size={14}/>} isEditing={isEditing} onChange={onInputChange} />
                 <EditableInput label="Primary Pos" value={formData.position.primary} field="position" nestedField="primary" isEditing={isEditing} onChange={onInputChange} autoFocus={initialFocus === 'position'} />
                 <EditableInput label="Secondary Pos" value={formData.position.secondary} field="position" nestedField="secondary" isEditing={isEditing} onChange={onInputChange} />
@@ -44,7 +44,7 @@ export const AthleticTab: React.FC<AthleticTabProps> = ({
                     <Timer size={14}/> Pro-Level Season History
                     <InfoTooltip text="Detailed statistics from verified leagues. Includes minutes, starts, and performance metrics." />
                 </h4>
-                <div className="bg-slate-900 border border-slate-800 rounded-lg overflow-hidden">
+                <div className="bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] rounded-lg overflow-hidden">
                     {formData.history.length > 0 && <HeaderRow isGK={isGoalkeeper} />}
                     {formData.history.length > 0 ? (
                         <div className="divide-y divide-slate-800/20">
