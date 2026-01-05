@@ -10,7 +10,7 @@
  */
 
 import React from 'react';
-import { Search, ChevronRight, ChevronUp, Loader2 } from 'lucide-react';
+import { Search, ChevronRight, ChevronUp, Loader2, RefreshCw, AlertCircle } from 'lucide-react';
 import { Athlete, CoachRequestFilters } from '../../types';
 import { ColumnId, SortConfig } from '../config/columns';
 import { getStatusColor } from '../helpers';
@@ -29,6 +29,7 @@ interface AthleteTableProps {
     editingCell: EditingCell;
     activeCohort: string;
     isLoading: boolean;
+    error: string | null;
     coachFilters: CoachRequestFilters | null;
     readinessFilter: string;
     onSort: (columnId: string, event: React.MouseEvent) => void;
@@ -38,6 +39,7 @@ interface AthleteTableProps {
     onCellCommit: (id: string, path: string, value: any) => void;
     setEditingCell: (cell: EditingCell) => void;
     setAthleteFocusField: (field: string | null) => void;
+    onRetry?: () => void;
 }
 
 export const AthleteTable: React.FC<AthleteTableProps> = ({
@@ -50,6 +52,7 @@ export const AthleteTable: React.FC<AthleteTableProps> = ({
     editingCell,
     activeCohort,
     isLoading,
+    error,
     coachFilters,
     readinessFilter,
     onSort,
@@ -59,6 +62,7 @@ export const AthleteTable: React.FC<AthleteTableProps> = ({
     onCellCommit,
     setEditingCell,
     setAthleteFocusField,
+    onRetry,
 }) => {
     return (
         <div className="flex-1 overflow-auto custom-scrollbar bg-slate-900/80 border border-slate-800/80 rounded-xl shadow-lg shadow-black/20 relative">
@@ -69,16 +73,26 @@ export const AthleteTable: React.FC<AthleteTableProps> = ({
                     onSort={onSort}
                 />
                 <tbody className="divide-y divide-slate-800">
+                    {/* Error State */}
+                    {error && !isLoading && (
+                        <ErrorRow
+                            colSpan={visibleColumnIds.length + 2}
+                            error={error}
+                            onRetry={onRetry}
+                        />
+                    )}
+
                     {/* Loading State */}
                     {isLoading && (
                         <LoadingRow
                             colSpan={visibleColumnIds.length + 2}
                             activeCohort={activeCohort}
+                            onRetry={onRetry}
                         />
                     )}
 
                     {/* Empty State */}
-                    {!isLoading && athletes.length === 0 && (
+                    {!isLoading && !error && athletes.length === 0 && (
                         <EmptyRow
                             colSpan={visibleColumnIds.length + 2}
                             coachFilters={coachFilters}
@@ -122,9 +136,9 @@ export const AthleteTable: React.FC<AthleteTableProps> = ({
     );
 };
 
-// --- Small State Components (kept inline - under 50 lines total) ---
+// --- Small State Components (kept inline - under 80 lines total) ---
 
-const LoadingRow: React.FC<{ colSpan: number; activeCohort: string }> = ({ colSpan, activeCohort }) => (
+const LoadingRow: React.FC<{ colSpan: number; activeCohort: string; onRetry?: () => void }> = ({ colSpan, activeCohort, onRetry }) => (
     <tr>
         <td colSpan={colSpan} className="p-16 text-center">
             <div className="flex flex-col items-center gap-4">
@@ -135,6 +149,40 @@ const LoadingRow: React.FC<{ colSpan: number; activeCohort: string }> = ({ colSp
                         <p className="text-xs text-slate-500 mt-1">This may take a moment for 700+ athletes</p>
                     )}
                 </div>
+                {onRetry && (
+                    <button
+                        onClick={onRetry}
+                        className="mt-2 px-4 py-2 text-xs text-slate-400 hover:text-slate-200 border border-slate-700 hover:border-slate-600 rounded-lg transition-colors flex items-center gap-2"
+                    >
+                        <RefreshCw size={14} />
+                        Taking too long? Refresh
+                    </button>
+                )}
+            </div>
+        </td>
+    </tr>
+);
+
+const ErrorRow: React.FC<{ colSpan: number; error: string; onRetry?: () => void }> = ({ colSpan, error, onRetry }) => (
+    <tr>
+        <td colSpan={colSpan} className="p-16 text-center">
+            <div className="flex flex-col items-center gap-4">
+                <div className="w-16 h-16 rounded-full bg-red-500/10 flex items-center justify-center">
+                    <AlertCircle size={32} className="text-red-400" />
+                </div>
+                <div className="text-slate-400 max-w-md">
+                    <p className="font-medium text-red-400 mb-2">Failed to load athletes</p>
+                    <p className="text-sm text-slate-500">{error}</p>
+                </div>
+                {onRetry && (
+                    <button
+                        onClick={onRetry}
+                        className="mt-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg transition-colors flex items-center gap-2 font-medium"
+                    >
+                        <RefreshCw size={16} />
+                        Try Again
+                    </button>
+                )}
             </div>
         </td>
     </tr>

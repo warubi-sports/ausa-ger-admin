@@ -19,15 +19,27 @@ interface UseAthleteDataResult {
   addAthlete: (athlete: Partial<Athlete>) => Promise<Athlete | null>;
 }
 
+// Timeout wrapper for fetch operations
+const withTimeout = <T,>(promise: Promise<T>, ms: number, message: string): Promise<T> => {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) =>
+      setTimeout(() => reject(new Error(message)), ms)
+    )
+  ]);
+};
+
 export function useAthleteData(cohort?: Cohort): UseAthleteDataResult {
   const [athletes, setAthletes] = useState<Athlete[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [loadingStartTime, setLoadingStartTime] = useState<number | null>(null);
 
   const fetchAthletes = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
+      setLoadingStartTime(Date.now());
 
       // Build query with cohort filter
       let query = supabase
@@ -51,24 +63,36 @@ export function useAthleteData(cohort?: Cohort): UseAthleteDataResult {
       }
 
       // Fetch athletes (handle pagination for > 1000 rows)
+      // Use 30-second timeout to prevent infinite loading
+      const FETCH_TIMEOUT = 30000;
       const allAthletes: any[] = [];
-      let from = 0;
-      const pageSize = 1000;
-      let hasMore = true;
 
-      while (hasMore) {
-        const { data, error: fetchError } = await query.range(from, from + pageSize - 1);
+      const fetchAllAthletes = async () => {
+        let from = 0;
+        const pageSize = 1000;
+        let hasMore = true;
 
-        if (fetchError) throw fetchError;
+        while (hasMore) {
+          const { data, error: fetchError } = await query.range(from, from + pageSize - 1);
 
-        if (data && data.length > 0) {
-          allAthletes.push(...data);
-          from += pageSize;
-          hasMore = data.length === pageSize;
-        } else {
-          hasMore = false;
+          if (fetchError) throw fetchError;
+
+          if (data && data.length > 0) {
+            allAthletes.push(...data);
+            from += pageSize;
+            hasMore = data.length === pageSize;
+          } else {
+            hasMore = false;
+          }
         }
-      }
+        return allAthletes;
+      };
+
+      await withTimeout(
+        fetchAllAthletes(),
+        FETCH_TIMEOUT,
+        'Loading took too long. Please try again or check your connection.'
+      );
 
       // Fetch season stats for all athletes (both pre-college AND college)
       const athleteIds = allAthletes.map(a => a.id);

@@ -45,6 +45,9 @@ const App: React.FC = () => {
     // View State
     const [viewMode, setViewMode] = useState<'dashboard' | 'comparison'>('dashboard');
 
+    // Comparison View Initial Selection (from "View Comp" in drawer)
+    const [comparisonInitial, setComparisonInitial] = useState<{ prospectId: string; matchId: string } | null>(null);
+
     // Magic Coach Search State
     const [coachFilters, setCoachFilters] = useState<CoachRequestFilters | null>(null);
 
@@ -75,7 +78,7 @@ const App: React.FC = () => {
     const [editingCell, setEditingCell] = useState<{ id: string; colId: string; value: any } | null>(null);
 
     // Data State - from Supabase via hook (only fetch when authenticated)
-    const { athletes, loading: athletesLoading, error: athletesError, updateAthlete: updateAthleteDb, addAthlete: addAthleteDb } = useAthleteData(user ? activeCohort : undefined);
+    const { athletes, loading: athletesLoading, error: athletesError, refetch: refetchAthletes, updateAthlete: updateAthleteDb, addAthlete: addAthleteDb } = useAthleteData(user ? activeCohort : undefined);
 
     // --- Filtering & Sorting (extracted hook) ---
     const { filteredAthletes, groupedAthletes } = useAppV3Filters({
@@ -178,6 +181,14 @@ const App: React.FC = () => {
         setCollapsedGroups(prev => ({ ...prev, [status]: !prev[status] }));
     };
 
+    const handleViewComparison = (prospectId: string, matchId: string) => {
+        // Close the drawer and navigate to comparison view with pre-selected athletes
+        setSelectedAthlete(null);
+        setAthleteFocusField(null);
+        setComparisonInitial({ prospectId, matchId });
+        setViewMode('comparison');
+    };
+
     return (
         <div className="flex h-screen bg-slate-950 text-slate-200 overflow-hidden">
 
@@ -257,6 +268,7 @@ const App: React.FC = () => {
                                 editingCell={editingCell}
                                 activeCohort={activeCohort}
                                 isLoading={athletesLoading}
+                                error={athletesError}
                                 coachFilters={coachFilters}
                                 readinessFilter={readinessFilter}
                                 onSort={handleSort}
@@ -266,6 +278,7 @@ const App: React.FC = () => {
                                 onCellCommit={handleCellCommit}
                                 setEditingCell={setEditingCell}
                                 setAthleteFocusField={setAthleteFocusField}
+                                onRetry={refetchAthletes}
                             />
                         </div>
                     </>

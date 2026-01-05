@@ -7,9 +7,10 @@ import { calculateSimilarity } from './scoringEngine';
 interface ComparablesWidgetProps {
     athlete: Athlete;
     allAthletes: Athlete[];
+    onViewComparison?: (prospectId: string, matchId: string) => void;
 }
 
-export const ComparablesWidget: React.FC<ComparablesWidgetProps> = ({ athlete, allAthletes }) => {
+export const ComparablesWidget: React.FC<ComparablesWidgetProps> = ({ athlete, allAthletes, onViewComparison }) => {
     
     const comparable = useMemo(() => {
         // Filter for "Alumni" logic: 
@@ -76,7 +77,10 @@ export const ComparablesWidget: React.FC<ComparablesWidgetProps> = ({ athlete, a
                 <span className="text-slate-400 italic truncate max-w-[160px]">
                     "{comparable.scores.notes.substring(0, 40)}..."
                 </span>
-                <button className="text-indigo-400 hover:text-white flex items-center gap-1 transition-colors whitespace-nowrap">
+                <button
+                    onClick={() => onViewComparison?.(athlete.id, comparable.id)}
+                    className="text-indigo-400 hover:text-white flex items-center gap-1 transition-colors whitespace-nowrap"
+                >
                     View Comp <ArrowRight size={12}/>
                 </button>
             </div>

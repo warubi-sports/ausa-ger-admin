@@ -26,6 +26,7 @@ export interface OverviewTabProps {
     aiAnalysisAt?: string | null;
     loadingAi?: boolean;
     onGenerateAIAnalysis?: () => void;
+    onViewComparison?: (prospectId: string, matchId: string) => void;
 }
 
 const formatRelativeTime = (dateString: string | null): string => {
@@ -56,6 +57,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
     aiAnalysisAt,
     loadingAi,
     onGenerateAIAnalysis,
+    onViewComparison,
 }) => {
     return (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -106,7 +108,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                     <SmartLogWidget athlete={formData} onUpdate={onSmartLogUpdate} />
                 </div>
 
-                <ComparablesWidget athlete={athlete} allAthletes={allAthletes} />
+                <ComparablesWidget athlete={athlete} allAthletes={allAthletes} onViewComparison={onViewComparison} />
             </div>
 
             {/* Career Consistency */}

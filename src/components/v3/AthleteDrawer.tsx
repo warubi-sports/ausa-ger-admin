@@ -39,6 +39,7 @@ interface AthleteDrawerProps {
     onClose: () => void;
     onSave?: (athlete: Athlete) => void;
     onShare?: (athlete: Athlete) => void;
+    onViewComparison?: (prospectId: string, matchId: string) => void;
 }
 
 type TabType = 'overview' | 'athletic' | 'academic' | 'targets' | 'outreach' | 'admin' | 'alumni';
@@ -49,7 +50,8 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
     initialFocus,
     onClose,
     onSave,
-    onShare
+    onShare,
+    onViewComparison
 }) => {
     const [activeTab, setActiveTab] = useState<TabType>('overview');
     const [aiAnalysis, setAiAnalysis] = useState<string | null>(null);
@@ -318,6 +320,7 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
                             aiAnalysisAt={aiAnalysisAt}
                             loadingAi={loadingAi}
                             onGenerateAIAnalysis={handleGenerateAIAnalysis}
+                            onViewComparison={onViewComparison}
                         />
                     )}
 
