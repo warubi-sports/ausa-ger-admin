@@ -173,22 +173,27 @@ export const FMStatBlock: React.FC<FMStatBlockProps> = ({
             border border-[var(--fm-border)]/50
             rounded-md
             px-4 py-3
+            h-[68px]
+            flex flex-col justify-center
             shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]
         ">
             <span className={`
                 ${sizeClasses[size].label}
                 uppercase tracking-wider
                 text-slate-500 font-semibold
-                block mb-1
+                block
             `}>
                 {label}
             </span>
-            <span className={`
-                ${sizeClasses[size].value}
-                font-semibold
-                ${accentColors[accent]}
-                block truncate
-            `}>
+            <span
+                className={`
+                    ${sizeClasses[size].value}
+                    font-semibold
+                    ${accentColors[accent]}
+                    block truncate
+                `}
+                title={String(value || '—')}
+            >
                 {value || '—'}
             </span>
         </div>

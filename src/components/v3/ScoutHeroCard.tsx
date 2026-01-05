@@ -8,6 +8,7 @@
 import React, { useState } from 'react';
 import { Athlete } from './types';
 import { Copy, Check, Play, ExternalLink } from 'lucide-react';
+import { FMStatBlock } from './ui';
 
 interface ScoutHeroCardProps {
     athlete: Athlete;
@@ -142,45 +143,6 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
     );
 };
 
-// --- FM Stat Block (inline) ---
-
-const FMStatBlock: React.FC<{
-    label: string;
-    value: string;
-    accent?: 'cyan' | 'pink' | 'green';
-}> = ({ label, value, accent }) => {
-    const accentColors = {
-        cyan: 'text-[var(--fm-cyan)]',
-        pink: 'text-[var(--fm-pink)]',
-        green: 'text-[var(--fm-green)]',
-    };
-
-    return (
-        <div className="
-            bg-[var(--fm-bg-secondary)]
-            border border-[var(--fm-border)]
-            rounded
-            px-4 py-3.5
-            min-h-[68px]
-            shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]
-        ">
-            <span className="
-                text-[9px] uppercase tracking-widest
-                text-slate-500 font-semibold
-                block mb-0.5
-            ">
-                {label}
-            </span>
-            <span className={`
-                text-[13px] font-medium
-                ${accent ? accentColors[accent] : 'text-slate-200'}
-                block truncate
-            `}>
-                {value}
-            </span>
-        </div>
-    );
-};
 
 // --- Action Link ---
 
