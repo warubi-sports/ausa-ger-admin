@@ -16205,3 +16205,285 @@ h4, h5, h6 {
     max-height: 50vh;
   }
 }
+
+
+/* ============================================
+   WIDGET SYSTEM - ReadinessWidget & Stats Panels
+
+   Clean CSS architecture for stat panels.
+   All spacing via CSS variables for consistency.
+   ============================================ */
+
+/* Widget Grid Container */
+.widget__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-xl);
+}
+
+@media (max-width: 1200px) {
+  .widget__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .widget__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Stat Card - The primary clickable stat panel */
+.widget__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-xl);
+  border-radius: var(--radius-lg);
+  background: var(--fm-bg-secondary);
+  border: 1px solid var(--fm-border);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: left;
+}
+
+.widget__card:hover {
+  background: var(--fm-bg-tertiary);
+  border-color: var(--fm-text-muted);
+}
+
+.widget__card--active {
+  border-color: var(--fm-pink);
+  box-shadow: 0 0 0 1px rgba(236, 72, 153, 0.3);
+}
+
+/* Card Header Row */
+.widget__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-lg);
+}
+
+.widget__label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fm-text-muted);
+}
+
+.widget__icon {
+  opacity: 0.8;
+}
+
+.widget__icon--cyan { color: var(--fm-cyan); }
+.widget__icon--yellow { color: var(--fm-yellow); }
+.widget__icon--red { color: var(--fm-red); }
+.widget__icon--pink { color: var(--fm-pink); }
+
+/* Main Stat Value */
+.widget__value {
+  font-size: 2.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  margin-bottom: var(--space-sm);
+}
+
+.widget__value--cyan { color: var(--fm-cyan); }
+.widget__value--yellow { color: var(--fm-yellow); }
+.widget__value--red { color: var(--fm-red); }
+.widget__value--pink { color: var(--fm-pink); }
+
+/* Subtitle/Percentage */
+.widget__subtitle {
+  font-size: 0.75rem;
+  color: var(--fm-text-muted);
+  margin-bottom: var(--space-lg);
+}
+
+/* Progress Bar */
+.widget__progress {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--fm-bg-tertiary);
+  overflow: hidden;
+}
+
+.widget__progress-bar {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 0.3s ease;
+}
+
+.widget__progress-bar--cyan { background: var(--fm-cyan); }
+.widget__progress-bar--yellow { background: var(--fm-yellow); }
+.widget__progress-bar--red { background: var(--fm-red); }
+.widget__progress-bar--pink { background: var(--fm-pink); }
+
+/* Quick Wins - Action Items List */
+.widget__actions {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.widget__action {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--fm-bg-tertiary);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: all 0.15s ease;
+}
+
+.widget__action:hover {
+  background: var(--fm-bg-primary);
+  border-color: rgba(236, 72, 153, 0.3);
+}
+
+.widget__action-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.widget__action-name {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--fm-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.widget__action-hint {
+  font-size: 0.6875rem;
+  color: var(--fm-text-muted);
+}
+
+.widget__action-arrow {
+  flex-shrink: 0;
+  color: var(--fm-text-muted);
+}
+
+
+/* ============================================
+   TOOLBAR SYSTEM - DataViewToolbar & Controls
+
+   Clean CSS for app toolbars and tab navigation.
+   ============================================ */
+
+/* Toolbar Container */
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-lg) 0;
+  flex-shrink: 0;
+}
+
+/* Tab Group Container */
+.toolbar__tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  border-radius: var(--radius-lg);
+  background: var(--fm-bg-secondary);
+  border: 1px solid var(--fm-border);
+}
+
+/* Individual Tab */
+.toolbar__tab {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--fm-text-muted);
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.toolbar__tab:hover {
+  color: var(--fm-text-secondary);
+}
+
+.toolbar__tab--active {
+  background: var(--fm-pink-dim);
+  color: var(--fm-pink);
+  border-color: rgba(236, 72, 153, 0.3);
+}
+
+/* Right-side Controls */
+.toolbar__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xl);
+}
+
+/* Keyboard Hints */
+.toolbar__hints {
+  display: none;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: 0.6875rem;
+  color: var(--fm-text-muted);
+}
+
+@media (min-width: 1024px) {
+  .toolbar__hints {
+    display: flex;
+  }
+}
+
+.toolbar__hint-divider {
+  opacity: 0.3;
+}
+
+/* Toggle Button Group */
+.toolbar__toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  border-radius: var(--radius-lg);
+  background: var(--fm-bg-secondary);
+  border: 1px solid var(--fm-border);
+}
+
+.toolbar__toggle-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--fm-text-muted);
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.toolbar__toggle-btn:hover {
+  color: var(--fm-text-secondary);
+}
+
+.toolbar__toggle-btn--active {
+  background: var(--fm-pink-dim);
+  color: var(--fm-pink);
+  border-color: rgba(236, 72, 153, 0.3);
+}

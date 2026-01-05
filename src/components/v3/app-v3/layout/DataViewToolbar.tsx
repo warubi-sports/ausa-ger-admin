@@ -1,8 +1,8 @@
 /**
  * DataViewToolbar - FM-Style Tab Navigation
  *
- * Clean Football Manager-inspired toolbar with cohort tabs
- * and view controls using FM color palette.
+ * Clean Football Manager-inspired toolbar using toolbar__* CSS system.
+ * All spacing via CSS variables for consistency.
  */
 
 import React from 'react';
@@ -23,9 +23,9 @@ export const DataViewToolbar: React.FC<DataViewToolbarProps> = ({
     onToggleGrouping,
 }) => {
     return (
-        <div className="pt-4 pb-3 flex justify-between items-center shrink-0">
-            {/* Cohort Tabs - FM Style */}
-            <div className="flex items-center gap-1 p-1 rounded-lg bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)]">
+        <div className="toolbar">
+            {/* Cohort Tabs */}
+            <div className="toolbar__tabs">
                 <CohortTab
                     label="2026"
                     value="2026"
@@ -47,37 +47,29 @@ export const DataViewToolbar: React.FC<DataViewToolbarProps> = ({
             </div>
 
             {/* Right Side Controls */}
-            <div className="flex items-center gap-4">
-                {/* Keyboard Hints - FM muted style */}
-                <div className="hidden lg:flex items-center gap-2 text-[10px] text-slate-600">
-                    <Info size={11} className="opacity-60" />
+            <div className="toolbar__controls">
+                {/* Keyboard Hints */}
+                <div className="toolbar__hints">
+                    <Info size={12} />
                     <span>Double-click to edit</span>
-                    <span className="opacity-30">|</span>
+                    <span className="toolbar__hint-divider">|</span>
                     <span>Shift+Click to multi-sort</span>
                 </div>
 
-                {/* View Toggle - FM style */}
-                <div className="flex items-center gap-1 p-1 rounded-lg bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)]">
+                {/* View Toggle */}
+                <div className="toolbar__toggle">
                     <button
                         onClick={() => !isGroupedByStatus && onToggleGrouping()}
-                        className={`flex items-center gap-sm btn-space-md rounded text-xs font-medium transition-all ${
-                            !isGroupedByStatus
-                                ? 'bg-[var(--fm-pink-dim)] text-[var(--fm-pink)] border border-[var(--fm-pink)]/30'
-                                : 'text-slate-500 hover:text-slate-300 border border-transparent'
-                        }`}
+                        className={`toolbar__toggle-btn ${!isGroupedByStatus ? 'toolbar__toggle-btn--active' : ''}`}
                     >
-                        <LayoutList size={13} />
+                        <LayoutList size={14} />
                         List
                     </button>
                     <button
                         onClick={() => isGroupedByStatus && onToggleGrouping()}
-                        className={`flex items-center gap-sm btn-space-md rounded text-xs font-medium transition-all ${
-                            isGroupedByStatus
-                                ? 'bg-[var(--fm-pink-dim)] text-[var(--fm-pink)] border border-[var(--fm-pink)]/30'
-                                : 'text-slate-500 hover:text-slate-300 border border-transparent'
-                        }`}
+                        className={`toolbar__toggle-btn ${isGroupedByStatus ? 'toolbar__toggle-btn--active' : ''}`}
                     >
-                        <Columns3 size={13} />
+                        <Columns3 size={14} />
                         Pipeline
                     </button>
                 </div>
@@ -104,14 +96,7 @@ const CohortTab: React.FC<CohortTabProps> = ({
     return (
         <button
             onClick={onClick}
-            className={`
-                tab-space rounded text-xs font-medium
-                border transition-all
-                ${isActive
-                    ? 'bg-[var(--fm-pink-dim)] text-[var(--fm-pink)] border-[var(--fm-pink)]/30'
-                    : 'text-slate-500 hover:text-slate-300 border-transparent'
-                }
-            `}
+            className={`toolbar__tab ${isActive ? 'toolbar__tab--active' : ''}`}
         >
             {label}
         </button>
