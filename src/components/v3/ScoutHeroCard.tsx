@@ -1,7 +1,8 @@
 /**
- * ScoutHeroCard - Premium Athlete Summary
+ * ScoutHeroCard - FM-Style Athlete Summary
  *
- * Refined luxury aesthetic with generous spacing and purposeful hierarchy.
+ * Premium card with FM depth, stat blocks with inner shadows,
+ * and refined visual hierarchy.
  */
 
 import React, { useState } from 'react';
@@ -39,24 +40,35 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
     const hasProfile = !!athlete.links.profile;
 
     return (
-        <div className="relative overflow-hidden rounded-lg bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)]">
-            {/* Subtle top accent line */}
-            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--fm-border)] to-transparent" />
+        <div className="
+            relative overflow-hidden rounded-lg
+            bg-gradient-to-b from-[#16162e] to-[#121226]
+            border border-[var(--fm-border)]
+            shadow-[0_4px_20px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)]
+        ">
+            {/* Subtle top accent glow */}
+            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--fm-pink)]/30 to-transparent" />
 
             {/* Content */}
-            <div className="p-8">
+            <div className="p-6">
                 {/* AI Summary */}
-                <p className="text-base text-slate-300 leading-relaxed font-light">
+                <p className="text-[15px] text-slate-300 leading-relaxed">
                     {summary}
                 </p>
 
                 {/* Strength Tags */}
                 {athlete.ai.strengths.length > 0 && (
-                    <div className="flex flex-wrap gap-2.5 mt-6">
+                    <div className="flex flex-wrap gap-2 mt-5">
                         {athlete.ai.strengths.slice(0, 4).map(s => (
                             <span
                                 key={s}
-                                className="text-[10px] uppercase font-semibold tracking-wider text-[var(--fm-pink)] bg-[var(--fm-pink-dim)] px-3 py-1.5 rounded-full border border-[var(--fm-pink)]/30"
+                                className="
+                                    text-[9px] uppercase font-bold tracking-wider
+                                    text-[var(--fm-pink)] bg-[var(--fm-pink)]/10
+                                    px-3 py-1.5 rounded
+                                    border border-[var(--fm-pink)]/25
+                                    shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]
+                                "
                             >
                                 {s}
                             </span>
@@ -65,34 +77,39 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
                 )}
 
                 {/* Divider */}
-                <div className="my-8 h-px bg-[var(--fm-border)]" />
+                <div className="my-6 h-px bg-gradient-to-r from-transparent via-[var(--fm-border)] to-transparent" />
 
-                {/* Key Stats - 4-Column Layout */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
-                    <StatBlock label="Position" value={athlete.position.primary} />
-                    <StatBlock label="Country" value={athlete.citizenship || '—'} />
-                    <StatBlock label="Major" value={athlete.academic.major || 'Undecided'} />
-                    <StatBlock
+                {/* Key Stats - FM Stat Blocks */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <FMStatBlock label="Position" value={athlete.position.primary} />
+                    <FMStatBlock label="Country" value={athlete.citizenship || '—'} />
+                    <FMStatBlock label="Major" value={athlete.academic.major || 'Undecided'} />
+                    <FMStatBlock
                         label="Budget"
                         value={athlete.budget.max > 0 ? `$${(athlete.budget.max/1000).toFixed(0)}k/yr` : 'Full Scholarship'}
-                        accent="emerald"
+                        accent="cyan"
                     />
                 </div>
             </div>
 
             {/* Actions Footer */}
-            <div className="px-6 py-4 bg-[var(--fm-bg-tertiary)] border-t border-[var(--fm-border)] flex items-center justify-between">
-                <div className="flex items-center gap-3">
+            <div className="
+                px-5 py-3.5
+                bg-[#0a0a14]
+                border-t border-[var(--fm-border)]
+                flex items-center justify-between
+            ">
+                <div className="flex items-center gap-2.5">
                     <ActionLink
                         href={athlete.links.highlightVideo}
-                        icon={<Play size={14} />}
+                        icon={<Play size={13} />}
                         label="Watch Video"
                         active={hasVideo}
                         accent
                     />
                     <ActionLink
                         href={athlete.links.profile}
-                        icon={<ExternalLink size={14} />}
+                        icon={<ExternalLink size={13} />}
                         label="Full Profile"
                         active={hasProfile}
                     />
@@ -100,16 +117,22 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
 
                 <button
                     onClick={handleCopy}
-                    className="flex items-center gap-2 text-xs font-medium text-slate-500 hover:text-slate-300 transition-colors duration-200"
+                    className="
+                        flex items-center gap-2
+                        text-[11px] font-medium text-slate-500
+                        hover:text-slate-300 transition-colors duration-200
+                        px-3 py-1.5 rounded
+                        hover:bg-[var(--fm-bg-tertiary)]
+                    "
                 >
                     {copied ? (
                         <>
-                            <Check size={14} className="text-[var(--fm-green)]" />
+                            <Check size={13} className="text-[var(--fm-green)]" />
                             <span className="text-[var(--fm-green)]">Copied</span>
                         </>
                     ) : (
                         <>
-                            <Copy size={14} />
+                            <Copy size={13} />
                             <span>Copy Info</span>
                         </>
                     )}
@@ -119,26 +142,46 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
     );
 };
 
-// --- Sub-components ---
+// --- FM Stat Block (inline) ---
 
-const StatBlock: React.FC<{
+const FMStatBlock: React.FC<{
     label: string;
     value: string;
-    accent?: 'emerald' | 'indigo'
-}> = ({ label, value, accent }) => (
-    <div className="space-y-1.5">
-        <span className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold block">
-            {label}
-        </span>
-        <span className={`text-sm font-medium block truncate ${
-            accent === 'emerald' ? 'text-[var(--fm-green)]' :
-            accent === 'indigo' ? 'text-[var(--fm-pink)]' :
-            'text-slate-200'
-        }`}>
-            {value}
-        </span>
-    </div>
-);
+    accent?: 'cyan' | 'pink' | 'green';
+}> = ({ label, value, accent }) => {
+    const accentColors = {
+        cyan: 'text-[var(--fm-cyan)]',
+        pink: 'text-[var(--fm-pink)]',
+        green: 'text-[var(--fm-green)]',
+    };
+
+    return (
+        <div className="
+            bg-[#0d0d1a]
+            border border-[var(--fm-border)]/50
+            rounded
+            px-3.5 py-2.5
+            shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]
+        ">
+            <span className="
+                text-[9px] uppercase tracking-wider
+                text-slate-500 font-semibold
+                block mb-0.5
+            ">
+                {label}
+            </span>
+            <span className={`
+                text-[13px] font-medium
+                ${accent ? accentColors[accent] : 'text-slate-200'}
+                block truncate
+            `}>
+                {value}
+            </span>
+        </div>
+    );
+};
+
+// --- Action Link ---
 
 const ActionLink: React.FC<{
     href?: string;
@@ -147,11 +190,11 @@ const ActionLink: React.FC<{
     active: boolean;
     accent?: boolean;
 }> = ({ href, icon, label, active, accent }) => {
-    const baseStyles = "flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg transition-all duration-200";
+    const baseStyles = "flex items-center gap-1.5 px-3 py-2 text-[11px] font-medium rounded transition-all duration-200";
     const activeStyles = accent
-        ? "bg-[var(--fm-pink-dim)] text-[var(--fm-pink)] hover:bg-[var(--fm-pink)]/25 border border-[var(--fm-pink)]/30"
+        ? "bg-[var(--fm-pink)]/15 text-[var(--fm-pink)] hover:bg-[var(--fm-pink)]/25 border border-[var(--fm-pink)]/30"
         : "bg-[var(--fm-bg-tertiary)] text-slate-300 hover:bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)]";
-    const inactiveStyles = "bg-[var(--fm-bg-primary)] text-slate-600 cursor-not-allowed border border-[var(--fm-border)]";
+    const inactiveStyles = "bg-[var(--fm-bg-primary)] text-slate-600 cursor-not-allowed border border-[var(--fm-border)]/50";
 
     return (
         <a

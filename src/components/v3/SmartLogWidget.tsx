@@ -1,8 +1,13 @@
+/**
+ * SmartLogWidget - FM-Style Activity Logger
+ *
+ * AI-powered note parsing with FM panel styling and visual depth.
+ */
 
 import React, { useState } from 'react';
 import { Athlete, ActivityLog } from './types';
 import { parseAthleteUpdate } from './geminiService';
-import { Send, Sparkles, Loader2, Calendar, User, ArrowRight, CheckCircle, StickyNote, History } from 'lucide-react';
+import { Send, Sparkles, Loader2, ArrowRight, CheckCircle, History, MessageSquare } from 'lucide-react';
 
 interface SmartLogWidgetProps {
     athlete: Athlete;
@@ -34,20 +39,16 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
     const handleCommit = () => {
         if (!preview) return;
 
-        // 1. Create Log Entry
         const newLog: ActivityLog = {
             id: Date.now().toString(),
             timestamp: new Date().toISOString(),
             type: preview.detectedChanges.length > 0 ? 'Update' : 'Note',
             content: preview.summaryNote,
-            author: 'Me', // In a real app, get current user
+            author: 'Me',
             fieldChanges: preview.detectedChanges
         };
 
-        // 2. Merge Updates (Deep merge simplified)
         const updatedAthlete = { ...athlete };
-        
-        // Helper to set nested value
         const setNested = (obj: any, updateObj: any) => {
             for (const key in updateObj) {
                 if (typeof updateObj[key] === 'object' && updateObj[key] !== null && !Array.isArray(updateObj[key])) {
@@ -59,14 +60,8 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
             }
         };
         setNested(updatedAthlete, preview.updates);
-
-        // 3. Append Log
         updatedAthlete.activityLog = [newLog, ...(athlete.activityLog || [])];
-
-        // 4. Save
         onUpdate(updatedAthlete);
-        
-        // Reset
         setInputText('');
         setPreview(null);
     };
@@ -76,18 +71,38 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
     };
 
     return (
-        <div className="flex flex-col h-full">
-            
-            {/* 1. INPUT AREA */}
-            <div className="bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] rounded-lg p-5 mb-6 shadow-lg relative z-20">
-                <h3 className="text-xs font-bold text-[var(--fm-pink)] uppercase tracking-wider mb-2 flex items-center gap-2">
-                    <Sparkles size={14}/> Smart Scout Log
+        <div className="
+            flex flex-col h-full rounded-lg overflow-hidden
+            bg-gradient-to-b from-[#16162e] to-[#121226]
+            border border-[var(--fm-border)]
+            shadow-[0_4px_20px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)]
+        ">
+            {/* Header */}
+            <div className="
+                px-5 py-3.5
+                bg-[#0a0a14]
+                border-b border-[var(--fm-border)]
+                flex items-center gap-2
+            ">
+                <Sparkles size={14} className="text-[var(--fm-pink)]" />
+                <h3 className="text-[10px] uppercase tracking-widest font-bold text-slate-400">
+                    Smart Scout Log
                 </h3>
+            </div>
 
+            {/* Input Area */}
+            <div className="p-5 border-b border-[var(--fm-border)]/50">
                 {!preview ? (
                     <>
                         <textarea
-                            className="w-full bg-[var(--fm-bg-primary)] border border-[var(--fm-border)] rounded-lg p-3 text-sm text-slate-200 focus:ring-2 focus:ring-[var(--fm-pink)] focus:outline-none min-h-[80px] resize-none"
+                            className="
+                                w-full bg-[#0a0a14] border border-[var(--fm-border)]
+                                rounded px-4 py-3 text-sm text-slate-200
+                                placeholder:text-slate-600
+                                focus:ring-1 focus:ring-[var(--fm-pink)]/50 focus:border-[var(--fm-pink)]/50
+                                focus:outline-none min-h-[70px] resize-none
+                                shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]
+                            "
                             placeholder="Type unstructured notes... e.g. 'Call with Mom. Budget max is 15k. GPA improved to 3.4.'"
                             value={inputText}
                             onChange={(e) => setInputText(e.target.value)}
@@ -95,88 +110,128 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
                                 if (e.key === 'Enter' && e.metaKey) handleAnalyze();
                             }}
                         />
-                        <div className="flex justify-between items-center mt-2">
-                            <span className="text-[10px] text-slate-500">⌘ + Enter to log</span>
+                        <div className="flex justify-between items-center mt-3">
+                            <span className="text-[10px] text-slate-600">⌘ + Enter to log</span>
                             <button
                                 onClick={handleAnalyze}
                                 disabled={!inputText.trim() || isAnalyzing}
-                                className="bg-[var(--fm-pink)] hover:bg-[var(--fm-pink)]/80 disabled:opacity-50 text-white px-4 py-1.5 rounded-lg text-xs font-bold flex items-center gap-2 transition-all"
+                                className="
+                                    bg-[var(--fm-pink)] hover:bg-[var(--fm-pink-hover)]
+                                    disabled:opacity-40 disabled:cursor-not-allowed
+                                    text-white px-4 py-2 rounded text-[11px] font-bold
+                                    flex items-center gap-2 transition-all duration-200
+                                    shadow-[0_2px_8px_rgba(233,30,99,0.3)]
+                                "
                             >
-                                {isAnalyzing ? <Loader2 size={14} className="animate-spin"/> : <Send size={14}/>}
+                                {isAnalyzing ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
                                 Log Update
                             </button>
                         </div>
                     </>
                 ) : (
                     <div className="animate-in fade-in zoom-in-95 duration-200">
-                        <div className="bg-[var(--fm-bg-primary)] rounded-lg p-3 border border-[var(--fm-border)] mb-3">
-                            <div className="text-xs text-slate-400 mb-2 font-bold uppercase">Proposed Changes</div>
+                        <div className="bg-[#0a0a14] rounded border border-[var(--fm-border)] p-4 mb-4">
+                            <div className="text-[9px] text-slate-500 mb-3 font-bold uppercase tracking-wider">
+                                Proposed Changes
+                            </div>
 
                             {preview.detectedChanges.length > 0 ? (
                                 <div className="space-y-2">
                                     {preview.detectedChanges.map((change, idx) => (
-                                        <div key={idx} className="flex items-center gap-2 text-xs bg-[var(--fm-bg-secondary)] p-2 rounded border border-[var(--fm-border)]">
-                                            <span className="text-slate-400 font-mono">{change.field}:</span>
-                                            <span className="text-[var(--fm-red)] line-through decoration-[var(--fm-red)]/50">{String(change.oldVal || '-')}</span>
-                                            <ArrowRight size={10} className="text-slate-600"/>
-                                            <span className="text-[var(--fm-green)] font-bold">{String(change.newVal)}</span>
+                                        <div key={idx} className="
+                                            flex items-center gap-2 text-[11px]
+                                            bg-[var(--fm-bg-tertiary)] p-2.5 rounded
+                                            border border-[var(--fm-border)]/50
+                                        ">
+                                            <span className="text-slate-500 font-mono text-[10px]">{change.field}:</span>
+                                            <span className="text-red-400 line-through opacity-60">{String(change.oldVal || '—')}</span>
+                                            <ArrowRight size={10} className="text-slate-600" />
+                                            <span className="text-[var(--fm-green)] font-semibold">{String(change.newVal)}</span>
                                         </div>
                                     ))}
                                 </div>
                             ) : (
-                                <div className="text-xs text-slate-500 italic">No data fields detected. Just logging a note.</div>
+                                <div className="text-[11px] text-slate-500 italic">No data fields detected. Logging as note.</div>
                             )}
 
-                            <div className="mt-3 pt-2 border-t border-[var(--fm-border)]">
-                                <div className="text-[10px] text-slate-500 uppercase font-bold mb-1">Log Summary</div>
-                                <div className="text-xs text-slate-300 italic">"{preview.summaryNote}"</div>
+                            <div className="mt-4 pt-3 border-t border-[var(--fm-border)]/50">
+                                <div className="text-[9px] text-slate-500 uppercase font-bold mb-1">Log Summary</div>
+                                <div className="text-[12px] text-slate-300 italic">"{preview.summaryNote}"</div>
                             </div>
                         </div>
 
                         <div className="flex gap-2">
                             <button
                                 onClick={() => setPreview(null)}
-                                className="flex-1 bg-[var(--fm-bg-tertiary)] hover:bg-[var(--fm-bg-secondary)] text-slate-300 py-2 rounded-lg text-xs font-medium"
+                                className="
+                                    flex-1 bg-[var(--fm-bg-tertiary)] hover:bg-[var(--fm-bg-secondary)]
+                                    text-slate-300 py-2.5 rounded text-[11px] font-medium
+                                    border border-[var(--fm-border)]
+                                "
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleCommit}
-                                className="flex-1 bg-[var(--fm-green)] hover:bg-[var(--fm-green)]/80 text-white py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-2"
+                                className="
+                                    flex-1 bg-[var(--fm-green)] hover:brightness-110
+                                    text-white py-2.5 rounded text-[11px] font-bold
+                                    flex items-center justify-center gap-2
+                                    shadow-[0_2px_8px_rgba(76,175,80,0.3)]
+                                "
                             >
-                                <CheckCircle size={14}/> Confirm Update
+                                <CheckCircle size={13} /> Confirm
                             </button>
                         </div>
                     </div>
                 )}
             </div>
 
-            {/* 2. TIMELINE FEED */}
-            <div className="flex-1 overflow-y-auto custom-scrollbar">
-                <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4 flex items-center gap-2">
-                    <History size={14}/> Activity History
-                </h4>
-                
-                <div className="relative pl-4 border-l border-[var(--fm-border)] space-y-6">
+            {/* Activity Timeline */}
+            <div className="flex-1 overflow-y-auto custom-scrollbar p-5">
+                <div className="flex items-center gap-2 mb-4">
+                    <History size={12} className="text-slate-500" />
+                    <h4 className="text-[9px] font-bold text-slate-500 uppercase tracking-wider">
+                        Activity History
+                    </h4>
+                </div>
+
+                <div className="relative pl-4 border-l border-[var(--fm-border)]/50 space-y-4">
                     {athlete.activityLog?.map((log) => (
                         <div key={log.id} className="relative group">
-                            {/* Dot */}
-                            <div className={`absolute -left-[21px] top-0 w-3 h-3 rounded-full border-2 border-[var(--fm-bg-secondary)] ${log.type === 'Update' ? 'bg-[var(--fm-green)]' : 'bg-slate-600'}`}></div>
+                            {/* Timeline dot */}
+                            <div className={`
+                                absolute -left-[17px] top-0.5 w-2.5 h-2.5 rounded-full
+                                border-2 border-[var(--fm-bg-secondary)]
+                                ${log.type === 'Update' ? 'bg-[var(--fm-green)]' : 'bg-slate-600'}
+                            `} />
 
                             <div className="flex justify-between items-start mb-1">
-                                <div className="text-xs font-bold text-slate-300">{log.type === 'Update' ? 'Data Update' : 'Scout Note'}</div>
-                                <div className="text-[10px] text-slate-500 font-mono">{formatDate(log.timestamp)}</div>
+                                <div className="flex items-center gap-2">
+                                    <MessageSquare size={10} className="text-slate-600" />
+                                    <span className="text-[10px] font-semibold text-slate-400">
+                                        {log.type === 'Update' ? 'Data Update' : 'Scout Note'}
+                                    </span>
+                                </div>
+                                <span className="text-[9px] text-slate-600 font-mono">{formatDate(log.timestamp)}</span>
                             </div>
 
-                            <p className="text-sm text-slate-400 leading-relaxed bg-[var(--fm-bg-secondary)]/50 p-3 rounded-lg border border-[var(--fm-border)]/50 group-hover:border-[var(--fm-border)] transition-colors">
+                            <p className="
+                                text-[11px] text-slate-400 leading-relaxed
+                                bg-[#0a0a14]/50 p-3 rounded
+                                border border-[var(--fm-border)]/30
+                                group-hover:border-[var(--fm-border)]/60 transition-colors
+                            ">
                                 {log.content}
                             </p>
 
-                            {/* Show Diff if it exists */}
                             {log.fieldChanges && log.fieldChanges.length > 0 && (
-                                <div className="mt-2 flex flex-wrap gap-2">
+                                <div className="mt-2 flex flex-wrap gap-1.5">
                                     {log.fieldChanges.map((change, i) => (
-                                        <span key={i} className="text-[10px] bg-[var(--fm-green)]/10 text-[var(--fm-green)] border border-[var(--fm-green)]/20 px-2 py-0.5 rounded font-mono">
+                                        <span key={i} className="
+                                            text-[9px] bg-[var(--fm-green)]/10 text-[var(--fm-green)]
+                                            border border-[var(--fm-green)]/20 px-2 py-0.5 rounded font-mono
+                                        ">
                                             {change.field.split('.').pop()}: {change.newVal}
                                         </span>
                                     ))}
@@ -185,9 +240,8 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
                         </div>
                     ))}
 
-                    {/* Fallback Empty State */}
                     {(!athlete.activityLog || athlete.activityLog.length === 0) && (
-                        <div className="text-center py-8 text-slate-600 text-xs">
+                        <div className="text-center py-6 text-slate-600 text-[11px]">
                             No activity logged yet. Use the Smart Log above.
                         </div>
                     )}

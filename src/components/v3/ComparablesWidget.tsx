@@ -1,3 +1,8 @@
+/**
+ * ComparablesWidget - FM-Style Comparable Alumni Display
+ *
+ * Shows best historic match with FM panel styling.
+ */
 
 import React, { useMemo } from 'react';
 import { Athlete } from './types';
@@ -11,77 +16,128 @@ interface ComparablesWidgetProps {
 }
 
 export const ComparablesWidget: React.FC<ComparablesWidgetProps> = ({ athlete, allAthletes, onViewComparison }) => {
-    
+
     const comparable = useMemo(() => {
-        // Filter for "Alumni" logic: 
-        // 1. Status is 'Placed' 
-        // 2. OR Cohort is 'Historic'
-        // 3. Exclude self
-        const candidates = allAthletes.filter(a => 
+        const candidates = allAthletes.filter(a =>
             (a.status === 'Placed' || a.cohort === 'Historic') && a.id !== athlete.id
         );
 
         if (candidates.length === 0) return null;
 
-        // Calculate scores
         const scoredCandidates = candidates.map(c => ({
             ...c,
             similarity: calculateSimilarity(athlete, c)
         }));
 
-        // Sort by similarity descending
         scoredCandidates.sort((a, b) => b.similarity - a.similarity);
-
-        // Return best match
         return scoredCandidates[0];
 
     }, [athlete, allAthletes]);
 
     if (!comparable || comparable.similarity < 50) {
         return (
-            <div className="bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] rounded-lg p-5 relative overflow-hidden h-full flex items-center justify-center text-center">
-                 <div className="text-slate-500 text-xs">
-                     <AlertCircle className="mx-auto mb-2 opacity-50" size={24}/>
-                     No historic matches found yet.
-                 </div>
+            <div className="
+                rounded-lg overflow-hidden h-full
+                bg-gradient-to-b from-[#16162e] to-[#121226]
+                border border-[var(--fm-border)]
+                shadow-[0_4px_20px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)]
+                flex items-center justify-center
+            ">
+                <div className="text-center p-8">
+                    <div className="
+                        w-12 h-12 mx-auto mb-3 rounded-lg
+                        bg-[#0a0a14] flex items-center justify-center
+                        shadow-[inset_0_2px_4px_rgba(0,0,0,0.4)]
+                    ">
+                        <AlertCircle size={20} className="text-slate-600" />
+                    </div>
+                    <p className="text-[11px] text-slate-500">No historic matches found yet.</p>
+                </div>
             </div>
-        )
+        );
     }
 
     return (
-        <div className="bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] rounded-lg p-5 relative overflow-hidden group h-full flex flex-col justify-between">
-            <div className="absolute top-0 right-0 p-3 opacity-5">
-                <Trophy size={60} />
+        <div className="
+            rounded-lg overflow-hidden
+            bg-gradient-to-b from-[#16162e] to-[#121226]
+            border border-[var(--fm-border)]
+            shadow-[0_4px_20px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)]
+        ">
+            {/* Header */}
+            <div className="
+                px-5 py-3.5
+                bg-[#0a0a14]
+                border-b border-[var(--fm-border)]
+                flex items-center gap-2
+            ">
+                <TrendingUp size={14} className="text-[var(--fm-pink)]" />
+                <h3 className="text-[10px] uppercase tracking-widest font-bold text-slate-400">
+                    Comparable Alumni
+                </h3>
             </div>
 
-            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-2">
-                <TrendingUp size={14} className="text-[var(--fm-pink)]"/> Comparable Alumni
-            </h4>
+            {/* Content */}
+            <div className="p-5">
+                {/* Match Header */}
+                <div className="flex items-start justify-between mb-4">
+                    <div className="flex-1 min-w-0">
+                        <div className="text-white font-semibold text-base truncate">
+                            {comparable.fullName}
+                        </div>
+                        <div className="text-[11px] text-slate-500 mt-0.5">
+                            {comparable.commitment ? comparable.commitment.university : 'Placed Athlete'}
+                            <span className="mx-1.5 opacity-50">•</span>
+                            {comparable.cohort}
+                        </div>
+                    </div>
 
-            <div className="flex items-center justify-between">
-                <div>
-                    <div className="text-white font-bold text-lg truncate max-w-[220px]">{comparable.fullName}</div>
-                    <div className="text-xs text-slate-400">
-                        {comparable.commitment ? comparable.commitment.university : 'Placed Athlete'}
-                        <span className="opacity-50 mx-1">•</span>
-                        {comparable.cohort}
+                    {/* Match Score */}
+                    <div className="
+                        text-center ml-4 px-4 py-2 rounded
+                        bg-[#0a0a14]
+                        border border-[var(--fm-cyan)]/30
+                        shadow-[inset_0_2px_4px_rgba(0,0,0,0.3),0_0_12px_rgba(0,212,255,0.15)]
+                    ">
+                        <div className="text-2xl font-bold text-[var(--fm-cyan)] tabular-nums">
+                            {comparable.similarity}%
+                        </div>
+                        <div className="text-[9px] text-slate-500 uppercase font-bold tracking-wider">
+                            Match
+                        </div>
                     </div>
                 </div>
-                <div className="text-right">
-                    <div className="text-2xl font-bold text-[var(--fm-cyan)]">{comparable.similarity}%</div>
-                    <div className="text-[10px] text-slate-500 uppercase font-bold">Match</div>
+
+                {/* Trophy Icon + Quote */}
+                <div className="
+                    relative bg-[#0a0a14]/50 rounded p-4
+                    border border-[var(--fm-border)]/30
+                ">
+                    <Trophy size={40} className="absolute right-3 top-3 text-[var(--fm-border)]/20" />
+                    <p className="text-[11px] text-slate-400 italic leading-relaxed pr-12">
+                        "{comparable.scores.notes?.substring(0, 100) || 'Similar profile characteristics.'}..."
+                    </p>
                 </div>
             </div>
 
-            <div className="mt-3 pt-3 border-t border-[var(--fm-border)] flex items-center justify-between text-xs">
-                <span className="text-slate-400 italic truncate max-w-[160px]">
-                    "{comparable.scores.notes.substring(0, 40)}..."
-                </span>
+            {/* Footer Action */}
+            <div className="
+                px-5 py-3.5
+                bg-[#0a0a14]/50
+                border-t border-[var(--fm-border)]/50
+            ">
                 <button
                     onClick={() => onViewComparison?.(athlete.id, comparable.id)}
-                    className="text-[var(--fm-pink)] hover:text-white flex items-center gap-1 transition-colors whitespace-nowrap"
+                    className="
+                        w-full flex items-center justify-center gap-2
+                        text-[11px] font-semibold text-[var(--fm-pink)]
+                        hover:text-white transition-colors duration-200
+                        py-2 rounded
+                        bg-[var(--fm-pink)]/10 hover:bg-[var(--fm-pink)]/20
+                        border border-[var(--fm-pink)]/25
+                    "
                 >
-                    View Comp <ArrowRight size={12}/>
+                    View Full Comparison <ArrowRight size={13} />
                 </button>
             </div>
         </div>
