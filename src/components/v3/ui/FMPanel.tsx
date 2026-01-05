@@ -62,7 +62,7 @@ export const FMPanelWithHeader: React.FC<FMPanelWithHeaderProps> = ({
     `}>
         {/* Dark header */}
         <div className="
-            px-5 py-3.5
+            px-6 py-4
             bg-[#0a0a14]
             border-b border-[var(--fm-border)]
             flex items-center justify-between
@@ -82,7 +82,7 @@ export const FMPanelWithHeader: React.FC<FMPanelWithHeaderProps> = ({
         </div>
 
         {/* Content */}
-        <div className="p-5">
+        <div className="p-6">
             {children}
         </div>
     </div>

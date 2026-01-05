@@ -31,7 +31,7 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({ scores, onChange }) => {
             </div>
 
             {/* Score Items */}
-            <div className="p-6 space-y-5">
+            <div className="p-6 space-y-6">
                 <FMScoreRow
                     icon={<Eye size={15} />}
                     label="Eye Test"

@@ -126,7 +126,7 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
                     </>
                 ) : (
                     <div className="animate-in fade-in zoom-in-95 duration-200">
-                        <div className="bg-[var(--fm-bg-header)] rounded border border-[var(--fm-border)] p-5 mb-4">
+                        <div className="bg-[var(--fm-bg-header)] rounded border border-[var(--fm-border)] p-6 mb-4">
                             <div className="text-[9px] text-slate-500 mb-3 font-bold uppercase tracking-widest">
                                 Proposed Changes
                             </div>

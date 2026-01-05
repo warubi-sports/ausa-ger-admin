@@ -71,7 +71,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                     shadow-[0_0_20px_rgba(245,158,11,0.1)]
                 ">
                     <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-amber-400 to-amber-600" />
-                    <div className="flex items-center gap-4 p-6 pl-7">
+                    <div className="flex items-center gap-4 p-6">
                         <div className="
                             p-3 rounded-lg
                             bg-amber-500/20 text-amber-400
@@ -95,7 +95,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             {initialFocus === 'highlightVideo' && (
                 <div className="
                     rounded-lg bg-[var(--fm-pink)]/10
-                    border border-[var(--fm-pink)]/30 p-5
+                    border border-[var(--fm-pink)]/30 p-6
                     animate-pulse
                 ">
                     <label className="text-[10px] uppercase tracking-widest text-[var(--fm-pink)] font-bold">
@@ -194,7 +194,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                     border border-[var(--fm-border)]
                     shadow-[0_4px_20px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)]
                 ">
-                    <div className="p-7">
+                    <div className="p-6">
                         {loadingAi ? (
                             <div className="flex flex-col items-center justify-center py-16 text-slate-500">
                                 <div className="relative">

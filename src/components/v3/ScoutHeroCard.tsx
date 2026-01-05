@@ -46,7 +46,7 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
             <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--fm-pink)]/30 to-transparent" />
 
             {/* Content */}
-            <div className="p-5">
+            <div className="p-6">
                 {/* AI Summary */}
                 <p className="text-[15px] text-slate-300 leading-relaxed">
                     {summary}
