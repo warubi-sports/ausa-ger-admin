@@ -70,7 +70,7 @@ export const OutreachTab: React.FC<OutreachTabProps> = ({
                 </div>
 
                 {/* Copy Button */}
-                <button onClick={onCopyPitch} className="drawer__btn">
+                <button onClick={onCopyPitch} className="drawer__btn-text">
                     {pitchCopied ? <Check size={14}/> : <Copy size={14}/>}
                     {pitchCopied ? 'Copied!' : 'Copy'}
                 </button>
