@@ -146,7 +146,7 @@ const StatCard: React.FC<StatCardProps> = ({
             onClick={onClick}
             className={`
                 group text-left
-                px-4 py-3.5 rounded-lg
+                px-5 py-4 rounded-lg
                 bg-[var(--fm-bg-secondary)]
                 border transition-all duration-150
                 hover:bg-[var(--fm-bg-tertiary)]
@@ -195,7 +195,7 @@ interface QuickWinsCardProps {
 
 const QuickWinsCard: React.FC<QuickWinsCardProps> = ({ quickFixes, onQuickFix }) => {
     return (
-        <div className="bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] rounded-lg px-4 py-3.5 flex flex-col">
+        <div className="bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] rounded-lg px-5 py-4 flex flex-col">
             {/* Header row: Label + Icon */}
             <div className="flex items-center justify-between mb-3">
                 <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">

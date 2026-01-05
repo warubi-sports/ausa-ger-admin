@@ -31,32 +31,32 @@ export const OutreachTab: React.FC<OutreachTabProps> = ({
     onCopyPitch,
 }) => {
     return (
-        <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300 h-full flex flex-col">
-            <div className="flex justify-between items-center mb-2">
-                <div className="flex gap-2">
-                    <div className="flex bg-slate-900 p-1 rounded-lg border border-slate-800 mr-2">
+        <div className="layout-stack h-full flex flex-col animate-in fade-in slide-in-from-bottom-2 duration-300">
+            <div className="layout-between">
+                <div className="layout-row">
+                    <div className="layout-tabs mr-2">
                         <button
                             onClick={() => setOutreachMode('Email')}
-                            className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all flex items-center gap-2 ${outreachMode === 'Email' ? 'bg-indigo-600 text-white shadow' : 'text-slate-500 hover:text-white'}`}
+                            className={`layout-tab ${outreachMode === 'Email' ? 'bg-[var(--fm-pink)] text-white shadow' : ''}`}
                         >
                             <Mail size={14}/> Email Pitch
                         </button>
                         <button
                             onClick={() => setOutreachMode('WhatsApp')}
-                            className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all flex items-center gap-2 ${outreachMode === 'WhatsApp' ? 'bg-emerald-600 text-white shadow' : 'text-slate-500 hover:text-white'}`}
+                            className={`layout-tab ${outreachMode === 'WhatsApp' ? 'bg-[var(--fm-green)] text-white shadow' : ''}`}
                         >
                             <Smartphone size={14}/> WhatsApp
                         </button>
                     </div>
 
                     {outreachMode === 'Email' && (
-                        <div className="flex gap-2 bg-slate-900 p-1 rounded-lg border border-slate-800">
+                        <div className="layout-tabs">
                             {['Professional', 'Exciting', 'Academic-Focus'].map((t) => (
                                 <button
                                     key={t}
                                     onClick={() => onRewritePitch(t as any)}
                                     disabled={isRewritingPitch}
-                                    className={`px-2 py-1.5 rounded-md text-[10px] font-medium transition-all ${pitchTone === t ? 'bg-slate-700 text-white shadow' : 'text-slate-500 hover:text-white'}`}
+                                    className={`layout-tab text-[10px] ${pitchTone === t ? 'bg-[var(--fm-bg-tertiary)] text-white shadow' : ''}`}
                                 >
                                     {t}
                                 </button>
@@ -66,7 +66,7 @@ export const OutreachTab: React.FC<OutreachTabProps> = ({
                 </div>
                 <button
                     onClick={onCopyPitch}
-                    className="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 transition-all border border-slate-700"
+                    className="layout-btn layout-row-sm"
                 >
                     {pitchCopied ? <Check size={14}/> : <Copy size={14}/>}
                     {pitchCopied ? 'Copied!' : 'Copy'}
@@ -75,15 +75,15 @@ export const OutreachTab: React.FC<OutreachTabProps> = ({
 
             <div className="flex-1 relative">
                 <textarea
-                    className="w-full h-[400px] bg-slate-950 border border-slate-800 rounded-xl p-5 text-sm text-slate-300 font-mono leading-relaxed focus:ring-2 focus:ring-indigo-500 focus:outline-none resize-none"
+                    className="layout-input w-full h-[400px] font-mono leading-relaxed resize-none"
                     value={pitchText}
                     onChange={(e) => setPitchText(e.target.value)}
                 />
                 {isRewritingPitch && (
-                    <div className="absolute inset-0 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center rounded-xl">
-                        <div className="flex flex-col items-center gap-3">
-                            <Wand2 className="text-indigo-400 animate-pulse" size={32} />
-                            <span className="text-indigo-200 text-sm font-bold">AI is rewriting your pitch...</span>
+                    <div className="absolute inset-0 bg-[var(--fm-bg-secondary)]/80 backdrop-blur-sm flex items-center justify-center rounded-lg">
+                        <div className="layout-stack-sm items-center">
+                            <Wand2 className="text-[var(--fm-pink)] animate-pulse" size={32} />
+                            <span className="text-[var(--fm-pink)] text-sm font-bold">AI is rewriting your pitch...</span>
                         </div>
                     </div>
                 )}

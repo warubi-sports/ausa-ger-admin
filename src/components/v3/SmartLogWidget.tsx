@@ -74,31 +74,19 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
     return (
         <FMPanel noPadding className="flex flex-col h-full">
             {/* Header */}
-            <div className="
-                px-6 py-4
-                bg-[var(--fm-bg-header)]
-                border-b border-[var(--fm-border)]
-                flex items-center gap-2.5
-            ">
-                <Sparkles size={14} className="text-[var(--fm-pink)]" />
-                <h3 className="text-[10px] uppercase tracking-widest font-bold text-slate-400">
-                    Smart Scout Log
-                </h3>
+            <div className="layout-card-header">
+                <div className="layout-row-sm">
+                    <Sparkles size={14} className="text-[var(--fm-pink)]" />
+                    <h3 className="layout-section-title">Smart Scout Log</h3>
+                </div>
             </div>
 
             {/* Input Area */}
-            <div className="p-6 border-b border-[var(--fm-border)]/50">
+            <div className="layout-card-body border-b border-[var(--fm-border)]/50">
                 {!preview ? (
                     <>
                         <textarea
-                            className="
-                                w-full bg-[var(--fm-bg-header)] border border-[var(--fm-border)]
-                                rounded px-4 py-3 text-sm text-slate-200
-                                placeholder:text-slate-600
-                                focus:ring-1 focus:ring-[var(--fm-pink)]/50 focus:border-[var(--fm-pink)]/50
-                                focus:outline-none min-h-[70px] resize-none
-                                shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]
-                            "
+                            className="layout-input min-h-[70px] resize-none shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)]"
                             placeholder="Type unstructured notes... e.g. 'Call with Mom. Budget max is 15k. GPA improved to 3.4.'"
                             value={inputText}
                             onChange={(e) => setInputText(e.target.value)}
@@ -106,18 +94,12 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
                                 if (e.key === 'Enter' && e.metaKey) handleAnalyze();
                             }}
                         />
-                        <div className="flex justify-between items-center mt-4">
+                        <div className="layout-between mt-4">
                             <span className="text-[10px] text-slate-600">⌘ + Enter to log</span>
                             <button
                                 onClick={handleAnalyze}
                                 disabled={!inputText.trim() || isAnalyzing}
-                                className="
-                                    bg-[var(--fm-pink)] hover:bg-[var(--fm-pink-hover)]
-                                    disabled:opacity-40 disabled:cursor-not-allowed
-                                    text-white px-4 py-2.5 rounded text-[11px] font-bold
-                                    flex items-center gap-2 transition-all duration-200
-                                    shadow-[0_2px_8px_rgba(233,30,99,0.3)]
-                                "
+                                className="layout-btn bg-[var(--fm-pink)] hover:bg-[var(--fm-pink-hover)] disabled:opacity-40 disabled:cursor-not-allowed text-white text-[11px] font-bold layout-row-sm shadow-[0_2px_8px_rgba(233,30,99,0.3)]"
                             >
                                 {isAnalyzing ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
                                 Log Update
@@ -125,20 +107,14 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
                         </div>
                     </>
                 ) : (
-                    <div className="animate-in fade-in zoom-in-95 duration-200">
-                        <div className="bg-[var(--fm-bg-header)] rounded border border-[var(--fm-border)] p-6 mb-6">
-                            <div className="text-[9px] text-slate-500 mb-3 font-bold uppercase tracking-widest">
-                                Proposed Changes
-                            </div>
+                    <div className="layout-stack animate-in fade-in zoom-in-95 duration-200">
+                        <div className="layout-card">
+                            <div className="layout-section-title mb-3">Proposed Changes</div>
 
                             {preview.detectedChanges.length > 0 ? (
-                                <div className="space-y-2">
+                                <div className="layout-stack-sm">
                                     {preview.detectedChanges.map((change, idx) => (
-                                        <div key={idx} className="
-                                            flex items-center gap-2 text-[11px]
-                                            bg-[var(--fm-bg-tertiary)] p-4 rounded
-                                            border border-[var(--fm-border)]/50
-                                        ">
+                                        <div key={idx} className="layout-row text-[11px] bg-[var(--fm-bg-tertiary)] p-4 rounded border border-[var(--fm-border)]/50">
                                             <span className="text-slate-500 font-mono text-[10px]">{change.field}:</span>
                                             <span className="text-red-400 line-through opacity-60">{String(change.oldVal || '—')}</span>
                                             <ArrowRight size={10} className="text-slate-600" />
@@ -151,30 +127,16 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
                             )}
 
                             <div className="mt-4 pt-3 border-t border-[var(--fm-border)]/50">
-                                <div className="text-[9px] text-slate-500 uppercase font-bold tracking-widest mb-1">Log Summary</div>
+                                <div className="layout-section-title mb-1">Log Summary</div>
                                 <div className="text-[12px] text-slate-300 italic">"{preview.summaryNote}"</div>
                             </div>
                         </div>
 
-                        <div className="flex gap-2">
-                            <button
-                                onClick={() => setPreview(null)}
-                                className="
-                                    flex-1 bg-[var(--fm-bg-tertiary)] hover:bg-[var(--fm-bg-secondary)]
-                                    text-slate-300 py-2.5 rounded text-[11px] font-medium
-                                    border border-[var(--fm-border)]
-                                "
-                            >
-                                Cancel
-                            </button>
+                        <div className="layout-row">
+                            <button onClick={() => setPreview(null)} className="flex-1 layout-btn">Cancel</button>
                             <button
                                 onClick={handleCommit}
-                                className="
-                                    flex-1 bg-[var(--fm-green)] hover:brightness-110
-                                    text-white py-2.5 rounded text-[11px] font-bold
-                                    flex items-center justify-center gap-2
-                                    shadow-[0_2px_8px_rgba(76,175,80,0.3)]
-                                "
+                                className="flex-1 layout-btn bg-[var(--fm-green)] hover:brightness-110 text-white font-bold layout-row justify-center shadow-[0_2px_8px_rgba(76,175,80,0.3)]"
                             >
                                 <CheckCircle size={13} /> Confirm
                             </button>
@@ -184,26 +146,20 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
             </div>
 
             {/* Activity Timeline */}
-            <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
-                <div className="flex items-center gap-2.5 mb-6">
+            <div className="flex-1 overflow-y-auto custom-scrollbar layout-card-body">
+                <div className="layout-row-sm mb-6">
                     <History size={12} className="text-slate-500" />
-                    <h4 className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">
-                        Activity History
-                    </h4>
+                    <h4 className="layout-section-title">Activity History</h4>
                 </div>
 
-                <div className="relative pl-5 border-l border-[var(--fm-border)]/50 space-y-4">
+                <div className="relative pl-5 border-l border-[var(--fm-border)]/50 layout-stack-sm">
                     {athlete.activityLog?.map((log) => (
                         <div key={log.id} className="relative group">
                             {/* Timeline dot */}
-                            <div className={`
-                                absolute -left-[18px] top-0.5 w-2.5 h-2.5 rounded-full
-                                border-2 border-[var(--fm-bg-secondary)]
-                                ${log.type === 'Update' ? 'bg-[var(--fm-green)]' : 'bg-slate-600'}
-                            `} />
+                            <div className={`absolute -left-[18px] top-0.5 w-2.5 h-2.5 rounded-full border-2 border-[var(--fm-bg-secondary)] ${log.type === 'Update' ? 'bg-[var(--fm-green)]' : 'bg-slate-600'}`} />
 
-                            <div className="flex justify-between items-start mb-1">
-                                <div className="flex items-center gap-2">
+                            <div className="layout-between mb-1">
+                                <div className="layout-row-sm">
                                     <MessageSquare size={10} className="text-slate-600" />
                                     <span className="text-[10px] font-semibold text-slate-400">
                                         {log.type === 'Update' ? 'Data Update' : 'Scout Note'}
@@ -212,22 +168,14 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
                                 <span className="text-[9px] text-slate-600 font-mono">{formatDate(log.timestamp)}</span>
                             </div>
 
-                            <p className="
-                                text-[11px] text-slate-400 leading-relaxed
-                                bg-[var(--fm-bg-header)]/50 p-4 rounded
-                                border border-[var(--fm-border)]/30
-                                group-hover:border-[var(--fm-border)]/60 transition-colors
-                            ">
+                            <p className="text-[11px] text-slate-400 leading-relaxed bg-[var(--fm-bg-header)]/50 p-4 rounded border border-[var(--fm-border)]/30 group-hover:border-[var(--fm-border)]/60 transition-colors">
                                 {log.content}
                             </p>
 
                             {log.fieldChanges && log.fieldChanges.length > 0 && (
-                                <div className="mt-2 flex flex-wrap gap-1.5">
+                                <div className="mt-2 layout-row flex-wrap">
                                     {log.fieldChanges.map((change, i) => (
-                                        <span key={i} className="
-                                            text-[9px] bg-[var(--fm-green)]/10 text-[var(--fm-green)]
-                                            border border-[var(--fm-green)]/20 px-2 py-0.5 rounded font-mono
-                                        ">
+                                        <span key={i} className="text-[9px] bg-[var(--fm-green)]/10 text-[var(--fm-green)] border border-[var(--fm-green)]/20 px-2 py-0.5 rounded font-mono">
                                             {change.field.split('.').pop()}: {change.newVal}
                                         </span>
                                     ))}

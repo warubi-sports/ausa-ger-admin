@@ -90,49 +90,49 @@ export const AddAthleteModal: React.FC<AddAthleteModalProps> = ({ isOpen, onClos
   };
 
   return (
-    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[80] flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-700 w-full max-w-4xl rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden animate-in zoom-in-95 duration-200">
-        
+    <div className="layout-modal-backdrop z-[80]">
+      <div className="layout-modal w-full max-w-4xl animate-in zoom-in-95 duration-200">
+
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-800 flex justify-between items-center bg-slate-900">
-            <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center">
+        <div className="layout-modal-header">
+            <h2 className="text-xl font-bold text-white layout-row">
+                <div className="w-8 h-8 rounded-lg bg-[var(--fm-pink)] flex items-center justify-center">
                     <Plus size={20} className="text-white"/>
                 </div>
                 Add New Athlete
             </h2>
-            <button onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-full hover:bg-slate-800 transition-colors">
+            <button onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-full hover:bg-[var(--fm-bg-tertiary)] transition-colors">
                 <X size={24} />
             </button>
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto custom-scrollbar bg-slate-950/50">
-            
+        <div className="layout-modal-body bg-[var(--fm-bg-primary)]/50">
+
             {/* Magic Section */}
-            <div className="p-6 bg-gradient-to-b from-indigo-900/20 to-transparent border-b border-slate-800/50">
-                <div className="flex items-start gap-4">
-                    <div className="p-3 bg-indigo-500/20 rounded-xl border border-indigo-500/30">
-                        <Sparkles className="text-indigo-400" size={24} />
+            <div className="layout-card-highlight mb-6">
+                <div className="layout-row-lg items-start">
+                    <div className="p-3 bg-[var(--fm-pink)]/20 rounded-xl border border-[var(--fm-pink)]/30">
+                        <Sparkles className="text-[var(--fm-pink)]" size={24} />
                     </div>
-                    <div className="flex-1">
-                        <h3 className="text-white font-bold mb-1">Magic Auto-Fill</h3>
-                        <p className="text-slate-400 text-sm mb-3">
-                            Paste a bio, email summary, Transfermarkt text, or a message from a coach. 
+                    <div className="flex-1 layout-stack-sm">
+                        <h3 className="text-white font-bold">Magic Auto-Fill</h3>
+                        <p className="text-slate-400 text-sm">
+                            Paste a bio, email summary, Transfermarkt text, or a message from a coach.
                             Our AI will extract details and links automatically.
                         </p>
                         <div className="relative">
-                            <textarea 
-                                className="w-full bg-slate-800/50 border border-slate-700 rounded-lg p-3 text-sm text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none min-h-[80px]"
+                            <textarea
+                                className="layout-input min-h-[80px] resize-none"
                                 placeholder="e.g. 'John Doe is a 6'2 Center Back. Profile: athletesusa.org/user/john-doe | Pipedrive: pipedrive.com/deal/123'"
                                 value={magicText}
                                 onChange={(e) => setMagicText(e.target.value)}
                             />
                             {magicText && (
-                                <button 
+                                <button
                                     onClick={handleMagicFill}
                                     disabled={isProcessing}
-                                    className="absolute bottom-3 right-3 bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-md text-xs font-bold shadow-lg flex items-center gap-2 transition-all"
+                                    className="absolute bottom-3 right-3 layout-btn bg-[var(--fm-pink)] hover:bg-[var(--fm-pink-hover)] text-white text-xs font-bold layout-row-sm shadow-[0_2px_8px_rgba(233,30,99,0.3)]"
                                 >
                                     {isProcessing ? <Loader2 className="animate-spin" size={14}/> : <Sparkles size={14}/>}
                                     {isProcessing ? 'Analyzing...' : 'Auto-Fill Form'}
@@ -144,145 +144,145 @@ export const AddAthleteModal: React.FC<AddAthleteModalProps> = ({ isOpen, onClos
             </div>
 
             {/* Form Grid */}
-            <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
-                
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+
                 {/* Identity */}
-                <section className="space-y-4">
-                    <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2 mb-4">
+                <section className="layout-stack">
+                    <h4 className="layout-section-title layout-row-sm">
                         <User size={14}/> Core Identity
                     </h4>
-                    <div className="grid grid-cols-2 gap-4">
-                        <div>
-                            <label className="text-xs text-slate-400 mb-1 block">First Name *</label>
-                            <input type="text" value={formData.firstName || ''} onChange={(e) => handleChange('firstName', e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-indigo-500 outline-none" placeholder="First Name"/>
+                    <div className="layout-form-row">
+                        <div className="layout-form-group">
+                            <label className="layout-form-label">First Name *</label>
+                            <input type="text" value={formData.firstName || ''} onChange={(e) => handleChange('firstName', e.target.value)} className="layout-input" placeholder="First Name"/>
                         </div>
-                        <div>
-                            <label className="text-xs text-slate-400 mb-1 block">Last Name *</label>
-                            <input type="text" value={formData.lastName || ''} onChange={(e) => handleChange('lastName', e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-indigo-500 outline-none" placeholder="Last Name"/>
+                        <div className="layout-form-group">
+                            <label className="layout-form-label">Last Name *</label>
+                            <input type="text" value={formData.lastName || ''} onChange={(e) => handleChange('lastName', e.target.value)} className="layout-input" placeholder="Last Name"/>
                         </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
-                        <div>
-                            <label className="text-xs text-slate-400 mb-1 block">Date of Birth</label>
-                            <input type="date" value={formData.dob || ''} onChange={(e) => handleChange('dob', e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-indigo-500 outline-none"/>
+                    <div className="layout-form-row">
+                        <div className="layout-form-group">
+                            <label className="layout-form-label">Date of Birth</label>
+                            <input type="date" value={formData.dob || ''} onChange={(e) => handleChange('dob', e.target.value)} className="layout-input"/>
                         </div>
-                        <div>
-                            <label className="text-xs text-slate-400 mb-1 block">Gender</label>
-                            <select value={formData.gender} onChange={(e) => handleChange('gender', e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-indigo-500 outline-none">
+                        <div className="layout-form-group">
+                            <label className="layout-form-label">Gender</label>
+                            <select value={formData.gender} onChange={(e) => handleChange('gender', e.target.value)} className="layout-input">
                                 <option value="Male">Male</option>
                                 <option value="Female">Female</option>
                             </select>
                         </div>
                     </div>
-                    <div>
-                        <label className="text-xs text-slate-400 mb-1 block">Citizenship</label>
-                        <input type="text" value={formData.citizenship || ''} onChange={(e) => handleChange('citizenship', e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-indigo-500 outline-none" placeholder="e.g. Germany"/>
+                    <div className="layout-form-group">
+                        <label className="layout-form-label">Citizenship</label>
+                        <input type="text" value={formData.citizenship || ''} onChange={(e) => handleChange('citizenship', e.target.value)} className="layout-input" placeholder="e.g. Germany"/>
                     </div>
                 </section>
 
                 {/* Athletic */}
-                <section className="space-y-4">
-                     <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2 mb-4">
+                <section className="layout-stack">
+                    <h4 className="layout-section-title layout-row-sm">
                         <Trophy size={14}/> Athletic Profile
                     </h4>
-                    <div className="grid grid-cols-2 gap-4">
-                        <div>
-                            <label className="text-xs text-slate-400 mb-1 block">Sport</label>
-                            <select value={formData.sport} onChange={(e) => handleChange('sport', e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-indigo-500 outline-none">
+                    <div className="layout-form-row">
+                        <div className="layout-form-group">
+                            <label className="layout-form-label">Sport</label>
+                            <select value={formData.sport} onChange={(e) => handleChange('sport', e.target.value)} className="layout-input">
                                 <option value="Soccer">Soccer</option>
                                 <option value="Golf">Golf</option>
                                 <option value="Tennis">Tennis</option>
                                 <option value="Track & Field">Track & Field</option>
                             </select>
                         </div>
-                        <div>
-                            <label className="text-xs text-slate-400 mb-1 block">Position</label>
-                            <input type="text" value={formData.position?.primary || ''} onChange={(e) => handleChange('position', e.target.value, 'primary')} className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-indigo-500 outline-none" placeholder="e.g. Striker"/>
+                        <div className="layout-form-group">
+                            <label className="layout-form-label">Position</label>
+                            <input type="text" value={formData.position?.primary || ''} onChange={(e) => handleChange('position', e.target.value, 'primary')} className="layout-input" placeholder="e.g. Striker"/>
                         </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
-                         <div>
-                            <label className="text-xs text-slate-400 mb-1 block">Height (cm)</label>
-                            <input type="number" value={formData.heightCm || ''} onChange={(e) => handleChange('heightCm', Number(e.target.value))} className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-indigo-500 outline-none" placeholder="180"/>
+                    <div className="layout-form-row">
+                        <div className="layout-form-group">
+                            <label className="layout-form-label">Height (cm)</label>
+                            <input type="number" value={formData.heightCm || ''} onChange={(e) => handleChange('heightCm', Number(e.target.value))} className="layout-input" placeholder="180"/>
                         </div>
-                        <div>
-                            <label className="text-xs text-slate-400 mb-1 block">Weight (kg)</label>
-                            <input type="number" value={formData.weightKg || ''} onChange={(e) => handleChange('weightKg', Number(e.target.value))} className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-indigo-500 outline-none" placeholder="75"/>
+                        <div className="layout-form-group">
+                            <label className="layout-form-label">Weight (kg)</label>
+                            <input type="number" value={formData.weightKg || ''} onChange={(e) => handleChange('weightKg', Number(e.target.value))} className="layout-input" placeholder="75"/>
                         </div>
                     </div>
                 </section>
 
                 {/* Academic */}
-                <section className="space-y-4">
-                    <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2 mb-4">
+                <section className="layout-stack">
+                    <h4 className="layout-section-title layout-row-sm">
                         <GraduationCap size={14}/> Academic & Admin
                     </h4>
-                    <div className="grid grid-cols-3 gap-4">
-                         <div>
-                            <label className="text-xs text-slate-400 mb-1 block">GPA</label>
-                            <input type="number" step="0.01" value={formData.academic?.gpa || ''} onChange={(e) => handleChange('academic', Number(e.target.value), 'gpa')} className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-indigo-500 outline-none" placeholder="3.0"/>
+                    <div className="layout-form-row-3">
+                        <div className="layout-form-group">
+                            <label className="layout-form-label">GPA</label>
+                            <input type="number" step="0.01" value={formData.academic?.gpa || ''} onChange={(e) => handleChange('academic', Number(e.target.value), 'gpa')} className="layout-input" placeholder="3.0"/>
                         </div>
-                        <div>
-                            <label className="text-xs text-slate-400 mb-1 block">SAT</label>
-                            <input type="number" value={formData.academic?.sat || ''} onChange={(e) => handleChange('academic', Number(e.target.value), 'sat')} className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-indigo-500 outline-none" placeholder="1200"/>
+                        <div className="layout-form-group">
+                            <label className="layout-form-label">SAT</label>
+                            <input type="number" value={formData.academic?.sat || ''} onChange={(e) => handleChange('academic', Number(e.target.value), 'sat')} className="layout-input" placeholder="1200"/>
                         </div>
-                        <div>
-                            <label className="text-xs text-slate-400 mb-1 block">Cohort</label>
-                            <select value={formData.cohort} onChange={(e) => handleChange('cohort', e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-indigo-500 outline-none">
+                        <div className="layout-form-group">
+                            <label className="layout-form-label">Cohort</label>
+                            <select value={formData.cohort} onChange={(e) => handleChange('cohort', e.target.value)} className="layout-input">
                                 <option value="2026">2026</option>
                                 <option value="2025">2025</option>
                                 <option value="Historic">Historic</option>
                             </select>
                         </div>
                     </div>
-                    <div>
-                         <label className="text-xs text-slate-400 mb-1 block">Internal Status</label>
-                         <select value={formData.status} onChange={(e) => handleChange('status', e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-indigo-500 outline-none">
-                                <option value="Building Profile">Building Profile</option>
-                                <option value="Ready to Promote">Ready to Promote</option>
-                                <option value="Indecisive">Indecisive</option>
-                         </select>
+                    <div className="layout-form-group">
+                        <label className="layout-form-label">Internal Status</label>
+                        <select value={formData.status} onChange={(e) => handleChange('status', e.target.value)} className="layout-input">
+                            <option value="Building Profile">Building Profile</option>
+                            <option value="Ready to Promote">Ready to Promote</option>
+                            <option value="Indecisive">Indecisive</option>
+                        </select>
                     </div>
                 </section>
 
                 {/* Contact */}
-                <section className="space-y-4">
-                    <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2 mb-4">
+                <section className="layout-stack">
+                    <h4 className="layout-section-title layout-row-sm">
                         <AlertCircle size={14}/> Contact
                     </h4>
-                    <div>
-                        <label className="text-xs text-slate-400 mb-1 block">Email</label>
-                        <input type="email" value={formData.email || ''} onChange={(e) => handleChange('email', e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-indigo-500 outline-none" placeholder="athlete@example.com"/>
+                    <div className="layout-form-group">
+                        <label className="layout-form-label">Email</label>
+                        <input type="email" value={formData.email || ''} onChange={(e) => handleChange('email', e.target.value)} className="layout-input" placeholder="athlete@example.com"/>
                     </div>
-                    <div>
-                        <label className="text-xs text-slate-400 mb-1 block">Phone</label>
-                        <input type="text" value={formData.phone || ''} onChange={(e) => handleChange('phone', e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-indigo-500 outline-none" placeholder="+49 ..."/>
+                    <div className="layout-form-group">
+                        <label className="layout-form-label">Phone</label>
+                        <input type="text" value={formData.phone || ''} onChange={(e) => handleChange('phone', e.target.value)} className="layout-input" placeholder="+49 ..."/>
                     </div>
                 </section>
 
                 {/* External Links - Full Width */}
-                <section className="space-y-4 md:col-span-2 pt-2 border-t border-slate-800">
-                    <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2 mb-4">
+                <section className="layout-stack md:col-span-2 pt-4 border-t border-[var(--fm-border)]">
+                    <h4 className="layout-section-title layout-row-sm">
                         <Link size={14}/> External Profiles
                     </h4>
-                    <div className="grid grid-cols-2 gap-4">
-                        <div>
-                            <label className="text-xs text-slate-400 mb-1 block">Pipedrive URL</label>
-                            <input 
-                                type="text" 
-                                value={formData.links?.pipedrive || ''} 
-                                onChange={(e) => handleChange('links', e.target.value, 'pipedrive')} 
-                                className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-indigo-500 outline-none" 
+                    <div className="layout-form-row">
+                        <div className="layout-form-group">
+                            <label className="layout-form-label">Pipedrive URL</label>
+                            <input
+                                type="text"
+                                value={formData.links?.pipedrive || ''}
+                                onChange={(e) => handleChange('links', e.target.value, 'pipedrive')}
+                                className="layout-input"
                                 placeholder="https://company.pipedrive.com/deal/..."
                             />
                         </div>
-                        <div>
-                            <label className="text-xs text-slate-400 mb-1 block">Athletes USA Profile URL</label>
-                            <input 
-                                type="text" 
-                                value={formData.links?.profile || ''} 
-                                onChange={(e) => handleChange('links', e.target.value, 'profile')} 
-                                className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-white focus:border-indigo-500 outline-none" 
+                        <div className="layout-form-group">
+                            <label className="layout-form-label">Athletes USA Profile URL</label>
+                            <input
+                                type="text"
+                                value={formData.links?.profile || ''}
+                                onChange={(e) => handleChange('links', e.target.value, 'profile')}
+                                className="layout-input"
                                 placeholder="https://athletesusa.org/user/..."
                             />
                         </div>
@@ -293,19 +293,17 @@ export const AddAthleteModal: React.FC<AddAthleteModalProps> = ({ isOpen, onClos
         </div>
 
         {/* Footer */}
-        <div className="p-6 border-t border-slate-800 bg-slate-900 flex justify-between items-center">
-            <div className="text-xs text-slate-500">
+        <div className="layout-modal-footer">
+            <div className="text-xs text-slate-500 mr-auto">
                 All mandatory fields marked with *
             </div>
-            <div className="flex gap-3">
-                <button onClick={onClose} className="px-4 py-2 text-slate-300 hover:text-white transition-colors">Cancel</button>
-                <button 
-                    onClick={handleSave}
-                    className="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-2 rounded-lg font-bold shadow-lg shadow-indigo-500/20 transition-all flex items-center gap-2"
-                >
-                    <Check size={18} /> Create Athlete
-                </button>
-            </div>
+            <button onClick={onClose} className="layout-btn">Cancel</button>
+            <button
+                onClick={handleSave}
+                className="layout-btn bg-[var(--fm-pink)] hover:bg-[var(--fm-pink-hover)] text-white font-bold layout-row-sm shadow-[0_2px_8px_rgba(233,30,99,0.3)]"
+            >
+                <Check size={18} /> Create Athlete
+            </button>
         </div>
       </div>
     </div>

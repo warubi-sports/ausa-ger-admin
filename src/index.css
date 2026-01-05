@@ -557,6 +557,206 @@
   gap: var(--section-gap);
 }
 
+/* ============================================
+   UNIFIED LAYOUT SYSTEM
+   Use these classes instead of raw Tailwind
+   ============================================ */
+
+/* Stack - Vertical layout with consistent gap */
+.layout-stack { display: flex; flex-direction: column; gap: var(--section-gap); }
+.layout-stack-sm { display: flex; flex-direction: column; gap: var(--element-gap); }
+.layout-stack-lg { display: flex; flex-direction: column; gap: var(--space-2xl); }
+
+/* Row - Horizontal layout with consistent gap */
+.layout-row { display: flex; align-items: center; gap: var(--element-gap); }
+.layout-row-sm { display: flex; align-items: center; gap: var(--inline-gap); }
+.layout-row-lg { display: flex; align-items: center; gap: var(--section-gap); }
+.layout-between { display: flex; align-items: center; justify-content: space-between; gap: var(--element-gap); }
+
+/* Modal - Consistent modal styling */
+.layout-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(4px);
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-lg);
+}
+
+.layout-modal {
+  background: var(--fm-bg-secondary);
+  border: 1px solid var(--fm-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--fm-shadow);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+}
+
+.layout-modal-header {
+  padding: var(--space-lg) var(--panel-padding);
+  background: var(--fm-bg-header);
+  border-bottom: 1px solid var(--fm-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.layout-modal-body {
+  padding: var(--panel-padding);
+  overflow-y: auto;
+  flex: 1;
+}
+
+.layout-modal-footer {
+  padding: var(--space-lg) var(--panel-padding);
+  background: var(--fm-bg-header);
+  border-top: 1px solid var(--fm-border);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--element-gap);
+}
+
+/* Section - Content sections */
+.layout-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.layout-section-title {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--fm-text-muted);
+  display: flex;
+  align-items: center;
+  gap: var(--inline-gap);
+}
+
+/* Form elements */
+.layout-form-group { display: flex; flex-direction: column; gap: var(--space-xs); }
+.layout-form-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--fm-text-muted);
+}
+
+.layout-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-lg);
+}
+
+.layout-form-row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-lg);
+}
+
+/* Tab container */
+.layout-tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  background: var(--fm-bg-header);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--fm-border);
+}
+
+.layout-tab {
+  flex: 1;
+  padding: var(--space-sm) var(--space-md);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-radius: var(--radius-sm);
+  color: var(--fm-text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: center;
+}
+
+.layout-tab:hover {
+  color: var(--fm-text-secondary);
+}
+
+.layout-tab.active {
+  background: var(--fm-pink-dim);
+  color: var(--fm-pink);
+  border-color: rgba(233, 30, 99, 0.3);
+}
+
+/* Stat grid for athlete cards */
+.layout-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--element-gap);
+}
+
+.layout-stat-block {
+  background: var(--fm-bg-header);
+  border: 1px solid var(--fm-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-md);
+}
+
+.layout-stat-label {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.75px;
+  color: var(--fm-text-muted);
+  margin-bottom: var(--space-xs);
+}
+
+.layout-stat-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fm-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.layout-stat-value.accent-pink { color: var(--fm-pink); }
+.layout-stat-value.accent-cyan { color: var(--fm-cyan); }
+.layout-stat-value.accent-green { color: var(--fm-score-good); }
+
+/* Card variants */
+.layout-card-highlight {
+  background: linear-gradient(135deg, rgba(233, 30, 99, 0.1) 0%, rgba(233, 30, 99, 0.02) 100%);
+  border: 1px solid rgba(233, 30, 99, 0.25);
+  border-radius: var(--radius-md);
+  padding: var(--panel-padding);
+}
+
+.layout-card-success {
+  background: linear-gradient(135deg, rgba(76, 175, 80, 0.1) 0%, rgba(76, 175, 80, 0.02) 100%);
+  border: 1px solid rgba(76, 175, 80, 0.25);
+  border-radius: var(--radius-md);
+  padding: var(--panel-padding);
+}
+
+.layout-card-warning {
+  background: linear-gradient(135deg, rgba(255, 193, 7, 0.1) 0%, rgba(255, 193, 7, 0.02) 100%);
+  border: 1px solid rgba(255, 193, 7, 0.25);
+  border-radius: var(--radius-md);
+  padding: var(--panel-padding);
+}
+
 /* FM Position Badge */
 .fm-pos-badge {
   display: inline-flex;
@@ -1754,13 +1954,14 @@ h4, h5, h6 {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  gap: var(--element-gap);  /* 12px - fix cramped spacing between children */
   z-index: 10;
 }
 
 .detail-header h2 {
   font-size: 1.25rem;
   font-weight: 600;
-  margin-bottom: var(--space-xs);
+  margin-bottom: var(--space-md);  /* 12px instead of 4px - more breathing room */
 }
 
 .detail-id {

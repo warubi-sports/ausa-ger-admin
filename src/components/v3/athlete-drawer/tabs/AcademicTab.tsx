@@ -39,21 +39,21 @@ export const AcademicTab: React.FC<AcademicTabProps> = ({
     onQuickSave,
 }) => {
     return (
-        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
-            <section>
-                <div className="flex justify-between items-end mb-3">
-                    <h3 className="text-sm uppercase tracking-wider text-slate-500 font-semibold flex items-center gap-2">
+        <div className="layout-stack-lg animate-in fade-in slide-in-from-bottom-2 duration-300">
+            <section className="layout-section">
+                <div className="layout-between mb-4">
+                    <h3 className="layout-section-title">
                         <GraduationCap size={16}/> Admissions & Financials
                     </h3>
                     <div className="text-[10px] text-slate-500 italic">Click any score to edit</div>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
-                    <div className="md:col-span-3 grid grid-cols-3 gap-5">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div className="md:col-span-3 grid grid-cols-3 gap-4">
                         <AcademicCard label="GPA" value={formData.academic.gpa} field="gpa" max={4.0} tooltip="Core GPA determines eligibility. >2.3 Required for D1." quickEditField={quickEditField} setQuickEditField={setQuickEditField} onChange={onInputChange} onQuickSave={onQuickSave} autoFocus={initialFocus === 'gpa'} />
                         <AcademicCard label="SAT" value={formData.academic.sat || 0} field="sat" max={1600} tooltip="Combined Math + Reading. >900 Recommended." quickEditField={quickEditField} setQuickEditField={setQuickEditField} onChange={onInputChange} onQuickSave={onQuickSave} autoFocus={initialFocus === 'sat'} />
                         <AcademicCard label="TOEFL" value={formData.academic.toefl || 0} field="toefl" max={120} tooltip="English proficiency. >80 usually required for admission." quickEditField={quickEditField} setQuickEditField={setQuickEditField} onChange={onInputChange} onQuickSave={onQuickSave} autoFocus={initialFocus === 'toefl'} />
                     </div>
-                    <div className="md:col-span-1 bg-[var(--fm-bg-secondary)] rounded-lg border border-[var(--fm-border)] p-5 flex flex-col justify-between group h-full">
+                    <div className="md:col-span-1 layout-card flex flex-col justify-between group h-full">
                         <div>
                             <div className="text-xs text-slate-500 uppercase tracking-wide mb-2 flex items-center gap-1.5">
                                 <BookOpen size={14} className="text-[var(--fm-pink)]"/> Degree Focus
@@ -89,11 +89,11 @@ export const AcademicTab: React.FC<AcademicTabProps> = ({
                 </div>
             </section>
 
-            <section className="bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] rounded-lg p-5">
-                <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4 flex items-center gap-2">
+            <section className="layout-card">
+                <h3 className="layout-section-title mb-4">
                     <School size={14}/> Eligibility Status (Estimated)
                 </h3>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="layout-form-row-3">
                     <div className={`p-4 rounded-lg border flex flex-col items-center text-center transition-all ${eligibility.d1 ? 'bg-[var(--fm-green)]/10 border-[var(--fm-green)]/30' : 'bg-[var(--fm-bg-primary)] border-[var(--fm-border)] opacity-50'}`}>
                         <span className={`text-sm font-black ${eligibility.d1 ? 'text-[var(--fm-green)]' : 'text-slate-500'}`}>NCAA D1</span>
                         <span className="text-[10px] text-slate-500 mt-1">{eligibility.d1 ? 'Qualifier' : 'At Risk'}</span>
@@ -109,8 +109,8 @@ export const AcademicTab: React.FC<AcademicTabProps> = ({
                 </div>
             </section>
 
-            <section>
-                <h3 className="text-sm uppercase tracking-wider text-slate-500 font-semibold mb-3 flex items-center gap-2">
+            <section className="layout-section">
+                <h3 className="layout-section-title mb-4">
                     <Calculator size={16}/> Financial Viability
                 </h3>
                 {isPlaced ? (
@@ -133,8 +133,8 @@ export const AcademicTab: React.FC<AcademicTabProps> = ({
 // --- Sub-components ---
 
 const PlacedFinancialCard: React.FC<{ athlete: Athlete }> = ({ athlete }) => (
-    <div className="bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] rounded-lg p-5">
-        <div className="flex justify-between items-center">
+    <div className="layout-card">
+        <div className="layout-between">
             <div>
                 <div className="text-xs text-slate-500">Scholarship Awarded</div>
                 <div className="text-xl font-mono text-[var(--fm-cyan)]">
@@ -171,9 +171,9 @@ const ActiveFinancialCard: React.FC<ActiveFinancialCardProps> = ({
     onInputChange,
     onQuickSave,
 }) => (
-    <div className="bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] rounded-lg p-5 relative overflow-hidden">
+    <div className="layout-card relative overflow-hidden">
         <div className="absolute -right-10 -top-10 w-32 h-32 bg-[var(--fm-pink)]/5 rounded-full blur-2xl pointer-events-none"></div>
-        <div className="grid grid-cols-2 gap-8 mb-6 relative z-10">
+        <div className="layout-form-row mb-6 relative z-10">
             <div>
                 <div className="text-xs text-slate-500 uppercase font-bold mb-1">Family Max Budget</div>
                 <div
@@ -204,7 +204,7 @@ const ActiveFinancialCard: React.FC<ActiveFinancialCardProps> = ({
                 </div>
             </div>
         </div>
-        <div className="pt-4 border-t border-[var(--fm-border)] flex justify-between items-center relative z-10">
+        <div className="pt-4 border-t border-[var(--fm-border)] layout-between relative z-10">
             <div className="text-sm text-slate-400">Total Buying Power</div>
             <div className="text-3xl font-bold text-white">
                 ${(formData.budget.max + eligibility.meritAid).toLocaleString()}

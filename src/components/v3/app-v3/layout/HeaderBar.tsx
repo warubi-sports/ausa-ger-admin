@@ -52,13 +52,13 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
             <Row gap="xl" className="flex-1 mr-6">
                 {/* Search Input */}
                 <div className="relative flex-1 max-w-xl group">
-                    <div className="absolute left-4 top-1/2 -translate-y-1/2 z-10 pointer-events-none">
+                    <div className="absolute left-3 top-1/2 -translate-y-1/2 z-10 pointer-events-none">
                         <Search className="text-slate-500 group-focus-within:text-[var(--fm-pink)] transition-colors" size={16} />
                     </div>
                     <input
                         type="text"
                         placeholder="Search athletes or use AI (e.g. '2026 GK under 15k')"
-                        className="layout-input pl-11 pr-12"
+                        className="layout-input pl-10 pr-12"
                         value={searchQuery}
                         onChange={(e) => onSearchChange(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && onSearchSubmit(searchQuery)}

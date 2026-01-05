@@ -262,7 +262,7 @@ export const Button: React.FC<ButtonProps> = ({
   };
   const sizes = {
     sm: 'px-3 py-1.5 text-xs gap-1.5',
-    md: 'px-4 py-2 text-sm gap-2',
+    md: 'px-5 py-2.5 text-sm gap-2.5',  /* More breathing room for text + icon */
   };
 
   return (

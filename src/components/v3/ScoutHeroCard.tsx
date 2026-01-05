@@ -46,7 +46,7 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
             <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--fm-pink)]/30 to-transparent" />
 
             {/* Content */}
-            <div className="p-6">
+            <div className="layout-card-body">
                 {/* AI Summary */}
                 <p className="text-[15px] text-slate-300 leading-relaxed">
                     {summary}
@@ -54,17 +54,11 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
 
                 {/* Strength Tags */}
                 {athlete.ai.strengths.length > 0 && (
-                    <div className="flex flex-wrap gap-2.5 mt-6">
+                    <div className="layout-row mt-6 flex-wrap">
                         {athlete.ai.strengths.slice(0, 4).map(s => (
                             <span
                                 key={s}
-                                className="
-                                    text-[9px] uppercase font-bold tracking-widest
-                                    text-[var(--fm-pink)] bg-[var(--fm-pink)]/10
-                                    px-3 py-1.5 rounded
-                                    border border-[var(--fm-pink)]/25
-                                    shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]
-                                "
+                                className="text-[9px] uppercase font-bold tracking-widest text-[var(--fm-pink)] bg-[var(--fm-pink)]/10 px-3 py-1.5 rounded border border-[var(--fm-pink)]/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
                             >
                                 {s}
                             </span>
@@ -76,7 +70,7 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
                 <div className="my-6 h-px bg-gradient-to-r from-transparent via-[var(--fm-border)] to-transparent" />
 
                 {/* Key Stats - FM Stat Blocks */}
-                <div className="fm-stat-grid">
+                <div className="layout-stat-grid">
                     <FMStatBlock label="Position" value={athlete.position.primary} />
                     <FMStatBlock label="Country" value={athlete.citizenship || '—'} />
                     <FMStatBlock label="Major" value={athlete.academic.major || 'Undecided'} />
@@ -89,13 +83,8 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
             </div>
 
             {/* Actions Footer */}
-            <div className="
-                px-6 py-4
-                bg-[var(--fm-bg-header)]
-                border-t border-[var(--fm-border)]
-                flex items-center justify-between
-            ">
-                <div className="flex items-center gap-3">
+            <div className="layout-card-header">
+                <div className="layout-row">
                     <ActionLink
                         href={athlete.links.highlightVideo}
                         icon={<Play size={13} />}
@@ -113,13 +102,7 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
 
                 <button
                     onClick={handleCopy}
-                    className="
-                        flex items-center gap-2
-                        text-[11px] font-medium text-slate-500
-                        hover:text-slate-300 transition-colors duration-200
-                        px-3 py-1.5 rounded
-                        hover:bg-[var(--fm-bg-tertiary)]
-                    "
+                    className="layout-row-sm text-[11px] font-medium text-slate-500 hover:text-slate-300 transition-colors duration-200 px-3 py-1.5 rounded hover:bg-[var(--fm-bg-tertiary)]"
                 >
                     {copied ? (
                         <>
@@ -140,7 +123,6 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
 
 
 // --- Action Link ---
-
 const ActionLink: React.FC<{
     href?: string;
     icon: React.ReactNode;
@@ -148,7 +130,7 @@ const ActionLink: React.FC<{
     active: boolean;
     accent?: boolean;
 }> = ({ href, icon, label, active, accent }) => {
-    const baseStyles = "flex items-center gap-1.5 px-3 py-2.5 text-[11px] font-medium rounded transition-all duration-200";
+    const baseStyles = "layout-row-sm px-3 py-2.5 text-[11px] font-medium rounded transition-all duration-200";
     const activeStyles = accent
         ? "bg-[var(--fm-pink)]/15 text-[var(--fm-pink)] hover:bg-[var(--fm-pink)]/25 border border-[var(--fm-pink)]/30"
         : "bg-[var(--fm-bg-tertiary)] text-slate-300 hover:bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)]";

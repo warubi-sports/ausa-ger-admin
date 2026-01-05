@@ -133,7 +133,7 @@ const SectionHeader: React.FC<{
     children: React.ReactNode;
     icon?: React.ReactNode;
 }> = ({ children, icon }) => (
-    <div className="flex items-center gap-2 px-3 pt-6 pb-2">
+    <div className="flex items-center gap-2 px-4 pt-6 pb-2">
         {icon && <span className="text-slate-700">{icon}</span>}
         <span className="text-[10px] font-semibold text-slate-600 uppercase tracking-[0.15em]">
             {children}

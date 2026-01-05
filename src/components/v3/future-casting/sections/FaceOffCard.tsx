@@ -64,7 +64,7 @@ const PlayerCard: React.FC<{
                 </h3>
                 <div className="flex items-center gap-2 mt-1">
                     <span className={`
-                        px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide
+                        px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wide
                         ${isProspect
                             ? 'bg-[var(--fm-cyan)]/20 text-[var(--fm-cyan)]'
                             : 'bg-amber-500/20 text-amber-400'
@@ -209,7 +209,7 @@ const PositionRow: React.FC<{
         <div className="py-2 px-3 rounded bg-[var(--fm-bg-primary)]/50">
             <div className="flex items-center gap-3">
                 <div className="w-16">
-                    <span className="px-2 py-1 rounded text-[10px] font-bold bg-[var(--fm-cyan)]/20 text-[var(--fm-cyan)]">
+                    <span className="px-3 py-1.5 rounded text-[10px] font-bold bg-[var(--fm-cyan)]/20 text-[var(--fm-cyan)]">
                         {leftPos || '—'}
                     </span>
                 </div>
@@ -227,7 +227,7 @@ const PositionRow: React.FC<{
                 </div>
 
                 <div className="w-16 flex justify-end">
-                    <span className="px-2 py-1 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400">
+                    <span className="px-3 py-1.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400">
                         {rightPos || '—'}
                     </span>
                 </div>
