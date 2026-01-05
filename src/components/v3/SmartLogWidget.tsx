@@ -185,7 +185,7 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
 
             {/* Activity Timeline */}
             <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
-                <div className="flex items-center gap-2 mb-4">
+                <div className="flex items-center gap-2.5 mb-6">
                     <History size={12} className="text-slate-500" />
                     <h4 className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">
                         Activity History
@@ -214,7 +214,7 @@ export const SmartLogWidget: React.FC<SmartLogWidgetProps> = ({ athlete, onUpdat
 
                             <p className="
                                 text-[11px] text-slate-400 leading-relaxed
-                                bg-[var(--fm-bg-header)]/50 p-3 rounded
+                                bg-[var(--fm-bg-header)]/50 p-4 rounded
                                 border border-[var(--fm-border)]/30
                                 group-hover:border-[var(--fm-border)]/60 transition-colors
                             ">

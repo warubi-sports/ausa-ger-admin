@@ -73,7 +73,7 @@ export const FMPanelWithHeader: React.FC<FMPanelWithHeaderProps> = ({
                     {title}
                 </h3>
                 {badge && (
-                    <span className="text-[9px] font-medium text-slate-600 bg-slate-800/50 px-2 py-0.5 rounded">
+                    <span className="text-[9px] font-medium text-slate-600 bg-slate-800/50 px-3 py-1 rounded">
                         {badge}
                     </span>
                 )}
@@ -117,14 +117,14 @@ export const FMSectionHeader: React.FC<FMSectionHeaderProps> = ({
     timestamp,
     action,
 }) => (
-    <div className="flex items-center justify-between mb-4">
+    <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2.5">
             {icon && <span className="text-[var(--fm-pink)]">{icon}</span>}
             <h3 className="text-[10px] uppercase tracking-widest font-bold text-slate-400">
                 {title}
             </h3>
             {subtitle && (
-                <span className="text-[9px] font-medium text-slate-600 bg-[var(--fm-bg-tertiary)] px-2 py-0.5 rounded">
+                <span className="text-[9px] font-medium text-slate-600 bg-[var(--fm-bg-tertiary)] px-3 py-1 rounded">
                     {subtitle}
                 </span>
             )}

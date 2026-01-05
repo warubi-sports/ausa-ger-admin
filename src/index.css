@@ -2,6 +2,42 @@
 @import "tailwindcss";
 
 /* ============================================
+   TAILWIND THEME OVERRIDES
+   Forces consistent spacing across ALL components
+   ============================================ */
+@theme {
+  /* Override spacing scale with design system values */
+  --spacing-0: 0;
+  --spacing-1: 4px;   /* xs */
+  --spacing-2: 8px;   /* sm */
+  --spacing-3: 12px;  /* md */
+  --spacing-4: 16px;  /* lg */
+  --spacing-5: 20px;  /* between lg and xl */
+  --spacing-6: 24px;  /* xl - panels, sections */
+  --spacing-7: 28px;  /* between xl and 2xl */
+  --spacing-8: 32px;  /* 2xl */
+  --spacing-9: 36px;
+  --spacing-10: 40px;
+  --spacing-12: 48px; /* 3xl */
+  --spacing-16: 64px;
+  --spacing-20: 80px;
+  --spacing-24: 96px;
+
+  /* Gap aliases */
+  --spacing-px: 1px;
+  --spacing-0_5: 2px;
+  --spacing-1_5: 6px;
+  --spacing-2_5: 10px;
+  --spacing-3_5: 14px;
+
+  /* Border radius - consistent with design system */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+}
+
+/* ============================================
    ATHLETES USA - STADIUM ANALYTICS DESIGN SYSTEM
    A bold sports broadcast meets data terminal aesthetic
    ============================================ */
@@ -43,13 +79,22 @@
   --status-placed: #00d4ff;
   --status-unresponsive: #ff3366;
 
-  /* === SPACING === */
-  --space-xs: 4px;
-  --space-sm: 8px;
-  --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 32px;
-  --space-2xl: 48px;
+  /* === SPACING - Master Scale (use EVERYWHERE) === */
+  --space-xs: 4px;      /* Tight: icon gaps, badge padding */
+  --space-sm: 8px;      /* Compact: button gaps, small cards */
+  --space-md: 12px;     /* Default: form elements, list items */
+  --space-lg: 16px;     /* Comfortable: card padding, section gaps */
+  --space-xl: 24px;     /* Spacious: panel padding, major sections */
+  --space-2xl: 32px;    /* Generous: page margins, hero sections */
+  --space-3xl: 48px;    /* Dramatic: major dividers */
+
+  /* Component-specific spacing tokens */
+  --panel-padding: var(--space-xl);        /* 24px - all panels/cards */
+  --section-gap: var(--space-xl);          /* 24px - between sections */
+  --element-gap: var(--space-md);          /* 12px - between related elements */
+  --inline-gap: var(--space-sm);           /* 8px - inline items like icons+text */
+  --input-padding: var(--space-md) var(--space-lg);  /* 12px 16px */
+  --button-padding: var(--space-sm) var(--space-lg); /* 8px 16px */
 
   /* === BORDER RADIUS === */
   --radius-sm: 4px;
@@ -380,62 +425,136 @@
 }
 
 /* ================================================
-   FM DRAWER LAYOUT SYSTEM
-   Consistent spacing throughout drawer panels
+   UNIFIED LAYOUT SYSTEM
+   All panels, drawers, modals use these classes
    ================================================ */
 
-/* Drawer content container - standardized padding */
-.fm-drawer-content {
-  padding: 24px;
+/* Container with consistent padding and gap */
+.layout-container {
+  padding: var(--panel-padding);
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: var(--section-gap);
 }
 
-/* Drawer section - each major content block */
-.fm-drawer-section {
-  width: 100%;
-}
-
-/* Drawer card - replaces inline FMPanel styles */
-.fm-drawer-card {
-  background: linear-gradient(180deg, #16162e 0%, #121226 100%);
+/* Card - the universal container for content blocks */
+.layout-card {
+  background: linear-gradient(180deg, var(--fm-bg-secondary) 0%, var(--fm-bg-primary) 100%);
   border: 1px solid var(--fm-border);
-  border-radius: 8px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  border-radius: var(--radius-md);
+  box-shadow: var(--fm-shadow-panel);
   overflow: hidden;
 }
 
-/* Card header - dark header bar */
-.fm-drawer-card-header {
-  padding: 16px 24px;
-  background: #0a0a14;
+/* Card header - dark bar at top */
+.layout-card-header {
+  padding: var(--space-lg) var(--panel-padding);
+  background: var(--fm-bg-header);
   border-bottom: 1px solid var(--fm-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--inline-gap);
 }
 
-.fm-drawer-card-header h3 {
+.layout-card-header h3,
+.layout-card-header .title {
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 2px;
+  letter-spacing: 1.5px;
   color: var(--fm-text-muted);
   margin: 0;
 }
 
 /* Card body - content area */
-.fm-drawer-card-body {
-  padding: 24px;
+.layout-card-body {
+  padding: var(--panel-padding);
 }
 
-/* Grid layouts inside drawer */
-.fm-drawer-grid-2 {
+/* Grid variations */
+.layout-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
+  gap: var(--section-gap);
   align-items: start;
+}
+
+.layout-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--section-gap);
+}
+
+.layout-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--element-gap);
+}
+
+/* Toolbar/search bar container */
+.layout-toolbar {
+  padding: var(--space-lg) var(--panel-padding);
+  display: flex;
+  align-items: center;
+  gap: var(--element-gap);
+  background: var(--fm-bg-header);
+  border-bottom: 1px solid var(--fm-border);
+}
+
+/* Input fields - consistent sizing */
+.layout-input {
+  padding: var(--input-padding);
+  background: var(--fm-bg-tertiary);
+  border: 1px solid var(--fm-border);
+  border-radius: var(--radius-sm);
+  color: var(--fm-text-primary);
+  font-size: 13px;
+}
+
+.layout-input:focus {
+  outline: none;
+  border-color: var(--fm-pink);
+  box-shadow: 0 0 0 2px var(--fm-pink-dim);
+}
+
+/* Button - consistent sizing */
+.layout-btn {
+  padding: var(--button-padding);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--inline-gap);
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  transition: var(--transition-fast);
+}
+
+/* Section header */
+.layout-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-lg);
+}
+
+.layout-section-header .title {
+  display: flex;
+  align-items: center;
+  gap: var(--inline-gap);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--fm-text-muted);
+}
+
+/* Legacy aliases for backward compatibility */
+.fm-drawer-content {
+  padding: var(--panel-padding);
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
 }
 
 /* FM Position Badge */
