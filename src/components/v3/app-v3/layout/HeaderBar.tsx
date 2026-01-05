@@ -65,7 +65,9 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                         type="text"
                         placeholder="Search athletes or use AI (e.g. '2026 GK under 15k')"
                         className="bg-slate-900/60 border border-slate-700/50 text-white text-sm py-3 rounded-xl w-full
-                            placeholder:text-slate-500 focus:bg-slate-900 focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none
+                            placeholder:text-slate-500 focus:bg-slate-900 focus:border-indigo-500/50 focus:outline-none
+                            shadow-[inset_0_2px_4px_rgba(0,0,0,0.2)]
+                            focus:shadow-[inset_0_2px_4px_rgba(0,0,0,0.2),0_0_0_3px_rgba(99,102,241,0.15)]
                             transition-all duration-200"
                         style={{ paddingLeft: '44px', paddingRight: '48px' }}
                         value={searchQuery}

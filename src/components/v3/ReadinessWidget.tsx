@@ -65,6 +65,7 @@ export const ReadinessWidget: React.FC<ReadinessWidgetProps> = ({
                 color="emerald"
                 isActive={activeFilter === 'Ready'}
                 onClick={() => onFilterChange(activeFilter === 'Ready' ? 'All' : 'Ready')}
+                animationDelay={50}
             />
 
             {/* Almost There Card */}
@@ -76,6 +77,7 @@ export const ReadinessWidget: React.FC<ReadinessWidgetProps> = ({
                 color="amber"
                 isActive={activeFilter === 'Almost'}
                 onClick={() => onFilterChange(activeFilter === 'Almost' ? 'All' : 'Almost')}
+                animationDelay={100}
             />
 
             {/* Needs Work Card */}
@@ -87,6 +89,7 @@ export const ReadinessWidget: React.FC<ReadinessWidgetProps> = ({
                 color="rose"
                 isActive={activeFilter === 'Incomplete'}
                 onClick={() => onFilterChange(activeFilter === 'Incomplete' ? 'All' : 'Incomplete')}
+                animationDelay={150}
             />
 
             {/* Quick Wins Card */}
@@ -109,6 +112,7 @@ interface StatCardProps {
     color: 'emerald' | 'amber' | 'rose';
     isActive: boolean;
     onClick: () => void;
+    animationDelay?: number;
 }
 
 const StatCard: React.FC<StatCardProps> = ({
@@ -119,6 +123,7 @@ const StatCard: React.FC<StatCardProps> = ({
     color,
     isActive,
     onClick,
+    animationDelay = 0,
 }) => {
     const percentage = total > 0 ? Math.round((count / total) * 100) : 0;
 
@@ -157,12 +162,16 @@ const StatCard: React.FC<StatCardProps> = ({
                 px-5 py-4 rounded-xl
                 bg-slate-800/30 backdrop-blur-sm
                 border transition-all duration-200
-                hover:bg-slate-800/50
+                hover:bg-slate-800/50 hover:translate-y-[-2px]
+                shadow-[0_2px_8px_rgba(0,0,0,0.3),0_4px_16px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.03)]
+                hover:shadow-[0_4px_16px_rgba(0,0,0,0.4),0_8px_24px_rgba(0,0,0,0.25)]
+                animate-[slideUp_0.4s_ease-out_backwards]
                 ${isActive
                     ? `${colorStyles.activeBorder} ring-2 ${colorStyles.activeRing}`
                     : 'border-slate-700/40 hover:border-slate-600/60'
                 }
             `}
+            style={{ animationDelay: `${animationDelay}ms` }}
         >
             {/* Top row: Icon + Percentage */}
             <div className="flex items-center justify-between mb-4">
@@ -205,7 +214,10 @@ interface QuickWinsCardProps {
 
 const QuickWinsCard: React.FC<QuickWinsCardProps> = ({ quickFixes, onQuickFix }) => {
     return (
-        <div className="relative overflow-hidden bg-slate-800/30 backdrop-blur-sm border border-slate-700/40 rounded-xl px-5 py-4 flex flex-col">
+        <div
+            className="relative overflow-hidden bg-slate-800/30 backdrop-blur-sm border border-slate-700/40 rounded-xl px-5 py-4 flex flex-col shadow-[0_2px_8px_rgba(0,0,0,0.3),0_4px_16px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.03)] animate-[slideUp_0.4s_ease-out_backwards]"
+            style={{ animationDelay: '200ms' }}
+        >
             {/* Top row: Icon + Count */}
             <div className="flex items-center justify-between mb-4">
                 <div className="p-2.5 rounded-lg bg-indigo-500/10">

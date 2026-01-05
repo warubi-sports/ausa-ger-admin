@@ -213,3 +213,23 @@
 - Confirmed goalkeeper-specific stats display (clean sheets, goals conceded)
 - Verified AI Projected Trajectory insights working
 - **Status**: All features working correctly
+
+---
+
+## 2026-01-04 - Historic Tab Timeout Fix
+
+**Problem**: Historic tab (700+ athletes) was infinite loading - timeout only protected athlete fetch, not stats fetching.
+
+**What was fixed**:
+- Increased timeout from 30s to dynamic: 60s (normal cohorts), 120s (Historic)
+- Wrapped ENTIRE fetch operation (athletes + stats) in single timeout
+- Stats fetching for 700+ athletes (14+ batch API calls) now properly timeout-protected
+
+**Files modified**:
+- `src/components/v3/useAthleteData.ts` - Restructured `fetchAllData()` to include stats fetching inside timeout wrapper
+
+**Testing**:
+- ✅ 2026 tab: ~120 athletes loaded successfully
+- ✅ Historic tab: 700+ athletes loaded with university placements
+
+**Status**: Complete, deployed to Vercel
