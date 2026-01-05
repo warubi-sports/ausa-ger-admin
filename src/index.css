@@ -287,10 +287,10 @@
 /* FM Tabs */
 .fm-tabs {
   display: flex;
+  width: 100%;
   gap: 2px;
-  background: var(--fm-bg-header);
-  padding: 4px;
-  border-radius: 4px;
+  background: transparent;
+  padding: 4px 0;
 }
 
 .fm-tab {
