@@ -321,20 +321,20 @@ Profile: ${leftAthlete.links.profile || 'Link'}`);
     const isGK = ['GK', 'Goalkeeper'].some((p) => leftAthlete.position.primary.includes(p));
 
     return (
-        <div className="flex flex-col h-full bg-slate-950 overflow-y-auto custom-scrollbar relative">
-            {/* HEADER */}
-            <div className="sticky top-0 z-50 bg-slate-950/90 backdrop-blur-md border-b border-slate-800 px-6 py-3 shadow-lg flex justify-between items-center">
-                <div className="flex items-center gap-2">
-                    <Sparkles className="text-indigo-500" size={18} />
-                    <h2 className="text-lg font-bold text-white">Future-Casting Engine</h2>
+        <div className="flex flex-col h-full bg-[var(--fm-bg-primary)] overflow-y-auto custom-scrollbar relative">
+            {/* HEADER - FM Style */}
+            <div className="sticky top-0 z-50 bg-[var(--fm-bg-secondary)] border-b border-[var(--fm-border)] px-6 py-3 flex justify-between items-center">
+                <div className="flex items-center gap-3">
+                    <Sparkles className="text-[var(--fm-pink)]" size={18} />
+                    <h2 className="text-sm font-bold text-white uppercase tracking-wider">Future-Casting Engine</h2>
                 </div>
 
                 <div className="flex items-center gap-4">
-                    <div className="flex items-center bg-slate-900 rounded-lg p-1 border border-slate-800">
+                    <div className="flex items-center bg-[var(--fm-bg-tertiary)] rounded-lg p-1 border border-[var(--fm-border)]">
                         <select
                             value={leftId}
                             onChange={(e) => setLeftId(e.target.value)}
-                            className="bg-transparent text-white text-xs font-bold px-2 py-1 outline-none w-32 truncate"
+                            className="bg-transparent text-[var(--fm-cyan)] text-xs font-semibold px-2 py-1.5 outline-none w-36 truncate cursor-pointer"
                         >
                             {athletes.map((a) => (
                                 <option key={a.id} value={a.id}>
@@ -342,14 +342,14 @@ Profile: ${leftAthlete.links.profile || 'Link'}`);
                                 </option>
                             ))}
                         </select>
-                        <span className="text-slate-600 px-1">vs</span>
+                        <span className="text-slate-600 px-2 text-xs">vs</span>
                         <select
                             value={rightId}
                             onChange={(e) => {
                                 setRightId(e.target.value);
                                 setManualOverride(true);
                             }}
-                            className="bg-transparent text-amber-400 text-xs font-bold px-2 py-1 outline-none w-48 truncate"
+                            className="bg-transparent text-amber-400 text-xs font-semibold px-2 py-1.5 outline-none w-48 truncate cursor-pointer"
                         >
                             <option value="" disabled>
                                 Select Match...
@@ -367,10 +367,10 @@ Profile: ${leftAthlete.links.profile || 'Link'}`);
                     {rightAthlete && (
                         <button
                             onClick={() => setShowPitchDrawer(!showPitchDrawer)}
-                            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
                                 showPitchDrawer
-                                    ? 'bg-indigo-600 text-white'
-                                    : 'bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700'
+                                    ? 'bg-[var(--fm-pink)] text-white'
+                                    : 'bg-[var(--fm-bg-tertiary)] text-slate-300 hover:text-white hover:border-[var(--fm-pink)]/50 border border-[var(--fm-border)]'
                             }`}
                         >
                             {showPitchDrawer ? 'Close Pitch' : 'Draft Pitch'} <Mail size={14} />
@@ -384,7 +384,7 @@ Profile: ${leftAthlete.links.profile || 'Link'}`);
                     {/* MAIN CONTENT AREA */}
                     <div
                         id="comparison-capture-area"
-                        className="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-6 bg-slate-950"
+                        className="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-5 bg-[var(--fm-bg-primary)]"
                     >
                         {/* FACE-OFF CARD */}
                         <FaceOffCard
@@ -403,38 +403,42 @@ Profile: ${leftAthlete.links.profile || 'Link'}`);
                             />
                         )}
 
-                        {/* AI COMPARISON SUMMARY */}
-                        <div className="bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border border-indigo-500/30 rounded-xl p-4">
-                            <div className="flex items-center gap-2 mb-3">
-                                <Bot className="text-indigo-400" size={18} />
-                                <span className="font-bold text-white text-sm">AI Placement Insight</span>
+                        {/* AI COMPARISON SUMMARY - FM Panel */}
+                        <div className="bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] rounded-lg overflow-hidden">
+                            <div className="px-4 py-2.5 bg-[var(--fm-bg-tertiary)] border-b border-[var(--fm-border)] flex items-center justify-between">
+                                <div className="flex items-center gap-2">
+                                    <Bot className="text-[var(--fm-pink)]" size={16} />
+                                    <span className="font-semibold text-white text-xs uppercase tracking-wider">AI Placement Insight</span>
+                                </div>
                                 {isGeneratingAI && (
-                                    <Loader2 className="text-indigo-400 animate-spin ml-auto" size={16} />
+                                    <Loader2 className="text-[var(--fm-pink)] animate-spin" size={14} />
                                 )}
                             </div>
-                            {isGeneratingAI ? (
-                                <div className="text-slate-400 text-sm italic">
-                                    Analyzing athlete profiles...
-                                </div>
-                            ) : aiError ? (
-                                <div className="text-red-400 text-sm">
-                                    {aiError}
-                                    <button
-                                        onClick={generateAISummary}
-                                        className="ml-2 text-indigo-400 hover:text-indigo-300 underline"
-                                    >
-                                        Retry
-                                    </button>
-                                </div>
-                            ) : aiSummary ? (
-                                <p className="text-slate-300 text-sm leading-relaxed">
-                                    {aiSummary.replace(/<\/?strong>/g, '')}
-                                </p>
-                            ) : (
-                                <div className="text-slate-500 text-sm italic">
-                                    No AI summary available
-                                </div>
-                            )}
+                            <div className="p-4">
+                                {isGeneratingAI ? (
+                                    <div className="text-slate-500 text-sm">
+                                        Analyzing athlete profiles...
+                                    </div>
+                                ) : aiError ? (
+                                    <div className="text-[var(--fm-red)] text-sm">
+                                        {aiError}
+                                        <button
+                                            onClick={generateAISummary}
+                                            className="ml-2 text-[var(--fm-pink)] hover:underline"
+                                        >
+                                            Retry
+                                        </button>
+                                    </div>
+                                ) : aiSummary ? (
+                                    <p className="text-slate-300 text-sm leading-relaxed">
+                                        {aiSummary.replace(/<\/?strong>/g, '')}
+                                    </p>
+                                ) : (
+                                    <div className="text-slate-600 text-sm">
+                                        No AI summary available
+                                    </div>
+                                )}
+                            </div>
                         </div>
 
                         {/* FORM GUIDE */}
@@ -459,32 +463,32 @@ Profile: ${leftAthlete.links.profile || 'Link'}`);
                             />
                         )}
 
-                        {/* FULL SEASON HISTORY (Collapsible) */}
-                        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+                        {/* FULL SEASON HISTORY (Collapsible) - FM Panel */}
+                        <div className="bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] rounded-lg overflow-hidden">
                             <button
                                 onClick={() => setShowHistory(!showHistory)}
-                                className="w-full flex items-center justify-between p-4 bg-slate-900 hover:bg-slate-800 transition-colors"
+                                className="w-full flex items-center justify-between px-4 py-3 bg-[var(--fm-bg-secondary)] hover:bg-[var(--fm-bg-tertiary)] transition-colors"
                             >
                                 <div className="flex items-center gap-2">
-                                    <History className="text-slate-500" size={18} />
-                                    <span className="font-bold text-slate-300 text-sm">Full Season History</span>
+                                    <History className="text-slate-500" size={16} />
+                                    <span className="font-semibold text-slate-300 text-xs uppercase tracking-wider">Full Season History</span>
                                 </div>
                                 {showHistory ? (
-                                    <ChevronUp size={16} className="text-slate-500" />
+                                    <ChevronUp size={14} className="text-slate-500" />
                                 ) : (
-                                    <ChevronDown size={16} className="text-slate-500" />
+                                    <ChevronDown size={14} className="text-slate-500" />
                                 )}
                             </button>
 
                             {showHistory && histories && (
-                                <div className="p-4 border-t border-slate-800 bg-slate-950/50 animate-in slide-in-from-top-2">
-                                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-px bg-slate-800 rounded-xl border border-slate-800 overflow-hidden">
+                                <div className="p-4 border-t border-[var(--fm-border)] bg-[var(--fm-bg-primary)]">
+                                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-px bg-[var(--fm-border)] rounded-lg border border-[var(--fm-border)] overflow-hidden">
                                         {/* LEFT LIST */}
-                                        <div className="bg-slate-900">
-                                            <div className="p-3 bg-slate-950/50 border-b border-slate-800 flex justify-between items-center">
-                                                <span className="font-bold text-white text-sm">{leftAthlete.firstName}</span>
+                                        <div className="bg-[var(--fm-bg-secondary)]">
+                                            <div className="p-3 bg-[var(--fm-bg-tertiary)] border-b border-[var(--fm-border)] flex justify-between items-center">
+                                                <span className="font-semibold text-[var(--fm-cyan)] text-sm">{leftAthlete.firstName}</span>
                                             </div>
-                                            <div className="divide-y divide-slate-800/50">
+                                            <div className="divide-y divide-[var(--fm-border)]/50">
                                                 <HeaderRow isGK={isGK} />
                                                 {histories.leftCollege.length > 0 && (
                                                     <>
@@ -505,7 +509,7 @@ Profile: ${leftAthlete.links.profile || 'Link'}`);
                                                 {histories.left.length > 0 && (
                                                     <>
                                                         {histories.leftCollege.length > 0 && (
-                                                            <div className="px-3 py-1.5 bg-slate-800/50 border-b border-slate-700">
+                                                            <div className="px-3 py-1.5 bg-[var(--fm-bg-tertiary)]/50 border-b border-[var(--fm-border)]">
                                                                 <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                                                                     Pre-College
                                                                 </span>
@@ -529,11 +533,11 @@ Profile: ${leftAthlete.links.profile || 'Link'}`);
                                         </div>
 
                                         {/* RIGHT LIST */}
-                                        <div className="bg-slate-900">
-                                            <div className="p-3 bg-slate-950/50 border-b border-slate-800 flex justify-between items-center">
-                                                <span className="font-bold text-white text-sm">{rightAthlete.firstName}</span>
+                                        <div className="bg-[var(--fm-bg-secondary)]">
+                                            <div className="p-3 bg-[var(--fm-bg-tertiary)] border-b border-[var(--fm-border)] flex justify-between items-center">
+                                                <span className="font-semibold text-amber-400 text-sm">{rightAthlete.firstName}</span>
                                             </div>
-                                            <div className="divide-y divide-slate-800/50">
+                                            <div className="divide-y divide-[var(--fm-border)]/50">
                                                 <HeaderRow isGK={isGK} />
                                                 {histories.rightCollege.length > 0 && (
                                                     <>
@@ -553,7 +557,7 @@ Profile: ${leftAthlete.links.profile || 'Link'}`);
                                                 )}
                                                 {histories.right.length > 0 && (
                                                     <>
-                                                        <div className="px-3 py-1.5 bg-slate-800/50 border-b border-slate-700">
+                                                        <div className="px-3 py-1.5 bg-[var(--fm-bg-tertiary)]/50 border-b border-[var(--fm-border)]">
                                                             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                                                                 Pre-College
                                                             </span>
