@@ -55,7 +55,7 @@ export const ReadinessWidget: React.FC<ReadinessWidgetProps> = ({
     const total = stats.ready + stats.almost + stats.incomplete;
 
     return (
-        <div className="grid grid-cols-4 gap-4">
+        <div className="grid grid-cols-4 gap-6">
             {/* Ready Card */}
             <StatCard
                 label="Ready"

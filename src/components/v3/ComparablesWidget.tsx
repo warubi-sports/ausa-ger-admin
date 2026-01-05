@@ -60,7 +60,7 @@ export const ComparablesWidget: React.FC<ComparablesWidgetProps> = ({ athlete, a
             
             <div className="flex items-center justify-between">
                 <div>
-                    <div className="text-white font-bold text-lg truncate max-w-[150px]">{comparable.fullName}</div>
+                    <div className="text-white font-bold text-lg truncate max-w-[220px]">{comparable.fullName}</div>
                     <div className="text-xs text-slate-400">
                         {comparable.commitment ? comparable.commitment.university : 'Placed Athlete'}
                         <span className="opacity-50 mx-1">•</span> 

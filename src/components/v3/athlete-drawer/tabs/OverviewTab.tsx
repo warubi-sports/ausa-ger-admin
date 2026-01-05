@@ -111,17 +111,19 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 <ComparablesWidget athlete={athlete} allAthletes={allAthletes} onViewComparison={onViewComparison} />
             </div>
 
-            {/* Career Consistency */}
-            <section>
-                <SectionHeader
-                    icon={<Activity size={14} />}
-                    title="Career Consistency"
-                    subtitle="4 seasons"
-                />
-                <div className="rounded-2xl bg-gradient-to-b from-slate-900/80 to-slate-900/40 border border-slate-800/50 p-6 h-60">
-                    <StatsTimeline history={athlete.history} />
-                </div>
-            </section>
+            {/* Career Consistency - Only show if athlete has history data */}
+            {athlete.history && athlete.history.length > 0 && (
+                <section>
+                    <SectionHeader
+                        icon={<Activity size={14} />}
+                        title="Career Consistency"
+                        subtitle={`${athlete.history.length} season${athlete.history.length !== 1 ? 's' : ''}`}
+                    />
+                    <div className="rounded-2xl bg-gradient-to-b from-slate-900/80 to-slate-900/40 border border-slate-800/50 p-6 h-60">
+                        <StatsTimeline history={athlete.history} />
+                    </div>
+                </section>
+            )}
 
             {/* AI Analysis */}
             <section>

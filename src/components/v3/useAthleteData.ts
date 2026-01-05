@@ -41,33 +41,35 @@ export function useAthleteData(cohort?: Cohort): UseAthleteDataResult {
       setError(null);
       setLoadingStartTime(Date.now());
 
-      // Build query with cohort filter
-      let query = supabase
-        .from('athletes')
-        .select('*')
-        .is('deleted_at', null)
-        .order('updated_at', { ascending: false });
+      // Dynamic timeout: Historic has 700+ athletes with stats, needs more time
+      // 60s for normal cohorts, 120s for Historic
+      const FETCH_TIMEOUT = cohort === 'Historic' ? 120000 : 60000;
 
-      // Apply cohort filter
-      if (cohort && cohort !== 'Historic') {
-        const year = parseInt(cohort);
-        if (!isNaN(year)) {
-          query = query.eq('recruiting_class', year);
+      // Wrap entire fetch operation (athletes + stats) in timeout
+      const fetchAllData = async () => {
+        // Build query with cohort filter
+        let query = supabase
+          .from('athletes')
+          .select('*')
+          .is('deleted_at', null)
+          .order('updated_at', { ascending: false });
+
+        // Apply cohort filter
+        if (cohort && cohort !== 'Historic') {
+          const year = parseInt(cohort);
+          if (!isNaN(year)) {
+            query = query.eq('recruiting_class', year);
+          }
+        } else if (cohort === 'Historic') {
+          // Historic includes:
+          // 1. Athletes with recruiting_class < current year (2017-2025)
+          // 2. Placed athletes with NULL recruiting_class (historical placements)
+          const currentYear = new Date().getFullYear();
+          query = query.or(`recruiting_class.lt.${currentYear},and(process_status.eq.Placed,recruiting_class.is.null)`);
         }
-      } else if (cohort === 'Historic') {
-        // Historic includes:
-        // 1. Athletes with recruiting_class < current year (2017-2025)
-        // 2. Placed athletes with NULL recruiting_class (historical placements)
-        const currentYear = new Date().getFullYear();
-        query = query.or(`recruiting_class.lt.${currentYear},and(process_status.eq.Placed,recruiting_class.is.null)`);
-      }
 
-      // Fetch athletes (handle pagination for > 1000 rows)
-      // Use 30-second timeout to prevent infinite loading
-      const FETCH_TIMEOUT = 30000;
-      const allAthletes: any[] = [];
-
-      const fetchAllAthletes = async () => {
+        // Fetch athletes (handle pagination for > 1000 rows)
+        const allAthletes: any[] = [];
         let from = 0;
         const pageSize = 1000;
         let hasMore = true;
@@ -85,53 +87,54 @@ export function useAthleteData(cohort?: Cohort): UseAthleteDataResult {
             hasMore = false;
           }
         }
-        return allAthletes;
+
+        // Fetch season stats for all athletes (both pre-college AND college)
+        const athleteIds = allAthletes.map(a => a.id);
+        const statsMap = new Map<string, any[]>();
+
+        if (athleteIds.length > 0) {
+          // Fetch in batches of 100 to avoid query limits
+          for (let i = 0; i < athleteIds.length; i += 100) {
+            const batchIds = athleteIds.slice(i, i + 100);
+
+            // Fetch pre-college stats (FuPa/German)
+            const { data: preCollegeStats } = await supabase
+              .from('athlete_season_stats')
+              .select('*')
+              .in('athlete_id', batchIds);
+
+            if (preCollegeStats) {
+              preCollegeStats.forEach(stat => {
+                const existing = statsMap.get(stat.athlete_id) || [];
+                existing.push({ ...stat, _source: 'pre_college' });
+                statsMap.set(stat.athlete_id, existing);
+              });
+            }
+
+            // Fetch college stats (US college)
+            const { data: collegeStats } = await supabase
+              .from('college_season_stats')
+              .select('*')
+              .in('athlete_id', batchIds);
+
+            if (collegeStats) {
+              collegeStats.forEach(stat => {
+                const existing = statsMap.get(stat.athlete_id) || [];
+                existing.push({ ...stat, _source: 'college' });
+                statsMap.set(stat.athlete_id, existing);
+              });
+            }
+          }
+        }
+
+        return { allAthletes, statsMap };
       };
 
-      await withTimeout(
-        fetchAllAthletes(),
+      const { allAthletes, statsMap } = await withTimeout(
+        fetchAllData(),
         FETCH_TIMEOUT,
         'Loading took too long. Please try again or check your connection.'
       );
-
-      // Fetch season stats for all athletes (both pre-college AND college)
-      const athleteIds = allAthletes.map(a => a.id);
-      const statsMap = new Map<string, any[]>();
-
-      if (athleteIds.length > 0) {
-        // Fetch in batches of 100 to avoid query limits
-        for (let i = 0; i < athleteIds.length; i += 100) {
-          const batchIds = athleteIds.slice(i, i + 100);
-
-          // Fetch pre-college stats (FuPa/German)
-          const { data: preCollegeStats } = await supabase
-            .from('athlete_season_stats')
-            .select('*')
-            .in('athlete_id', batchIds);
-
-          if (preCollegeStats) {
-            preCollegeStats.forEach(stat => {
-              const existing = statsMap.get(stat.athlete_id) || [];
-              existing.push({ ...stat, _source: 'pre_college' });
-              statsMap.set(stat.athlete_id, existing);
-            });
-          }
-
-          // Fetch college stats (US college)
-          const { data: collegeStats } = await supabase
-            .from('college_season_stats')
-            .select('*')
-            .in('athlete_id', batchIds);
-
-          if (collegeStats) {
-            collegeStats.forEach(stat => {
-              const existing = statsMap.get(stat.athlete_id) || [];
-              existing.push({ ...stat, _source: 'college' });
-              statsMap.set(stat.athlete_id, existing);
-            });
-          }
-        }
-      }
 
       // Transform to prototype format
       const transformed = transformAthleteBatch(allAthletes, statsMap);

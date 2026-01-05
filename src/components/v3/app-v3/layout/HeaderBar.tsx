@@ -50,12 +50,12 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
     onVisibleColumnsChange,
 }) => {
     return (
-        <header className="h-20 border-b border-slate-800/60 bg-slate-950/98 flex items-center justify-between px-8 backdrop-blur-xl shrink-0 relative z-[60]">
+        <header className="h-20 border-b border-slate-800/60 bg-slate-950/98 flex items-center justify-between px-6 backdrop-blur-xl shrink-0 relative z-[60]">
             {/* Subtle bottom glow */}
             <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-slate-700/40 to-transparent" />
 
             {/* Search and Sport Filters */}
-            <div className="flex items-center gap-5 flex-1 mr-8">
+            <div className="flex items-center gap-4 flex-1 mr-6">
                 {/* Search Input - Icon at 14px (left-3.5), 18px wide = ends at 32px. Text at 44px (pl-11) = 12px gap */}
                 <div className="relative flex-1 max-w-2xl group">
                     <div className="absolute left-3.5 top-1/2 -translate-y-1/2 z-10 pointer-events-none">
@@ -92,7 +92,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                         <button
                             key={sport}
                             onClick={() => onSportChange(sport)}
-                            className={`px-4 py-2 text-[13px] font-medium rounded-lg transition-all duration-200 ${
+                            className={`px-4 py-2.5 text-[13px] font-medium rounded-lg transition-all duration-200 ${
                                 activeSport === sport
                                     ? 'bg-slate-600 text-white shadow-sm'
                                     : 'text-slate-400 hover:text-white hover:bg-slate-700/40'
