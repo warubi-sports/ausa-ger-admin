@@ -9,7 +9,7 @@ import { parseCoachCriteria } from './geminiService';
 import { Loader2 } from 'lucide-react';
 
 // Lazy load heavy components for better initial bundle size
-const AthleteDrawer = lazy(() => import('./AthleteDrawer').then(m => ({ default: m.AthleteDrawer })));
+const AthleteDrawer = lazy(() => import('./AthleteDrawerV2').then(m => ({ default: m.AthleteDrawerV2 })));
 const ComparisonView = lazy(() => import('./ComparisonView').then(m => ({ default: m.ComparisonView })));
 const FeedbackModal = lazy(() => import('./FeedbackModal').then(m => ({ default: m.FeedbackModal })));
 const AddAthleteModal = lazy(() => import('./AddAthleteModal').then(m => ({ default: m.AddAthleteModal })));

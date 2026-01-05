@@ -1,0 +1,372 @@
+/**
+ * AthleteDrawerV2 - Redesigned athlete detail drawer
+ *
+ * Clean architecture with single spacing system (drawer__* CSS classes).
+ * No competing Tailwind/FM/layout systems - just CSS variables.
+ */
+
+import React, { useState, useEffect, useMemo } from 'react';
+import { Athlete } from './types';
+import { generateAthleteAnalysis, rewritePitch, generateLegacyPitch } from './geminiService';
+import { calculateAthleticScore, calculateAcademicScore, findBestHistoricMatch } from './scoringEngine';
+import { DataHealthRing } from './DataHealthRing';
+import { updateAthlete } from '../../lib/athleteService';
+import {
+    X, Trophy, Briefcase, GraduationCap, User, Activity, Send, Pencil, Save, Share2, Target
+} from 'lucide-react';
+
+// Import existing tab content (we'll migrate these incrementally)
+import {
+    generatePitchText,
+    generateWhatsAppText,
+    generateSpecificCoachPitch,
+    OverviewTab,
+    AthleticTab,
+    AcademicTab,
+    OutreachTab,
+    AdminTab,
+    AlumniTab,
+} from './athlete-drawer';
+
+interface AthleteDrawerV2Props {
+    athlete: Athlete | null;
+    allAthletes?: Athlete[];
+    initialFocus?: string | null;
+    onClose: () => void;
+    onSave?: (athlete: Athlete) => void;
+    onShare?: (athlete: Athlete) => void;
+    onViewComparison?: (prospectId: string, matchId: string) => void;
+}
+
+type TabType = 'overview' | 'athletic' | 'academic' | 'targets' | 'outreach' | 'admin' | 'alumni';
+
+const TABS: { id: TabType; label: string; icon: React.ReactNode; adminOnly?: boolean; placedOnly?: boolean }[] = [
+    { id: 'overview', label: 'Overview', icon: <User size={13} /> },
+    { id: 'athletic', label: 'Athletic', icon: <Activity size={13} /> },
+    { id: 'academic', label: 'Admissions', icon: <GraduationCap size={13} /> },
+    { id: 'targets', label: 'Targets', icon: <Target size={13} /> },
+    { id: 'outreach', label: 'Outreach', icon: <Send size={13} /> },
+    { id: 'alumni', label: 'Alumni', icon: <Trophy size={13} />, placedOnly: true },
+    { id: 'admin', label: 'Admin', icon: <Briefcase size={13} /> },
+];
+
+export const AthleteDrawerV2: React.FC<AthleteDrawerV2Props> = ({
+    athlete,
+    allAthletes = [],
+    initialFocus,
+    onClose,
+    onSave,
+    onShare,
+    onViewComparison
+}) => {
+    const [activeTab, setActiveTab] = useState<TabType>('overview');
+    const [aiAnalysis, setAiAnalysis] = useState<string | null>(null);
+    const [aiAnalysisAt, setAiAnalysisAt] = useState<string | null>(null);
+    const [loadingAi, setLoadingAi] = useState(false);
+
+    // Pitch / Outreach State
+    const [outreachMode, setOutreachMode] = useState<'Email' | 'WhatsApp'>('Email');
+    const [pitchText, setPitchText] = useState('');
+    const [pitchTone, setPitchTone] = useState<'Professional' | 'Exciting' | 'Academic-Focus' | 'Legacy-Match'>('Professional');
+    const [isRewritingPitch, setIsRewritingPitch] = useState(false);
+    const [pitchCopied, setPitchCopied] = useState(false);
+
+    // Edit State
+    const [isEditing, setIsEditing] = useState(false);
+    const [formData, setFormData] = useState<Athlete | null>(null);
+    const [quickEditField, setQuickEditField] = useState<string | null>(null);
+
+    const isPlaced = athlete?.status === 'Placed';
+
+    // Initialize form data and calculate scores
+    useEffect(() => {
+        if (athlete) {
+            const athleticBreakdown = calculateAthleticScore(athlete);
+            const academicBreakdown = calculateAcademicScore(athlete);
+
+            const finalData = {
+                ...athlete,
+                scores: {
+                    ...athlete.scores,
+                    athletic: athleticBreakdown.total,
+                    academic: academicBreakdown.total,
+                    athleticBreakdown,
+                    academicBreakdown
+                }
+            };
+            setFormData(finalData);
+            setPitchText(generatePitchText(finalData));
+
+            // Load cached AI analysis if available
+            if ((athlete as any).ai_placement_analysis) {
+                setAiAnalysis((athlete as any).ai_placement_analysis);
+                setAiAnalysisAt((athlete as any).ai_placement_analysis_at || null);
+            } else {
+                setAiAnalysis(null);
+                setAiAnalysisAt(null);
+            }
+        }
+    }, [athlete]);
+
+    // Eligibility calculation
+    const eligibility = useMemo(() => {
+        if (!formData) return { d1: false, d2: false, d3: true, naia: true };
+        const gpa = formData.academic?.gpa || 0;
+        const sat = formData.academic?.sat || 0;
+        return {
+            d1: gpa >= 2.3 && sat >= 900,
+            d2: gpa >= 2.2 && sat >= 840,
+            d3: gpa >= 2.0,
+            naia: gpa >= 2.0
+        };
+    }, [formData]);
+
+    // Handlers
+    const handleInputChange = (field: string, value: any, nestedField?: string) => {
+        if (!formData) return;
+        if (nestedField) {
+            setFormData({
+                ...formData,
+                [field]: { ...(formData as any)[field], [nestedField]: value }
+            });
+        } else {
+            setFormData({ ...formData, [field]: value });
+        }
+    };
+
+    const handleSave = async () => {
+        if (!formData || !athlete) return;
+        try {
+            await updateAthlete(athlete.id, formData);
+            onSave?.(formData);
+            setIsEditing(false);
+        } catch (err) {
+            console.error('Save failed:', err);
+        }
+    };
+
+    const handleQuickSave = async (field: string, value: any, nestedField?: string) => {
+        if (!athlete) return;
+        const updates = nestedField
+            ? { [field]: { ...(athlete as any)[field], [nestedField]: value } }
+            : { [field]: value };
+        try {
+            await updateAthlete(athlete.id, updates);
+            handleInputChange(field, value, nestedField);
+        } catch (err) {
+            console.error('Quick save failed:', err);
+        }
+    };
+
+    const handleGenerateAIAnalysis = async (forceRegenerate = false) => {
+        if (!athlete) return;
+        setLoadingAi(true);
+        try {
+            const result = await generateAthleteAnalysis(athlete, forceRegenerate);
+            setAiAnalysis(result);
+            setAiAnalysisAt(new Date().toISOString());
+        } catch (err) {
+            console.error('AI analysis failed:', err);
+        } finally {
+            setLoadingAi(false);
+        }
+    };
+
+    const handleRewritePitch = async () => {
+        if (!athlete) return;
+        setIsRewritingPitch(true);
+        try {
+            const rewritten = await rewritePitch(pitchText, pitchTone, athlete);
+            setPitchText(rewritten);
+        } catch (err) {
+            console.error('Rewrite failed:', err);
+        } finally {
+            setIsRewritingPitch(false);
+        }
+    };
+
+    const handleCopyPitch = () => {
+        navigator.clipboard.writeText(pitchText);
+        setPitchCopied(true);
+        setTimeout(() => setPitchCopied(false), 2000);
+    };
+
+    const handleSmartLogUpdate = (log: any) => {
+        if (!formData) return;
+        const existingLogs = (formData as any).smart_log || [];
+        setFormData({
+            ...formData,
+            smart_log: [log, ...existingLogs]
+        } as any);
+    };
+
+    if (!athlete || !formData) return null;
+
+    const visibleTabs = TABS.filter(tab => {
+        if (tab.placedOnly && !isPlaced) return false;
+        return true;
+    });
+
+    return (
+        <div className="drawer drawer--wide">
+            {/* Header */}
+            <header className="drawer__header">
+                <div className="drawer__identity">
+                    <DataHealthRing
+                        athlete={athlete}
+                        size="xl"
+                        interactive={true}
+                        onFix={(field) => setQuickEditField(field)}
+                    />
+                    <div className="drawer__info">
+                        <h2 className="drawer__name">
+                            {athlete.fullName}
+                            {isPlaced && (
+                                <span className="fm-status fm-status-placed" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                    <Trophy size={12} />
+                                    PLACED
+                                </span>
+                            )}
+                        </h2>
+                        <div className="drawer__meta">
+                            <span className={`fm-status ${isPlaced ? 'fm-status-placed' : 'fm-status-active'}`}>
+                                {athlete.cohort}
+                            </span>
+                            <span>{athlete.sport}</span>
+                            <span style={{ opacity: 0.4 }}>•</span>
+                            <span style={{ fontWeight: 600 }}>{athlete.position?.primary}</span>
+                            <span style={{ opacity: 0.4 }}>•</span>
+                            <span style={{ opacity: 0.7 }}>{athlete.citizenship}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="drawer__actions">
+                    <button
+                        onClick={() => onShare?.(athlete)}
+                        className="drawer__btn"
+                        title="Quick Share & Eval"
+                    >
+                        <Share2 size={16} />
+                    </button>
+                    <button
+                        onClick={() => isEditing ? handleSave() : setIsEditing(true)}
+                        className={`drawer__btn ${isEditing ? 'drawer__btn--active' : ''}`}
+                        title={isEditing ? "Save Changes" : "Edit Profile"}
+                    >
+                        {isEditing ? <Save size={16} /> : <Pencil size={16} />}
+                    </button>
+                    <div style={{ width: '1px', height: '24px', background: 'var(--fm-border)', margin: '0 4px' }} />
+                    <button onClick={onClose} className="drawer__btn">
+                        <X size={16} />
+                    </button>
+                </div>
+            </header>
+
+            {/* Tabs */}
+            <nav className="drawer__tabs">
+                {visibleTabs.map(tab => (
+                    <button
+                        key={tab.id}
+                        onClick={() => setActiveTab(tab.id)}
+                        className={`drawer__tab ${activeTab === tab.id ? 'drawer__tab--active' : ''} ${tab.id === 'alumni' ? 'drawer__tab--amber' : ''}`}
+                    >
+                        {tab.icon}
+                        {tab.label}
+                    </button>
+                ))}
+            </nav>
+
+            {/* Content */}
+            <main className="drawer__content">
+                {activeTab === 'overview' && (
+                    <OverviewTab
+                        formData={formData}
+                        athlete={athlete}
+                        allAthletes={allAthletes}
+                        initialFocus={initialFocus}
+                        isPlaced={isPlaced}
+                        onInputChange={handleInputChange}
+                        onSmartLogUpdate={handleSmartLogUpdate}
+                        aiAnalysis={aiAnalysis}
+                        aiAnalysisAt={aiAnalysisAt}
+                        loadingAi={loadingAi}
+                        onGenerateAIAnalysis={handleGenerateAIAnalysis}
+                        onViewComparison={onViewComparison}
+                    />
+                )}
+
+                {activeTab === 'athletic' && (
+                    <AthleticTab
+                        formData={formData}
+                        athlete={athlete}
+                        isEditing={isEditing}
+                        initialFocus={initialFocus}
+                        onInputChange={handleInputChange}
+                    />
+                )}
+
+                {activeTab === 'academic' && (
+                    <AcademicTab
+                        formData={formData}
+                        athlete={athlete}
+                        isPlaced={isPlaced}
+                        initialFocus={initialFocus}
+                        eligibility={eligibility}
+                        quickEditField={quickEditField}
+                        setQuickEditField={setQuickEditField}
+                        onInputChange={handleInputChange}
+                        onQuickSave={handleQuickSave}
+                    />
+                )}
+
+                {activeTab === 'targets' && (
+                    <div className="drawer__section">
+                        <div className="drawer__card">
+                            <div className="drawer__card-header">
+                                <span className="drawer__card-title">
+                                    <Target size={14} />
+                                    Placement Targets
+                                </span>
+                            </div>
+                            <div className="drawer__card-body">
+                                <p style={{ color: 'var(--fm-text-muted)', fontSize: '0.875rem' }}>
+                                    Target schools and tracking coming soon...
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {activeTab === 'outreach' && (
+                    <OutreachTab
+                        outreachMode={outreachMode}
+                        setOutreachMode={setOutreachMode}
+                        pitchText={pitchText}
+                        setPitchText={setPitchText}
+                        pitchTone={pitchTone}
+                        setPitchTone={setPitchTone}
+                        isRewritingPitch={isRewritingPitch}
+                        pitchCopied={pitchCopied}
+                        onRewritePitch={handleRewritePitch}
+                        onCopyPitch={handleCopyPitch}
+                    />
+                )}
+
+                {activeTab === 'alumni' && isPlaced && (
+                    <AlumniTab formData={formData} />
+                )}
+
+                {activeTab === 'admin' && (
+                    <AdminTab
+                        formData={formData}
+                        isEditing={isEditing}
+                        onInputChange={handleInputChange}
+                    />
+                )}
+            </main>
+        </div>
+    );
+};
+
+export default AthleteDrawerV2;
