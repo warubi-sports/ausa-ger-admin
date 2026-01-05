@@ -1,8 +1,8 @@
 /**
- * ReadinessWidget - Premium Stats Overview
+ * ReadinessWidget - FM-Style Stats Overview
  *
- * Beautiful, modern cards showing athlete readiness status
- * with subtle animations and refined visual design.
+ * Clean, Football Manager-inspired stat panels with minimal
+ * styling and clear visual hierarchy.
  */
 
 import React, { useMemo } from 'react';
@@ -55,17 +55,16 @@ export const ReadinessWidget: React.FC<ReadinessWidgetProps> = ({
     const total = stats.ready + stats.almost + stats.incomplete;
 
     return (
-        <div className="grid grid-cols-4 gap-6">
+        <div className="grid grid-cols-4 gap-4">
             {/* Ready Card */}
             <StatCard
                 label="Ready"
                 count={stats.ready}
                 total={total}
                 icon={CheckCircle2}
-                color="emerald"
+                color="cyan"
                 isActive={activeFilter === 'Ready'}
                 onClick={() => onFilterChange(activeFilter === 'Ready' ? 'All' : 'Ready')}
-                animationDelay={50}
             />
 
             {/* Almost There Card */}
@@ -74,10 +73,9 @@ export const ReadinessWidget: React.FC<ReadinessWidgetProps> = ({
                 count={stats.almost}
                 total={total}
                 icon={Clock}
-                color="amber"
+                color="yellow"
                 isActive={activeFilter === 'Almost'}
                 onClick={() => onFilterChange(activeFilter === 'Almost' ? 'All' : 'Almost')}
-                animationDelay={100}
             />
 
             {/* Needs Work Card */}
@@ -86,10 +84,9 @@ export const ReadinessWidget: React.FC<ReadinessWidgetProps> = ({
                 count={stats.incomplete}
                 total={total}
                 icon={AlertCircle}
-                color="rose"
+                color="red"
                 isActive={activeFilter === 'Incomplete'}
                 onClick={() => onFilterChange(activeFilter === 'Incomplete' ? 'All' : 'Incomplete')}
-                animationDelay={150}
             />
 
             {/* Quick Wins Card */}
@@ -102,17 +99,16 @@ export const ReadinessWidget: React.FC<ReadinessWidgetProps> = ({
 };
 
 /* ============================================
-   StatCard - Individual Metric Card
+   StatCard - FM-Style Metric Panel
    ============================================ */
 interface StatCardProps {
     label: string;
     count: number;
     total: number;
     icon: React.FC<{ size?: number; className?: string }>;
-    color: 'emerald' | 'amber' | 'rose';
+    color: 'cyan' | 'yellow' | 'red';
     isActive: boolean;
     onClick: () => void;
-    animationDelay?: number;
 }
 
 const StatCard: React.FC<StatCardProps> = ({
@@ -123,34 +119,25 @@ const StatCard: React.FC<StatCardProps> = ({
     color,
     isActive,
     onClick,
-    animationDelay = 0,
 }) => {
     const percentage = total > 0 ? Math.round((count / total) * 100) : 0;
 
+    // FM color palette
     const colorStyles = {
-        emerald: {
-            iconBg: 'bg-emerald-500/10',
-            iconColor: 'text-emerald-400',
-            bar: 'bg-emerald-500',
-            barBg: 'bg-emerald-500/20',
-            activeBorder: 'border-emerald-500/40',
-            activeRing: 'ring-emerald-500/20',
+        cyan: {
+            accent: 'var(--fm-cyan)',
+            bar: 'bg-[var(--fm-cyan)]',
+            text: 'text-[var(--fm-cyan)]',
         },
-        amber: {
-            iconBg: 'bg-amber-500/10',
-            iconColor: 'text-amber-400',
-            bar: 'bg-amber-500',
-            barBg: 'bg-amber-500/20',
-            activeBorder: 'border-amber-500/40',
-            activeRing: 'ring-amber-500/20',
+        yellow: {
+            accent: 'var(--fm-yellow)',
+            bar: 'bg-[var(--fm-yellow)]',
+            text: 'text-[var(--fm-yellow)]',
         },
-        rose: {
-            iconBg: 'bg-rose-500/10',
-            iconColor: 'text-rose-400',
-            bar: 'bg-rose-500',
-            barBg: 'bg-rose-500/20',
-            activeBorder: 'border-rose-500/40',
-            activeRing: 'ring-rose-500/20',
+        red: {
+            accent: 'var(--fm-red)',
+            bar: 'bg-[var(--fm-red)]',
+            text: 'text-[var(--fm-red)]',
         },
     }[color];
 
@@ -158,45 +145,39 @@ const StatCard: React.FC<StatCardProps> = ({
         <button
             onClick={onClick}
             className={`
-                group relative overflow-hidden text-left
-                px-5 py-4 rounded-xl
-                bg-slate-800/30 backdrop-blur-sm
-                border transition-all duration-200
-                hover:bg-slate-800/50 hover:translate-y-[-2px]
-                shadow-[0_2px_8px_rgba(0,0,0,0.3),0_4px_16px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.03)]
-                hover:shadow-[0_4px_16px_rgba(0,0,0,0.4),0_8px_24px_rgba(0,0,0,0.25)]
-                animate-[slideUp_0.4s_ease-out_backwards]
+                group text-left
+                px-4 py-3.5 rounded-lg
+                bg-[var(--fm-bg-secondary)]
+                border transition-all duration-150
+                hover:bg-[var(--fm-bg-tertiary)]
                 ${isActive
-                    ? `${colorStyles.activeBorder} ring-2 ${colorStyles.activeRing}`
-                    : 'border-slate-700/40 hover:border-slate-600/60'
+                    ? 'border-[var(--fm-pink)] ring-1 ring-[var(--fm-pink)]/30'
+                    : 'border-[var(--fm-border)] hover:border-slate-600'
                 }
             `}
-            style={{ animationDelay: `${animationDelay}ms` }}
         >
-            {/* Top row: Icon + Percentage */}
-            <div className="flex items-center justify-between mb-4">
-                <div className={`p-2.5 rounded-lg ${colorStyles.iconBg}`}>
-                    <Icon size={18} className={colorStyles.iconColor} />
-                </div>
-                <span className="text-[11px] font-medium text-slate-500 tabular-nums">
-                    {percentage}%
+            {/* Header row: Label + Icon */}
+            <div className="flex items-center justify-between mb-3">
+                <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                    {label}
                 </span>
+                <Icon size={14} className={`${colorStyles.text} opacity-80`} />
             </div>
 
-            {/* Count */}
-            <div className="text-2xl font-bold text-white tabular-nums mb-1">
+            {/* Count - Large */}
+            <div className={`text-3xl font-bold tabular-nums mb-1 ${colorStyles.text}`}>
                 {count}
             </div>
 
-            {/* Label */}
-            <div className="text-xs font-medium text-slate-400 mb-4">
-                {label}
+            {/* Percentage */}
+            <div className="text-[10px] text-slate-500 mb-3">
+                {percentage}% of total
             </div>
 
-            {/* Progress Bar */}
-            <div className={`h-1.5 rounded-full overflow-hidden ${colorStyles.barBg}`}>
+            {/* Progress Bar - FM style thin */}
+            <div className="h-1 rounded-full overflow-hidden bg-[var(--fm-bg-tertiary)]">
                 <div
-                    className={`h-full rounded-full transition-all duration-500 ease-out ${colorStyles.bar}`}
+                    className={`h-full rounded-full transition-all duration-300 ${colorStyles.bar}`}
                     style={{ width: `${percentage}%` }}
                 />
             </div>
@@ -205,7 +186,7 @@ const StatCard: React.FC<StatCardProps> = ({
 };
 
 /* ============================================
-   QuickWinsCard - Actionable Items
+   QuickWinsCard - FM-Style Action Panel
    ============================================ */
 interface QuickWinsCardProps {
     quickFixes: { athlete: Athlete; missingField: string; label: string }[];
@@ -214,53 +195,44 @@ interface QuickWinsCardProps {
 
 const QuickWinsCard: React.FC<QuickWinsCardProps> = ({ quickFixes, onQuickFix }) => {
     return (
-        <div
-            className="relative overflow-hidden bg-slate-800/30 backdrop-blur-sm border border-slate-700/40 rounded-xl px-5 py-4 flex flex-col shadow-[0_2px_8px_rgba(0,0,0,0.3),0_4px_16px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.03)] animate-[slideUp_0.4s_ease-out_backwards]"
-            style={{ animationDelay: '200ms' }}
-        >
-            {/* Top row: Icon + Count */}
-            <div className="flex items-center justify-between mb-4">
-                <div className="p-2.5 rounded-lg bg-indigo-500/10">
-                    <Sparkles size={18} className="text-indigo-400" />
-                </div>
-                <span className="text-[11px] font-medium text-slate-500 tabular-nums">
-                    {quickFixes.length}
+        <div className="bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] rounded-lg px-4 py-3.5 flex flex-col">
+            {/* Header row: Label + Icon */}
+            <div className="flex items-center justify-between mb-3">
+                <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                    Quick Wins
                 </span>
+                <Sparkles size={14} className="text-[var(--fm-pink)] opacity-80" />
             </div>
 
-            {/* Title */}
-            <div className="text-xs font-medium text-slate-400 mb-4">
-                Quick Wins
+            {/* Count */}
+            <div className="text-3xl font-bold tabular-nums mb-1 text-[var(--fm-pink)]">
+                {quickFixes.length}
             </div>
 
-            {/* Content */}
-            <div className="flex-1">
-                {quickFixes.length === 0 ? (
-                    <div className="flex items-center gap-2 text-xs text-slate-500">
-                        <TrendingUp size={14} className="text-emerald-500/60" />
-                        <span>All caught up</span>
-                    </div>
-                ) : (
-                    <div className="space-y-1.5">
-                        {quickFixes.slice(0, 2).map((item, i) => (
-                            <div
-                                key={i}
-                                className="group flex items-center gap-2 p-2 rounded-lg bg-slate-900/30 hover:bg-slate-900/50 transition-colors cursor-pointer"
-                                onClick={() => onQuickFix(item.athlete.id, item.missingField)}
-                            >
-                                <div className="min-w-0 flex-1">
-                                    <div className="text-xs font-medium text-slate-300 truncate">
-                                        {item.athlete.fullName}
-                                    </div>
-                                    <div className="text-[10px] text-slate-500">
-                                        Add {item.label}
-                                    </div>
-                                </div>
-                                <ArrowRight size={12} className="text-slate-600 group-hover:text-indigo-400 transition-colors shrink-0" />
+            {/* Subtitle */}
+            <div className="text-[10px] text-slate-500 mb-3">
+                {quickFixes.length === 0 ? 'All caught up!' : 'athletes to fix'}
+            </div>
+
+            {/* Quick action items */}
+            <div className="flex-1 space-y-1">
+                {quickFixes.slice(0, 2).map((item, i) => (
+                    <button
+                        key={i}
+                        className="w-full flex items-center gap-2 px-2 py-1.5 rounded bg-[var(--fm-bg-tertiary)] hover:bg-[var(--fm-bg-primary)] border border-transparent hover:border-[var(--fm-pink)]/30 transition-all text-left"
+                        onClick={() => onQuickFix(item.athlete.id, item.missingField)}
+                    >
+                        <div className="min-w-0 flex-1">
+                            <div className="text-[11px] font-medium text-slate-300 truncate">
+                                {item.athlete.fullName}
                             </div>
-                        ))}
-                    </div>
-                )}
+                            <div className="text-[9px] text-slate-500">
+                                + {item.label}
+                            </div>
+                        </div>
+                        <ArrowRight size={10} className="text-slate-600 shrink-0" />
+                    </button>
+                ))}
             </div>
         </div>
     );

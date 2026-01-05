@@ -50,83 +50,79 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
     onVisibleColumnsChange,
 }) => {
     return (
-        <header className="h-20 border-b border-slate-800/60 bg-slate-950/98 flex items-center justify-between px-6 backdrop-blur-xl shrink-0 relative z-[60]">
-            {/* Subtle bottom glow */}
-            <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-slate-700/40 to-transparent" />
-
-            {/* Search and Sport Filters */}
-            <div className="flex items-center gap-4 flex-1 mr-6">
-                {/* Search Input - Icon at 14px (left-3.5), 18px wide = ends at 32px. Text at 44px (pl-11) = 12px gap */}
-                <div className="relative flex-1 max-w-2xl group">
-                    <div className="absolute left-3.5 top-1/2 -translate-y-1/2 z-10 pointer-events-none">
-                        <Search className="text-slate-400 group-focus-within:text-indigo-400 transition-colors duration-200" size={18} />
-                    </div>
-                    <input
-                        type="text"
-                        placeholder="Search athletes or use AI (e.g. '2026 GK under 15k')"
-                        className="bg-slate-900/60 border border-slate-700/50 text-white text-sm py-3 rounded-xl w-full
-                            placeholder:text-slate-500 focus:bg-slate-900 focus:border-indigo-500/50 focus:outline-none
-                            shadow-[inset_0_2px_4px_rgba(0,0,0,0.2)]
-                            focus:shadow-[inset_0_2px_4px_rgba(0,0,0,0.2),0_0_0_3px_rgba(99,102,241,0.15)]
-                            transition-all duration-200"
-                        style={{ paddingLeft: '44px', paddingRight: '48px' }}
-                        value={searchQuery}
-                        onChange={(e) => onSearchChange(e.target.value)}
-                        onKeyDown={(e) => e.key === 'Enter' && onSearchSubmit(searchQuery)}
-                    />
-                    <button
-                        onClick={() => onSearchSubmit(searchQuery)}
-                        disabled={isMagicSearching || !searchQuery}
-                        className={`absolute right-2.5 top-1/2 -translate-y-1/2 p-2 rounded-lg transition-all duration-200 ${
-                            coachFilters
-                                ? 'bg-indigo-500 text-white shadow-md shadow-indigo-500/30'
-                                : 'hover:bg-slate-700/80 text-slate-500 hover:text-indigo-400'
-                        }`}
-                        title="Magic Search"
-                    >
-                        {isMagicSearching ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
-                    </button>
-                </div>
-
-                {/* Sport Filters - Segmented control style */}
-                <div className="flex items-center gap-0.5 p-1.5 ml-8 bg-slate-800/40 rounded-xl border border-slate-700/40">
-                    {['All', 'Soccer', 'Golf', 'Tennis'].map(sport => (
+        <header className="border-b border-[var(--fm-border)] bg-[var(--fm-bg-primary)] shrink-0 relative z-[60]">
+            {/* FM-style header content with proper padding */}
+            <div className="flex items-center justify-between px-8 py-4">
+                {/* Search and Sport Filters */}
+                <div className="flex items-center gap-6 flex-1 mr-8">
+                    {/* FM-style Search Input */}
+                    <div className="relative flex-1 max-w-xl group">
+                        <div className="absolute left-3 top-1/2 -translate-y-1/2 z-10 pointer-events-none">
+                            <Search className="text-slate-500 group-focus-within:text-[var(--fm-pink)] transition-colors" size={16} />
+                        </div>
+                        <input
+                            type="text"
+                            placeholder="Search athletes or use AI (e.g. '2026 GK under 15k')"
+                            className="w-full bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] text-white text-sm py-2.5 pl-10 pr-12 rounded-lg
+                                placeholder:text-slate-600 focus:bg-[var(--fm-bg-tertiary)] focus:border-[var(--fm-pink)]/50 focus:outline-none
+                                transition-all duration-200"
+                            value={searchQuery}
+                            onChange={(e) => onSearchChange(e.target.value)}
+                            onKeyDown={(e) => e.key === 'Enter' && onSearchSubmit(searchQuery)}
+                        />
                         <button
-                            key={sport}
-                            onClick={() => onSportChange(sport)}
-                            className={`px-4 py-2.5 text-[13px] font-medium rounded-lg transition-all duration-200 ${
-                                activeSport === sport
-                                    ? 'bg-slate-600 text-white shadow-sm'
-                                    : 'text-slate-400 hover:text-white hover:bg-slate-700/40'
+                            onClick={() => onSearchSubmit(searchQuery)}
+                            disabled={isMagicSearching || !searchQuery}
+                            className={`absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded transition-all ${
+                                coachFilters
+                                    ? 'bg-[var(--fm-pink)] text-white'
+                                    : 'text-slate-500 hover:text-[var(--fm-pink)]'
                             }`}
+                            title="Magic Search"
                         >
-                            {sport}
+                            {isMagicSearching ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
                         </button>
-                    ))}
+                    </div>
+
+                    {/* FM-style Sport Filters */}
+                    <div className="flex items-center gap-1 p-1 bg-[var(--fm-bg-secondary)] rounded-lg border border-[var(--fm-border)]">
+                        {['All', 'Soccer', 'Golf', 'Tennis'].map(sport => (
+                            <button
+                                key={sport}
+                                onClick={() => onSportChange(sport)}
+                                className={`px-3 py-1.5 text-xs font-medium rounded transition-all ${
+                                    activeSport === sport
+                                        ? 'bg-[var(--fm-pink-dim)] text-[var(--fm-pink)] border border-[var(--fm-pink)]/30'
+                                        : 'text-slate-500 hover:text-slate-300 border border-transparent'
+                                }`}
+                            >
+                                {sport}
+                            </button>
+                        ))}
+                    </div>
                 </div>
-            </div>
 
-            {/* Right Side Actions */}
-            <div className="flex items-center gap-4">
-                {/* Add Athlete Button */}
-                <button
-                    onClick={onAddAthleteOpen}
-                    className="flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-semibold
-                        shadow-lg shadow-emerald-900/30 hover:shadow-xl hover:shadow-emerald-900/25 transition-all duration-200 active:scale-[0.98]"
-                >
-                    <Plus size={16} strokeWidth={2.5} /> Add Athlete
-                </button>
+                {/* Right Side Actions */}
+                <div className="flex items-center gap-3">
+                    {/* FM-style Add Athlete Button */}
+                    <button
+                        onClick={onAddAthleteOpen}
+                        className="fm-btn-primary flex items-center gap-2 px-4 py-2"
+                    >
+                        <Plus size={14} strokeWidth={2.5} /> Add Athlete
+                    </button>
 
-                {/* Gradient divider */}
-                <div className="h-6 w-px bg-gradient-to-b from-transparent via-slate-700/60 to-transparent" />
+                    {/* Divider */}
+                    <div className="h-5 w-px bg-[var(--fm-border)]" />
 
-                {/* Column Menu */}
-                <ColumnMenu
-                    showColumnMenu={showColumnMenu}
-                    visibleColumnIds={visibleColumnIds}
-                    onColumnMenuToggle={onColumnMenuToggle}
-                    onVisibleColumnsChange={onVisibleColumnsChange}
-                />
+                    {/* Column Menu */}
+                    <ColumnMenu
+                        showColumnMenu={showColumnMenu}
+                        visibleColumnIds={visibleColumnIds}
+                        onColumnMenuToggle={onColumnMenuToggle}
+                        onVisibleColumnsChange={onVisibleColumnsChange}
+                    />
+                </div>
             </div>
         </header>
     );
