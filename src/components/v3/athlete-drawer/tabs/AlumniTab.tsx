@@ -1,6 +1,7 @@
 /**
  * AlumniTab - Alumni tracking for placed athletes
  *
+ * Uses drawer__* CSS classes for consistent spacing.
  * Shows college career stats and placement details.
  */
 
@@ -14,45 +15,63 @@ export interface AlumniTabProps {
 
 export const AlumniTab: React.FC<AlumniTabProps> = ({ formData }) => {
     return (
-        <div className="layout-stack animate-in fade-in slide-in-from-bottom-2 duration-300">
-            <div className="layout-card-warning text-center">
-                <Trophy size={32} className="mx-auto text-amber-500 mb-3" />
-                <h3 className="text-lg font-bold text-white mb-1">Alumni Tracking</h3>
-                <p className="text-slate-400 text-sm">
-                    {formData.firstName} is currently playing for <strong className="text-amber-400">{formData.commitment?.university}</strong>.
-                </p>
+        <div className="drawer__tab-content">
+            {/* Alumni Banner */}
+            <div className="drawer__banner drawer__banner--amber">
+                <div className="drawer__banner-icon drawer__banner-icon--amber">
+                    <Trophy size={24} />
+                </div>
+                <div className="drawer__banner-content">
+                    <h3>Alumni Tracking</h3>
+                    <p>
+                        {formData.firstName} is currently playing for{' '}
+                        <strong style={{ color: 'var(--fm-amber)' }}>
+                            {formData.commitment?.university}
+                        </strong>.
+                    </p>
+                </div>
             </div>
 
-            {/* College Stats */}
-            <div className="layout-card">
-                <h3 className="layout-section-title mb-4">College Career Stats</h3>
-                <div className="layout-stack">
+            {/* College Career Stats */}
+            <section className="drawer__card">
+                <div className="drawer__card-header">
+                    <h3 className="drawer__section-title">College Career Stats</h3>
+                </div>
+                <div className="drawer__card-body">
                     {formData.collegeCareer ? (
-                        <div className="layout-form-row">
-                            <div className="layout-stat-block text-center">
-                                <div className="layout-stat-label">Freshman Mins</div>
-                                <div className="layout-stat-value">{formData.collegeCareer.minutesPlayedFreshman}</div>
-                            </div>
-                            <div className="layout-stat-block text-center">
-                                <div className="layout-stat-label">Starts</div>
-                                <div className="layout-stat-value">{formData.collegeCareer.startsFreshman}</div>
-                            </div>
-                            <div className="col-span-2 layout-stat-block">
-                                <div className="layout-stat-label mb-2">Accolades</div>
-                                <div className="layout-row flex-wrap">
-                                    {formData.collegeCareer.accolades.map(acc => (
-                                        <span key={acc} className="text-xs bg-amber-500/20 text-amber-400 px-2 py-1 rounded border border-amber-500/30">{acc}</span>
-                                    ))}
+                        <div className="drawer__stat-grid">
+                            <div className="drawer__stat-block">
+                                <div className="drawer__stat-label">Freshman Minutes</div>
+                                <div className="drawer__stat-value">
+                                    {formData.collegeCareer.minutesPlayedFreshman}
                                 </div>
                             </div>
+                            <div className="drawer__stat-block">
+                                <div className="drawer__stat-label">Starts (Freshman)</div>
+                                <div className="drawer__stat-value">
+                                    {formData.collegeCareer.startsFreshman}
+                                </div>
+                            </div>
+                            {formData.collegeCareer.accolades?.length > 0 && (
+                                <div className="drawer__stat-block drawer__stat-block--wide">
+                                    <div className="drawer__stat-label">Accolades</div>
+                                    <div className="drawer__accolades-row">
+                                        {formData.collegeCareer.accolades.map((acc: string) => (
+                                            <span key={acc} className="drawer__accolade-badge">
+                                                {acc}
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     ) : (
-                        <div className="text-center text-slate-500 italic py-4">
-                            No college career data logged yet.
+                        <div className="drawer__empty-state">
+                            <p>No college career data logged yet.</p>
                         </div>
                     )}
                 </div>
-            </div>
+            </section>
         </div>
     );
 };

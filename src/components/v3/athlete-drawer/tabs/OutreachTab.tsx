@@ -1,6 +1,7 @@
 /**
  * OutreachTab - Email and WhatsApp pitch generation
  *
+ * Uses drawer__* CSS classes for consistent spacing.
  * Supports AI-powered pitch rewriting with different tones.
  */
 
@@ -31,32 +32,35 @@ export const OutreachTab: React.FC<OutreachTabProps> = ({
     onCopyPitch,
 }) => {
     return (
-        <div className="layout-stack h-full flex flex-col animate-in fade-in slide-in-from-bottom-2 duration-300">
-            <div className="layout-between">
-                <div className="layout-row">
-                    <div className="layout-tabs mr-2">
+        <div className="drawer__tab-content" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+            {/* Controls Row */}
+            <div className="drawer__section-between">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-md)' }}>
+                    {/* Mode Tabs: Email / WhatsApp */}
+                    <div className="drawer__mode-tabs">
                         <button
                             onClick={() => setOutreachMode('Email')}
-                            className={`layout-tab ${outreachMode === 'Email' ? 'bg-[var(--fm-pink)] text-white shadow' : ''}`}
+                            className={`drawer__mode-tab ${outreachMode === 'Email' ? 'drawer__mode-tab--email-active' : ''}`}
                         >
                             <Mail size={14}/> Email Pitch
                         </button>
                         <button
                             onClick={() => setOutreachMode('WhatsApp')}
-                            className={`layout-tab ${outreachMode === 'WhatsApp' ? 'bg-[var(--fm-green)] text-white shadow' : ''}`}
+                            className={`drawer__mode-tab ${outreachMode === 'WhatsApp' ? 'drawer__mode-tab--whatsapp-active' : ''}`}
                         >
                             <Smartphone size={14}/> WhatsApp
                         </button>
                     </div>
 
+                    {/* Tone Tabs (Email only) */}
                     {outreachMode === 'Email' && (
-                        <div className="layout-tabs">
+                        <div className="drawer__tone-tabs">
                             {['Professional', 'Exciting', 'Academic-Focus'].map((t) => (
                                 <button
                                     key={t}
                                     onClick={() => onRewritePitch(t as any)}
                                     disabled={isRewritingPitch}
-                                    className={`layout-tab text-[10px] ${pitchTone === t ? 'bg-[var(--fm-bg-tertiary)] text-white shadow' : ''}`}
+                                    className={`drawer__tone-tab ${pitchTone === t ? 'drawer__tone-tab--active' : ''}`}
                                 >
                                     {t}
                                 </button>
@@ -64,33 +68,53 @@ export const OutreachTab: React.FC<OutreachTabProps> = ({
                         </div>
                     )}
                 </div>
-                <button
-                    onClick={onCopyPitch}
-                    className="layout-btn layout-row-sm"
-                >
+
+                {/* Copy Button */}
+                <button onClick={onCopyPitch} className="drawer__btn">
                     {pitchCopied ? <Check size={14}/> : <Copy size={14}/>}
                     {pitchCopied ? 'Copied!' : 'Copy'}
                 </button>
             </div>
 
-            <div className="flex-1 relative">
+            {/* Pitch Textarea */}
+            <div style={{ flex: 1, position: 'relative' }}>
                 <textarea
-                    className="layout-input w-full h-[400px] font-mono leading-relaxed resize-none"
+                    className="drawer__textarea"
+                    style={{ height: '100%' }}
                     value={pitchText}
                     onChange={(e) => setPitchText(e.target.value)}
                 />
+
+                {/* AI Rewriting Overlay */}
                 {isRewritingPitch && (
-                    <div className="absolute inset-0 bg-[var(--fm-bg-secondary)]/80 backdrop-blur-sm flex items-center justify-center rounded-lg">
-                        <div className="layout-stack-sm items-center">
-                            <Wand2 className="text-[var(--fm-pink)] animate-pulse" size={32} />
-                            <span className="text-[var(--fm-pink)] text-sm font-bold">AI is rewriting your pitch...</span>
-                        </div>
+                    <div style={{
+                        position: 'absolute',
+                        inset: 0,
+                        background: 'rgba(15, 23, 42, 0.8)',
+                        backdropFilter: 'blur(4px)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        borderRadius: 'var(--radius-lg)',
+                        gap: 'var(--space-sm)',
+                    }}>
+                        <Wand2 size={32} style={{ color: 'var(--fm-pink)', animation: 'pulse 2s infinite' }} />
+                        <span style={{ color: 'var(--fm-pink)', fontSize: '0.875rem', fontWeight: 700 }}>
+                            AI is rewriting your pitch...
+                        </span>
                     </div>
                 )}
             </div>
 
+            {/* WhatsApp Tip */}
             {outreachMode === 'WhatsApp' && (
-                <p className="text-center text-[10px] text-slate-500">
+                <p style={{
+                    textAlign: 'center',
+                    fontSize: '0.6875rem',
+                    color: 'var(--fm-text-muted)',
+                    marginTop: 'var(--space-md)',
+                }}>
                     Tip: Paste this directly into WhatsApp along with the profile link.
                 </p>
             )}

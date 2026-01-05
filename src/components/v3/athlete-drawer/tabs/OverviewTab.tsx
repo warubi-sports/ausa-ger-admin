@@ -1,8 +1,11 @@
 /**
  * OverviewTab - FM-Style Athlete Overview
  *
+ * Uses drawer__* CSS classes for consistent spacing.
  * Premium layout with FM panel depth, chunky score bars,
  * and proper visual hierarchy.
+ *
+ * Note: AI analysis HTML is sanitized with DOMPurify before rendering.
  */
 
 import React from 'react';
@@ -46,6 +49,9 @@ const formatRelativeTime = (dateString: string | null): string => {
     return date.toLocaleDateString();
 };
 
+// Sanitize AI-generated HTML content
+const sanitizeHtml = (html: string): string => DOMPurify.sanitize(html);
+
 export const OverviewTab: React.FC<OverviewTabProps> = ({
     formData,
     athlete,
@@ -60,38 +66,43 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
     onGenerateAIAnalysis,
     onViewComparison,
 }) => {
+    // Pre-sanitize AI content
+    const sanitizedAnalysis = aiAnalysis ? sanitizeHtml(aiAnalysis) : null;
+
     return (
-        <div className="layout-stack animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <div className="drawer__tab-content">
             {/* Placed Banner */}
             {isPlaced && (
-                <div className="layout-card-warning relative overflow-hidden">
-                    <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-amber-400 to-amber-600" />
-                    <div className="layout-row-lg">
-                        <div className="p-4 rounded-lg bg-amber-500/20 text-amber-400 shadow-[inset_0_2px_4px_rgba(0,0,0,0.2)]">
-                            <Trophy size={20} />
-                        </div>
-                        <div>
-                            <h3 className="text-base font-semibold text-amber-400">Successfully Placed</h3>
-                            <p className="text-[12px] text-amber-300/60 mt-0.5">
-                                {athlete.commitment?.university} • {athlete.commitment?.division} • {athlete.placement.season}
-                            </p>
-                        </div>
+                <div className="drawer__banner drawer__banner--warning">
+                    <div className="drawer__banner-icon drawer__banner-icon--warning">
+                        <Trophy size={20} />
+                    </div>
+                    <div className="drawer__banner-content">
+                        <h3>Successfully Placed</h3>
+                        <p>
+                            {athlete.commitment?.university} • {athlete.commitment?.division} • {athlete.placement.season}
+                        </p>
                     </div>
                 </div>
             )}
 
             {/* Highlight Video Focus */}
             {initialFocus === 'highlightVideo' && (
-                <div className="layout-card-highlight animate-pulse">
-                    <label className="layout-section-title text-[var(--fm-pink)]">Required: Highlight Video</label>
-                    <input
-                        autoFocus
-                        type="text"
-                        placeholder="Paste YouTube or Vimeo link..."
-                        className="layout-input mt-3 border-[var(--fm-pink)]/40 focus:border-[var(--fm-pink)]"
-                        value={formData.links.highlightVideo || ''}
-                        onChange={(e) => onInputChange('links', e.target.value, 'highlightVideo')}
-                    />
+                <div className="drawer__card" style={{ borderColor: 'var(--fm-pink)', animation: 'pulse 2s infinite' }}>
+                    <div className="drawer__card-body">
+                        <label className="drawer__section-title" style={{ color: 'var(--fm-pink)' }}>
+                            Required: Highlight Video
+                        </label>
+                        <input
+                            autoFocus
+                            type="text"
+                            placeholder="Paste YouTube or Vimeo link..."
+                            className="drawer__field-input"
+                            style={{ marginTop: 'var(--space-md)', borderColor: 'rgba(236, 72, 153, 0.4)' }}
+                            value={formData.links.highlightVideo || ''}
+                            onChange={(e) => onInputChange('links', e.target.value, 'highlightVideo')}
+                        />
+                    </div>
                 </div>
             )}
 
@@ -99,7 +110,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <ScoutHeroCard athlete={formData} />
 
             {/* Two Column: Scores + Smart Log */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <div className="drawer__two-col">
                 <ScoreCard scores={formData.scores} onChange={onInputChange} isEditing={true} />
                 <SmartLogWidget athlete={formData} onUpdate={onSmartLogUpdate} />
             </div>
@@ -109,20 +120,20 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
             {/* Career Consistency */}
             {athlete.history && athlete.history.length > 0 && (
-                <section className="layout-section">
+                <section>
                     <FMSectionHeader
                         icon={<Activity size={14} />}
                         title="Career Consistency"
                         badge={`${athlete.history.length} season${athlete.history.length !== 1 ? 's' : ''}`}
                     />
-                    <div className="layout-card h-60">
+                    <div className="drawer__card" style={{ height: '240px' }}>
                         <StatsTimeline history={athlete.history} />
                     </div>
                 </section>
             )}
 
             {/* AI Placement Analysis */}
-            <section className="layout-section">
+            <section>
                 <FMSectionHeader
                     icon={<Bot size={14} />}
                     title="AI Placement Analysis"
@@ -132,7 +143,16 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                             <button
                                 onClick={onGenerateAIAnalysis}
                                 disabled={loadingAi}
-                                className="layout-row-sm px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider rounded bg-[var(--fm-pink)]/15 text-[var(--fm-pink)] hover:bg-[var(--fm-pink)]/25 border border-[var(--fm-pink)]/30 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                                className="drawer__btn"
+                                style={{
+                                    background: 'rgba(236, 72, 153, 0.15)',
+                                    color: 'var(--fm-pink)',
+                                    borderColor: 'rgba(236, 72, 153, 0.3)',
+                                    fontSize: '0.625rem',
+                                    textTransform: 'uppercase',
+                                    letterSpacing: '0.08em',
+                                    padding: 'var(--space-sm) var(--space-lg)',
+                                }}
                             >
                                 {loadingAi ? (
                                     <>
@@ -150,52 +170,14 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                     }
                 />
 
-                <div className="layout-card">
-                    <div className="layout-card-body">
+                <div className="drawer__card">
+                    <div className="drawer__card-body">
                         {loadingAi ? (
-                            <div className="flex flex-col items-center justify-center py-16 text-slate-500">
-                                <div className="relative">
-                                    <Loader2 size={32} className="animate-spin text-[var(--fm-pink)]" />
-                                    <div className="absolute inset-0 blur-xl bg-[var(--fm-pink)]/20" />
-                                </div>
-                                <p className="text-[12px] mt-4">Generating AI analysis...</p>
-                            </div>
-                        ) : aiAnalysis ? (
-                            <div
-                                className="
-                                    prose prose-sm prose-invert max-w-none
-                                    prose-headings:text-[var(--fm-pink)]
-                                    prose-headings:font-bold
-                                    prose-headings:text-sm
-                                    prose-headings:uppercase
-                                    prose-headings:tracking-wider
-                                    prose-headings:mt-6
-                                    prose-headings:mb-3
-                                    prose-headings:pb-2
-                                    prose-headings:border-b
-                                    prose-headings:border-[var(--fm-border)]/50
-                                    prose-p:text-slate-300
-                                    prose-p:text-[13px]
-                                    prose-p:leading-relaxed
-                                    prose-p:my-3
-                                    prose-strong:text-white
-                                    prose-strong:font-semibold
-                                    prose-ul:my-3
-                                    prose-li:text-slate-300
-                                    prose-li:text-[13px]
-                                    prose-li:my-1
-                                    prose-li:marker:text-[var(--fm-pink)]
-                                "
-                                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(aiAnalysis) }}
-                            />
+                            <AILoadingState />
+                        ) : sanitizedAnalysis ? (
+                            <AIAnalysisContent html={sanitizedAnalysis} />
                         ) : (
-                            <div className="layout-stack-sm items-center justify-center py-16 text-center">
-                                <div className="p-6 rounded-lg bg-[var(--fm-bg-header)] text-slate-600 shadow-[inset_0_2px_4px_rgba(0,0,0,0.4)]">
-                                    <Bot size={32} />
-                                </div>
-                                <p className="text-[13px] text-slate-400 font-medium">Generate AI-powered placement insights</p>
-                                <p className="text-[11px] text-slate-600 max-w-xs">Division fit assessment, key selling points, and profile gaps</p>
-                            </div>
+                            <AIEmptyState />
                         )}
                     </div>
                 </div>
@@ -203,6 +185,62 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         </div>
     );
 };
+
+// --- Sub-components ---
+
+const AILoadingState: React.FC = () => (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 'var(--space-3xl) 0', color: 'var(--fm-text-muted)' }}>
+        <div style={{ position: 'relative' }}>
+            <Loader2 size={32} className="animate-spin" style={{ color: 'var(--fm-pink)' }} />
+            <div style={{ position: 'absolute', inset: 0, filter: 'blur(16px)', background: 'rgba(236, 72, 153, 0.2)' }} />
+        </div>
+        <p style={{ fontSize: '0.75rem', marginTop: 'var(--space-lg)' }}>Generating AI analysis...</p>
+    </div>
+);
+
+const AIAnalysisContent: React.FC<{ html: string }> = ({ html }) => (
+    <div
+        className="
+            prose prose-sm prose-invert max-w-none
+            prose-headings:text-[var(--fm-pink)]
+            prose-headings:font-bold
+            prose-headings:text-sm
+            prose-headings:uppercase
+            prose-headings:tracking-wider
+            prose-headings:mt-6
+            prose-headings:mb-3
+            prose-headings:pb-2
+            prose-headings:border-b
+            prose-headings:border-[var(--fm-border)]/50
+            prose-p:text-slate-300
+            prose-p:text-[13px]
+            prose-p:leading-relaxed
+            prose-p:my-3
+            prose-strong:text-white
+            prose-strong:font-semibold
+            prose-ul:my-3
+            prose-li:text-slate-300
+            prose-li:text-[13px]
+            prose-li:my-1
+            prose-li:marker:text-[var(--fm-pink)]
+        "
+        dangerouslySetInnerHTML={{ __html: html }}
+    />
+);
+
+const AIEmptyState: React.FC = () => (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 'var(--space-3xl) 0', textAlign: 'center' }}>
+        <div style={{ padding: 'var(--space-xl)', borderRadius: 'var(--radius-lg)', background: 'var(--fm-bg-header)', color: 'var(--fm-text-muted)', boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.4)' }}>
+            <Bot size={32} />
+        </div>
+        <p style={{ fontSize: '0.8125rem', color: 'var(--fm-text-secondary)', fontWeight: 500, marginTop: 'var(--space-lg)' }}>
+            Generate AI-powered placement insights
+        </p>
+        <p style={{ fontSize: '0.6875rem', color: 'var(--fm-text-muted)', maxWidth: '280px', marginTop: 'var(--space-xs)' }}>
+            Division fit assessment, key selling points, and profile gaps
+        </p>
+    </div>
+);
 
 // --- FM Section Header ---
 const FMSectionHeader: React.FC<{
@@ -212,16 +250,25 @@ const FMSectionHeader: React.FC<{
     timestamp?: string;
     action?: React.ReactNode;
 }> = ({ icon, title, badge, timestamp, action }) => (
-    <div className="layout-between mb-4">
-        <div className="layout-row-sm">
-            <span className="text-[var(--fm-pink)]">{icon}</span>
-            <h3 className="layout-section-title">{title}</h3>
+    <div className="drawer__section-between">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
+            <span style={{ color: 'var(--fm-pink)' }}>{icon}</span>
+            <h3 className="drawer__section-title">{title}</h3>
             {badge && (
-                <span className="text-[9px] font-medium text-slate-600 bg-[var(--fm-bg-tertiary)] px-2 py-0.5 rounded">
+                <span style={{
+                    fontSize: '0.5625rem',
+                    fontWeight: 500,
+                    color: 'var(--fm-text-muted)',
+                    background: 'var(--fm-bg-tertiary)',
+                    padding: 'var(--space-xs) var(--space-sm)',
+                    borderRadius: 'var(--radius-sm)',
+                }}>
                     {badge}
                 </span>
             )}
-            {timestamp && <span className="text-[9px] text-slate-600">{timestamp}</span>}
+            {timestamp && (
+                <span style={{ fontSize: '0.5625rem', color: 'var(--fm-text-muted)' }}>{timestamp}</span>
+            )}
         </div>
         {action}
     </div>

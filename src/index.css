@@ -15886,6 +15886,524 @@ h4, h5, h6 {
   }
 }
 
+/* === ELIGIBILITY CARDS (NCAA D1, D2, NAIA status boxes) === */
+.drawer__eligibility-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-lg);
+}
+
+.drawer__eligibility-card {
+  padding: var(--space-lg) var(--space-md);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--fm-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transition: all 0.2s ease;
+  background: var(--fm-bg-header);
+}
+
+.drawer__eligibility-card--active {
+  background: rgba(34, 197, 94, 0.1);
+  border-color: rgba(34, 197, 94, 0.3);
+}
+
+.drawer__eligibility-card--inactive {
+  opacity: 0.5;
+}
+
+.drawer__eligibility-title {
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--fm-text-primary);
+}
+
+.drawer__eligibility-title--active {
+  color: var(--fm-green);
+}
+
+.drawer__eligibility-subtitle {
+  font-size: 0.6875rem;
+  color: var(--fm-text-muted);
+  margin-top: var(--space-xs);
+}
+
+/* === ACADEMIC DEGREE CARD === */
+.drawer__degree-card {
+  background: var(--fm-bg-header);
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--fm-border);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  transition: all 0.2s ease;
+}
+
+.drawer__degree-card:hover {
+  border-color: var(--fm-pink);
+}
+
+.drawer__degree-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fm-text-muted);
+  margin-bottom: var(--space-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.drawer__degree-value {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--fm-text-primary);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.drawer__degree-value:hover {
+  color: var(--fm-pink);
+}
+
+.drawer__degree-input {
+  width: 100%;
+  background: var(--fm-bg-primary);
+  border: none;
+  border-bottom: 1px solid var(--fm-pink);
+  color: var(--fm-text-primary);
+  font-size: 1rem;
+  font-weight: 700;
+  padding-bottom: var(--space-xs);
+  outline: none;
+}
+
+.drawer__degree-footer {
+  margin-top: var(--space-lg);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--fm-border);
+}
+
+.drawer__degree-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.6875rem;
+  color: var(--fm-text-muted);
+}
+
+/* === FINANCIAL SECTION === */
+.drawer__financial-card {
+  background: var(--fm-bg-header);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--fm-border);
+  padding: var(--space-xl);
+  position: relative;
+  overflow: hidden;
+}
+
+.drawer__financial-card::before {
+  content: '';
+  position: absolute;
+  right: -40px;
+  top: -40px;
+  width: 128px;
+  height: 128px;
+  background: rgba(236, 72, 153, 0.05);
+  border-radius: 50%;
+  filter: blur(40px);
+  pointer-events: none;
+}
+
+.drawer__financial-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-xl);
+  position: relative;
+  z-index: 1;
+}
+
+.drawer__financial-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.drawer__financial-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--fm-text-muted);
+  margin-bottom: var(--space-sm);
+}
+
+.drawer__financial-label--green {
+  color: var(--fm-green);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.drawer__financial-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: var(--fm-text-primary);
+  cursor: pointer;
+  border-bottom: 1px dashed var(--fm-border);
+  padding-bottom: var(--space-xs);
+  display: inline-block;
+  transition: border-color 0.2s ease;
+}
+
+.drawer__financial-value:hover {
+  border-color: var(--fm-pink);
+}
+
+.drawer__financial-value--green {
+  color: var(--fm-green);
+  cursor: default;
+  border: none;
+}
+
+.drawer__financial-value--strikethrough {
+  font-size: 1rem;
+  color: var(--fm-text-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--fm-text-muted);
+}
+
+.drawer__financial-input {
+  background: transparent;
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: var(--fm-text-primary);
+}
+
+.drawer__financial-footer {
+  margin-top: var(--space-xl);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--fm-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.drawer__financial-total-label {
+  font-size: 0.875rem;
+  color: var(--fm-text-muted);
+}
+
+.drawer__financial-total-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--fm-text-primary);
+}
+
+.drawer__financial-note {
+  margin-top: var(--space-md);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--fm-border);
+  font-size: 0.75rem;
+  font-style: italic;
+  color: var(--fm-text-muted);
+}
+
+/* === BANNERS (Placed athlete, warnings, etc.) === */
+.drawer__banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.drawer__banner::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+}
+
+.drawer__banner--warning {
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.2);
+}
+
+.drawer__banner--warning::before {
+  background: linear-gradient(to bottom, #fbbf24, #f59e0b);
+}
+
+.drawer__banner--success {
+  background: rgba(34, 197, 94, 0.08);
+  border: 1px solid rgba(34, 197, 94, 0.2);
+}
+
+.drawer__banner--success::before {
+  background: linear-gradient(to bottom, #22c55e, #16a34a);
+}
+
+.drawer__banner-icon {
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.drawer__banner-icon--warning {
+  background: rgba(251, 191, 36, 0.2);
+  color: #fbbf24;
+}
+
+.drawer__banner-icon--success {
+  background: rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+}
+
+.drawer__banner-content h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fbbf24;
+  margin: 0;
+}
+
+.drawer__banner--success .drawer__banner-content h3 {
+  color: #22c55e;
+}
+
+.drawer__banner-content p {
+  font-size: 0.75rem;
+  color: rgba(251, 191, 36, 0.6);
+  margin: var(--space-xs) 0 0;
+}
+
+.drawer__banner--success .drawer__banner-content p {
+  color: rgba(34, 197, 94, 0.6);
+}
+
+/* === OUTREACH TAB === */
+.drawer__mode-tabs {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.drawer__mode-tab {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-md);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: var(--fm-bg-tertiary);
+  border: 1px solid var(--fm-border);
+  color: var(--fm-text-secondary);
+}
+
+.drawer__mode-tab:hover {
+  background: var(--fm-bg-header);
+}
+
+.drawer__mode-tab--email-active {
+  background: var(--fm-pink);
+  border-color: var(--fm-pink);
+  color: white;
+  box-shadow: 0 2px 8px rgba(236, 72, 153, 0.3);
+}
+
+.drawer__mode-tab--whatsapp-active {
+  background: var(--fm-green);
+  border-color: var(--fm-green);
+  color: white;
+  box-shadow: 0 2px 8px rgba(34, 197, 94, 0.3);
+}
+
+.drawer__tone-tabs {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.drawer__tone-tab {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: var(--fm-bg-tertiary);
+  border: 1px solid var(--fm-border);
+  color: var(--fm-text-secondary);
+}
+
+.drawer__tone-tab:hover {
+  background: var(--fm-bg-header);
+}
+
+.drawer__tone-tab--active {
+  background: var(--fm-bg-header);
+  border-color: var(--fm-text-secondary);
+  color: white;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.drawer__textarea {
+  width: 100%;
+  min-height: 400px;
+  background: var(--fm-bg-header);
+  border: 1px solid var(--fm-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--fm-text-primary);
+  resize: none;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.drawer__textarea:focus {
+  border-color: var(--fm-pink);
+}
+
+.drawer__btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-md);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: var(--fm-bg-tertiary);
+  border: 1px solid var(--fm-border);
+  color: var(--fm-text-primary);
+}
+
+.drawer__btn:hover {
+  background: var(--fm-bg-header);
+}
+
+/* === ALUMNI TAB STAT BLOCKS === */
+.drawer__stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-lg);
+}
+
+.drawer__stat-block {
+  background: var(--fm-bg-header);
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--fm-border);
+  text-align: center;
+}
+
+.drawer__stat-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fm-text-muted);
+  margin-bottom: var(--space-sm);
+}
+
+.drawer__stat-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--fm-text-primary);
+}
+
+.drawer__stat-block--wide {
+  grid-column: span 2;
+  text-align: left;
+}
+
+.drawer__accolades-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
+.drawer__accolade-badge {
+  display: inline-flex;
+  padding: var(--space-xs) var(--space-sm);
+  background: rgba(251, 191, 36, 0.2);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.drawer__empty-state {
+  text-align: center;
+  padding: var(--space-2xl) var(--space-lg);
+  color: var(--fm-text-muted);
+  font-style: italic;
+}
+
+/* === AMBER BANNER VARIANT (Alumni) === */
+.drawer__banner--amber {
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.2);
+}
+
+.drawer__banner--amber::before {
+  background: linear-gradient(to bottom, #fbbf24, #f59e0b);
+}
+
+.drawer__banner-icon--amber {
+  background: rgba(251, 191, 36, 0.2);
+  color: #fbbf24;
+}
+
+.drawer__banner--amber .drawer__banner-content h3 {
+  color: #fbbf24;
+}
+
+.drawer__accolade {
+  display: inline-flex;
+  padding: var(--space-xs) var(--space-sm);
+  background: rgba(251, 191, 36, 0.2);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* === SECTION BETWEEN HEADER === */
+.drawer__section-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-lg);
+}
+
+.drawer__section-hint {
+  font-size: 0.6875rem;
+  font-style: italic;
+  color: var(--fm-text-muted);
+}
+
 /* =========================================================================
    COMPARISON VIEW V2 REDESIGN - Clean CSS Architecture
    All spacing via CSS variables only. No Tailwind spacing classes.
