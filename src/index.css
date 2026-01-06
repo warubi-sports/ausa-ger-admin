@@ -19032,6 +19032,7 @@ h4, h5, h6 {
 
 /* === PANEL (Card container) === */
 .comp__panel {
+  flex-shrink: 0;  /* Don't compress panels - let container scroll instead */
   background: var(--fm-bg-secondary);
   border: 1px solid var(--fm-border);
   border-radius: var(--radius-lg);
