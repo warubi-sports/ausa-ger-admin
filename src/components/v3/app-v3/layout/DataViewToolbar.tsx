@@ -59,14 +59,14 @@ export const DataViewToolbar: React.FC<DataViewToolbarProps> = ({
                 {/* View Toggle */}
                 <div className="toolbar__toggle">
                     <button
-                        onClick={() => !isGroupedByStatus && onToggleGrouping()}
+                        onClick={() => isGroupedByStatus && onToggleGrouping()}
                         className={`toolbar__toggle-btn ${!isGroupedByStatus ? 'toolbar__toggle-btn--active' : ''}`}
                     >
                         <LayoutList size={14} />
                         List
                     </button>
                     <button
-                        onClick={() => isGroupedByStatus && onToggleGrouping()}
+                        onClick={() => !isGroupedByStatus && onToggleGrouping()}
                         className={`toolbar__toggle-btn ${isGroupedByStatus ? 'toolbar__toggle-btn--active' : ''}`}
                     >
                         <Columns3 size={14} />
