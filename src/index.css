@@ -18893,7 +18893,7 @@ h4, h5, h6 {
   flex-direction: column;
   height: 100%;
   background: var(--fm-bg-primary);
-  overflow-y: auto;
+  overflow: hidden;  /* Don't scroll root - let .comp__content scroll */
   position: relative;
 }
 
@@ -19019,6 +19019,7 @@ h4, h5, h6 {
 /* === MAIN CONTENT AREA === */
 .comp__content {
   flex: 1;
+  min-height: 0;  /* Critical: allows flex child to shrink and scroll */
   overflow-y: auto;
   padding: var(--space-xl);
   display: flex;
