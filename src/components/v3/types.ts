@@ -309,3 +309,36 @@ export interface Feedback {
   content: string;
   timestamp: Date;
 }
+
+// ============================================
+// FEEDBACK TICKET SYSTEM
+// ============================================
+
+export type TicketCategory = 'Bug' | 'Feature' | 'Design';
+export type TicketStatus = 'Open' | 'In Progress' | 'Resolved';
+
+export interface FeedbackTicket {
+  id: string;
+  title: string;
+  description: string;
+  category: TicketCategory;
+  status: TicketStatus;
+  screenshot_url?: string;
+  ai_analysis?: string;
+  created_by: string;
+  created_by_email: string;
+  resolved_at?: string;
+  resolved_by?: string;
+  created_at: string;
+  updated_at: string;
+  comments?: TicketComment[];
+}
+
+export interface TicketComment {
+  id: string;
+  ticket_id: string;
+  content: string;
+  created_by: string;
+  created_by_email: string;
+  created_at: string;
+}

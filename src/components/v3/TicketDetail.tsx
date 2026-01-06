@@ -1,0 +1,195 @@
+/**
+ * TicketDetail - Single ticket view with comments
+ *
+ * Shows full ticket details, AI analysis, and threaded comments.
+ * Uses BEM naming: .ticket-detail__*
+ */
+import React, { useState } from 'react';
+import { ArrowLeft, Send, ChevronDown, ChevronUp, Bug, Lightbulb, Palette, Loader2 } from 'lucide-react';
+import { useTicket, useUpdateTicket, useAddComment } from '../../lib/feedbackQueries';
+import { useAuth } from '../../lib/auth';
+import type { TicketCategory, TicketStatus, TicketComment } from './types';
+
+interface TicketDetailProps {
+  ticketId: string;
+  onBack: () => void;
+}
+
+const STATUS_OPTIONS: TicketStatus[] = ['Open', 'In Progress', 'Resolved'];
+
+const CATEGORY_ICONS: Record<TicketCategory, React.ReactNode> = {
+  Bug: <Bug size={14} />,
+  Feature: <Lightbulb size={14} />,
+  Design: <Palette size={14} />
+};
+
+function formatDate(dateStr: string) {
+  const date = new Date(dateStr);
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+
+export const TicketDetail: React.FC<TicketDetailProps> = ({ ticketId, onBack }) => {
+  const { user } = useAuth();
+  const { data: ticket, isLoading } = useTicket(ticketId);
+  const updateMutation = useUpdateTicket();
+  const commentMutation = useAddComment();
+
+  const [newComment, setNewComment] = useState('');
+  const [showAiAnalysis, setShowAiAnalysis] = useState(false);
+
+  const handleStatusChange = (status: TicketStatus) => {
+    updateMutation.mutate({
+      id: ticketId,
+      updates: {
+        status,
+        ...(status === 'Resolved' ? {
+          resolved_at: new Date().toISOString(),
+          resolved_by: user?.id
+        } : {})
+      }
+    });
+  };
+
+  const handleAddComment = () => {
+    if (!newComment.trim() || !user) return;
+    commentMutation.mutate({
+      ticketId,
+      content: newComment,
+      userId: user.id,
+      userEmail: user.email
+    });
+    setNewComment('');
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+      handleAddComment();
+    }
+  };
+
+  if (isLoading || !ticket) {
+    return (
+      <div className="ticket-detail__loading">
+        <Loader2 size={24} className="animate-spin" />
+        <span>Loading ticket...</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="ticket-detail">
+      {/* Back Button */}
+      <button onClick={onBack} className="ticket-detail__back">
+        <ArrowLeft size={16} /> Back to list
+      </button>
+
+      {/* Header with Title and Status */}
+      <div className="ticket-detail__header">
+        <div className="ticket-detail__header-left">
+          <span className="ticket-detail__category">
+            {CATEGORY_ICONS[ticket.category as TicketCategory]}
+            {ticket.category}
+          </span>
+          <h3 className="ticket-detail__title">{ticket.title}</h3>
+          <div className="ticket-detail__meta">
+            {ticket.created_by_email?.split('@')[0]} · {formatDate(ticket.created_at)}
+          </div>
+        </div>
+        <select
+          value={ticket.status}
+          onChange={e => handleStatusChange(e.target.value as TicketStatus)}
+          className={`ticket-detail__status-select ticket-detail__status-select--${ticket.status.toLowerCase().replace(' ', '-')}`}
+          disabled={updateMutation.isPending}
+        >
+          {STATUS_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}
+        </select>
+      </div>
+
+      {/* Screenshot */}
+      {ticket.screenshot_url && (
+        <div className="ticket-detail__screenshot">
+          <img src={ticket.screenshot_url} alt="Screenshot" />
+        </div>
+      )}
+
+      {/* Description */}
+      <div className="ticket-detail__description">
+        {ticket.description}
+      </div>
+
+      {/* AI Analysis (collapsible) */}
+      {ticket.ai_analysis && (
+        <div className="ticket-detail__ai">
+          <button
+            onClick={() => setShowAiAnalysis(!showAiAnalysis)}
+            className="ticket-detail__ai-toggle"
+          >
+            <span>✨ AI Analysis</span>
+            {showAiAnalysis ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+          </button>
+          {showAiAnalysis && (
+            <div className="ticket-detail__ai-content">
+              {ticket.ai_analysis}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Comments Section */}
+      <div className="ticket-detail__comments">
+        <h4 className="ticket-detail__comments-title">
+          Comments ({ticket.comments?.length || 0})
+        </h4>
+
+        {ticket.comments?.length === 0 && (
+          <div className="ticket-detail__no-comments">
+            No comments yet. Start the conversation!
+          </div>
+        )}
+
+        {ticket.comments?.map((comment: TicketComment) => (
+          <div key={comment.id} className="ticket-detail__comment">
+            <div className="ticket-detail__comment-header">
+              <span className="ticket-detail__comment-author">
+                {comment.created_by_email?.split('@')[0]}
+              </span>
+              <span className="ticket-detail__comment-date">
+                {formatDate(comment.created_at)}
+              </span>
+            </div>
+            <div className="ticket-detail__comment-content">
+              {comment.content}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Add Comment */}
+      <div className="ticket-detail__add-comment">
+        <textarea
+          value={newComment}
+          onChange={e => setNewComment(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder="Add a comment... (⌘+Enter to send)"
+          rows={3}
+        />
+        <button
+          onClick={handleAddComment}
+          disabled={!newComment.trim() || commentMutation.isPending}
+          className="ticket-detail__send-btn"
+        >
+          {commentMutation.isPending ? (
+            <Loader2 size={16} className="animate-spin" />
+          ) : (
+            <Send size={16} />
+          )}
+        </button>
+      </div>
+    </div>
+  );
+};

@@ -17,6 +17,7 @@ import { MobileFilterSheet } from './MobileFilterSheet';
 const AthleteDrawer = lazy(() => import('./AthleteDrawerV2').then(m => ({ default: m.AthleteDrawerV2 })));
 const ComparisonView = lazy(() => import('./ComparisonViewV2').then(m => ({ default: m.ComparisonViewV2 })));
 const FeedbackModal = lazy(() => import('./FeedbackModal').then(m => ({ default: m.FeedbackModal })));
+const FeedbackPanel = lazy(() => import('./FeedbackPanel').then(m => ({ default: m.FeedbackPanel })));
 const AddAthleteModal = lazy(() => import('./AddAthleteModal').then(m => ({ default: m.AddAthleteModal })));
 const DataImportModal = lazy(() => import('./DataImportModal').then(m => ({ default: m.DataImportModal })));
 const PlacementModal = lazy(() => import('./PlacementModal').then(m => ({ default: m.PlacementModal })));
@@ -68,6 +69,7 @@ const App: React.FC = () => {
 
     // Modals
     const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
+    const [isTicketPanelOpen, setIsTicketPanelOpen] = useState(false);
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [isImportModalOpen, setIsImportModalOpen] = useState(false);
     const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
@@ -265,6 +267,7 @@ const App: React.FC = () => {
                 onCohortChange={handleCohortChange}
                 onViewModeChange={setViewMode}
                 onFeedbackOpen={() => setIsFeedbackOpen(true)}
+                onTicketPanelOpen={() => setIsTicketPanelOpen(true)}
             />
 
             {/* Main Content */}
@@ -383,6 +386,16 @@ const App: React.FC = () => {
 
                 {/* Feedback Modal */}
                 <FeedbackModal isOpen={isFeedbackOpen} onClose={() => setIsFeedbackOpen(false)} />
+
+                {/* Feedback Ticket Panel */}
+                <FeedbackPanel
+                    isOpen={isTicketPanelOpen}
+                    onClose={() => setIsTicketPanelOpen(false)}
+                    onNewTicket={() => {
+                        setIsTicketPanelOpen(false);
+                        setIsFeedbackOpen(true);
+                    }}
+                />
 
                 {/* Add Athlete Modal */}
                 <AddAthleteModal

@@ -3,8 +3,12 @@ import React, { useState, useRef } from 'react';
 import { X, MessageSquarePlus, Send, Camera, Loader2, Bug, Lightbulb, Palette, Trash2, Check } from 'lucide-react';
 import { generateImprovementPlan } from './geminiService';
 import html2canvas from 'html2canvas';
+import { useAuth } from '../../lib/auth';
+import { uploadScreenshot, createTicket } from '../../lib/feedbackService';
 
 export const FeedbackModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
+    const { user } = useAuth();
+    const [title, setTitle] = useState('');
     const [feedback, setFeedback] = useState('');
     const [aiPlan, setAiPlan] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -45,18 +49,47 @@ export const FeedbackModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsSubmitting(true);
-        
-        // Append category to text if selected
-        const fullFeedback = category ? `[Category: ${category}] ${feedback}` : feedback;
 
-        // Call AI Service
-        const plan = await generateImprovementPlan(fullFeedback, screenshot || undefined);
-        setAiPlan(plan);
-        setIsSubmitting(false);
+        try {
+            // 1. Upload screenshot if present
+            let screenshotUrl = null;
+            if (screenshot && user?.id) {
+                try {
+                    screenshotUrl = await uploadScreenshot(screenshot, user.id);
+                } catch (err) {
+                    console.warn('Screenshot upload failed, continuing without:', err);
+                }
+            }
+
+            // 2. Append category to text and get AI analysis
+            const fullFeedback = category ? `[Category: ${category}] ${feedback}` : feedback;
+            const plan = await generateImprovementPlan(fullFeedback, screenshot || undefined);
+
+            // 3. Create ticket in database
+            const ticketTitle = title || feedback.slice(0, 60) + (feedback.length > 60 ? '...' : '');
+            await createTicket({
+                title: ticketTitle,
+                description: feedback,
+                category: category || 'Feature',
+                screenshot_url: screenshotUrl,
+                ai_analysis: plan,
+                created_by: user?.id,
+                created_by_email: user?.email
+            });
+
+            setAiPlan(plan);
+        } catch (err) {
+            console.error('Failed to create ticket:', err);
+            // Still show AI plan if available, even if ticket creation failed
+            setAiPlan('Feedback received but failed to save. Please try again.');
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     const reset = () => {
         setAiPlan(null);
+        setTitle('');
         setFeedback('');
         setScreenshot(null);
         setCategory(null);
@@ -137,6 +170,14 @@ export const FeedbackModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
                                     </div>
                                 )}
                             </div>
+
+                            <input
+                                type="text"
+                                className="feedback__title-input"
+                                placeholder="Short title (optional - auto-generated if blank)"
+                                value={title}
+                                onChange={(e) => setTitle(e.target.value)}
+                            />
 
                             <textarea
                                 className="feedback__textarea"

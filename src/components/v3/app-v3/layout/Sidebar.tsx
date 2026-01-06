@@ -14,7 +14,8 @@ import {
     Clock,
     ChevronRight,
     Zap,
-    AlertCircle
+    AlertCircle,
+    Ticket
 } from 'lucide-react';
 import { Cohort } from '../../types';
 import { ThemeToggle } from '../../ThemeToggle';
@@ -25,6 +26,7 @@ interface SidebarProps {
     onCohortChange: (cohort: Cohort) => void;
     onViewModeChange: (mode: 'dashboard' | 'comparison') => void;
     onFeedbackOpen: () => void;
+    onTicketPanelOpen: () => void;
 }
 
 /* ============================================
@@ -103,6 +105,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     onCohortChange,
     onViewModeChange,
     onFeedbackOpen,
+    onTicketPanelOpen,
 }) => {
     return (
         <aside className="sidebar">
@@ -180,6 +183,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {/* ===== Footer ===== */}
             <div className="sidebar__footer">
                 <ThemeToggle size="sm" />
+                <button
+                    onClick={onTicketPanelOpen}
+                    className="sidebar__footer-btn"
+                >
+                    <Ticket size={14} />
+                    <span>Tickets</span>
+                </button>
                 <button
                     onClick={onFeedbackOpen}
                     className="sidebar__footer-btn"
