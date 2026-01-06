@@ -16874,6 +16874,326 @@ h4, h5, h6 {
 }
 
 /* =========================================================================
+   SIDEBAR - FM-Style Navigation Panel
+   Premium design with proper spacing, visual hierarchy, and hover states.
+   ========================================================================= */
+
+/* === SIDEBAR CONTAINER === */
+.sidebar {
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--fm-bg-primary);
+}
+
+/* Right border */
+.sidebar::after {
+  content: '';
+  position: absolute;
+  inset-y: 0;
+  right: 0;
+  width: 1px;
+  background: var(--fm-border);
+}
+
+/* Top gradient overlay */
+.sidebar__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, var(--fm-bg-secondary), transparent 50%);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Pink ambient glow */
+.sidebar__glow {
+  position: absolute;
+  top: -80px;
+  left: -80px;
+  width: 160px;
+  height: 160px;
+  background: rgba(236, 72, 153, 0.04);
+  border-radius: 50%;
+  filter: blur(48px);
+  pointer-events: none;
+}
+
+/* === SIDEBAR HEADER (Logo Section) === */
+.sidebar__header {
+  position: relative;
+  padding: var(--space-xl) var(--space-xl) var(--space-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.sidebar__logo {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--fm-pink), #c2185b);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 24px rgba(236, 72, 153, 0.25);
+  flex-shrink: 0;
+}
+
+.sidebar__logo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+  pointer-events: none;
+}
+
+.sidebar__logo span {
+  color: white;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.sidebar__brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar__brand-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--fm-text-primary);
+  letter-spacing: -0.02em;
+}
+
+.sidebar__brand-tagline {
+  font-size: 0.6875rem;
+  color: var(--fm-text-muted);
+  letter-spacing: 0.02em;
+}
+
+/* === SIDEBAR NAVIGATION === */
+.sidebar__nav {
+  position: relative;
+  flex: 1;
+  padding: 0 var(--space-lg);
+  overflow-y: auto;
+}
+
+/* === SECTION HEADER === */
+.sidebar__section {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-2xl) var(--space-md) var(--space-md);
+}
+
+.sidebar__section-icon {
+  color: var(--fm-text-muted);
+  opacity: 0.6;
+}
+
+.sidebar__section-title {
+  font-size: 0.625rem;
+  font-weight: 700;
+  color: var(--fm-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+.sidebar__section-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, var(--fm-border), transparent);
+  margin-left: var(--space-md);
+}
+
+/* === NAV ITEM === */
+.sidebar__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  padding: var(--space-md) var(--space-lg);
+  margin-bottom: var(--space-xs);
+  border-radius: var(--radius-lg);
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+
+.sidebar__item:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* Active states with color variants */
+.sidebar__item--active {
+  background: linear-gradient(to right, rgba(236, 72, 153, 0.12), rgba(236, 72, 153, 0.02));
+  border-color: rgba(236, 72, 153, 0.25);
+  box-shadow: 0 4px 16px rgba(236, 72, 153, 0.1);
+}
+
+.sidebar__item--active-cyan {
+  background: linear-gradient(to right, rgba(6, 182, 212, 0.12), rgba(6, 182, 212, 0.02));
+  border-color: rgba(6, 182, 212, 0.25);
+  box-shadow: 0 4px 16px rgba(6, 182, 212, 0.1);
+}
+
+.sidebar__item--active-amber {
+  background: linear-gradient(to right, rgba(251, 191, 36, 0.12), rgba(251, 191, 36, 0.02));
+  border-color: rgba(251, 191, 36, 0.25);
+  box-shadow: 0 4px 16px rgba(251, 191, 36, 0.1);
+}
+
+/* === NAV ITEM ICON === */
+.sidebar__item-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fm-text-muted);
+  background: transparent;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.sidebar__item:hover .sidebar__item-icon {
+  color: var(--fm-text-secondary);
+}
+
+.sidebar__item--active .sidebar__item-icon {
+  color: var(--fm-pink);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.sidebar__item--active-cyan .sidebar__item-icon {
+  color: var(--fm-cyan);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.sidebar__item--active-amber .sidebar__item-icon {
+  color: var(--fm-amber);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* === NAV ITEM TEXT === */
+.sidebar__item-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar__item-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--fm-text-secondary);
+  letter-spacing: -0.01em;
+  transition: color 0.2s ease;
+}
+
+.sidebar__item:hover .sidebar__item-label {
+  color: var(--fm-text-primary);
+}
+
+.sidebar__item--active .sidebar__item-label,
+.sidebar__item--active-cyan .sidebar__item-label,
+.sidebar__item--active-amber .sidebar__item-label {
+  color: var(--fm-text-primary);
+}
+
+.sidebar__item-sublabel {
+  font-size: 0.625rem;
+  color: var(--fm-text-muted);
+  margin-top: 2px;
+  opacity: 0.8;
+}
+
+/* === NAV ITEM CHEVRON === */
+.sidebar__item-chevron {
+  color: var(--fm-text-muted);
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: all 0.2s ease;
+}
+
+.sidebar__item:hover .sidebar__item-chevron {
+  opacity: 0.5;
+  transform: translateX(0);
+}
+
+.sidebar__item--active .sidebar__item-chevron {
+  color: var(--fm-pink);
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.sidebar__item--active-cyan .sidebar__item-chevron {
+  color: var(--fm-cyan);
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.sidebar__item--active-amber .sidebar__item-chevron {
+  color: var(--fm-amber);
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* === SIDEBAR FOOTER === */
+.sidebar__footer {
+  position: relative;
+  padding: var(--space-lg);
+}
+
+.sidebar__footer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: var(--space-xl);
+  right: var(--space-xl);
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--fm-border), transparent);
+}
+
+.sidebar__footer-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  width: 100%;
+  padding: var(--space-md) var(--space-xl);
+  border-radius: var(--radius-md);
+  background: var(--fm-bg-secondary);
+  border: 1px solid var(--fm-border);
+  color: var(--fm-text-muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sidebar__footer-btn:hover {
+  color: var(--fm-text-secondary);
+  border-color: rgba(236, 72, 153, 0.3);
+  box-shadow: 0 4px 16px rgba(236, 72, 153, 0.08);
+}
+
+.sidebar__footer-btn:hover svg {
+  color: var(--fm-pink);
+}
+
+/* =========================================================================
    COMPARISON VIEW V2 REDESIGN - Clean CSS Architecture
    All spacing via CSS variables only. No Tailwind spacing classes.
    ========================================================================= */
