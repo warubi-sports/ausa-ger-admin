@@ -1500,6 +1500,27 @@
   /* Removed overflow: hidden - it was clipping the glow accent line */
 }
 
+/* Pink accent line at top using ::before pseudo-element */
+.info-tooltip__popup::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    rgba(236, 72, 153, 0.4) 0%,
+    #ec4899 30%,
+    #8b5cf6 50%,
+    #ec4899 70%,
+    rgba(236, 72, 153, 0.4) 100%
+  );
+  border-radius: 12px 12px 0 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
 /* Visible state */
 .info-tooltip__popup--visible {
   opacity: 1;
