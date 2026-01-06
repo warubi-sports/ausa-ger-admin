@@ -22466,6 +22466,14 @@ select.addmodal__input {
   width: auto;
 }
 
+.mobile-header__title {
+  flex: 1;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--fm-text-primary);
+  letter-spacing: 0.02em;
+}
+
 .mobile-header__search {
   flex: 1;
   position: relative;

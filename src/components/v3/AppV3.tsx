@@ -207,6 +207,7 @@ const App: React.FC = () => {
                 onAddAthleteOpen={() => setIsAddModalOpen(true)}
                 isMagicSearching={isMagicSearching}
                 hasActiveFilters={activeSport !== 'All' || readinessFilter !== 'All'}
+                viewMode={viewMode}
             />
 
             {/* Mobile Bottom Nav - Fixed at bottom on mobile */}
