@@ -255,35 +255,32 @@ export const FullSeasonHistoryPanel: React.FC<FullSeasonHistoryPanelProps> = ({
 
     return (
         <div className="comp__panel">
-            {/* Header */}
+            {/* Header - Premium toggle with icon box */}
             <button
                 onClick={() => setIsExpanded(!isExpanded)}
-                className="w-full flex items-center justify-between px-6 py-5 bg-[var(--fm-bg-tertiary)] hover:bg-[var(--fm-bg-tertiary)]/80 transition-colors"
+                className="comp__panel-header-toggle"
             >
-                <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-[var(--fm-pink)]/20 flex items-center justify-center">
-                        <History size={22} className="text-[var(--fm-pink)]" />
+                <div className="comp__panel-header-content">
+                    <div className="comp__panel-header-icon">
+                        <History size={22} />
                     </div>
-                    <div className="text-left">
-                        <h3 className="text-sm font-black text-white uppercase tracking-wider">
+                    <div className="comp__panel-header-text">
+                        <h3 className="comp__panel-header-title">
                             Full Season History
                         </h3>
-                        <p className="text-xs text-slate-400 mt-1">
+                        <p className="comp__panel-header-subtitle">
                             {leftTotalSeasons} vs {rightTotalSeasons} seasons on record
                         </p>
                     </div>
                 </div>
-                <div className={`
-                    w-10 h-10 rounded-xl bg-[var(--fm-bg-primary)] flex items-center justify-center
-                    transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}
-                `}>
-                    <ChevronDown size={20} className="text-slate-400" />
+                <div className={`comp__panel-header-chevron ${isExpanded ? 'comp__panel-header-chevron--expanded' : ''}`}>
+                    <ChevronDown size={20} />
                 </div>
             </button>
 
             {/* Content */}
             {isExpanded && (
-                <div className="p-6 bg-[var(--fm-bg-primary)]">
+                <div className="comp__panel-body">
                     <div className="flex flex-col lg:flex-row gap-6">
                         <AthleteHistoryColumn
                             athlete={leftAthlete}
