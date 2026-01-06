@@ -265,7 +265,7 @@ const ActiveFinancialCard: React.FC<ActiveFinancialCardProps> = ({
                 </div>
                 <div className="drawer__financial-item">
                     <div className="drawer__financial-label drawer__financial-label--green">
-                        Est. Merit Aid <InfoTooltip text="Projected academic scholarship based on current GPA." side="bottom"/>
+                        Est. Merit Aid <InfoTooltip text="Projected academic scholarship based on current GPA." side="right"/>
                     </div>
                     <div className="drawer__financial-value--green">
                         + ${meritAid.toLocaleString()}
