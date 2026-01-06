@@ -22716,61 +22716,13 @@ select.addmodal__input {
     padding-bottom: 56px !important;
   }
 
-  /* Desktop header bar - make search prominent */
+  /* Hide desktop header bar on mobile (MobileHeader replaces it) */
   .layout-toolbar {
-    padding: var(--space-sm) var(--space-md);
-    flex-wrap: wrap;
-    gap: var(--space-sm);
-  }
-
-  /* Search takes full width */
-  .layout-toolbar > div:first-child {
-    order: -1;
-    width: 100%;
-    flex: none;
-    margin-right: 0;
-  }
-
-  /* Search input - full width on mobile */
-  .layout-toolbar .relative.flex-1.max-w-xl {
-    max-width: none !important;
-    flex: 1 !important;
-    width: 100%;
-  }
-
-  /* Search input - iOS zoom prevention */
-  .search-input-space {
-    font-size: 16px !important;
-    height: 44px;
-  }
-
-  /* Hide sport filter row on mobile */
-  .layout-toolbar .space-xs.bg-\[var\(--fm-bg-secondary\)\] {
-    display: none;
+    display: none !important;
   }
 
   /* Hide column menu on mobile */
   .colmenu__trigger {
-    display: none;
-  }
-
-  /* Make Add Athlete button icon-only */
-  .layout-toolbar button[class*="variant-primary"] span.hidden,
-  .layout-toolbar button span:not(.sr-only):not(svg) {
-    display: none;
-  }
-
-  /* Adjust add button for touch */
-  .layout-toolbar .btn-primary,
-  .layout-toolbar [class*="ButtonPrimitive"] {
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  /* Hide divider on mobile */
-  .layout-toolbar [class*="DividerVertical"] {
     display: none;
   }
 
