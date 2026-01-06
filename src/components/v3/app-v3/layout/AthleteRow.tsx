@@ -78,18 +78,18 @@ export const AthleteRow: React.FC<AthleteRowProps> = ({
         ))}
 
         {/* Action Column - FM style buttons */}
-        <td className="sticky right-0 z-20 text-right">
-            <div className="flex items-center justify-end gap-1.5">
+        <td className="sticky right-0 z-20 fm-action-cell">
+            <div className="fm-action-group">
                 <button
                     onClick={() => onShareAthlete(athlete)}
-                    className="fm-btn p-1.5"
+                    className="fm-action-btn fm-action-btn--share"
                     title="Share Profile"
                 >
                     <Share2 size={14} />
                 </button>
                 <button
                     onClick={() => { setAthleteFocusField(null); onSelectAthlete(athlete, null); }}
-                    className="fm-btn-primary text-[10px] px-2.5 py-1"
+                    className="fm-action-btn fm-action-btn--view"
                 >
                     View
                 </button>
