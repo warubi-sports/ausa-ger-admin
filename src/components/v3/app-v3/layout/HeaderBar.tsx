@@ -122,6 +122,8 @@ interface ColumnMenuProps {
     onVisibleColumnsChange: (cols: ColumnId[] | ((prev: ColumnId[]) => ColumnId[])) => void;
 }
 
+const COLUMN_CATEGORIES = ['Dynamic', 'Identity', 'Contact', 'Athletic', 'Scores', 'Predictions', 'Academic', 'Status', 'Placement', 'Financial', 'Staff', 'Links', 'AI', 'Meta'];
+
 const ColumnMenu: React.FC<ColumnMenuProps> = ({
     showColumnMenu,
     visibleColumnIds,
@@ -129,67 +131,79 @@ const ColumnMenu: React.FC<ColumnMenuProps> = ({
     onVisibleColumnsChange,
 }) => (
     <div className="relative">
+        {/* Trigger Button */}
         <button
             onClick={onColumnMenuToggle}
-            className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
-                showColumnMenu
-                    ? 'bg-indigo-500/15 text-indigo-300 ring-1 ring-indigo-500/30'
-                    : 'bg-slate-800/50 text-slate-400 hover:text-slate-200 hover:bg-slate-800'
-            }`}
+            className={`colmenu__trigger ${showColumnMenu ? 'colmenu__trigger--active' : ''}`}
         >
             <Layout size={15} />
             <span className="hidden lg:inline">Columns</span>
         </button>
 
+        {/* Dropdown */}
         {showColumnMenu && (
-            <div className="absolute right-0 mt-2 w-72 bg-slate-900 border border-slate-700 rounded-lg shadow-xl p-4 z-[100]">
-                {/* View Presets */}
-                <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">View Presets</div>
-                <div className="flex flex-wrap gap-2 mb-4">
-                    {Object.entries(VIEW_PRESETS).map(([name, cols]) => (
-                        <button
-                            key={name}
-                            onClick={() => onVisibleColumnsChange(cols as ColumnId[])}
-                            className="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-[10px] border border-slate-700 text-slate-300 transition-colors"
-                        >
-                            {name}
-                        </button>
-                    ))}
+            <div className="colmenu">
+                {/* Presets Section */}
+                <div className="colmenu__presets">
+                    <div className="colmenu__title" style={{ marginBottom: '8px' }}>View Presets</div>
+                    <div className="colmenu__presets-grid">
+                        {Object.entries(VIEW_PRESETS).map(([name, cols]) => (
+                            <button
+                                key={name}
+                                onClick={() => onVisibleColumnsChange(cols as ColumnId[])}
+                                className="colmenu__preset"
+                            >
+                                {name}
+                            </button>
+                        ))}
+                    </div>
                 </div>
 
-                <div className="h-px bg-slate-800 mb-3" />
+                {/* Header */}
+                <div className="colmenu__header">
+                    <div className="colmenu__title">Column Visibility</div>
+                </div>
 
-                {/* Column Visibility */}
-                <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Column Visibility</div>
-                <div className="space-y-4 max-h-[400px] overflow-y-auto custom-scrollbar">
-                    {['Dynamic', 'Identity', 'Contact', 'Athletic', 'Scores', 'Predictions', 'Academic', 'Status', 'Placement', 'Financial', 'Staff', 'Links', 'AI', 'Meta'].map(cat => (
-                        <div key={cat}>
-                            <div className="text-[10px] font-bold text-indigo-400 mb-1 flex items-center gap-1.5 bg-slate-800/50 py-1 px-2 rounded">
-                                {CATEGORY_ICONS[cat]} {cat}
+                {/* Column List */}
+                <div className="colmenu__body">
+                    {COLUMN_CATEGORIES.map(cat => {
+                        const catColumns = ALL_COLUMNS.filter(c => c.category === cat);
+                        if (catColumns.length === 0) return null;
+
+                        return (
+                            <div key={cat} className="colmenu__category">
+                                <div className="colmenu__category-header">
+                                    {CATEGORY_ICONS[cat]} {cat}
+                                </div>
+                                {catColumns.map(col => {
+                                    const isChecked = visibleColumnIds.includes(col.id);
+                                    return (
+                                        <button
+                                            key={col.id}
+                                            onClick={() => {
+                                                onVisibleColumnsChange(prev =>
+                                                    prev.includes(col.id)
+                                                        ? prev.filter(c => c !== col.id)
+                                                        : [...prev, col.id]
+                                                );
+                                            }}
+                                            className="colmenu__item"
+                                        >
+                                            <span className="colmenu__item-label">{col.label}</span>
+                                            <div className={`colmenu__checkbox ${isChecked ? 'colmenu__checkbox--checked' : ''}`}>
+                                                {isChecked && <Check size={12} />}
+                                            </div>
+                                        </button>
+                                    );
+                                })}
                             </div>
-                            <div className="space-y-0.5">
-                                {ALL_COLUMNS.filter(c => c.category === cat).map(col => (
-                                    <button
-                                        key={col.id}
-                                        onClick={() => {
-                                            onVisibleColumnsChange(prev =>
-                                                prev.includes(col.id)
-                                                    ? prev.filter(c => c !== col.id)
-                                                    : [...prev, col.id]
-                                            );
-                                        }}
-                                        className="w-full flex items-center justify-between px-2 py-1 text-sm text-slate-300 hover:bg-slate-800 rounded group transition-colors"
-                                    >
-                                        <span className="group-hover:text-white truncate">{col.label}</span>
-                                        {visibleColumnIds.includes(col.id)
-                                            ? <Check size={14} className="text-emerald-400 shrink-0" />
-                                            : <div className="w-3.5 h-3.5 border border-slate-600 rounded shrink-0" />
-                                        }
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    ))}
+                        );
+                    })}
+                </div>
+
+                {/* Footer */}
+                <div className="colmenu__footer">
+                    <span className="colmenu__footer-count">{visibleColumnIds.length}</span> columns visible
                 </div>
             </div>
         )}

@@ -18919,3 +18919,253 @@ select.addmodal__input {
   color: white;
   border: none;
 }
+
+
+/* ============================================================
+   COLUMN MENU - FM Premium Dropdown
+   ============================================================ */
+
+/* Trigger button */
+.colmenu__trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-lg);
+  font-size: 0.875rem;
+  font-weight: 500;
+  background: var(--fm-bg-tertiary);
+  border: 1px solid var(--fm-border);
+  color: var(--fm-text-muted);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.colmenu__trigger:hover {
+  color: var(--fm-text-secondary);
+  background: var(--fm-bg-secondary);
+  border-color: var(--fm-text-muted);
+}
+
+.colmenu__trigger--active {
+  background: var(--fm-pink-dim);
+  color: var(--fm-pink);
+  border-color: rgba(236, 72, 153, 0.3);
+}
+
+/* Dropdown container */
+.colmenu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--space-sm));
+  width: 320px;
+  background: var(--fm-bg-secondary);
+  border: 1px solid var(--fm-border);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    0 20px 40px -10px rgba(0, 0, 0, 0.5),
+    0 0 60px rgba(236, 72, 153, 0.08);
+  z-index: 100;
+  overflow: hidden;
+}
+
+/* Subtle gradient overlay */
+.colmenu::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(236, 72, 153, 0.03) 0%, rgba(15, 23, 42, 0) 40%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Header with pink accent */
+.colmenu__header {
+  position: relative;
+  padding: var(--space-md) var(--space-lg);
+  background: linear-gradient(135deg, var(--fm-bg-header) 0%, rgba(30, 41, 59, 0.8) 100%);
+  border-bottom: 1px solid var(--fm-border);
+  z-index: 1;
+}
+
+.colmenu__header::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, var(--fm-pink) 30%, var(--fm-pink) 70%, transparent 100%);
+  opacity: 0.5;
+}
+
+.colmenu__title {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--fm-text-muted);
+}
+
+/* Presets section */
+.colmenu__presets {
+  position: relative;
+  padding: var(--space-md) var(--space-lg);
+  background: rgba(15, 23, 42, 0.3);
+  border-bottom: 1px solid var(--fm-border);
+  z-index: 1;
+}
+
+.colmenu__presets-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.colmenu__preset {
+  padding: var(--space-xs) var(--space-md);
+  background: var(--fm-bg-tertiary);
+  border: 1px solid var(--fm-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--fm-text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.colmenu__preset:hover {
+  background: var(--fm-pink-dim);
+  border-color: rgba(236, 72, 153, 0.3);
+  color: var(--fm-pink);
+  transform: translateY(-1px);
+}
+
+/* Columns section */
+.colmenu__body {
+  position: relative;
+  padding: var(--space-md) 0;
+  max-height: 400px;
+  overflow-y: auto;
+  z-index: 1;
+}
+
+/* Custom scrollbar for column menu */
+.colmenu__body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.colmenu__body::-webkit-scrollbar-track {
+  background: var(--fm-bg-tertiary);
+}
+
+.colmenu__body::-webkit-scrollbar-thumb {
+  background: var(--fm-border);
+  border-radius: 3px;
+}
+
+.colmenu__body::-webkit-scrollbar-thumb:hover {
+  background: var(--fm-text-muted);
+}
+
+/* Category group */
+.colmenu__category {
+  margin-bottom: var(--space-md);
+}
+
+.colmenu__category:last-child {
+  margin-bottom: 0;
+}
+
+/* Category header */
+.colmenu__category-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-lg);
+  margin-bottom: var(--space-xs);
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--fm-pink);
+  background: linear-gradient(90deg, rgba(236, 72, 153, 0.08) 0%, transparent 100%);
+}
+
+.colmenu__category-header svg {
+  opacity: 0.8;
+}
+
+/* Column item */
+.colmenu__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: var(--space-sm) var(--space-lg);
+  background: transparent;
+  border: none;
+  font-size: 0.8125rem;
+  color: var(--fm-text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.colmenu__item:hover {
+  background: var(--fm-bg-tertiary);
+  color: var(--fm-text-primary);
+}
+
+.colmenu__item-label {
+  flex: 1;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Checkbox styling */
+.colmenu__checkbox {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--fm-border);
+  background: var(--fm-bg-tertiary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.colmenu__checkbox--checked {
+  background: linear-gradient(135deg, var(--fm-green), rgba(16, 185, 129, 0.8));
+  border-color: var(--fm-green);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.3);
+}
+
+.colmenu__checkbox--checked svg {
+  color: white;
+}
+
+.colmenu__item:hover .colmenu__checkbox:not(.colmenu__checkbox--checked) {
+  border-color: var(--fm-pink);
+  background: var(--fm-pink-dim);
+}
+
+/* Footer with count */
+.colmenu__footer {
+  position: relative;
+  padding: var(--space-sm) var(--space-lg);
+  background: var(--fm-bg-header);
+  border-top: 1px solid var(--fm-border);
+  font-size: 0.6875rem;
+  color: var(--fm-text-muted);
+  text-align: center;
+  z-index: 1;
+}
+
+.colmenu__footer-count {
+  color: var(--fm-pink);
+  font-weight: 600;
+}
