@@ -6,13 +6,13 @@
  */
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { Athlete } from './types';
+import { Athlete, Cohort } from './types';
 import { generateAthleteAnalysis, rewritePitch, generateLegacyPitch } from './geminiService';
 import { calculateAthleticScore, calculateAcademicScore, findBestHistoricMatch } from './scoringEngine';
 import { DataHealthRing } from './DataHealthRing';
 import { updateAthlete } from '../../lib/athleteService';
 import {
-    X, Trophy, Briefcase, GraduationCap, User, Activity, Send, Pencil, Save, Share2, Target, ChevronLeft
+    X, Trophy, Briefcase, GraduationCap, User, Activity, Send, Share2, Target, ChevronLeft
 } from 'lucide-react';
 import { useViewport } from '../../lib/useViewport';
 
@@ -28,6 +28,7 @@ import {
     AdminTab,
     AlumniTab,
 } from './athlete-drawer';
+import { CohortSelector } from './athlete-drawer/components';
 
 interface AthleteDrawerV2Props {
     athlete: Athlete | null;
@@ -73,8 +74,7 @@ export const AthleteDrawerV2: React.FC<AthleteDrawerV2Props> = ({
     const [isRewritingPitch, setIsRewritingPitch] = useState(false);
     const [pitchCopied, setPitchCopied] = useState(false);
 
-    // Edit State
-    const [isEditing, setIsEditing] = useState(false);
+    // Form State
     const [formData, setFormData] = useState<Athlete | null>(null);
     const [quickEditField, setQuickEditField] = useState<string | null>(null);
 
@@ -144,17 +144,6 @@ export const AthleteDrawerV2: React.FC<AthleteDrawerV2Props> = ({
             });
         } else {
             setFormData({ ...formData, [field]: value });
-        }
-    };
-
-    const handleSave = async () => {
-        if (!formData || !athlete) return;
-        try {
-            await updateAthlete(athlete.id, formData);
-            onSave?.(formData);
-            setIsEditing(false);
-        } catch (err) {
-            console.error('Save failed:', err);
         }
     };
 
@@ -261,9 +250,13 @@ export const AthleteDrawerV2: React.FC<AthleteDrawerV2Props> = ({
                             )}
                         </h2>
                         <div className="drawer__meta">
-                            <span className={`fm-status ${isPlaced ? 'fm-status-placed' : 'fm-status-active'}`}>
-                                {athlete.cohort}
-                            </span>
+                            <CohortSelector
+                                value={formData.cohort}
+                                onChange={async (newCohort: Cohort) => {
+                                    await handleQuickSave('cohort', newCohort);
+                                }}
+                                disabled={isPlaced}
+                            />
                             <span>{athlete.sport}</span>
                             <span style={{ opacity: 0.4 }}>•</span>
                             <span style={{ fontWeight: 600 }}>{athlete.position?.primary}</span>
@@ -281,14 +274,6 @@ export const AthleteDrawerV2: React.FC<AthleteDrawerV2Props> = ({
                     >
                         <Share2 size={16} />
                     </button>
-                    <button
-                        onClick={() => isEditing ? handleSave() : setIsEditing(true)}
-                        className={`drawer__btn ${isEditing ? 'drawer__btn--active' : ''}`}
-                        title={isEditing ? "Save Changes" : "Edit Profile"}
-                    >
-                        {isEditing ? <Save size={16} /> : <Pencil size={16} />}
-                    </button>
-                    <div style={{ width: '1px', height: '24px', background: 'var(--fm-border)', margin: '0 4px' }} />
                     <button onClick={onClose} className="drawer__btn">
                         <X size={16} />
                     </button>
@@ -332,9 +317,8 @@ export const AthleteDrawerV2: React.FC<AthleteDrawerV2Props> = ({
                     <AthleticTab
                         formData={formData}
                         athlete={athlete}
-                        isEditing={isEditing}
                         initialFocus={initialFocus}
-                        onInputChange={handleInputChange}
+                        onQuickSave={handleQuickSave}
                     />
                 )}
 
@@ -392,8 +376,7 @@ export const AthleteDrawerV2: React.FC<AthleteDrawerV2Props> = ({
                 {activeTab === 'admin' && (
                     <AdminTab
                         formData={formData}
-                        isEditing={isEditing}
-                        onInputChange={handleInputChange}
+                        onQuickSave={handleQuickSave}
                     />
                 )}
             </main>
