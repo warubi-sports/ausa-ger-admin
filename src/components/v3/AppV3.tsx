@@ -2,6 +2,7 @@
 import React, { useState, lazy, Suspense } from 'react';
 import { Athlete, Cohort, CoachRequestFilters } from './types';
 import { useAthleteData } from './useAthleteData';
+import { useGlobalSearch } from './useGlobalSearch';
 import { useAuth } from '../../lib/auth';
 import { useViewport } from '../../lib/useViewport';
 import { Login } from '../Login';
@@ -46,6 +47,10 @@ const App: React.FC = () => {
     const [readinessFilter, setReadinessFilter] = useState<'All' | 'Ready' | 'Almost' | 'Incomplete'>('All');
     const [searchQuery, setSearchQuery] = useState('');
     const [isMagicSearching, setIsMagicSearching] = useState(false);
+    const [isGlobalSearch, setIsGlobalSearch] = useState(false);
+
+    // Global search hook for cross-cohort searching
+    const globalSearch = useGlobalSearch();
 
     // View State
     const [viewMode, setViewMode] = useState<'dashboard' | 'comparison'>('dashboard');
@@ -91,12 +96,17 @@ const App: React.FC = () => {
         athletes: athletes || [],
         activeCohort,
         activeSport,
-        searchQuery,
+        searchQuery: isGlobalSearch ? '' : searchQuery, // Don't filter locally when global search is active
         coachFilters,
         readinessFilter,
         sortConfigs,
         isGroupedByStatus,
     });
+
+    // Use global search results when active, otherwise use filtered athletes
+    const displayAthletes = isGlobalSearch && searchQuery.length >= 2
+        ? globalSearch.results
+        : filteredAthletes;
 
     // --- Event Handlers (extracted hook) ---
     const {
@@ -201,13 +211,33 @@ const App: React.FC = () => {
             {/* Mobile Header - Fixed at top on mobile */}
             <MobileHeader
                 searchQuery={searchQuery}
-                onSearchChange={setSearchQuery}
+                onSearchChange={(query) => {
+                    setSearchQuery(query);
+                    // Trigger global search when enabled and query is long enough
+                    if (isGlobalSearch && query.length >= 2) {
+                        globalSearch.search(query);
+                    } else if (isGlobalSearch && query.length < 2) {
+                        globalSearch.clear();
+                    }
+                }}
                 onSearchSubmit={handleMagicSearch}
                 onFilterOpen={() => setIsMobileFilterOpen(true)}
                 onAddAthleteOpen={() => setIsAddModalOpen(true)}
                 isMagicSearching={isMagicSearching}
                 hasActiveFilters={activeSport !== 'All' || readinessFilter !== 'All'}
                 viewMode={viewMode}
+                isGlobalSearch={isGlobalSearch}
+                onGlobalSearchToggle={() => {
+                    setIsGlobalSearch(!isGlobalSearch);
+                    // Clear results when toggling off
+                    if (isGlobalSearch) {
+                        globalSearch.clear();
+                    } else if (searchQuery.length >= 2) {
+                        // Trigger search when toggling on with existing query
+                        globalSearch.search(searchQuery);
+                    }
+                }}
+                isGlobalSearchLoading={globalSearch.loading}
             />
 
             {/* Mobile Bottom Nav - Fixed at bottom on mobile */}
@@ -267,7 +297,7 @@ const App: React.FC = () => {
                             <CoachRequestBanner
                                 filters={coachFilters}
                                 onClear={handleClearCoachFilters}
-                                resultCount={filteredAthletes.length}
+                                resultCount={displayAthletes.length}
                             />
                         )}
 
@@ -275,10 +305,10 @@ const App: React.FC = () => {
                         <div className="flex-1 overflow-hidden flex flex-col px-8 pb-6">
 
                             {/* READINESS WIDGET - Only for active pipelines */}
-                            {activeCohort !== 'Historic' && !coachFilters && (
+                            {activeCohort !== 'Historic' && !coachFilters && !isGlobalSearch && (
                                 <div className="pt-8 mb-4">
                                     <ReadinessWidget
-                                        athletes={filteredAthletes}
+                                        athletes={displayAthletes}
                                         activeFilter={readinessFilter}
                                         onFilterChange={setReadinessFilter}
                                         onQuickFix={handleQuickFix}
@@ -295,18 +325,19 @@ const App: React.FC = () => {
 
                             {/* MAIN TABLE VIEW */}
                             <AthleteTable
-                                athletes={filteredAthletes}
-                                groupedAthletes={groupedAthletes}
+                                athletes={displayAthletes}
+                                groupedAthletes={isGlobalSearch ? [['Search Results', displayAthletes]] : groupedAthletes}
                                 visibleColumnIds={visibleColumnIds}
                                 sortConfigs={sortConfigs}
-                                isGroupedByStatus={isGroupedByStatus}
+                                isGroupedByStatus={isGlobalSearch ? false : isGroupedByStatus}
                                 collapsedGroups={collapsedGroups}
                                 editingCell={editingCell}
                                 activeCohort={activeCohort}
-                                isLoading={athletesLoading}
-                                error={athletesError}
+                                isLoading={isGlobalSearch ? globalSearch.loading : athletesLoading}
+                                error={isGlobalSearch ? globalSearch.error : athletesError}
                                 coachFilters={coachFilters}
                                 readinessFilter={readinessFilter}
+                                isGlobalSearch={isGlobalSearch}
                                 onSort={handleSort}
                                 onToggleGroup={toggleGroup}
                                 onSelectAthlete={setSelectedAthlete}

@@ -22508,6 +22508,41 @@ select.addmodal__input {
   color: var(--fm-text-muted);
 }
 
+/* Global search toggle button */
+.mobile-header__global-toggle {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--fm-text-muted);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  z-index: 1;
+}
+
+.mobile-header__global-toggle:hover {
+  color: var(--fm-text-primary);
+  background: var(--fm-bg-secondary);
+}
+
+.mobile-header__global-toggle--active {
+  color: var(--fm-pink);
+  background: rgba(236, 72, 153, 0.15);
+}
+
+/* Adjust input padding when globe toggle is present */
+.mobile-header__search:has(.mobile-header__global-toggle) .mobile-header__search-input {
+  padding-left: 40px;
+}
+
 .mobile-header__action {
   width: 44px;
   height: 44px;

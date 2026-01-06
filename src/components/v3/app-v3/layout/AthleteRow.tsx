@@ -20,6 +20,7 @@ export interface AthleteRowProps {
     athlete: Athlete;
     visibleColumnIds: ColumnId[];
     editingCell: EditingCell;
+    showCohortBadge?: boolean;
     onSelectAthlete: (athlete: Athlete, focusField?: string | null) => void;
     onShareAthlete: (athlete: Athlete) => void;
     onCellCommit: (id: string, path: string, value: any) => void;
@@ -27,10 +28,19 @@ export interface AthleteRowProps {
     setAthleteFocusField: (field: string | null) => void;
 }
 
+// Get cohort badge color based on cohort type
+const getCohortBadgeStyle = (cohort: string): string => {
+    if (cohort === '2026') return 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
+    if (cohort === '2025') return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
+    if (cohort === 'Historic') return 'bg-amber-500/20 text-amber-400 border-amber-500/30';
+    return 'bg-slate-500/20 text-slate-400 border-slate-500/30';
+};
+
 export const AthleteRow: React.FC<AthleteRowProps> = ({
     athlete,
     visibleColumnIds,
     editingCell,
+    showCohortBadge = false,
     onSelectAthlete,
     onShareAthlete,
     onCellCommit,
@@ -55,7 +65,14 @@ export const AthleteRow: React.FC<AthleteRowProps> = ({
                     onClick={() => { setAthleteFocusField(null); onSelectAthlete(athlete, null); }}
                 >
                     <div className="font-semibold text-sm text-slate-100 group-hover/name:text-[var(--fm-pink)] transition-colors truncate">{athlete.fullName}</div>
-                    <div className="text-[11px] text-slate-500 leading-tight">{athlete.citizenship}</div>
+                    <div className="text-[11px] text-slate-500 leading-tight flex items-center gap-1.5">
+                        <span>{athlete.citizenship}</span>
+                        {showCohortBadge && athlete.cohort && (
+                            <span className={`px-1.5 py-0.5 text-[9px] font-bold uppercase rounded border ${getCohortBadgeStyle(athlete.cohort)}`}>
+                                {athlete.cohort}
+                            </span>
+                        )}
+                    </div>
                 </div>
             </div>
         </td>

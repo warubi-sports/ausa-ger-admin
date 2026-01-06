@@ -32,6 +32,7 @@ interface AthleteTableProps {
     error: string | null;
     coachFilters: CoachRequestFilters | null;
     readinessFilter: string;
+    isGlobalSearch?: boolean;
     onSort: (columnId: string, event: React.MouseEvent) => void;
     onToggleGroup: (status: string) => void;
     onSelectAthlete: (athlete: Athlete, focusField?: string | null) => void;
@@ -55,6 +56,7 @@ export const AthleteTable: React.FC<AthleteTableProps> = ({
     error,
     coachFilters,
     readinessFilter,
+    isGlobalSearch = false,
     onSort,
     onToggleGroup,
     onSelectAthlete,
@@ -97,6 +99,7 @@ export const AthleteTable: React.FC<AthleteTableProps> = ({
                             colSpan={visibleColumnIds.length + 2}
                             coachFilters={coachFilters}
                             readinessFilter={readinessFilter}
+                            isGlobalSearch={isGlobalSearch}
                         />
                     )}
 
@@ -121,6 +124,7 @@ export const AthleteTable: React.FC<AthleteTableProps> = ({
                                     athlete={athlete}
                                     visibleColumnIds={visibleColumnIds}
                                     editingCell={editingCell}
+                                    showCohortBadge={isGlobalSearch}
                                     onSelectAthlete={onSelectAthlete}
                                     onShareAthlete={onShareAthlete}
                                     onCellCommit={onCellCommit}
@@ -188,14 +192,20 @@ const ErrorRow: React.FC<{ colSpan: number; error: string; onRetry?: () => void 
     </tr>
 );
 
-const EmptyRow: React.FC<{ colSpan: number; coachFilters: CoachRequestFilters | null; readinessFilter: string }> = ({ colSpan, coachFilters, readinessFilter }) => (
+const EmptyRow: React.FC<{ colSpan: number; coachFilters: CoachRequestFilters | null; readinessFilter: string; isGlobalSearch?: boolean }> = ({ colSpan, coachFilters, readinessFilter, isGlobalSearch }) => (
     <tr>
         <td colSpan={colSpan} className="p-12 text-center text-slate-500">
             <div className="flex flex-col items-center gap-3">
                 <Search size={32} className="opacity-20" />
-                <p>No athletes found matching your current filters.</p>
-                {coachFilters && <p className="text-[var(--fm-pink)] text-xs">Try clearing the magic search request.</p>}
-                {readinessFilter !== 'All' && <p className="text-[var(--fm-pink)] text-xs">Showing only: <strong>{readinessFilter}</strong> profiles.</p>}
+                {isGlobalSearch ? (
+                    <p>No athletes found across all cohorts. Try a different search term.</p>
+                ) : (
+                    <>
+                        <p>No athletes found matching your current filters.</p>
+                        {coachFilters && <p className="text-[var(--fm-pink)] text-xs">Try clearing the magic search request.</p>}
+                        {readinessFilter !== 'All' && <p className="text-[var(--fm-pink)] text-xs">Showing only: <strong>{readinessFilter}</strong> profiles.</p>}
+                    </>
+                )}
             </div>
         </td>
     </tr>

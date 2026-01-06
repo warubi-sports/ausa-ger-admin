@@ -9,7 +9,7 @@
  */
 
 import React from 'react';
-import { Search, Plus, SlidersHorizontal, Loader2 } from 'lucide-react';
+import { Search, Plus, SlidersHorizontal, Loader2, Globe } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
 
 interface MobileHeaderProps {
@@ -21,6 +21,9 @@ interface MobileHeaderProps {
     isMagicSearching?: boolean;
     hasActiveFilters?: boolean;
     viewMode?: 'dashboard' | 'comparison';
+    isGlobalSearch?: boolean;
+    onGlobalSearchToggle?: () => void;
+    isGlobalSearchLoading?: boolean;
 }
 
 export const MobileHeader: React.FC<MobileHeaderProps> = ({
@@ -32,8 +35,12 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
     isMagicSearching = false,
     hasActiveFilters = false,
     viewMode = 'dashboard',
+    isGlobalSearch = false,
+    onGlobalSearchToggle,
+    isGlobalSearchLoading = false,
 }) => {
     const isCompareMode = viewMode === 'comparison';
+    const isSearching = isMagicSearching || isGlobalSearchLoading;
     return (
         <header className="mobile-header">
             {/* Logo */}
@@ -50,16 +57,26 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
                 </div>
             ) : (
                 <div className="mobile-header__search">
-                    <Search size={16} className="mobile-header__search-icon" />
+                    {/* Global search toggle */}
+                    {onGlobalSearchToggle && (
+                        <button
+                            onClick={onGlobalSearchToggle}
+                            className={`mobile-header__global-toggle ${isGlobalSearch ? 'mobile-header__global-toggle--active' : ''}`}
+                            aria-label={isGlobalSearch ? 'Search current cohort' : 'Search all cohorts'}
+                            title={isGlobalSearch ? 'Searching all cohorts' : 'Search all cohorts'}
+                        >
+                            <Globe size={16} />
+                        </button>
+                    )}
                     <input
                         type="text"
-                        placeholder="Search athletes..."
+                        placeholder={isGlobalSearch ? "Search all cohorts..." : "Search athletes..."}
                         className="mobile-header__search-input"
                         value={searchQuery}
                         onChange={(e) => onSearchChange(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && onSearchSubmit(searchQuery)}
                     />
-                    {isMagicSearching && (
+                    {isSearching && (
                         <div className="absolute right-3 top-1/2 -translate-y-1/2">
                             <Loader2 size={16} className="animate-spin text-[var(--fm-pink)]" />
                         </div>
