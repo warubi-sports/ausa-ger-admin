@@ -5,7 +5,7 @@
  * Uses BEM naming: .tickets-panel__*
  */
 import React, { useState } from 'react';
-import { X, Plus, Bug, Lightbulb, Palette, Clock, CheckCircle, Loader2, AlertCircle } from 'lucide-react';
+import { X, Plus, Bug, Lightbulb, Palette, Clock, CheckCircle, Loader2, AlertCircle, Archive } from 'lucide-react';
 import { useTickets } from '../../lib/feedbackQueries';
 import { TicketDetail } from './TicketDetail';
 import type { FeedbackTicket, TicketCategory, TicketStatus } from './types';
@@ -16,7 +16,7 @@ interface FeedbackPanelProps {
   onNewTicket: () => void;
 }
 
-const STATUS_FILTERS = ['All', 'Open', 'In Progress', 'Resolved'] as const;
+const STATUS_FILTERS = ['All', 'Open', 'In Progress', 'Resolved', 'Archived'] as const;
 
 const CATEGORY_ICONS: Record<TicketCategory, React.ReactNode> = {
   Bug: <Bug size={14} />,
@@ -27,7 +27,8 @@ const CATEGORY_ICONS: Record<TicketCategory, React.ReactNode> = {
 const STATUS_COLORS: Record<TicketStatus, string> = {
   'Open': 'var(--fm-amber)',
   'In Progress': 'var(--fm-cyan)',
-  'Resolved': 'var(--fm-green)'
+  'Resolved': 'var(--fm-green)',
+  'Archived': 'var(--fm-text-muted)'
 };
 
 function formatDate(dateStr: string) {
@@ -121,7 +122,8 @@ export const FeedbackPanel: React.FC<FeedbackPanelProps> = ({ isOpen, onClose, o
                   className="tickets-panel__item-status"
                   style={{ color: STATUS_COLORS[ticket.status] }}
                 >
-                  {ticket.status === 'Resolved' ? <CheckCircle size={14} /> : <Clock size={14} />}
+                  {ticket.status === 'Resolved' ? <CheckCircle size={14} /> :
+                   ticket.status === 'Archived' ? <Archive size={14} /> : <Clock size={14} />}
                 </div>
               </div>
             ))}

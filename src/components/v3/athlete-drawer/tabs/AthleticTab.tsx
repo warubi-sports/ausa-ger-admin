@@ -57,23 +57,21 @@ export const AthleticTab: React.FC<AthleticTabProps> = ({
                 <InlineEdit
                     label="Primary Pos"
                     value={formData.position?.primary}
-                    field="position"
-                    nestedField="primary"
+                    field="position_primary"
                     placeholder="e.g. CM, ST, GK"
                     onSave={onQuickSave}
                 />
                 <InlineEdit
                     label="Secondary Pos"
                     value={formData.position?.secondary}
-                    field="position"
-                    nestedField="secondary"
+                    field="position_secondary"
                     placeholder="Optional"
                     onSave={onQuickSave}
                 />
                 <InlineEdit
                     label="Strong Foot"
                     value={formData.strongFoot}
-                    field="strongFoot"
+                    field="strong_foot"
                     type="select"
                     options={FOOT_OPTIONS}
                     icon={<Footprints size={14}/>}
@@ -82,7 +80,7 @@ export const AthleticTab: React.FC<AthleticTabProps> = ({
                 <InlineEdit
                     label="Height (cm)"
                     value={formData.heightCm}
-                    field="heightCm"
+                    field="height_cm"
                     type="number"
                     icon={<Ruler size={14}/>}
                     placeholder="e.g. 185"
@@ -93,7 +91,7 @@ export const AthleticTab: React.FC<AthleticTabProps> = ({
                 <InlineEdit
                     label="Weight (kg)"
                     value={formData.weightKg}
-                    field="weightKg"
+                    field="weight_kg"
                     type="number"
                     icon={<Scale size={14}/>}
                     placeholder="e.g. 75"
