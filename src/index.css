@@ -1229,6 +1229,331 @@
 }
 
 /* ============================================
+   PLACEMENT SUCCESS MODAL
+   FM-Style celebratory modal with gold/amber theme
+   ============================================ */
+
+/* Backdrop with darker overlay */
+.placement__backdrop {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%);
+  backdrop-filter: blur(8px);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl);
+  animation: placement-fade-in 0.2s ease-out;
+}
+
+@keyframes placement-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Modal container */
+.placement__modal {
+  position: relative;
+  background: var(--fm-bg-secondary);
+  border: 1px solid var(--fm-border);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    0 25px 50px -12px rgba(0, 0, 0, 0.5),
+    0 0 80px rgba(245, 158, 11, 0.15);
+  overflow: hidden;
+  width: 100%;
+  max-width: 28rem;
+  animation: placement-zoom-in 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes placement-zoom-in {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Subtle gold gradient overlay */
+.placement__modal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.05) 0%, rgba(15, 23, 42, 0) 40%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* === HEADER - Celebratory gold banner === */
+.placement__header {
+  position: relative;
+  padding: var(--space-2xl) var(--space-xl);
+  background: linear-gradient(135deg, #d97706 0%, #f59e0b 50%, #fbbf24 100%);
+  text-align: center;
+  overflow: hidden;
+  z-index: 1;
+}
+
+/* Floating trophy decorations */
+.placement__header::before,
+.placement__header::after {
+  content: '🏆';
+  position: absolute;
+  font-size: 5rem;
+  opacity: 0.15;
+  pointer-events: none;
+}
+
+.placement__header::before {
+  top: -1.5rem;
+  right: -1rem;
+  transform: rotate(15deg);
+}
+
+.placement__header::after {
+  bottom: -1rem;
+  left: -1rem;
+  transform: rotate(-15deg);
+}
+
+/* Trophy icon container */
+.placement__trophy {
+  width: 4rem;
+  height: 4rem;
+  margin: 0 auto var(--space-md);
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.placement__trophy svg {
+  color: white;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+.placement__title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: white;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  margin-bottom: var(--space-xs);
+}
+
+.placement__subtitle {
+  font-size: 0.875rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* === BODY === */
+.placement__body {
+  position: relative;
+  padding: var(--space-xl);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+/* Form group */
+.placement__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.placement__label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--fm-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.placement__label svg {
+  color: #f59e0b;
+}
+
+/* Input styling */
+.placement__input {
+  width: 100%;
+  padding: var(--space-md) var(--space-lg);
+  background: var(--fm-bg-tertiary);
+  border: 1px solid var(--fm-border);
+  border-radius: var(--radius-md);
+  font-size: 0.9375rem;
+  color: var(--fm-text-primary);
+  transition: all 0.15s ease;
+}
+
+.placement__input:focus {
+  outline: none;
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+}
+
+.placement__input::placeholder {
+  color: var(--fm-text-muted);
+}
+
+.placement__input--highlight {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.placement__input--money {
+  font-family: var(--fm-font-mono);
+  color: #10b981;
+}
+
+/* Two-column row */
+.placement__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-md);
+}
+
+/* Select styling */
+.placement__select {
+  width: 100%;
+  padding: var(--space-md) var(--space-lg);
+  background: var(--fm-bg-tertiary);
+  border: 1px solid var(--fm-border);
+  border-radius: var(--radius-md);
+  font-size: 0.9375rem;
+  color: var(--fm-text-primary);
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 2.5rem;
+  transition: all 0.15s ease;
+}
+
+.placement__select:focus {
+  outline: none;
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+}
+
+/* === CHECKBOX CARD === */
+.placement__checkbox-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background: var(--fm-bg-tertiary);
+  border: 1px solid var(--fm-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.placement__checkbox-card:hover {
+  background: var(--fm-bg-header);
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.placement__checkbox-card--active {
+  background: rgba(245, 158, 11, 0.08);
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+/* Custom checkbox */
+.placement__checkbox {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--fm-border);
+  background: var(--fm-bg-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+  margin-top: 2px;
+}
+
+.placement__checkbox--checked {
+  background: linear-gradient(135deg, #d97706, #f59e0b);
+  border-color: #f59e0b;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+}
+
+.placement__checkbox--checked svg {
+  color: white;
+}
+
+.placement__checkbox-text h4 {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--fm-text-primary);
+  margin-bottom: var(--space-xs);
+}
+
+.placement__checkbox-text p {
+  font-size: 0.75rem;
+  color: var(--fm-text-muted);
+  line-height: 1.4;
+}
+
+/* === FOOTER / ACTIONS === */
+.placement__actions {
+  display: flex;
+  gap: var(--space-md);
+  padding-top: var(--space-sm);
+}
+
+.placement__btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border: 1px solid var(--fm-border);
+  background: var(--fm-bg-tertiary);
+  color: var(--fm-text-secondary);
+}
+
+.placement__btn:hover {
+  background: var(--fm-bg-header);
+  color: var(--fm-text-primary);
+}
+
+.placement__btn--confirm {
+  background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+  border-color: #f59e0b;
+  color: white;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+}
+
+.placement__btn--confirm:hover:not(:disabled) {
+  background: linear-gradient(135deg, #b45309 0%, #d97706 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.35);
+}
+
+.placement__btn--confirm:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ============================================
    SPACING UTILITY CLASSES
    Bridge between Tailwind and CSS Variables
    Use these instead of raw p-*, px-*, py-*, gap-*
