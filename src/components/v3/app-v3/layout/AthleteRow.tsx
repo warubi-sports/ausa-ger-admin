@@ -39,7 +39,7 @@ export const AthleteRow: React.FC<AthleteRowProps> = ({
 }) => (
     <tr className="group">
         {/* Fixed Name Column - FM squad list style with pink accent on hover */}
-        <td className="sticky left-0 z-20 !pl-1 !pr-4 border-l-2 border-l-transparent group-hover:border-l-[var(--fm-pink)]">
+        <td className="sticky left-0 z-20 !pl-1 !pr-4 border-l-2 border-l-transparent group-hover:border-l-[var(--fm-pink)] bg-[var(--fm-bg-primary)] group-hover:bg-[var(--fm-bg-secondary)] shadow-[4px_0_8px_-2px_rgba(0,0,0,0.4)]">
             <div className="flex items-center gap-3">
                 {/* FM-style Avatar */}
                 <div
@@ -78,7 +78,7 @@ export const AthleteRow: React.FC<AthleteRowProps> = ({
         ))}
 
         {/* Action Column - FM style buttons */}
-        <td className="sticky right-0 z-20 fm-action-cell">
+        <td className="sticky right-0 z-20 fm-action-cell bg-[var(--fm-bg-primary)] group-hover:bg-[var(--fm-bg-secondary)] shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.4)]">
             <div className="fm-action-group">
                 <button
                     onClick={() => onShareAthlete(athlete)}

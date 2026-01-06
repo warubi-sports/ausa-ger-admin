@@ -26,7 +26,7 @@ export const TableHeader: React.FC<TableHeaderProps> = ({ visibleColumnIds, sort
         <tr>
             {/* Fixed Name Column */}
             <th
-                className="sticky left-0 z-50 cursor-pointer group"
+                className="sticky left-0 z-50 cursor-pointer group bg-[var(--fm-bg-secondary)] shadow-[4px_0_8px_-2px_rgba(0,0,0,0.4)]"
                 onClick={(e) => onSort('fullName', e)}
             >
                 <div className="flex items-center gap-1.5">
@@ -68,7 +68,7 @@ export const TableHeader: React.FC<TableHeaderProps> = ({ visibleColumnIds, sort
                 );
             })}
 
-            <th className="sticky right-0 z-50 text-right">
+            <th className="sticky right-0 z-50 text-right bg-[var(--fm-bg-secondary)] shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.4)]">
                 Action
             </th>
         </tr>
