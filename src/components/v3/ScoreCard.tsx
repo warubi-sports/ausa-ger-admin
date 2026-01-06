@@ -30,7 +30,7 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({ scores, onChange }) => {
                     sublabel="Scout assessment"
                     value={scores.eyeTest || 0}
                     editable
-                    onChange={(val) => onChange?.('eyeTest', val)}
+                    onChange={(val) => onChange?.('scores', val, 'eyeTest')}
                 />
 
                 <div className="drawer__divider" />
