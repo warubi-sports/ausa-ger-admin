@@ -4639,6 +4639,8 @@ h4, h5, h6 {
   left: 126px;
   z-index: 5;
   background: var(--bg-secondary);
+  /* Shadow on right edge for visual separation when scrolling */
+  box-shadow: 4px 0 8px -2px rgba(0, 0, 0, 0.4);
 }
 
 /* Completeness column sizing */
@@ -4652,12 +4654,12 @@ h4, h5, h6 {
   justify-content: center;
 }
 
-/* Sticky columns hover state */
+/* Sticky columns hover state - use OPAQUE background, not transparent */
 .grid-body-row:hover .grid-body-cell.sticky-col,
 .grid-body-row:hover .grid-body-cell.sticky-col-2,
 .grid-body-row:hover .grid-body-cell.sticky-col-3,
 .grid-body-row:hover .grid-body-cell.sticky-col-4 {
-  background: rgba(245, 158, 11, 0.08);
+  background: #2a2a45; /* Opaque hover color instead of transparent */
 }
 
 /* Sticky columns zebra for even rows */
@@ -4666,6 +4668,14 @@ h4, h5, h6 {
 .grid-body-row.row-even .grid-body-cell.sticky-col-3,
 .grid-body-row.row-even .grid-body-cell.sticky-col-4 {
   background: var(--bg-secondary);
+}
+
+/* Zebra rows hover - also opaque */
+.grid-body-row.row-even:hover .grid-body-cell.sticky-col,
+.grid-body-row.row-even:hover .grid-body-cell.sticky-col-2,
+.grid-body-row.row-even:hover .grid-body-cell.sticky-col-3,
+.grid-body-row.row-even:hover .grid-body-cell.sticky-col-4 {
+  background: #2a2a45;
 }
 
 /* Completeness Badge */
