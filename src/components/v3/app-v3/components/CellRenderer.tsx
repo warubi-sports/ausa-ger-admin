@@ -14,7 +14,7 @@ import {
 import { Athlete } from '../../types';
 import { ColumnId, ColumnDef, ALL_COLUMNS } from '../config/columns';
 import { DataHealthRing } from '../../DataHealthRing';
-import { getStatusColor, getAge, getScoreColor, getEditPath, getInitialEditValue } from '../helpers';
+import { getAge, getEditPath, getInitialEditValue } from '../helpers';
 import { StarRating, PositionBadge } from '../../ui';
 
 interface EditingCell {
@@ -113,9 +113,10 @@ export const CellRenderer: React.FC<CellRendererProps> = ({
 
         case 'status':
             return (
-                <div onDoubleClick={onDoubleClick} className={`px-2 py-1 rounded text-xs font-bold border w-fit ${getStatusColor(athlete.status)} cursor-pointer`}>
-                    {athlete.status}
-                </div>
+                <StatusBadgeCell
+                    status={athlete.status}
+                    onDoubleClick={onDoubleClick}
+                />
             );
 
         case 'eligibility':
@@ -264,30 +265,77 @@ export const CellRenderer: React.FC<CellRendererProps> = ({
 
 // --- Sub-components ---
 
-const MatchScoreCell: React.FC<{ score: number }> = ({ score }) => {
-    // FM-style match score colors
-    let scoreColor = 'text-[var(--fm-text-muted)]';
-    if (score >= 90) scoreColor = 'text-[var(--fm-pink)] font-bold';
-    else if (score >= 70) scoreColor = 'text-[var(--fm-cyan)] font-bold';
-    else if (score >= 50) scoreColor = 'text-[var(--fm-score-mid)]';
+/**
+ * StatusBadgeCell - FM-Style Pipeline Status Badge
+ * Uses table__status CSS classes for consistent styling.
+ */
+const StatusBadgeCell: React.FC<{ status: string; onDoubleClick?: () => void }> = ({ status, onDoubleClick }) => {
+    // Map status to CSS variant
+    const getStatusVariant = (s: string): string => {
+        switch (s) {
+            case 'Placed': return 'table__status--placed';
+            case 'Building Profile': return 'table__status--building';
+            case 'Ready to Promote': return 'table__status--ready';
+            case 'Indecisive': return 'table__status--indecisive';
+            case 'Unresponsive': return 'table__status--unresponsive';
+            case 'Lost': return 'table__status--lost';
+            default: return 'table__status--default';
+        }
+    };
 
     return (
-        <div className="flex items-center gap-2">
-            <span className={`text-lg tabular-nums ${scoreColor}`}>{score}%</span>
-            {score >= 90 && <Sparkles size={12} className="text-[var(--fm-pink)] animate-pulse" />}
+        <div
+            className={`table__status ${getStatusVariant(status)}`}
+            onDoubleClick={onDoubleClick}
+        >
+            {status}
         </div>
     );
 };
 
-const EligibilityCell: React.FC<{ eligibility: { status: string } }> = ({ eligibility }) => (
-    <div className="flex items-center gap-2 text-slate-300">
-        <div className={`w-2 h-2 rounded-full ${
-            eligibility.status === 'Green' ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' :
-            eligibility.status === 'Red' ? 'bg-red-500' : 'bg-yellow-500'
-        }`} />
-        {eligibility.status}
-    </div>
-);
+/**
+ * MatchScoreCell - FM-Style Match Percentage Display
+ * Uses table__match CSS classes for glowing number styling.
+ */
+const MatchScoreCell: React.FC<{ score: number }> = ({ score }) => {
+    // Map score to CSS variant
+    const getMatchVariant = (s: number): string => {
+        if (s >= 90) return 'table__match--high';
+        if (s >= 70) return 'table__match--good';
+        if (s >= 50) return 'table__match--medium';
+        return 'table__match--low';
+    };
+
+    return (
+        <div className={`table__match ${getMatchVariant(score)}`}>
+            <span className="table__match-value">{score}%</span>
+            {score >= 90 && <Sparkles size={12} className="table__match-sparkle" />}
+        </div>
+    );
+};
+
+/**
+ * EligibilityCell - FM-Style NCAA Eligibility Status
+ * Uses table__eligibility CSS classes for glowing dot + label styling.
+ */
+const EligibilityCell: React.FC<{ eligibility: { status: string } }> = ({ eligibility }) => {
+    // Map eligibility to CSS variant
+    const getEligibilityVariant = (status: string): string => {
+        switch (status) {
+            case 'Green': return 'table__eligibility--green';
+            case 'Red': return 'table__eligibility--red';
+            case 'Yellow': return 'table__eligibility--yellow';
+            default: return 'table__eligibility--yellow';
+        }
+    };
+
+    return (
+        <div className={`table__eligibility ${getEligibilityVariant(eligibility.status)}`}>
+            <span className="table__eligibility-dot" />
+            {eligibility.status}
+        </div>
+    );
+};
 
 const ScoresCompositeCell: React.FC<{ scores: { athletic: number; academic: number; eyeTest: number } }> = ({ scores }) => (
     <div className="flex items-center gap-3">

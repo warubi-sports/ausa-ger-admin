@@ -995,6 +995,239 @@
   margin-top: 4px;
 }
 
+/* =====================================================
+   TABLE CELL COMPONENTS - FM-Style Data Display
+   ===================================================== */
+
+/* === STATUS BADGE (Pipeline status) === */
+.table__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle shine overlay */
+.table__status::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+/* Status variants */
+.table__status--placed {
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.2) 0%, rgba(16, 185, 129, 0.1) 100%);
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.3);
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.15);
+}
+
+.table__status--placed:hover {
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.3) 0%, rgba(16, 185, 129, 0.15) 100%);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+}
+
+.table__status--building {
+  background: linear-gradient(180deg, rgba(99, 102, 241, 0.2) 0%, rgba(99, 102, 241, 0.1) 100%);
+  color: #a5b4fc;
+  border-color: rgba(99, 102, 241, 0.3);
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.15);
+}
+
+.table__status--building:hover {
+  background: linear-gradient(180deg, rgba(99, 102, 241, 0.3) 0%, rgba(99, 102, 241, 0.15) 100%);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+}
+
+.table__status--ready {
+  background: linear-gradient(180deg, rgba(236, 72, 153, 0.2) 0%, rgba(236, 72, 153, 0.1) 100%);
+  color: var(--fm-pink);
+  border-color: rgba(236, 72, 153, 0.3);
+  box-shadow: 0 2px 8px rgba(236, 72, 153, 0.15);
+}
+
+.table__status--ready:hover {
+  background: linear-gradient(180deg, rgba(236, 72, 153, 0.3) 0%, rgba(236, 72, 153, 0.15) 100%);
+  box-shadow: 0 4px 12px rgba(236, 72, 153, 0.25);
+}
+
+.table__status--indecisive {
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.2) 0%, rgba(245, 158, 11, 0.1) 100%);
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.3);
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.15);
+}
+
+.table__status--indecisive:hover {
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.3) 0%, rgba(245, 158, 11, 0.15) 100%);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+}
+
+.table__status--unresponsive,
+.table__status--lost {
+  background: linear-gradient(180deg, rgba(239, 68, 68, 0.2) 0%, rgba(239, 68, 68, 0.1) 100%);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.3);
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.15);
+}
+
+.table__status--unresponsive:hover,
+.table__status--lost:hover {
+  background: linear-gradient(180deg, rgba(239, 68, 68, 0.3) 0%, rgba(239, 68, 68, 0.15) 100%);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+}
+
+.table__status--default {
+  background: var(--fm-bg-tertiary);
+  color: var(--fm-text-muted);
+  border-color: var(--fm-border);
+}
+
+/* === ELIGIBILITY INDICATOR === */
+.table__eligibility {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: var(--radius-md);
+  background: var(--fm-bg-tertiary);
+  border: 1px solid var(--fm-border);
+}
+
+.table__eligibility-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.table__eligibility--green .table__eligibility-dot {
+  background: #10b981;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.table__eligibility--green {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.25);
+  color: #34d399;
+}
+
+.table__eligibility--yellow .table__eligibility-dot {
+  background: #f59e0b;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.table__eligibility--yellow {
+  background: rgba(245, 158, 11, 0.1);
+  border-color: rgba(245, 158, 11, 0.25);
+  color: #fbbf24;
+}
+
+.table__eligibility--red .table__eligibility-dot {
+  background: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.table__eligibility--red {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.25);
+  color: #f87171;
+}
+
+/* === MATCH SCORE (Percentage) === */
+.table__match {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--fm-font-mono);
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+.table__match-value {
+  min-width: 36px;
+}
+
+.table__match--high {
+  color: var(--fm-pink);
+}
+
+.table__match--high .table__match-icon {
+  color: var(--fm-pink);
+  animation: pulse 2s infinite;
+}
+
+.table__match--good {
+  color: var(--fm-cyan);
+}
+
+.table__match--medium {
+  color: var(--fm-score-mid);
+}
+
+.table__match--low {
+  color: var(--fm-text-muted);
+}
+
+/* Match bar variant (optional) */
+.table__match-bar {
+  width: 48px;
+  height: 6px;
+  background: var(--fm-bg-tertiary);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.table__match-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.table__match--high .table__match-bar-fill {
+  background: linear-gradient(90deg, var(--fm-pink), #f472b6);
+}
+
+.table__match--good .table__match-bar-fill {
+  background: linear-gradient(90deg, var(--fm-cyan), #67e8f9);
+}
+
+.table__match--medium .table__match-bar-fill {
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+.table__match--low .table__match-bar-fill {
+  background: var(--fm-bg-header);
+}
+
+/* Match sparkle animation for high scores */
+.table__match-sparkle {
+  color: var(--fm-pink);
+  animation: sparkle-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes sparkle-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.1); }
+}
+
 /* ============================================
    SPACING UTILITY CLASSES
    Bridge between Tailwind and CSS Variables
