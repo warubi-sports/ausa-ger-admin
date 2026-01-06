@@ -22636,6 +22636,17 @@ select.addmodal__input {
   color: var(--fm-text-primary);
 }
 
+/* Upload error message */
+.feedback__upload-error {
+  padding: var(--space-sm) var(--space-md);
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: var(--radius-md);
+  color: #fca5a5;
+  font-size: 0.75rem;
+  margin-bottom: var(--space-sm);
+}
+
 /* Title input in feedback form */
 .feedback__title-input {
   width: 100%;

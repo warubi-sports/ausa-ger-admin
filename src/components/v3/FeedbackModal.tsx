@@ -14,6 +14,7 @@ export const FeedbackModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
     const [screenshot, setScreenshot] = useState<string | null>(null);
     const [category, setCategory] = useState<'Bug' | 'Feature' | 'Design' | null>(null);
     const [isDragging, setIsDragging] = useState(false);
+    const [uploadError, setUploadError] = useState<string | null>(null);
 
     // Refs
     const modalRef = useRef<HTMLDivElement>(null);
@@ -89,11 +90,16 @@ export const FeedbackModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
         try {
             // 1. Upload screenshot if present
             let screenshotUrl = null;
+            setUploadError(null);
             if (screenshot && user?.id) {
                 try {
                     screenshotUrl = await uploadScreenshot(screenshot, user.id);
-                } catch (err) {
-                    console.warn('Screenshot upload failed, continuing without:', err);
+                    console.log('Screenshot uploaded successfully:', screenshotUrl);
+                } catch (err: any) {
+                    const errorMsg = err?.message || err?.error || String(err);
+                    console.error('Screenshot upload failed:', errorMsg, err);
+                    setUploadError(`Screenshot upload failed: ${errorMsg}`);
+                    // Continue without screenshot
                 }
             }
 
@@ -129,6 +135,7 @@ export const FeedbackModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
         setFeedback('');
         setScreenshot(null);
         setCategory(null);
+        setUploadError(null);
         onClose();
     };
 
@@ -237,6 +244,12 @@ export const FeedbackModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
                                     </div>
                                 )}
                             </div>
+
+                            {uploadError && (
+                                <div className="feedback__upload-error">
+                                    ⚠️ {uploadError}
+                                </div>
+                            )}
 
                             <input
                                 type="text"
