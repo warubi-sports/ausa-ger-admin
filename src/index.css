@@ -1378,6 +1378,218 @@
 }
 
 /* ============================================
+   AI SEARCH NOTIFICATION BANNER
+   FM-Style search active indicator with pink accent
+   ============================================ */
+
+/* Main banner container */
+.search__banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  padding: var(--space-md) var(--space-xl);
+  background: linear-gradient(135deg,
+    rgba(236, 72, 153, 0.12) 0%,
+    rgba(168, 85, 247, 0.08) 50%,
+    rgba(99, 102, 241, 0.06) 100%
+  );
+  border-bottom: 1px solid rgba(236, 72, 153, 0.25);
+  animation: search-slide-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+/* Subtle glow line at bottom */
+.search__banner::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    var(--fm-pink) 30%,
+    var(--fm-pink) 70%,
+    transparent 100%
+  );
+  opacity: 0.6;
+}
+
+@keyframes search-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Left content group */
+.search__content {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  flex: 1;
+  min-width: 0;
+}
+
+/* Sparkle icon container */
+.search__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg,
+    rgba(236, 72, 153, 0.2) 0%,
+    rgba(168, 85, 247, 0.15) 100%
+  );
+  border: 1px solid rgba(236, 72, 153, 0.3);
+  border-radius: var(--radius-md);
+  color: var(--fm-pink);
+  flex-shrink: 0;
+  animation: search-icon-pulse 2s ease-in-out infinite;
+}
+
+@keyframes search-icon-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 12px 2px rgba(236, 72, 153, 0.3);
+  }
+}
+
+/* Text content wrapper */
+.search__text {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+/* "AI Search Active" label */
+.search__label {
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--fm-pink);
+  white-space: nowrap;
+}
+
+/* The actual query text */
+.search__query {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--fm-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 300px;
+}
+
+/* Quoted text styling */
+.search__query-value {
+  color: var(--fm-text-primary);
+  font-weight: 700;
+}
+
+/* Separator dot */
+.search__separator {
+  color: rgba(236, 72, 153, 0.5);
+  font-size: 0.75rem;
+}
+
+/* Filter hints */
+.search__filters {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--fm-text-muted);
+  white-space: nowrap;
+}
+
+/* Result count badge */
+.search__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  border-radius: var(--radius-md);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Success state (matches found) */
+.search__badge--success {
+  background: linear-gradient(135deg,
+    rgba(16, 185, 129, 0.2) 0%,
+    rgba(16, 185, 129, 0.1) 100%
+  );
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #34d399;
+}
+
+/* Empty state (no matches) */
+.search__badge--empty {
+  background: linear-gradient(135deg,
+    rgba(239, 68, 68, 0.2) 0%,
+    rgba(239, 68, 68, 0.1) 100%
+  );
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #f87171;
+}
+
+/* Clear button */
+.search__btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-md);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--fm-text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.search__btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(236, 72, 153, 0.3);
+  color: var(--fm-text-primary);
+  transform: translateY(-1px);
+}
+
+.search__btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.search__btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.4);
+}
+
+/* Button icon */
+.search__btn-icon {
+  opacity: 0.7;
+}
+
+.search__btn:hover .search__btn-icon {
+  opacity: 1;
+}
+
+/* ============================================
    PLACEMENT SUCCESS MODAL
    FM-Style celebratory modal with gold/amber theme
    ============================================ */

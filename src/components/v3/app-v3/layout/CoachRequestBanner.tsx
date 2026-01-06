@@ -1,12 +1,12 @@
 /**
- * CoachRequestBanner - Shows active AI coach search filters
+ * CoachRequestBanner - FM-Style AI Search Notification Banner
  *
- * Displays when magic search is active with a summary of the filters
- * and a button to clear them.
+ * Premium banner showing active AI search filters with pink accent styling.
+ * Uses search__* CSS classes for consistent FM design.
  */
 
 import React from 'react';
-import { Sparkles, XCircle } from 'lucide-react';
+import { Sparkles, X } from 'lucide-react';
 import { CoachRequestFilters } from '../../types';
 
 interface CoachRequestBannerProps {
@@ -22,41 +22,54 @@ export const CoachRequestBanner: React.FC<CoachRequestBannerProps> = ({
 }) => {
     const activeFilterKeys = Object.keys(filters).filter(k => k !== 'summary');
 
+    // Determine badge variant
+    const getBadgeClass = (): string => {
+        if (resultCount === undefined) return '';
+        return resultCount === 0 ? 'search__badge--empty' : 'search__badge--success';
+    };
+
     return (
-        <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-8 py-3 flex items-center justify-between animate-in slide-in-from-top-2 shadow-lg">
-            <div className="flex items-center gap-3">
-                <div className="p-1.5 bg-white/20 rounded-lg">
-                    <Sparkles className="text-indigo-100" size={16} />
+        <div className="search__banner">
+            {/* Left content: icon + text + badge */}
+            <div className="search__content">
+                {/* Sparkle icon */}
+                <div className="search__icon">
+                    <Sparkles size={16} strokeWidth={2.5} />
                 </div>
-                <div className="text-sm">
-                    <span className="font-bold opacity-80 uppercase tracking-wider text-xs mr-2">
-                        AI Search Active:
+
+                {/* Text content */}
+                <div className="search__text">
+                    <span className="search__label">AI Search Active:</span>
+                    <span className="search__query">
+                        "<span className="search__query-value">{filters.summary}</span>"
                     </span>
-                    <span className="font-bold">"{filters.summary}"</span>
+
                     {activeFilterKeys.length > 0 && (
                         <>
-                            <span className="mx-2 opacity-50">•</span>
-                            <span className="opacity-80 text-xs">
+                            <span className="search__separator">•</span>
+                            <span className="search__filters">
                                 Filtering by {activeFilterKeys.join(', ')}
                             </span>
                         </>
                     )}
                 </div>
+
                 {/* Result count badge */}
                 {resultCount !== undefined && (
-                    <span className={`text-xs font-bold px-2 py-0.5 rounded ${
-                        resultCount === 0 ? 'bg-red-500/30 text-red-100' : 'bg-emerald-500/30 text-emerald-100'
-                    }`}>
+                    <span className={`search__badge ${getBadgeClass()}`}>
                         {resultCount} match{resultCount !== 1 ? 'es' : ''}
                     </span>
                 )}
             </div>
+
+            {/* Clear button */}
             <button
                 onClick={onClear}
                 aria-label="Clear AI search filters"
-                className="flex items-center gap-1.5 text-xs bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg transition-all font-bold hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-white/50 focus:ring-offset-2 focus:ring-offset-indigo-600"
+                className="search__btn"
             >
-                <XCircle size={14} /> Clear
+                <X size={14} className="search__btn-icon" />
+                Clear
             </button>
         </div>
     );
