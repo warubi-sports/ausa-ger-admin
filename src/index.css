@@ -22739,13 +22739,18 @@ select.addmodal__input {
   /* Make main content scrollable on mobile */
   main {
     overflow-y: auto !important;
+    overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
   }
 
-  /* Ensure data view container scrolls */
-  main > div.flex-1 {
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch;
+  /* Remove overflow-hidden from all child containers */
+  main .overflow-hidden {
+    overflow: visible !important;
+  }
+
+  /* Ensure data view container doesn't clip content */
+  main .flex-1.overflow-hidden {
+    overflow: visible !important;
   }
 
   /* Readiness widget - compact on mobile */
