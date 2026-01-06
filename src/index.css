@@ -19738,6 +19738,532 @@ h4, h5, h6 {
   font-weight: 800;
 }
 
+/* ===================================================================
+   FULL SEASON HISTORY PANEL - Premium Redesign
+   =================================================================== */
+
+/* === HISTORY COLUMN (Prospect / Match side) === */
+.comp__history-column {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* === HISTORY HEADER (Athlete info card at top) === */
+.comp__history-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
+  padding-top: calc(var(--space-xl) + 4px);
+  background: var(--fm-bg-tertiary);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border: 2px solid var(--fm-border);
+  border-bottom: none;
+  overflow: hidden;
+}
+
+/* Top accent stripe */
+.comp__history-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+}
+
+/* Gradient overlay */
+.comp__history-header::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+.comp__history-header--prospect::before {
+  background: linear-gradient(90deg, var(--fm-cyan), #0891b2);
+}
+
+.comp__history-header--prospect::after {
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.1) 0%, transparent 60%);
+}
+
+.comp__history-header--prospect {
+  border-color: rgba(34, 211, 238, 0.4);
+}
+
+.comp__history-header--match::before {
+  background: linear-gradient(90deg, #fbbf24, #d97706);
+}
+
+.comp__history-header--match::after {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.1) 0%, transparent 60%);
+}
+
+.comp__history-header--match {
+  border-color: rgba(251, 191, 36, 0.4);
+}
+
+/* === HISTORY AVATAR === */
+.comp__history-avatar {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 900;
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+.comp__history-avatar--prospect {
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.3) 0%, rgba(34, 211, 238, 0.1) 100%);
+  color: var(--fm-cyan);
+  border: 2px solid rgba(34, 211, 238, 0.5);
+  box-shadow: 0 0 20px rgba(34, 211, 238, 0.3);
+}
+
+.comp__history-avatar--match {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.3) 0%, rgba(251, 191, 36, 0.1) 100%);
+  color: #fbbf24;
+  border: 2px solid rgba(251, 191, 36, 0.5);
+  box-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+}
+
+/* === HISTORY INFO (Name + Meta) === */
+.comp__history-info {
+  flex: 1;
+  min-width: 0;
+  z-index: 1;
+}
+
+.comp__history-name {
+  font-size: 1.25rem;
+  font-weight: 900;
+  margin: 0 0 var(--space-sm) 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.comp__history-name--prospect {
+  color: var(--fm-cyan);
+}
+
+.comp__history-name--match {
+  color: #fbbf24;
+}
+
+.comp__history-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+/* === POSITION BADGE === */
+.comp__history-position {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.comp__history-position--prospect {
+  background: rgba(34, 211, 238, 0.2);
+  color: var(--fm-cyan);
+  border: 1px solid rgba(34, 211, 238, 0.4);
+}
+
+.comp__history-position--match {
+  background: rgba(251, 191, 36, 0.2);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.4);
+}
+
+.comp__history-seasons {
+  font-size: 0.875rem;
+  color: var(--fm-text-secondary);
+  font-weight: 500;
+}
+
+/* === TYPE BADGE (PROSPECT / MATCH) === */
+.comp__history-type {
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+.comp__history-type--prospect {
+  background: linear-gradient(135deg, var(--fm-cyan) 0%, #0891b2 100%);
+  color: #0f172a;
+  box-shadow: 0 4px 12px rgba(34, 211, 238, 0.4);
+}
+
+.comp__history-type--match {
+  background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+  color: #0f172a;
+  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.4);
+}
+
+/* === HISTORY BODY (Season cards container) === */
+.comp__history-body {
+  background: var(--fm-bg-primary);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  border: 2px solid var(--fm-border);
+  border-top: none;
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.comp__history-body--prospect {
+  border-color: rgba(34, 211, 238, 0.4);
+}
+
+.comp__history-body--match {
+  border-color: rgba(251, 191, 36, 0.4);
+}
+
+/* === SECTION HEADER (College Career / Pre-College) === */
+.comp__history-section {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
+  margin-top: var(--space-sm);
+}
+
+.comp__history-section--college {
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.2);
+}
+
+.comp__history-section--precollege {
+  background: rgba(100, 116, 139, 0.2);
+  border: 1px solid rgba(100, 116, 139, 0.3);
+}
+
+.comp__history-section-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.comp__history-section-icon--college {
+  color: #fbbf24;
+}
+
+.comp__history-section-icon--precollege {
+  color: var(--fm-text-secondary);
+}
+
+.comp__history-section-label {
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.comp__history-section-label--college {
+  color: #fbbf24;
+}
+
+.comp__history-section-label--precollege {
+  color: var(--fm-text-secondary);
+}
+
+.comp__history-section-count {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.comp__history-section-count--college {
+  background: rgba(251, 191, 36, 0.2);
+  color: #fbbf24;
+}
+
+.comp__history-section-count--precollege {
+  background: rgba(100, 116, 139, 0.3);
+  color: var(--fm-text-secondary);
+}
+
+/* === SEASON CARD === */
+.comp__season-card {
+  background: var(--fm-bg-tertiary);
+  border: 1px solid var(--fm-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+  transition: all 0.2s ease;
+}
+
+.comp__season-card:hover {
+  background: var(--fm-bg-secondary);
+  border-color: var(--fm-border-light);
+  transform: translateY(-1px);
+}
+
+.comp__season-card--college {
+  border-left: 3px solid #fbbf24;
+}
+
+/* === SEASON CARD HEADER === */
+.comp__season-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-md);
+}
+
+.comp__season-club {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-width: 0;
+  flex: 1;
+}
+
+.comp__season-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.comp__season-icon--club {
+  background: var(--fm-bg-secondary);
+  color: var(--fm-text-secondary);
+  border: 1px solid var(--fm-border);
+}
+
+.comp__season-icon--college {
+  background: rgba(251, 191, 36, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+}
+
+.comp__season-club-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.comp__season-club-name {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: white;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0 0 2px 0;
+}
+
+.comp__season-league {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.comp__season-league-name {
+  font-size: 0.75rem;
+  color: var(--fm-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* === TIER BADGE === */
+.comp__season-tier {
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+
+.comp__season-tier--elite {
+  background: rgba(168, 85, 247, 0.2);
+  color: #a855f7;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.comp__season-tier--high {
+  background: rgba(99, 102, 241, 0.2);
+  color: #818cf8;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+}
+
+.comp__season-tier--mid {
+  background: rgba(59, 130, 246, 0.2);
+  color: #60a5fa;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+/* === SEASON BADGE (year + type) === */
+.comp__season-year {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.comp__season-year-text {
+  font-size: 0.875rem;
+  font-weight: 900;
+  font-family: var(--font-mono);
+  color: white;
+}
+
+.comp__season-year-type {
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  display: inline-block;
+}
+
+.comp__season-year-type--college {
+  background: #fbbf24;
+  color: #0f172a;
+}
+
+.comp__season-year-type--precollege {
+  background: var(--fm-bg-secondary);
+  color: var(--fm-text-secondary);
+  border: 1px solid var(--fm-border);
+}
+
+/* === SEASON STATS GRID === */
+.comp__season-stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-sm);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--fm-border);
+}
+
+.comp__season-stat {
+  text-align: center;
+}
+
+.comp__season-stat-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--fm-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+
+.comp__season-stat-value {
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: white;
+}
+
+.comp__season-stat-value--highlight {
+  color: var(--fm-green);
+}
+
+.comp__season-stat-value--muted {
+  color: var(--fm-text-tertiary);
+}
+
+/* === RATING BADGE === */
+.comp__season-rating {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  font-size: 0.75rem;
+  font-weight: 900;
+}
+
+.comp__season-rating--high {
+  background: var(--fm-green);
+  color: #0f172a;
+}
+
+.comp__season-rating--good {
+  background: var(--fm-cyan);
+  color: #0f172a;
+}
+
+.comp__season-rating--low {
+  background: var(--fm-bg-secondary);
+  color: var(--fm-text-secondary);
+}
+
+/* === EMPTY STATE === */
+.comp__history-empty {
+  padding: var(--space-2xl) var(--space-lg);
+  text-align: center;
+}
+
+.comp__history-empty-icon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto var(--space-lg);
+  border-radius: var(--radius-xl);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.comp__history-empty-icon--prospect {
+  background: rgba(34, 211, 238, 0.1);
+  border: 2px solid rgba(34, 211, 238, 0.2);
+  color: rgba(34, 211, 238, 0.5);
+}
+
+.comp__history-empty-icon--match {
+  background: rgba(251, 191, 36, 0.1);
+  border: 2px solid rgba(251, 191, 36, 0.2);
+  color: rgba(251, 191, 36, 0.5);
+}
+
+.comp__history-empty-title {
+  font-size: 1.125rem;
+  font-weight: 900;
+  color: var(--fm-text-primary);
+  margin: 0 0 var(--space-sm) 0;
+}
+
+.comp__history-empty-text {
+  font-size: 0.875rem;
+  color: var(--fm-text-secondary);
+  max-width: 240px;
+  margin: 0 auto;
+  line-height: 1.5;
+}
+
 /* === PITCH DRAWER === */
 .comp__pitch {
   width: 380px;
