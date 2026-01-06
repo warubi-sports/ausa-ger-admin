@@ -370,12 +370,56 @@ const LinksCell: React.FC<{ links: { highlightVideo?: string; pipedrive?: string
     </div>
 );
 
-const PositionCell: React.FC<{ position: { primary: string; secondary?: string }; onDoubleClick?: () => void; cellClass: string }> = ({ position, onDoubleClick, cellClass }) => (
-    <div onDoubleClick={onDoubleClick} className={`flex items-center gap-1.5 ${cellClass}`}>
-        <PositionBadge position={position.primary} size="sm" />
-        {position.secondary && <PositionBadge position={position.secondary} variant="secondary" size="xs" />}
-    </div>
-);
+/**
+ * PositionCell - Parses and displays position badges
+ * Handles comma-separated positions in primary field
+ * Shows max 2 primary badges + 1 secondary, with "+N" overflow
+ */
+const PositionCell: React.FC<{
+    position: { primary: string; secondary?: string; tertiary?: string };
+    onDoubleClick?: () => void;
+    cellClass: string;
+}> = ({ position, onDoubleClick, cellClass }) => {
+    // Parse comma-separated positions from primary field
+    const parsePositions = (posStr: string): string[] => {
+        if (!posStr) return [];
+        return posStr
+            .split(/[,\/]/)
+            .map(p => p.trim())
+            .filter(p => p && p.length > 0 && !p.match(/^\d/)); // Filter out height data like "6'3"
+    };
+
+    const primaryPositions = parsePositions(position.primary);
+    const secondaryPos = position.secondary;
+
+    // Collect all positions: first 2 from primary, then secondary
+    const displayPositions: { pos: string; variant: 'primary' | 'secondary' }[] = [];
+
+    // Add first 2 primary positions
+    primaryPositions.slice(0, 2).forEach(pos => {
+        displayPositions.push({ pos, variant: 'primary' });
+    });
+
+    // Add secondary if we have room and it exists
+    if (secondaryPos && displayPositions.length < 3) {
+        displayPositions.push({ pos: secondaryPos, variant: 'secondary' });
+    }
+
+    // Calculate overflow count
+    const totalPositions = primaryPositions.length + (secondaryPos ? 1 : 0) + (position.tertiary ? 1 : 0);
+    const overflowCount = totalPositions - displayPositions.length;
+
+    return (
+        <div onDoubleClick={onDoubleClick} className={`table__position ${cellClass}`}>
+            {displayPositions.map((item, idx) => (
+                <PositionBadge key={idx} position={item.pos} variant={item.variant} />
+            ))}
+            {overflowCount > 0 && (
+                <span className="table__position-more">+{overflowCount}</span>
+            )}
+        </div>
+    );
+};
 
 const PredictionCell: React.FC<{ columnId: string; predictions: Record<string, string> }> = ({ columnId, predictions }) => {
     const key = columnId.replace('pred_', '') as keyof typeof predictions;
