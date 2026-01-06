@@ -1,13 +1,13 @@
 /**
- * DataHealthRing - Visual indicator for athlete profile completeness
+ * DataHealthRing - FM-Style Profile Completeness Indicator
  *
- * Shows a circular progress ring with interactive popover checklist.
- * Uses weighted scoring from dataHealthHelpers.
+ * Premium circular progress ring with interactive popover checklist.
+ * Uses health__* CSS classes for consistent Football Manager styling.
  */
 
 import React, { useState, useRef, useEffect } from 'react';
 import { Athlete } from './types';
-import { Check, AlertTriangle, ChevronRight, ChevronDown, ChevronUp } from 'lucide-react';
+import { Check, AlertTriangle, ChevronRight, ChevronDown, ChevronUp, Target, Zap } from 'lucide-react';
 import { calculateDataHealth, HealthItem, ReadinessData } from './dataHealthHelpers';
 
 // Re-export types for consumers
@@ -57,15 +57,16 @@ export const DataHealthRing: React.FC<DataHealthRingProps> = ({
     const circumference = 2 * Math.PI * radius;
     const offset = circumference - (score / 100) * circumference;
 
-    // FM-style ring colors
-    const ringColor =
-        status === 'Ready' ? 'text-[var(--fm-cyan)]' : status === 'Almost' ? 'text-[var(--fm-score-mid)]' : 'text-[var(--fm-score-low)]';
+    // Status-based styling
+    const statusClass =
+        status === 'Ready' ? 'health__ring--ready' :
+        status === 'Almost' ? 'health__ring--almost' : 'health__ring--incomplete';
 
     return (
-        <div className={`relative inline-flex items-center justify-center ${className}`} ref={popoverRef}>
+        <div className={`health__ring-container ${className}`} ref={popoverRef}>
             {/* Ring Wrapper */}
             <div
-                className={`relative cursor-pointer group ${interactive ? 'hover:scale-105 transition-transform' : ''}`}
+                className={`health__ring ${statusClass} ${interactive ? 'health__ring--interactive' : ''}`}
                 style={{ width: dim, height: dim }}
                 onClick={(e) => {
                     if (interactive) {
@@ -75,39 +76,37 @@ export const DataHealthRing: React.FC<DataHealthRingProps> = ({
                 }}
             >
                 {/* SVG Ring */}
-                <svg className="transform -rotate-90 w-full h-full">
+                <svg className="health__ring-svg" style={{ width: dim, height: dim }}>
+                    {/* Background track */}
                     <circle
                         cx={dim / 2}
                         cy={dim / 2}
                         r={radius}
-                        stroke="currentColor"
                         strokeWidth={stroke}
-                        fill="transparent"
-                        className="text-slate-800"
+                        className="health__ring-track"
                     />
+                    {/* Progress arc */}
                     <circle
                         cx={dim / 2}
                         cy={dim / 2}
                         r={radius}
-                        stroke="currentColor"
                         strokeWidth={stroke}
-                        fill="transparent"
                         strokeDasharray={circumference}
                         strokeDashoffset={offset}
                         strokeLinecap="round"
-                        className={`${ringColor} transition-all duration-1000 ease-out`}
+                        className="health__ring-progress"
                     />
                 </svg>
 
                 {/* Center Score */}
-                <div className="absolute inset-0 flex items-center justify-center">
-                    <span className={`font-bold ${ringColor} ${fontSize}`}>{score}%</span>
+                <div className="health__ring-score">
+                    <span className={fontSize}>{score}%</span>
                 </div>
 
                 {/* Blocker Indicator */}
                 {blockers.length > 0 && (
-                    <div className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full flex items-center justify-center border-2 border-slate-900 z-10 shadow-sm animate-pulse">
-                        <AlertTriangle size={8} className="text-white fill-white" />
+                    <div className="health__ring-blocker">
+                        <AlertTriangle size={8} />
                     </div>
                 )}
             </div>
@@ -115,9 +114,9 @@ export const DataHealthRing: React.FC<DataHealthRingProps> = ({
             {/* Popover Checklist */}
             {isOpen && interactive && (
                 <HealthPopover
+                    athleteName={athlete.fullName}
                     score={score}
                     status={status}
-                    ringColor={ringColor}
                     missing={missing}
                     completed={completed}
                     showCompleted={showCompleted}
@@ -135,9 +134,9 @@ export const DataHealthRing: React.FC<DataHealthRingProps> = ({
 // --- Popover Component ---
 
 interface HealthPopoverProps {
+    athleteName: string;
     score: number;
     status: 'Ready' | 'Almost' | 'Incomplete';
-    ringColor: string;
     missing: HealthItem[];
     completed: HealthItem[];
     showCompleted: boolean;
@@ -146,70 +145,95 @@ interface HealthPopoverProps {
 }
 
 const HealthPopover: React.FC<HealthPopoverProps> = ({
+    athleteName,
     score,
     status,
-    ringColor,
     missing,
     completed,
     showCompleted,
     onToggleCompleted,
     onFix,
 }) => {
-    // FM-style popover header colors
-    const bgColor =
-        status === 'Ready' ? 'bg-[var(--fm-cyan-dim)]' : status === 'Incomplete' ? 'bg-red-500/10' : 'bg-yellow-500/10';
+    const statusClass =
+        status === 'Ready' ? 'health__popover--ready' :
+        status === 'Almost' ? 'health__popover--almost' : 'health__popover--incomplete';
 
     return (
         <div
-            className="absolute top-full left-1/2 -translate-x-1/2 mt-3 w-72 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-[60] overflow-hidden animate-in fade-in zoom-in-95 origin-top"
+            className={`health__popover ${statusClass}`}
             onClick={(e) => e.stopPropagation()}
         >
             {/* Arrow */}
-            <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-slate-900 border-t border-l border-slate-700 transform rotate-45"></div>
+            <div className="health__popover-arrow" />
 
             {/* Header */}
-            <div className={`px-4 py-3 border-b border-slate-800 flex justify-between items-center ${bgColor}`}>
-                <div>
-                    <div className={`text-[10px] font-bold uppercase tracking-wider ${ringColor}`}>Profile Health</div>
-                    <div className="text-white font-bold text-sm">
-                        {status} ({score}%)
+            <div className="health__popover-header">
+                <div className="health__popover-header-left">
+                    <div className="health__popover-title">
+                        <Target size={14} />
+                        <span>{athleteName}</span>
+                    </div>
+                    <div className="health__popover-subtitle">
+                        Profile Completeness
                     </div>
                 </div>
-                <div className="text-[10px] text-slate-400">{missing.length} missing</div>
+                <div className="health__popover-score">
+                    <span className="health__popover-score-value">{score}%</span>
+                    <span className="health__popover-score-label">{status}</span>
+                </div>
+            </div>
+
+            {/* Progress Bar */}
+            <div className="health__popover-progress">
+                <div className="health__popover-progress-fill" style={{ width: `${score}%` }} />
+            </div>
+
+            {/* Stats Row */}
+            <div className="health__popover-stats">
+                <div className="health__popover-stat">
+                    <span className="health__popover-stat-value health__popover-stat-value--missing">{missing.length}</span>
+                    <span className="health__popover-stat-label">Missing</span>
+                </div>
+                <div className="health__popover-stat">
+                    <span className="health__popover-stat-value health__popover-stat-value--complete">{completed.length}</span>
+                    <span className="health__popover-stat-label">Complete</span>
+                </div>
             </div>
 
             {/* Scrollable Content */}
-            <div className="max-h-80 overflow-y-auto custom-scrollbar">
+            <div className="health__popover-content">
                 {/* Missing Items */}
-                <div className="p-1">
-                    {missing.length === 0 ? (
-                        <div className="p-4 text-center text-slate-400 text-xs">
-                            <div className="bg-emerald-500/20 w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-2 text-emerald-400">
-                                <Check size={20} />
-                            </div>
-                            <div className="font-medium text-emerald-400">All data points collected!</div>
-                            <div className="mt-1">Great job keeping this profile updated.</div>
+                {missing.length === 0 ? (
+                    <div className="health__popover-empty">
+                        <div className="health__popover-empty-icon">
+                            <Check size={24} />
                         </div>
-                    ) : (
-                        missing.map((item) => (
+                        <div className="health__popover-empty-title">All Data Collected!</div>
+                        <div className="health__popover-empty-text">
+                            This profile is ready for coach outreach.
+                        </div>
+                    </div>
+                ) : (
+                    <div className="health__popover-list">
+                        {missing.map((item) => (
                             <MissingItemRow key={item.id} item={item} onFix={onFix} />
-                        ))
-                    )}
-                </div>
+                        ))}
+                    </div>
+                )}
 
                 {/* Completed Items Accordion */}
                 {completed.length > 0 && (
-                    <div className="border-t border-slate-800">
+                    <div className="health__popover-accordion">
                         <button
                             onClick={onToggleCompleted}
-                            className="w-full flex items-center justify-between px-4 py-2 bg-slate-900/50 hover:bg-slate-800 text-xs text-slate-500 font-medium transition-colors"
+                            className="health__popover-accordion-btn"
                         >
-                            <span>View {completed.length} Completed Checks</span>
-                            {showCompleted ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                            <span>View {completed.length} Completed</span>
+                            {showCompleted ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                         </button>
 
                         {showCompleted && (
-                            <div className="p-1 bg-slate-900/30">
+                            <div className="health__popover-list health__popover-list--completed">
                                 {completed.map((item) => (
                                     <CompletedItemRow key={item.id} item={item} />
                                 ))}
@@ -229,43 +253,43 @@ const MissingItemRow: React.FC<{ item: HealthItem; onFix: (id: string) => void }
     const Icon = item.icon;
 
     return (
-        <div className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-800 transition-colors group">
-            <div className="flex items-center gap-3">
-                <div className={`p-1.5 rounded-md ${isCritical ? 'bg-red-500/20 text-red-400' : 'bg-slate-700 text-slate-400'}`}>
-                    <Icon size={12} />
+        <div className={`health__item ${isCritical ? 'health__item--critical' : ''}`}>
+            <div className="health__item-left">
+                <div className="health__item-icon">
+                    <Icon size={14} />
                 </div>
-                <div className="flex flex-col">
-                    <span className={`text-xs font-medium ${isCritical ? 'text-red-300' : 'text-slate-300'}`}>
-                        {item.label}
-                    </span>
+                <div className="health__item-info">
+                    <span className="health__item-label">{item.label}</span>
                     {isCritical && (
-                        <span className="text-[8px] text-red-500 font-bold uppercase tracking-wider">Blocker</span>
+                        <span className="health__item-badge">
+                            <Zap size={8} />
+                            Blocker
+                        </span>
                     )}
                 </div>
             </div>
 
             <button
                 onClick={() => onFix(item.id)}
-                className="text-[10px] bg-[var(--fm-pink)] hover:bg-[var(--fm-pink-hover)] text-white px-2 py-1 rounded transition-colors flex items-center gap-1 shadow-sm"
+                className="health__item-action"
             >
-                Fix Now <ChevronRight size={10} />
+                <span>Add</span>
+                <ChevronRight size={12} />
             </button>
         </div>
     );
 };
 
 const CompletedItemRow: React.FC<{ item: HealthItem }> = ({ item }) => (
-    <div className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-800/50 transition-colors">
-        <div className="flex items-center gap-3 opacity-70">
-            <div className="p-1.5 rounded-md bg-emerald-500/10 text-emerald-500">
-                <Check size={10} strokeWidth={3} />
+    <div className="health__item health__item--completed">
+        <div className="health__item-left">
+            <div className="health__item-icon health__item-icon--check">
+                <Check size={12} strokeWidth={3} />
             </div>
-            <span className="text-xs text-slate-400">{item.label}</span>
+            <span className="health__item-label">{item.label}</span>
         </div>
         {item.value && (
-            <span className="text-xs font-bold text-slate-300 bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700">
-                {item.value}
-            </span>
+            <span className="health__item-value">{item.value}</span>
         )}
     </div>
 );
