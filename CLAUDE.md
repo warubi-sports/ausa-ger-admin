@@ -467,6 +467,30 @@ const allAthletes = await getAthletes(filters) // Handles pagination internally
 - `get_status_counts()` - Returns `{ "Placed": 688, "New": 290, ... }`
 - `get_cycle_counts()` - Returns `{ "all": 1104, "fall-2026": 116, ... }`
 
+### Null Safety for Nested Objects (Prevents Crashes!)
+
+**Common crash pattern:** Accessing `formData.academic.gpa` crashes if `academic` is undefined. This causes a black screen in React with no helpful error message.
+
+```tsx
+// ❌ CRASHES if academic is undefined (black screen, no error)
+const gpa = formData.academic.gpa;
+
+// ✅ SAFE - always define fallback objects at the top of component
+const academic = formData?.academic || { gpa: 0, sat: 0, toefl: 0, major: '' };
+const budget = formData?.budget || { min: 0, max: 0 };
+const commitment = athlete?.commitment || { scholarshipAmount: 0, university: '', division: '' };
+
+// Now these are safe:
+const gpa = academic.gpa;  // Returns 0 if no data, never crashes
+```
+
+**Where to use this pattern:**
+- All drawer tabs (`AcademicTab.tsx`, `OverviewTab.tsx`, etc.)
+- Any component accessing `athlete.academic`, `athlete.budget`, `athlete.commitment`
+- Any place with nested object access from database/API data
+
+**Debugging tip:** If a tab shows a black screen when clicked, check for direct nested property access without fallbacks.
+
 ---
 
 ## Styling Conventions
@@ -646,6 +670,14 @@ Environment variables are missing in Vercel. The code falls back to `placeholder
   - `AthleteDrawer`, `ComparisonView`, all modals load on-demand
   - Pattern: `const Component = lazy(() => import('./Component').then(m => ({ default: m.Component })))`
   - Wrap in `<Suspense fallback={null}>` where rendered
+- ✅ **Searchable Athlete Selector** - Custom dropdown for ComparisonView
+  - `AthleteSelector.tsx` with Fuse.js fuzzy search
+  - Position badges, athletic scores, cohort display
+  - Keyboard navigation (↑↓ arrows, Enter, Escape)
+  - Both selectors show all 860 athletes (merges current + Historic cohorts)
+- ✅ **Admissions Tab Crash Fix** - Null safety for drawer tabs
+  - Added `meritAid` to eligibility calculation (GPA-based merit aid estimate)
+  - Pattern: Always use fallback objects for nested data (`formData?.academic || defaults`)
 
 ## Recent Changes (Dec 2024)
 
