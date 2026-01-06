@@ -76,8 +76,9 @@ export function useAppV3Filters({
             }
             return a;
         }).filter(a => {
-            const matchesCohort = a.cohort === activeCohort;
-            const matchesSearch = a.fullName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            // Search filters within the current cohort (data is already cohort-filtered from DB)
+            const matchesSearch = !searchQuery.trim() ||
+                a.fullName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
                 a.sport?.toLowerCase().includes(searchQuery.toLowerCase()) ||
                 (coachFilters && a.matchScore && a.matchScore > 0);
             const matchesSport = activeSport === 'All' || a.sport === activeSport;
@@ -94,7 +95,7 @@ export function useAppV3Filters({
                 matchesReadiness = health.status === readinessFilter;
             }
 
-            return matchesCohort && matchesSearch && matchesSport && matchesCoachStrict && matchesReadiness;
+            return matchesSearch && matchesSport && matchesCoachStrict && matchesReadiness;
         });
     }, [activeCohort, searchQuery, activeSport, athletes, coachFilters, readinessFilter]);
 
