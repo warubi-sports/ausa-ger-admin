@@ -249,8 +249,8 @@ export const ComparisonViewV2: React.FC<ComparisonViewV2Props> = ({ athletes, in
     const [aiError, setAiError] = useState<string | null>(null);
     const [isGeneratingPitch, setIsGeneratingPitch] = useState(false);
 
-    const leftAthlete = athletes.find((a) => a.id === leftId);
-    // rightAthlete can be from Historic, so search merged list
+    // Both athletes can be from any cohort, so search merged list
+    const leftAthlete = allMatchableAthletes.find((a) => a.id === leftId);
     const rightAthlete = allMatchableAthletes.find((a) => a.id === rightId);
 
     // Auto-match - use merged list with Historic athletes for better matches
@@ -434,10 +434,10 @@ ${similarityScore}% Match to ${rightAthlete.fullName}`);
                 <div className="comp__header-actions">
                     <div className="comp__selector">
                         <AthleteSelector
-                            athletes={athletes}
+                            athletes={allMatchableAthletes}
                             value={leftId}
                             onChange={setLeftId}
-                            placeholder="Search prospect..."
+                            placeholder={historicLoading ? "Loading..." : "Search prospect..."}
                             variant="prospect"
                         />
                         <span className="comp__selector-divider">vs</span>
