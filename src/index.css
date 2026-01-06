@@ -1497,7 +1497,7 @@
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   pointer-events: none;
   z-index: 100;
-  overflow: hidden;
+  /* Removed overflow: hidden - it was clipping the glow accent line */
 }
 
 /* Visible state */
