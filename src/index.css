@@ -22736,6 +22736,18 @@ select.addmodal__input {
     padding-bottom: var(--space-md) !important;
   }
 
+  /* Make main content scrollable on mobile */
+  main {
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Ensure data view container scrolls */
+  main > div.flex-1 {
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
   /* Readiness widget - compact on mobile */
   .readiness-widget {
     flex-direction: column;
