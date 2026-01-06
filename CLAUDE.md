@@ -521,6 +521,37 @@ All styles are in `src/index.css`, organized by section:
 
 ---
 
+## UI Component Patterns
+
+### InfoTooltip Positioning
+
+The `InfoTooltip` component (`src/components/v3/InfoTooltip.tsx`) supports 4 positions via the `side` prop:
+
+| Position | Use When |
+|----------|----------|
+| `side="right"` | **Default choice** - Works for most cases, especially cards/fields near left edge |
+| `side="bottom"` | Element is high on the page with room below |
+| `side="left"` | Element is near right edge (e.g., rightmost column) |
+| `side="top"` | Element is low on the page with room above |
+
+**Common Issue:** Tooltips get clipped when positioned near container edges due to `overflow: hidden` on parent elements (like `.drawer__card`). If a tooltip appears cut off:
+1. Change the `side` prop to point toward more available space
+2. `side="right"` is usually the safest choice for left-aligned content
+
+**Example:**
+```tsx
+// Card near left edge - use right
+<InfoTooltip text="GPA explanation" side="right" />
+
+// Card in center - bottom works
+<InfoTooltip text="Some info" side="bottom" />
+
+// Card near right edge - use left
+<InfoTooltip text="Some info" side="left" />
+```
+
+---
+
 ## Common Tasks
 
 ### Adding a New Athlete Field
