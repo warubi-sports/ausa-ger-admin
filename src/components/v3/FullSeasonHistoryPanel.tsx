@@ -1,14 +1,14 @@
 /**
  * FullSeasonHistoryPanel - FM-Style Season History Comparison
  *
- * Displays side-by-side season history for two athletes in the
- * comparison view, matching the premium FM aesthetic.
+ * Premium redesign with larger typography, better spacing,
+ * and cleaner visual hierarchy.
  */
 
 import React, { useState } from 'react';
-import { History, ChevronUp, ChevronDown, Shield, GraduationCap, Trophy } from 'lucide-react';
+import { History, ChevronDown, Shield, GraduationCap, Calendar, Users, Target, Award } from 'lucide-react';
 import { Athlete, SeasonStat } from './types';
-import { calculateSeasonImpact, getTierLabel, getCategoryInfo, getLeagueMultiplier } from './SeasonRow';
+import { calculateSeasonImpact, getTierLabel, getCategoryInfo } from './SeasonRow';
 
 interface FullSeasonHistoryPanelProps {
     leftAthlete: Athlete;
@@ -22,116 +22,136 @@ interface FullSeasonHistoryPanelProps {
 }
 
 /* ============================================
-   Season History Header Row
+   Stat Cell - Clean number display
    ============================================ */
-const HistoryHeaderRow: React.FC<{ isGK: boolean }> = ({ isGK }) => (
-    <div className="flex items-center gap-3 px-4 py-2.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider bg-[var(--fm-bg-primary)] border-b border-[var(--fm-border)]">
-        <div className="w-16 shrink-0">Season</div>
-        <div className="flex-1 min-w-0">Club / League</div>
-        <div className="w-14 text-center shrink-0">Min</div>
-        <div className="w-10 text-center shrink-0">App</div>
-        <div className="w-10 text-center shrink-0">{isGK ? 'CS' : 'Gls'}</div>
-        <div className="w-10 text-center shrink-0">{isGK ? 'GA' : 'Ast'}</div>
-        <div className="w-10 text-right shrink-0">Rtg</div>
+const StatCell: React.FC<{
+    value: number | string;
+    highlight?: boolean;
+    muted?: boolean;
+}> = ({ value, highlight = false, muted = false }) => (
+    <div className={`
+        text-sm font-bold font-mono tabular-nums
+        ${highlight ? 'text-[var(--fm-green)]' : muted ? 'text-slate-600' : 'text-white'}
+    `}>
+        {value}
     </div>
 );
 
 /* ============================================
-   Season Row - Premium FM Style
+   Season Card - Individual season entry
    ============================================ */
-const HistorySeasonRow: React.FC<{
+const SeasonCard: React.FC<{
     stat: SeasonStat;
     position: string;
     isCollege?: boolean;
 }> = ({ stat, position, isCollege = false }) => {
     const isGK = ['GK', 'Goalkeeper'].some(p => position.includes(p));
-    const category = getCategoryInfo(stat);
     const impactScore = calculateSeasonImpact(stat, isGK);
     const tierLabel = getTierLabel(stat.league);
 
-    // Impact color based on score
-    const impactColor = impactScore >= 8.0
-        ? 'bg-[var(--fm-green)] text-slate-900'
-        : impactScore >= 6.0
-            ? 'bg-[var(--fm-cyan)] text-slate-900'
-            : 'bg-slate-700 text-slate-400';
+    // Impact color
+    const getImpactStyle = () => {
+        if (impactScore >= 8.0) return 'bg-[var(--fm-green)] text-slate-900';
+        if (impactScore >= 6.0) return 'bg-[var(--fm-cyan)] text-slate-900';
+        return 'bg-slate-700 text-slate-300';
+    };
 
-    // Tier badge color
-    let tierBadge = 'text-slate-500 bg-slate-800/50';
-    if (tierLabel === 'ELITE') tierBadge = 'text-purple-400 bg-purple-500/20';
-    else if (tierLabel === 'HIGH') tierBadge = 'text-indigo-400 bg-indigo-500/20';
-    else if (tierLabel === 'MID') tierBadge = 'text-blue-400 bg-blue-500/20';
+    // Tier badge style
+    const getTierStyle = () => {
+        if (tierLabel === 'ELITE') return 'text-purple-400 bg-purple-500/20 border-purple-500/30';
+        if (tierLabel === 'HIGH') return 'text-indigo-400 bg-indigo-500/20 border-indigo-500/30';
+        if (tierLabel === 'MID') return 'text-blue-400 bg-blue-500/20 border-blue-500/30';
+        return 'text-slate-500 bg-slate-800/50 border-slate-700';
+    };
+
+    const goals = isGK ? (stat.cleanSheets || 0) : stat.goals;
+    const assists = isGK ? (stat.goalsConceded || 0) : stat.assists;
 
     return (
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-[var(--fm-border)]/50 last:border-0 hover:bg-[var(--fm-bg-tertiary)]/30 transition-colors">
-            {/* Season + Category */}
-            <div className="w-16 shrink-0 flex flex-col gap-1">
-                <span className="text-xs font-bold font-mono text-white">{stat.season}</span>
-                <span className={`text-[8px] font-bold px-1.5 py-0.5 rounded w-fit ${category.bg} ${category.text}`}>
-                    {isCollege ? 'COLLEGE' : category.label}
-                </span>
-            </div>
+        <div className="group bg-[var(--fm-bg-tertiary)]/30 hover:bg-[var(--fm-bg-tertiary)]/60 rounded-lg p-4 transition-all border border-transparent hover:border-[var(--fm-border)]">
+            {/* Top Row: Season + Club */}
+            <div className="flex items-start justify-between gap-4 mb-3">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                    {/* Club Icon */}
+                    <div className={`
+                        w-10 h-10 rounded-lg flex items-center justify-center shrink-0
+                        ${isCollege
+                            ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                            : 'bg-[var(--fm-bg-secondary)] text-slate-400 border border-[var(--fm-border)]'
+                        }
+                    `}>
+                        {isCollege ? <GraduationCap size={18} /> : <Shield size={18} />}
+                    </div>
 
-            {/* Club & League */}
-            <div className="flex-1 min-w-0 flex items-center gap-2">
-                <div className={`w-7 h-7 rounded flex items-center justify-center shrink-0 ${
-                    isCollege
-                        ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                        : 'bg-[var(--fm-bg-tertiary)] text-slate-500 border border-[var(--fm-border)]'
-                }`}>
-                    {isCollege ? <GraduationCap size={12} /> : <Shield size={12} />}
-                </div>
-                <div className="min-w-0 flex flex-col">
-                    <span className="text-xs font-semibold text-white truncate" title={stat.team}>
-                        {stat.team}
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] text-slate-500 truncate" title={stat.league}>
-                            {stat.league}
-                        </span>
-                        {tierLabel !== 'LOCAL' && (
-                            <span className={`text-[7px] font-bold px-1 py-0.5 rounded ${tierBadge}`}>
-                                {tierLabel}
+                    {/* Club & League Info */}
+                    <div className="min-w-0 flex-1">
+                        <h4 className="text-sm font-bold text-white truncate" title={stat.team}>
+                            {stat.team}
+                        </h4>
+                        <div className="flex items-center gap-2 mt-0.5">
+                            <span className="text-xs text-slate-400 truncate" title={stat.league}>
+                                {stat.league}
                             </span>
-                        )}
+                            {tierLabel !== 'LOCAL' && (
+                                <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded border ${getTierStyle()}`}>
+                                    {tierLabel}
+                                </span>
+                            )}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Season Badge */}
+                <div className="shrink-0 text-right">
+                    <div className="text-sm font-black font-mono text-white">{stat.season}</div>
+                    <div className={`
+                        text-[9px] font-bold px-2 py-0.5 rounded mt-1 inline-block
+                        ${isCollege ? 'bg-amber-500 text-slate-900' : 'bg-[var(--fm-bg-secondary)] text-slate-400 border border-[var(--fm-border)]'}
+                    `}>
+                        {isCollege ? 'COLLEGE' : 'PRE-COL'}
                     </div>
                 </div>
             </div>
 
-            {/* Minutes */}
-            <div className="w-14 text-center shrink-0">
-                <span className="text-xs font-mono text-slate-300">{stat.minutes.toLocaleString()}</span>
-            </div>
+            {/* Stats Grid */}
+            <div className="grid grid-cols-5 gap-2 pt-3 border-t border-[var(--fm-border)]/50">
+                {/* Minutes */}
+                <div className="text-center">
+                    <div className="text-[10px] font-medium text-slate-500 uppercase tracking-wide mb-1">Min</div>
+                    <StatCell value={stat.minutes.toLocaleString()} />
+                </div>
 
-            {/* Appearances */}
-            <div className="w-10 text-center shrink-0">
-                <span className="text-xs font-bold text-white">{stat.games}</span>
-            </div>
+                {/* Appearances */}
+                <div className="text-center">
+                    <div className="text-[10px] font-medium text-slate-500 uppercase tracking-wide mb-1">Apps</div>
+                    <StatCell value={stat.games} />
+                </div>
 
-            {/* Goals/Clean Sheets */}
-            <div className="w-10 text-center shrink-0">
-                <span className={`text-xs font-bold ${
-                    (isGK ? (stat.cleanSheets || 0) : stat.goals) > 0
-                        ? 'text-[var(--fm-green)]'
-                        : 'text-slate-600'
-                }`}>
-                    {isGK ? (stat.cleanSheets || 0) : stat.goals}
-                </span>
-            </div>
+                {/* Goals/Clean Sheets */}
+                <div className="text-center">
+                    <div className="text-[10px] font-medium text-slate-500 uppercase tracking-wide mb-1">
+                        {isGK ? 'CS' : 'Goals'}
+                    </div>
+                    <StatCell value={goals} highlight={goals > 0} muted={goals === 0} />
+                </div>
 
-            {/* Assists/Goals Against */}
-            <div className="w-10 text-center shrink-0">
-                <span className={`text-xs font-bold ${
-                    (isGK ? 0 : stat.assists) > 0 ? 'text-[var(--fm-cyan)]' : 'text-slate-600'
-                }`}>
-                    {isGK ? (stat.goalsConceded || 0) : stat.assists}
-                </span>
-            </div>
+                {/* Assists/Goals Against */}
+                <div className="text-center">
+                    <div className="text-[10px] font-medium text-slate-500 uppercase tracking-wide mb-1">
+                        {isGK ? 'GA' : 'Assists'}
+                    </div>
+                    <StatCell value={assists} highlight={!isGK && assists > 0} muted={assists === 0} />
+                </div>
 
-            {/* Impact Rating */}
-            <div className="w-10 shrink-0 flex justify-end">
-                <div className={`w-7 h-7 rounded flex items-center justify-center text-[10px] font-bold ${impactColor}`}>
-                    {impactScore.toFixed(1)}
+                {/* Impact Rating */}
+                <div className="text-center">
+                    <div className="text-[10px] font-medium text-slate-500 uppercase tracking-wide mb-1">Rating</div>
+                    <div className={`
+                        inline-flex items-center justify-center w-8 h-8 rounded-lg text-xs font-black
+                        ${getImpactStyle()}
+                    `}>
+                        {impactScore.toFixed(1)}
+                    </div>
                 </div>
             </div>
         </div>
@@ -148,74 +168,70 @@ const AthleteHistoryColumn: React.FC<{
     type: 'prospect' | 'match';
 }> = ({ athlete, seasons, collegeSeasons, type }) => {
     const isProspect = type === 'prospect';
-    const isGK = ['GK', 'Goalkeeper'].some(p => athlete.position?.primary?.includes(p));
     const hasData = seasons.length > 0 || collegeSeasons.length > 0;
+    const totalSeasons = seasons.length + collegeSeasons.length;
 
     return (
-        <div className="flex-1 min-w-0 bg-[var(--fm-bg-secondary)] rounded-lg border border-[var(--fm-border)] overflow-hidden">
+        <div className="flex-1 min-w-0">
             {/* Athlete Header */}
-            <div className={`px-4 py-3 border-b ${
-                isProspect
-                    ? 'bg-[var(--fm-cyan)]/10 border-[var(--fm-cyan)]/30'
-                    : 'bg-amber-500/10 border-amber-500/30'
-            }`}>
-                <div className="flex items-center gap-3">
-                    {/* Avatar */}
-                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center text-sm font-black ${
-                        isProspect
-                            ? 'bg-[var(--fm-cyan)]/20 text-[var(--fm-cyan)] border border-[var(--fm-cyan)]/30'
-                            : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                    }`}>
-                        {`${athlete.firstName?.[0] || ''}${athlete.lastName?.[0] || ''}`.toUpperCase()}
-                    </div>
-
-                    {/* Name & Info */}
-                    <div className="flex-1 min-w-0">
-                        <h3 className={`text-sm font-black truncate ${
-                            isProspect ? 'text-[var(--fm-cyan)]' : 'text-amber-400'
-                        }`}>
-                            {athlete.firstName} {athlete.lastName}
-                        </h3>
-                        <div className="flex items-center gap-2 mt-0.5">
-                            <span className="text-[10px] text-slate-500">
-                                {athlete.position?.primary || 'TBD'}
-                            </span>
-                            <span className="text-[8px] text-slate-600">•</span>
-                            <span className="text-[10px] text-slate-500">
-                                {hasData ? `${seasons.length + collegeSeasons.length} seasons` : 'No data'}
-                            </span>
-                        </div>
-                    </div>
-
-                    {/* Type Badge */}
-                    <span className={`px-2 py-1 rounded text-[9px] font-bold uppercase ${
-                        isProspect
-                            ? 'bg-[var(--fm-cyan)] text-slate-900'
-                            : 'bg-amber-500 text-slate-900'
-                    }`}>
-                        {isProspect ? 'Prospect' : 'Match'}
-                    </span>
+            <div className={`
+                flex items-center gap-4 p-5 rounded-t-xl border-b
+                ${isProspect
+                    ? 'bg-gradient-to-r from-[var(--fm-cyan)]/10 to-transparent border-[var(--fm-cyan)]/20'
+                    : 'bg-gradient-to-r from-amber-500/10 to-transparent border-amber-500/20'
+                }
+            `}>
+                {/* Avatar */}
+                <div className={`
+                    w-14 h-14 rounded-xl flex items-center justify-center text-lg font-black
+                    ${isProspect
+                        ? 'bg-[var(--fm-cyan)]/20 text-[var(--fm-cyan)] border-2 border-[var(--fm-cyan)]/40'
+                        : 'bg-amber-500/20 text-amber-400 border-2 border-amber-500/40'
+                    }
+                `}>
+                    {`${athlete.firstName?.[0] || ''}${athlete.lastName?.[0] || ''}`.toUpperCase()}
                 </div>
+
+                {/* Name & Meta */}
+                <div className="flex-1 min-w-0">
+                    <h3 className={`text-lg font-black truncate ${isProspect ? 'text-[var(--fm-cyan)]' : 'text-amber-400'}`}>
+                        {athlete.firstName} {athlete.lastName}
+                    </h3>
+                    <div className="flex items-center gap-3 mt-1">
+                        <span className={`
+                            px-2.5 py-1 rounded text-[10px] font-bold uppercase
+                            ${isProspect ? 'bg-[var(--fm-cyan)]/20 text-[var(--fm-cyan)]' : 'bg-amber-500/20 text-amber-400'}
+                        `}>
+                            {athlete.position?.primary || 'TBD'}
+                        </span>
+                        <span className="text-xs text-slate-500">
+                            {totalSeasons} season{totalSeasons !== 1 ? 's' : ''} on record
+                        </span>
+                    </div>
+                </div>
+
+                {/* Type Badge */}
+                <span className={`
+                    px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wide
+                    ${isProspect ? 'bg-[var(--fm-cyan)] text-slate-900' : 'bg-amber-500 text-slate-900'}
+                `}>
+                    {isProspect ? 'Prospect' : 'Match'}
+                </span>
             </div>
 
-            {/* Table Header */}
-            <HistoryHeaderRow isGK={isGK} />
-
-            {/* Season Data */}
-            <div className="max-h-[400px] overflow-y-auto">
+            {/* Season Cards Container */}
+            <div className="bg-[var(--fm-bg-secondary)] rounded-b-xl border border-t-0 border-[var(--fm-border)] p-4 space-y-3 max-h-[500px] overflow-y-auto">
                 {/* College Seasons */}
                 {collegeSeasons.length > 0 && (
                     <>
-                        <div className="px-4 py-2 bg-amber-500/10 border-b border-amber-500/20">
-                            <div className="flex items-center gap-2">
-                                <GraduationCap size={12} className="text-amber-400" />
-                                <span className="text-[10px] font-bold text-amber-400 uppercase tracking-wider">
-                                    College Career
-                                </span>
-                            </div>
+                        <div className="flex items-center gap-2 px-2 py-2">
+                            <GraduationCap size={14} className="text-amber-400" />
+                            <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">
+                                College Career ({collegeSeasons.length})
+                            </span>
                         </div>
                         {collegeSeasons.map((stat, i) => (
-                            <HistorySeasonRow
+                            <SeasonCard
                                 key={`college-${i}`}
                                 stat={stat}
                                 position={athlete.position?.primary || ''}
@@ -229,17 +245,15 @@ const AthleteHistoryColumn: React.FC<{
                 {seasons.length > 0 && (
                     <>
                         {collegeSeasons.length > 0 && (
-                            <div className="px-4 py-2 bg-[var(--fm-bg-tertiary)] border-b border-[var(--fm-border)]">
-                                <div className="flex items-center gap-2">
-                                    <Shield size={12} className="text-slate-500" />
-                                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                                        Pre-College
-                                    </span>
-                                </div>
+                            <div className="flex items-center gap-2 px-2 py-2 mt-4">
+                                <Shield size={14} className="text-slate-500" />
+                                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                                    Pre-College ({seasons.length})
+                                </span>
                             </div>
                         )}
                         {seasons.map((stat, i) => (
-                            <HistorySeasonRow
+                            <SeasonCard
                                 key={`precollege-${i}`}
                                 stat={stat}
                                 position={athlete.position?.primary || ''}
@@ -250,11 +264,13 @@ const AthleteHistoryColumn: React.FC<{
 
                 {/* Empty State */}
                 {!hasData && (
-                    <div className="px-4 py-8 text-center">
-                        <Shield size={24} className="mx-auto text-slate-700 mb-2" />
-                        <p className="text-sm text-slate-500">No season data available</p>
-                        <p className="text-[10px] text-slate-600 mt-1">
-                            Stats will appear once scraped from FuPa or college sites
+                    <div className="py-12 text-center">
+                        <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-[var(--fm-bg-tertiary)] flex items-center justify-center">
+                            <Calendar size={28} className="text-slate-600" />
+                        </div>
+                        <h4 className="text-base font-bold text-slate-400 mb-2">No Season Data</h4>
+                        <p className="text-sm text-slate-500 max-w-[200px] mx-auto">
+                            Stats will appear once scraped from FuPa or college athletic sites
                         </p>
                     </div>
                 )}
@@ -273,7 +289,6 @@ export const FullSeasonHistoryPanel: React.FC<FullSeasonHistoryPanelProps> = ({
 }) => {
     const [isExpanded, setIsExpanded] = useState(true);
 
-    // Calculate totals for summary
     const leftTotalSeasons = histories.left.length + histories.leftCollege.length;
     const rightTotalSeasons = histories.right.length + histories.rightCollege.length;
 
@@ -282,39 +297,39 @@ export const FullSeasonHistoryPanel: React.FC<FullSeasonHistoryPanelProps> = ({
             {/* Header */}
             <button
                 onClick={() => setIsExpanded(!isExpanded)}
-                className="w-full flex items-center justify-between px-5 py-4 bg-[var(--fm-bg-tertiary)] border-b border-[var(--fm-border)] hover:bg-[var(--fm-bg-tertiary)]/80 transition-colors"
+                className="w-full flex items-center justify-between px-6 py-5 bg-[var(--fm-bg-tertiary)] hover:bg-[var(--fm-bg-tertiary)]/80 transition-colors"
             >
-                <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-[var(--fm-pink)]/20 flex items-center justify-center">
-                        <History size={16} className="text-[var(--fm-pink)]" />
+                <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-[var(--fm-pink)]/20 flex items-center justify-center">
+                        <History size={22} className="text-[var(--fm-pink)]" />
                     </div>
                     <div className="text-left">
-                        <h3 className="text-xs font-bold text-white uppercase tracking-wider">
+                        <h3 className="text-sm font-black text-white uppercase tracking-wider">
                             Full Season History
                         </h3>
-                        <p className="text-[10px] text-slate-500 mt-0.5">
+                        <p className="text-xs text-slate-400 mt-1">
                             {leftTotalSeasons} vs {rightTotalSeasons} seasons on record
                         </p>
                     </div>
                 </div>
-                <div className={`w-8 h-8 rounded-lg bg-[var(--fm-bg-primary)] flex items-center justify-center transition-transform ${isExpanded ? 'rotate-180' : ''}`}>
-                    <ChevronDown size={16} className="text-slate-400" />
+                <div className={`
+                    w-10 h-10 rounded-xl bg-[var(--fm-bg-primary)] flex items-center justify-center
+                    transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}
+                `}>
+                    <ChevronDown size={20} className="text-slate-400" />
                 </div>
             </button>
 
             {/* Content */}
             {isExpanded && (
-                <div className="p-5">
-                    <div className="flex flex-col lg:flex-row gap-4">
-                        {/* Left Athlete */}
+                <div className="p-6 bg-[var(--fm-bg-primary)]">
+                    <div className="flex flex-col lg:flex-row gap-6">
                         <AthleteHistoryColumn
                             athlete={leftAthlete}
                             seasons={histories.left}
                             collegeSeasons={histories.leftCollege}
                             type="prospect"
                         />
-
-                        {/* Right Athlete */}
                         <AthleteHistoryColumn
                             athlete={rightAthlete}
                             seasons={histories.right}
