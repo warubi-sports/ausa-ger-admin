@@ -22341,11 +22341,20 @@ select.addmodal__input {
 /* Screenshot area */
 .feedback__screenshot {
   margin-bottom: var(--space-lg);
+  transition: all 0.2s ease;
 }
 
-.feedback__screenshot-btn {
+.feedback__screenshot--dragging {
+  transform: scale(1.02);
+}
+
+.feedback__file-input {
+  display: none;
+}
+
+.feedback__screenshot-empty {
   width: 100%;
-  height: 100px;
+  min-height: 100px;
   border: 2px dashed var(--fm-border);
   border-radius: var(--radius-md);
   background: var(--fm-bg-tertiary);
@@ -22353,26 +22362,90 @@ select.addmodal__input {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  padding: var(--space-md);
   gap: var(--space-sm);
-  color: var(--fm-text-muted);
+  transition: all 0.2s ease;
+}
+
+.feedback__screenshot--dragging .feedback__screenshot-empty {
+  border-color: var(--fm-pink);
+  background: var(--fm-pink-dim);
+}
+
+.feedback__screenshot-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--fm-pink);
+  font-weight: 500;
+}
+
+.feedback__screenshot-main {
+  display: flex;
+  justify-content: center;
+}
+
+.feedback__screenshot-upload-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-lg);
+  background: var(--fm-bg-secondary);
+  border: 1px solid var(--fm-border);
+  border-radius: var(--radius-md);
+  color: var(--fm-text-secondary);
+  font-size: 0.85rem;
+  font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.feedback__screenshot-btn:hover {
+.feedback__screenshot-upload-btn:hover {
   border-color: var(--fm-pink);
   color: var(--fm-pink);
   background: var(--fm-pink-dim);
 }
 
-.feedback__screenshot-btn:disabled {
-  cursor: not-allowed;
-  opacity: 0.7;
+.feedback__screenshot-divider {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: var(--space-sm);
+  color: var(--fm-text-muted);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
-.feedback__screenshot-label {
+.feedback__screenshot-divider::before,
+.feedback__screenshot-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--fm-border);
+}
+
+.feedback__screenshot-capture-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  background: transparent;
+  border: none;
+  color: var(--fm-text-muted);
   font-size: 0.75rem;
-  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.feedback__screenshot-capture-btn:hover {
+  color: var(--fm-text-secondary);
+}
+
+.feedback__screenshot-capture-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
 }
 
 /* Screenshot preview */

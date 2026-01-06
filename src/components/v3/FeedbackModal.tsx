@@ -1,6 +1,6 @@
 
-import React, { useState, useRef } from 'react';
-import { X, MessageSquarePlus, Send, Camera, Loader2, Bug, Lightbulb, Palette, Trash2, Check } from 'lucide-react';
+import React, { useState, useRef, useCallback } from 'react';
+import { X, MessageSquarePlus, Send, Camera, Loader2, Bug, Lightbulb, Palette, Trash2, Check, Upload, Monitor } from 'lucide-react';
 import { generateImprovementPlan } from './geminiService';
 import html2canvas from 'html2canvas';
 import { useAuth } from '../../lib/auth';
@@ -15,9 +15,72 @@ export const FeedbackModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
     const [screenshot, setScreenshot] = useState<string | null>(null);
     const [isCapturing, setIsCapturing] = useState(false);
     const [category, setCategory] = useState<'Bug' | 'Feature' | 'Design' | null>(null);
+    const [isDragging, setIsDragging] = useState(false);
 
-    // Ref to hidden modal container to avoid capturing the modal itself
+    // Refs
     const modalRef = useRef<HTMLDivElement>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    // Convert file to base64
+    const fileToBase64 = (file: File): Promise<string> => {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    };
+
+    // Handle file selection (from input or drop)
+    const handleFileSelect = useCallback(async (file: File) => {
+        if (!file.type.startsWith('image/')) {
+            alert('Please upload an image file (PNG, JPG, etc.)');
+            return;
+        }
+        try {
+            const base64 = await fileToBase64(file);
+            setScreenshot(base64);
+        } catch (err) {
+            console.error('Failed to read file:', err);
+        }
+    }, []);
+
+    // Drag and drop handlers
+    const handleDragEnter = useCallback((e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(true);
+    }, []);
+
+    const handleDragLeave = useCallback((e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(false);
+    }, []);
+
+    const handleDragOver = useCallback((e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+    }, []);
+
+    const handleDrop = useCallback((e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(false);
+
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            handleFileSelect(files[0]);
+        }
+    }, [handleFileSelect]);
+
+    // Handle file input change
+    const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const files = e.target.files;
+        if (files && files.length > 0) {
+            handleFileSelect(files[0]);
+        }
+    };
 
     if (!isOpen) return null;
 
@@ -138,20 +201,61 @@ export const FeedbackModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
                                 ))}
                             </div>
 
-                            {/* Screenshot Area */}
-                            <div className="feedback__screenshot">
+                            {/* Screenshot Area - Drag & Drop + Upload + Capture */}
+                            <div
+                                className={`feedback__screenshot ${isDragging ? 'feedback__screenshot--dragging' : ''}`}
+                                onDragEnter={handleDragEnter}
+                                onDragLeave={handleDragLeave}
+                                onDragOver={handleDragOver}
+                                onDrop={handleDrop}
+                            >
+                                {/* Hidden file input */}
+                                <input
+                                    ref={fileInputRef}
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={handleFileInputChange}
+                                    className="feedback__file-input"
+                                />
+
                                 {!screenshot ? (
-                                    <button
-                                        type="button"
-                                        onClick={handleCaptureScreen}
-                                        disabled={isCapturing}
-                                        className="feedback__screenshot-btn"
-                                    >
-                                        {isCapturing ? <Loader2 size={24} className="animate-spin" /> : <Camera size={24} />}
-                                        <span className="feedback__screenshot-label">
-                                            {isCapturing ? 'Capturing screen...' : 'Attach Screenshot (Recommended)'}
-                                        </span>
-                                    </button>
+                                    <div className="feedback__screenshot-empty">
+                                        {isDragging ? (
+                                            <div className="feedback__screenshot-drop">
+                                                <Upload size={32} />
+                                                <span>Drop image here</span>
+                                            </div>
+                                        ) : (
+                                            <>
+                                                <div className="feedback__screenshot-main">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => fileInputRef.current?.click()}
+                                                        className="feedback__screenshot-upload-btn"
+                                                    >
+                                                        <Upload size={20} />
+                                                        <span>Upload or drag image</span>
+                                                    </button>
+                                                </div>
+                                                <div className="feedback__screenshot-divider">
+                                                    <span>or</span>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    onClick={handleCaptureScreen}
+                                                    disabled={isCapturing}
+                                                    className="feedback__screenshot-capture-btn"
+                                                >
+                                                    {isCapturing ? (
+                                                        <Loader2 size={14} className="animate-spin" />
+                                                    ) : (
+                                                        <Monitor size={14} />
+                                                    )}
+                                                    <span>{isCapturing ? 'Capturing...' : 'Capture this page'}</span>
+                                                </button>
+                                            </>
+                                        )}
+                                    </div>
                                 ) : (
                                     <div className="feedback__screenshot-preview">
                                         <img src={screenshot} alt="Screenshot" />
