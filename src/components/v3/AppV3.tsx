@@ -202,7 +202,7 @@ const App: React.FC = () => {
             />
 
             {/* Main Content */}
-            <main className="flex-1 flex flex-col min-w-0">
+            <main className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
 
                 {viewMode === 'comparison' ? (
                     <Suspense fallback={<div className="flex items-center justify-center p-8"><Loader2 className="animate-spin" /></div>}>
