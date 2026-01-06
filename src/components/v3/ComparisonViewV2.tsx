@@ -10,6 +10,7 @@ import { Athlete, SeasonStat } from './types';
 import { Sparkles, Mail, History, ChevronDown, ChevronUp, Bot, Loader2, Trophy, Zap, Ruler, Weight, GraduationCap, Target, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { findBestHistoricMatch, calculateProjection, calculateSimilarity, calculateSimilarityBreakdown, getLeagueMultiplier } from './scoringEngine';
 import { SeasonRow, HeaderRow, calculateSeasonImpact } from './SeasonRow';
+import { FullSeasonHistoryPanel } from './FullSeasonHistoryPanel';
 import { generateComparisonSummary, generateLegacyPitch } from './geminiService';
 import html2canvas from 'html2canvas';
 
@@ -219,7 +220,6 @@ export const ComparisonViewV2: React.FC<ComparisonViewV2Props> = ({ athletes, in
     }, [initialSelection?.prospectId, initialSelection?.matchId]);
 
     // UI State
-    const [showHistory, setShowHistory] = useState(false);
     const [showPitchDrawer, setShowPitchDrawer] = useState(false);
     const [activeTone, setActiveTone] = useState<ToneType>('Legacy');
     const [pitchText, setPitchText] = useState('');
@@ -569,48 +569,14 @@ ${similarityScore}% Match to ${rightAthlete.fullName}`);
                             </div>
                         )}
 
-                        {/* FULL HISTORY */}
-                        <div className="comp__panel">
-                            <button onClick={() => setShowHistory(!showHistory)} className="comp__history-toggle">
-                                <span><History size={16} /> Full Season History</span>
-                                {showHistory ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                            </button>
-
-                            {showHistory && histories && (
-                                <div className="comp__panel-body">
-                                    <div className="comp__history-grid">
-                                        <div className="comp__history-col">
-                                            <div className="comp__history-col-header">
-                                                <span style={{ color: 'var(--fm-cyan)' }}>{leftAthlete.firstName}</span>
-                                            </div>
-                                            <div>
-                                                <HeaderRow isGK={isGK} />
-                                                {histories.leftCollege.length > 0 && histories.leftCollege.map((h, i) => (
-                                                    <SeasonRow key={`lc-${i}`} stat={h} position={leftAthlete.position.primary} />
-                                                ))}
-                                                {histories.left.map((h, i) => (
-                                                    <SeasonRow key={`lp-${i}`} stat={h} position={leftAthlete.position.primary} />
-                                                ))}
-                                            </div>
-                                        </div>
-                                        <div className="comp__history-col">
-                                            <div className="comp__history-col-header">
-                                                <span style={{ color: '#fbbf24' }}>{rightAthlete.firstName}</span>
-                                            </div>
-                                            <div>
-                                                <HeaderRow isGK={isGK} />
-                                                {histories.rightCollege.length > 0 && histories.rightCollege.map((h, i) => (
-                                                    <SeasonRow key={`rc-${i}`} stat={h} position={rightAthlete.position.primary} />
-                                                ))}
-                                                {histories.right.map((h, i) => (
-                                                    <SeasonRow key={`rp-${i}`} stat={h} position={rightAthlete.position.primary} />
-                                                ))}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
+                        {/* FULL SEASON HISTORY - Premium FM Panel */}
+                        {histories && (
+                            <FullSeasonHistoryPanel
+                                leftAthlete={leftAthlete}
+                                rightAthlete={rightAthlete}
+                                histories={histories}
+                            />
+                        )}
                     </div>
 
                     {/* PITCH DRAWER */}
