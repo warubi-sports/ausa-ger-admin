@@ -110,14 +110,25 @@ export const AthleteDrawerV2: React.FC<AthleteDrawerV2Props> = ({
 
     // Eligibility calculation
     const eligibility = useMemo(() => {
-        if (!formData) return { d1: false, d2: false, d3: true, naia: true };
+        if (!formData) return { d1: false, d2: false, d3: true, naia: true, meritAid: 0 };
         const gpa = formData.academic?.gpa || 0;
         const sat = formData.academic?.sat || 0;
+
+        // Estimate merit aid based on GPA (rough calculation)
+        // High GPA (>3.5) could get $5k-$15k in merit aid
+        let meritAid = 0;
+        if (gpa >= 3.8) meritAid = 15000;
+        else if (gpa >= 3.5) meritAid = 10000;
+        else if (gpa >= 3.2) meritAid = 7500;
+        else if (gpa >= 3.0) meritAid = 5000;
+        else if (gpa >= 2.5) meritAid = 2500;
+
         return {
             d1: gpa >= 2.3 && sat >= 900,
             d2: gpa >= 2.2 && sat >= 840,
             d3: gpa >= 2.0,
-            naia: gpa >= 2.0
+            naia: gpa >= 2.0,
+            meritAid
         };
     }, [formData]);
 

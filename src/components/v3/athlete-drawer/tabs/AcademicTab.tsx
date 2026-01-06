@@ -39,6 +39,12 @@ export const AcademicTab: React.FC<AcademicTabProps> = ({
     onInputChange,
     onQuickSave,
 }) => {
+    // Safe access to nested objects (prevent crashes if undefined)
+    const academic = formData?.academic || { gpa: 0, sat: 0, toefl: 0, major: '' };
+    const budget = formData?.budget || { min: 0, max: 0 };
+    const athleteBudget = athlete?.budget || { min: 0, max: 0 };
+    const commitment = athlete?.commitment || { scholarshipAmount: 0, university: '', division: '' };
+
     return (
         <div className="drawer__tab-content">
             {/* Admissions & Financials Section */}
@@ -54,7 +60,7 @@ export const AcademicTab: React.FC<AcademicTabProps> = ({
                     {/* GPA, SAT, TOEFL Cards (3 columns) */}
                     <AcademicCard
                         label="GPA"
-                        value={formData.academic.gpa}
+                        value={academic.gpa}
                         field="gpa"
                         max={4.0}
                         tooltip="Core GPA determines eligibility. >2.3 Required for D1."
@@ -66,7 +72,7 @@ export const AcademicTab: React.FC<AcademicTabProps> = ({
                     />
                     <AcademicCard
                         label="SAT"
-                        value={formData.academic.sat || 0}
+                        value={academic.sat || 0}
                         field="sat"
                         max={1600}
                         tooltip="Combined Math + Reading. >900 Recommended."
@@ -78,7 +84,7 @@ export const AcademicTab: React.FC<AcademicTabProps> = ({
                     />
                     <AcademicCard
                         label="TOEFL"
-                        value={formData.academic.toefl || 0}
+                        value={academic.toefl || 0}
                         field="toefl"
                         max={120}
                         tooltip="English proficiency. >80 usually required for admission."
@@ -100,7 +106,7 @@ export const AcademicTab: React.FC<AcademicTabProps> = ({
                                     autoFocus
                                     type="text"
                                     className="drawer__degree-input"
-                                    value={formData.academic.major || ''}
+                                    value={academic.major || ''}
                                     onChange={(e) => onInputChange('academic', e.target.value, 'major')}
                                     onBlur={onQuickSave}
                                     onKeyDown={(e) => e.key === 'Enter' && onQuickSave()}
@@ -110,7 +116,7 @@ export const AcademicTab: React.FC<AcademicTabProps> = ({
                                     className="drawer__degree-value"
                                     onClick={() => setQuickEditField('major')}
                                 >
-                                    {formData.academic.major || 'Undecided'}
+                                    {academic.major || 'Undecided'}
                                 </div>
                             )}
                         </div>
@@ -185,27 +191,32 @@ export const AcademicTab: React.FC<AcademicTabProps> = ({
 
 // --- Sub-components ---
 
-const PlacedFinancialCard: React.FC<{ athlete: Athlete }> = ({ athlete }) => (
-    <div className="drawer__financial-card">
-        <div className="drawer__financial-grid">
-            <div className="drawer__financial-item">
-                <div className="drawer__financial-label">Scholarship Awarded</div>
-                <div className="drawer__financial-value--green" style={{ fontSize: '1.25rem' }}>
-                    ${athlete.commitment?.scholarshipAmount?.toLocaleString() || '0'}
+const PlacedFinancialCard: React.FC<{ athlete: Athlete }> = ({ athlete }) => {
+    const budget = athlete?.budget || { min: 0, max: 0 };
+    const commitment = athlete?.commitment || { scholarshipAmount: 0, university: 'Unknown', division: '' };
+
+    return (
+        <div className="drawer__financial-card">
+            <div className="drawer__financial-grid">
+                <div className="drawer__financial-item">
+                    <div className="drawer__financial-label">Scholarship Awarded</div>
+                    <div className="drawer__financial-value--green" style={{ fontSize: '1.25rem' }}>
+                        ${(commitment.scholarshipAmount || 0).toLocaleString()}
+                    </div>
+                </div>
+                <div className="drawer__financial-item" style={{ textAlign: 'right' }}>
+                    <div className="drawer__financial-label">Original Budget Max</div>
+                    <div className="drawer__financial-value--strikethrough">
+                        ${(budget.max || 0).toLocaleString()}
+                    </div>
                 </div>
             </div>
-            <div className="drawer__financial-item" style={{ textAlign: 'right' }}>
-                <div className="drawer__financial-label">Original Budget Max</div>
-                <div className="drawer__financial-value--strikethrough">
-                    ${athlete.budget.max.toLocaleString()}
-                </div>
+            <div className="drawer__financial-note">
+                Confirmed placement at {commitment.university || 'Unknown'} ({commitment.division || 'TBD'})
             </div>
         </div>
-        <div className="drawer__financial-note">
-            Confirmed placement at {athlete.commitment?.university} ({athlete.commitment?.division})
-        </div>
-    </div>
-);
+    );
+};
 
 interface ActiveFinancialCardProps {
     formData: Athlete;
@@ -223,44 +234,50 @@ const ActiveFinancialCard: React.FC<ActiveFinancialCardProps> = ({
     setQuickEditField,
     onInputChange,
     onQuickSave,
-}) => (
-    <div className="drawer__financial-card">
-        <div className="drawer__financial-grid">
-            <div className="drawer__financial-item">
-                <div className="drawer__financial-label">Family Max Budget</div>
-                <div
-                    className="drawer__financial-value"
-                    onClick={() => setQuickEditField('budget')}
-                >
-                    {quickEditField === 'budget' ? (
-                        <input
-                            autoFocus
-                            type="number"
-                            className="drawer__financial-input"
-                            value={formData.budget.max || ''}
-                            onChange={(e) => onInputChange('budget', Number(e.target.value), 'max')}
-                            onBlur={onQuickSave}
-                            onKeyDown={(e) => e.key === 'Enter' && onQuickSave()}
-                        />
-                    ) : (
-                        `$${formData.budget.max.toLocaleString()}`
-                    )}
+}) => {
+    const budget = formData?.budget || { min: 0, max: 0 };
+    const meritAid = eligibility?.meritAid || 0;
+    const budgetMax = budget.max || 0;
+
+    return (
+        <div className="drawer__financial-card">
+            <div className="drawer__financial-grid">
+                <div className="drawer__financial-item">
+                    <div className="drawer__financial-label">Family Max Budget</div>
+                    <div
+                        className="drawer__financial-value"
+                        onClick={() => setQuickEditField('budget')}
+                    >
+                        {quickEditField === 'budget' ? (
+                            <input
+                                autoFocus
+                                type="number"
+                                className="drawer__financial-input"
+                                value={budgetMax || ''}
+                                onChange={(e) => onInputChange('budget', Number(e.target.value), 'max')}
+                                onBlur={onQuickSave}
+                                onKeyDown={(e) => e.key === 'Enter' && onQuickSave()}
+                            />
+                        ) : (
+                            `$${budgetMax.toLocaleString()}`
+                        )}
+                    </div>
+                </div>
+                <div className="drawer__financial-item">
+                    <div className="drawer__financial-label drawer__financial-label--green">
+                        Est. Merit Aid <InfoTooltip text="Projected academic scholarship based on current GPA."/>
+                    </div>
+                    <div className="drawer__financial-value--green">
+                        + ${meritAid.toLocaleString()}
+                    </div>
                 </div>
             </div>
-            <div className="drawer__financial-item">
-                <div className="drawer__financial-label drawer__financial-label--green">
-                    Est. Merit Aid <InfoTooltip text="Projected academic scholarship based on current GPA."/>
-                </div>
-                <div className="drawer__financial-value--green">
-                    + ${eligibility.meritAid.toLocaleString()}
-                </div>
+            <div className="drawer__financial-footer">
+                <span className="drawer__financial-total-label">Total Buying Power</span>
+                <span className="drawer__financial-total-value">
+                    ${(budgetMax + meritAid).toLocaleString()}
+                </span>
             </div>
         </div>
-        <div className="drawer__financial-footer">
-            <span className="drawer__financial-total-label">Total Buying Power</span>
-            <span className="drawer__financial-total-value">
-                ${(formData.budget.max + eligibility.meritAid).toLocaleString()}
-            </span>
-        </div>
-    </div>
-);
+    );
+};
