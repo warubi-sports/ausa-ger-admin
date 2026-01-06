@@ -1,8 +1,7 @@
 
 import React, { useState, useRef, useCallback } from 'react';
-import { X, MessageSquarePlus, Send, Camera, Loader2, Bug, Lightbulb, Palette, Trash2, Check, Upload, Monitor } from 'lucide-react';
+import { X, MessageSquarePlus, Send, Loader2, Bug, Lightbulb, Palette, Trash2, Check, Upload, Info } from 'lucide-react';
 import { generateImprovementPlan } from './geminiService';
-import html2canvas from 'html2canvas';
 import { useAuth } from '../../lib/auth';
 import { uploadScreenshot, createTicket } from '../../lib/feedbackService';
 
@@ -13,7 +12,6 @@ export const FeedbackModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
     const [aiPlan, setAiPlan] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [screenshot, setScreenshot] = useState<string | null>(null);
-    const [isCapturing, setIsCapturing] = useState(false);
     const [category, setCategory] = useState<'Bug' | 'Feature' | 'Design' | null>(null);
     const [isDragging, setIsDragging] = useState(false);
 
@@ -83,31 +81,6 @@ export const FeedbackModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
     };
 
     if (!isOpen) return null;
-
-    const handleCaptureScreen = async () => {
-        setIsCapturing(true);
-        try {
-            // Hide the modal temporarily so we don't capture it
-            if (modalRef.current) modalRef.current.style.opacity = '0';
-            
-            // Wait a tick for render
-            await new Promise(resolve => setTimeout(resolve, 100));
-
-            const canvas = await html2canvas(document.body, {
-                ignoreElements: (element) => element.id === 'feedback-modal-root' // Optional safety
-            });
-            const image = canvas.toDataURL('image/png');
-            setScreenshot(image);
-
-            // Restore modal
-            if (modalRef.current) modalRef.current.style.opacity = '1';
-        } catch (e) {
-            console.error("Screenshot failed", e);
-            if (modalRef.current) modalRef.current.style.opacity = '1';
-        } finally {
-            setIsCapturing(false);
-        }
-    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -237,22 +210,12 @@ export const FeedbackModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
                                                         <span>Upload or drag image</span>
                                                     </button>
                                                 </div>
-                                                <div className="feedback__screenshot-divider">
-                                                    <span>or</span>
+                                                <div className="feedback__screenshot-tips">
+                                                    <Info size={12} />
+                                                    <span>
+                                                        <strong>Mac:</strong> ⌘+Shift+4 · <strong>Win:</strong> Win+Shift+S
+                                                    </span>
                                                 </div>
-                                                <button
-                                                    type="button"
-                                                    onClick={handleCaptureScreen}
-                                                    disabled={isCapturing}
-                                                    className="feedback__screenshot-capture-btn"
-                                                >
-                                                    {isCapturing ? (
-                                                        <Loader2 size={14} className="animate-spin" />
-                                                    ) : (
-                                                        <Monitor size={14} />
-                                                    )}
-                                                    <span>{isCapturing ? 'Capturing...' : 'Capture this page'}</span>
-                                                </button>
                                             </>
                                         )}
                                     </div>

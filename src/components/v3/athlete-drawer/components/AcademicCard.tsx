@@ -57,7 +57,7 @@ export const AcademicCard: React.FC<AcademicCardProps> = ({
         >
             <div className="text-xs text-slate-500 uppercase tracking-wide mb-2 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
-                    {label} <InfoTooltip text={tooltip} />
+                    {label} <InfoTooltip text={tooltip} side="bottom" />
                 </span>
                 {!isEditingThis && <Pencil size={12} className="opacity-0 group-hover:opacity-50" />}
             </div>
