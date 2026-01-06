@@ -110,11 +110,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
             {/* ===== Logo Section ===== */}
             <div className="sidebar__header">
-                <div className="sidebar__logo">
-                    <span>A</span>
-                </div>
-                <div className="sidebar__brand">
-                    <span className="sidebar__brand-name">Athletes USA</span>
+                <div className="sidebar__logo-container">
+                    <img
+                        src="/logo-ausa.png"
+                        alt="Athletes USA"
+                        className="sidebar__logo-img"
+                    />
                     <span className="sidebar__brand-tagline">Scout Dashboard</span>
                 </div>
             </div>
