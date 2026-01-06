@@ -12,6 +12,7 @@ import { findBestHistoricMatch, calculateProjection, calculateSimilarity, calcul
 import { SeasonRow, HeaderRow, calculateSeasonImpact } from './SeasonRow';
 import { FullSeasonHistoryPanel } from './FullSeasonHistoryPanel';
 import { generateComparisonSummary, generateLegacyPitch } from './geminiService';
+import { AthleteSelector } from './AthleteSelector';
 import html2canvas from 'html2canvas';
 
 interface ComparisonViewV2Props {
@@ -414,23 +415,22 @@ ${similarityScore}% Match to ${rightAthlete.fullName}`);
 
                 <div className="comp__header-actions">
                     <div className="comp__selector">
-                        <select value={leftId} onChange={(e) => setLeftId(e.target.value)}>
-                            {athletes.map((a) => (
-                                <option key={a.id} value={a.id}>{a.fullName}</option>
-                            ))}
-                        </select>
+                        <AthleteSelector
+                            athletes={athletes}
+                            value={leftId}
+                            onChange={setLeftId}
+                            placeholder="Search prospect..."
+                            variant="prospect"
+                        />
                         <span className="comp__selector-divider">vs</span>
-                        <select
+                        <AthleteSelector
+                            athletes={athletes}
                             value={rightId}
-                            onChange={(e) => { setRightId(e.target.value); setManualOverride(true); }}
-                        >
-                            <option value="" disabled>Select Match...</option>
-                            {athletes
-                                .filter((a) => a.status === 'Placed' || a.cohort === 'Historic')
-                                .map((a) => (
-                                    <option key={a.id} value={a.id}>{a.fullName}</option>
-                                ))}
-                        </select>
+                            onChange={(id) => { setRightId(id); setManualOverride(true); }}
+                            placeholder="Search match..."
+                            variant="match"
+                            filterFn={(a) => a.status === 'Placed' || a.cohort === 'Historic'}
+                        />
                     </div>
 
                     {rightAthlete && (
