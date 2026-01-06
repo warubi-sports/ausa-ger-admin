@@ -13,6 +13,7 @@ import { SeasonRow, HeaderRow, calculateSeasonImpact } from './SeasonRow';
 import { FullSeasonHistoryPanel } from './FullSeasonHistoryPanel';
 import { generateComparisonSummary, generateLegacyPitch } from './geminiService';
 import { AthleteSelector } from './AthleteSelector';
+import { useAthleteData } from './useAthleteData';
 import html2canvas from 'html2canvas';
 
 interface ComparisonViewV2Props {
@@ -212,6 +213,22 @@ export const ComparisonViewV2: React.FC<ComparisonViewV2Props> = ({ athletes, in
     const [rightId, setRightId] = useState<string>(initialSelection?.matchId || '');
     const [manualOverride, setManualOverride] = useState(!!initialSelection?.matchId);
 
+    // Fetch Historic athletes for match selector (includes all placed athletes from past years)
+    const { athletes: historicAthletes, loading: historicLoading } = useAthleteData('Historic');
+
+    // Merge current cohort athletes with Historic for match selector
+    // This ensures match side has access to ALL placed athletes, not just current cohort
+    const allMatchableAthletes = useMemo(() => {
+        const athleteMap = new Map<string, Athlete>();
+        // Add current cohort athletes first
+        athletes.forEach(a => athleteMap.set(a.id, a));
+        // Add Historic athletes (won't overwrite if same ID exists)
+        historicAthletes.forEach(a => {
+            if (!athleteMap.has(a.id)) athleteMap.set(a.id, a);
+        });
+        return Array.from(athleteMap.values());
+    }, [athletes, historicAthletes]);
+
     useEffect(() => {
         if (initialSelection?.prospectId && initialSelection?.matchId) {
             setLeftId(initialSelection.prospectId);
@@ -233,15 +250,16 @@ export const ComparisonViewV2: React.FC<ComparisonViewV2Props> = ({ athletes, in
     const [isGeneratingPitch, setIsGeneratingPitch] = useState(false);
 
     const leftAthlete = athletes.find((a) => a.id === leftId);
-    const rightAthlete = athletes.find((a) => a.id === rightId);
+    // rightAthlete can be from Historic, so search merged list
+    const rightAthlete = allMatchableAthletes.find((a) => a.id === rightId);
 
-    // Auto-match
+    // Auto-match - use merged list with Historic athletes for better matches
     useEffect(() => {
-        if (leftAthlete && !manualOverride) {
-            const bestMatch = findBestHistoricMatch(leftAthlete, athletes);
+        if (leftAthlete && !manualOverride && !historicLoading) {
+            const bestMatch = findBestHistoricMatch(leftAthlete, allMatchableAthletes);
             if (bestMatch) setRightId(bestMatch.id);
         }
-    }, [leftId, manualOverride, athletes]);
+    }, [leftId, manualOverride, allMatchableAthletes, historicLoading]);
 
     // AI Summary
     const generateAISummary = useCallback(async () => {
@@ -424,10 +442,10 @@ ${similarityScore}% Match to ${rightAthlete.fullName}`);
                         />
                         <span className="comp__selector-divider">vs</span>
                         <AthleteSelector
-                            athletes={athletes}
+                            athletes={allMatchableAthletes}
                             value={rightId}
                             onChange={(id) => { setRightId(id); setManualOverride(true); }}
-                            placeholder="Search match..."
+                            placeholder={historicLoading ? "Loading matches..." : "Search match..."}
                             variant="match"
                             filterFn={(a) => a.status === 'Placed' || a.cohort === 'Historic'}
                         />
