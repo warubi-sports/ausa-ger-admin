@@ -24,6 +24,7 @@ import {
     FormGuideData,
 } from './comparison-view';
 import { FaceOffCard } from './future-casting';
+import { AthleteSelector } from './AthleteSelector';
 
 interface ComparisonViewProps {
     athletes: Athlete[];
@@ -330,38 +331,26 @@ Profile: ${leftAthlete.links.profile || 'Link'}`);
                 </div>
 
                 <div className="flex items-center gap-4">
-                    <div className="flex items-center bg-[var(--fm-bg-tertiary)] rounded-lg p-1 border border-[var(--fm-border)]">
-                        <select
+                    <div className="flex items-center gap-2">
+                        <AthleteSelector
+                            athletes={athletes}
                             value={leftId}
-                            onChange={(e) => setLeftId(e.target.value)}
-                            className="bg-transparent text-[var(--fm-cyan)] text-xs font-semibold px-2 py-1.5 outline-none w-36 truncate cursor-pointer"
-                        >
-                            {athletes.map((a) => (
-                                <option key={a.id} value={a.id}>
-                                    {a.fullName}
-                                </option>
-                            ))}
-                        </select>
-                        <span className="text-slate-600 px-2 text-xs">vs</span>
-                        <select
+                            onChange={setLeftId}
+                            variant="prospect"
+                            placeholder="Select Prospect..."
+                        />
+                        <span className="text-slate-600 px-2 text-xs font-bold">vs</span>
+                        <AthleteSelector
+                            athletes={athletes}
                             value={rightId}
-                            onChange={(e) => {
-                                setRightId(e.target.value);
+                            onChange={(id) => {
+                                setRightId(id);
                                 setManualOverride(true);
                             }}
-                            className="bg-transparent text-amber-400 text-xs font-semibold px-2 py-1.5 outline-none w-48 truncate cursor-pointer"
-                        >
-                            <option value="" disabled>
-                                Select Match...
-                            </option>
-                            {athletes
-                                .filter((a) => a.status === 'Placed' || a.cohort === 'Historic')
-                                .map((a) => (
-                                    <option key={a.id} value={a.id}>
-                                        {a.fullName}
-                                    </option>
-                                ))}
-                        </select>
+                            variant="match"
+                            placeholder="Select Match..."
+                            filterFn={(a) => a.status === 'Placed' || a.cohort === 'Historic'}
+                        />
                     </div>
 
                     {rightAthlete && (
