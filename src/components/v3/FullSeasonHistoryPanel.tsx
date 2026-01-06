@@ -173,61 +173,78 @@ const AthleteHistoryColumn: React.FC<{
 
     return (
         <div className="flex-1 min-w-0">
-            {/* Athlete Header */}
+            {/* Athlete Header - Premium Card Style */}
             <div className={`
-                flex items-center gap-4 p-5 rounded-t-xl border-b
+                relative overflow-hidden rounded-t-xl border-2
                 ${isProspect
-                    ? 'bg-gradient-to-r from-[var(--fm-cyan)]/10 to-transparent border-[var(--fm-cyan)]/20'
-                    : 'bg-gradient-to-r from-amber-500/10 to-transparent border-amber-500/20'
+                    ? 'bg-gradient-to-br from-[var(--fm-cyan)]/15 via-[var(--fm-bg-secondary)] to-[var(--fm-bg-secondary)] border-[var(--fm-cyan)]/30'
+                    : 'bg-gradient-to-br from-amber-500/15 via-[var(--fm-bg-secondary)] to-[var(--fm-bg-secondary)] border-amber-500/30'
                 }
             `}>
-                {/* Avatar */}
-                <div className={`
-                    w-14 h-14 rounded-xl flex items-center justify-center text-lg font-black
-                    ${isProspect
-                        ? 'bg-[var(--fm-cyan)]/20 text-[var(--fm-cyan)] border-2 border-[var(--fm-cyan)]/40'
-                        : 'bg-amber-500/20 text-amber-400 border-2 border-amber-500/40'
-                    }
-                `}>
-                    {`${athlete.firstName?.[0] || ''}${athlete.lastName?.[0] || ''}`.toUpperCase()}
-                </div>
+                {/* Accent stripe at top */}
+                <div className={`absolute top-0 left-0 right-0 h-1 ${isProspect ? 'bg-[var(--fm-cyan)]' : 'bg-amber-500'}`} />
 
-                {/* Name & Meta */}
-                <div className="flex-1 min-w-0">
-                    <h3 className={`text-lg font-black truncate ${isProspect ? 'text-[var(--fm-cyan)]' : 'text-amber-400'}`}>
-                        {athlete.firstName} {athlete.lastName}
-                    </h3>
-                    <div className="flex items-center gap-3 mt-1">
-                        <span className={`
-                            px-2.5 py-1 rounded text-[10px] font-bold uppercase
-                            ${isProspect ? 'bg-[var(--fm-cyan)]/20 text-[var(--fm-cyan)]' : 'bg-amber-500/20 text-amber-400'}
-                        `}>
-                            {athlete.position?.primary || 'TBD'}
-                        </span>
-                        <span className="text-xs text-slate-500">
-                            {totalSeasons} season{totalSeasons !== 1 ? 's' : ''} on record
-                        </span>
+                <div className="flex items-center gap-4 p-5 pt-6">
+                    {/* Avatar - Larger with glow effect */}
+                    <div className={`
+                        relative w-16 h-16 rounded-xl flex items-center justify-center text-xl font-black shrink-0
+                        ${isProspect
+                            ? 'bg-[var(--fm-cyan)]/20 text-[var(--fm-cyan)] border-2 border-[var(--fm-cyan)]/50 shadow-[0_0_20px_rgba(34,211,238,0.2)]'
+                            : 'bg-amber-500/20 text-amber-400 border-2 border-amber-500/50 shadow-[0_0_20px_rgba(245,158,11,0.2)]'
+                        }
+                    `}>
+                        {`${athlete.firstName?.[0] || ''}${athlete.lastName?.[0] || ''}`.toUpperCase()}
+                    </div>
+
+                    {/* Name & Meta */}
+                    <div className="flex-1 min-w-0">
+                        <h3 className={`text-xl font-black truncate ${isProspect ? 'text-[var(--fm-cyan)]' : 'text-amber-400'}`}>
+                            {athlete.firstName} {athlete.lastName}
+                        </h3>
+                        <div className="flex items-center gap-3 mt-2">
+                            {/* Position Badge - More prominent */}
+                            <span className={`
+                                px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wide border
+                                ${isProspect
+                                    ? 'bg-[var(--fm-cyan)]/20 text-[var(--fm-cyan)] border-[var(--fm-cyan)]/30'
+                                    : 'bg-amber-500/20 text-amber-400 border-amber-500/30'}
+                            `}>
+                                {athlete.position?.primary || 'TBD'}
+                            </span>
+                            <span className="text-sm text-slate-400 font-medium">
+                                {totalSeasons} season{totalSeasons !== 1 ? 's' : ''} on record
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* Type Badge - Large & Bold */}
+                    <div className={`
+                        shrink-0 px-4 py-2.5 rounded-xl text-sm font-black uppercase tracking-wider
+                        shadow-lg
+                        ${isProspect
+                            ? 'bg-gradient-to-r from-[var(--fm-cyan)] to-cyan-400 text-slate-900 shadow-cyan-500/30'
+                            : 'bg-gradient-to-r from-amber-500 to-amber-400 text-slate-900 shadow-amber-500/30'}
+                    `}>
+                        {isProspect ? 'Prospect' : 'Match'}
                     </div>
                 </div>
-
-                {/* Type Badge */}
-                <span className={`
-                    px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wide
-                    ${isProspect ? 'bg-[var(--fm-cyan)] text-slate-900' : 'bg-amber-500 text-slate-900'}
-                `}>
-                    {isProspect ? 'Prospect' : 'Match'}
-                </span>
             </div>
 
             {/* Season Cards Container */}
-            <div className="bg-[var(--fm-bg-secondary)] rounded-b-xl border border-t-0 border-[var(--fm-border)] p-4 space-y-3 max-h-[500px] overflow-y-auto">
+            <div className={`
+                bg-[var(--fm-bg-primary)] rounded-b-xl border-2 border-t-0 p-5 space-y-3 max-h-[500px] overflow-y-auto
+                ${isProspect ? 'border-[var(--fm-cyan)]/30' : 'border-amber-500/30'}
+            `}>
                 {/* College Seasons */}
                 {collegeSeasons.length > 0 && (
                     <>
-                        <div className="flex items-center gap-2 px-2 py-2">
-                            <GraduationCap size={14} className="text-amber-400" />
-                            <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">
-                                College Career ({collegeSeasons.length})
+                        <div className="flex items-center gap-3 px-3 py-2.5 bg-amber-500/10 rounded-lg border border-amber-500/20">
+                            <GraduationCap size={16} className="text-amber-400" />
+                            <span className="text-sm font-bold text-amber-400 uppercase tracking-wide">
+                                College Career
+                            </span>
+                            <span className="ml-auto text-xs font-bold text-amber-400/70 bg-amber-500/20 px-2 py-0.5 rounded">
+                                {collegeSeasons.length} season{collegeSeasons.length !== 1 ? 's' : ''}
                             </span>
                         </div>
                         {collegeSeasons.map((stat, i) => (
@@ -245,10 +262,13 @@ const AthleteHistoryColumn: React.FC<{
                 {seasons.length > 0 && (
                     <>
                         {collegeSeasons.length > 0 && (
-                            <div className="flex items-center gap-2 px-2 py-2 mt-4">
-                                <Shield size={14} className="text-slate-500" />
-                                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                                    Pre-College ({seasons.length})
+                            <div className="flex items-center gap-3 px-3 py-2.5 bg-slate-700/30 rounded-lg border border-slate-600/30 mt-4">
+                                <Shield size={16} className="text-slate-400" />
+                                <span className="text-sm font-bold text-slate-400 uppercase tracking-wide">
+                                    Pre-College
+                                </span>
+                                <span className="ml-auto text-xs font-bold text-slate-500 bg-slate-700/50 px-2 py-0.5 rounded">
+                                    {seasons.length} season{seasons.length !== 1 ? 's' : ''}
                                 </span>
                             </div>
                         )}
@@ -262,14 +282,20 @@ const AthleteHistoryColumn: React.FC<{
                     </>
                 )}
 
-                {/* Empty State */}
+                {/* Empty State - Premium */}
                 {!hasData && (
-                    <div className="py-12 text-center">
-                        <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-[var(--fm-bg-tertiary)] flex items-center justify-center">
-                            <Calendar size={28} className="text-slate-600" />
+                    <div className="py-16 text-center">
+                        <div className={`
+                            w-20 h-20 mx-auto mb-5 rounded-2xl flex items-center justify-center
+                            ${isProspect
+                                ? 'bg-[var(--fm-cyan)]/10 border-2 border-[var(--fm-cyan)]/20'
+                                : 'bg-amber-500/10 border-2 border-amber-500/20'
+                            }
+                        `}>
+                            <Calendar size={32} className={isProspect ? 'text-[var(--fm-cyan)]/50' : 'text-amber-500/50'} />
                         </div>
-                        <h4 className="text-base font-bold text-slate-400 mb-2">No Season Data</h4>
-                        <p className="text-sm text-slate-500 max-w-[200px] mx-auto">
+                        <h4 className="text-lg font-black text-slate-300 mb-2">No Season Data</h4>
+                        <p className="text-sm text-slate-500 max-w-[240px] mx-auto leading-relaxed">
                             Stats will appear once scraped from FuPa or college athletic sites
                         </p>
                     </div>
