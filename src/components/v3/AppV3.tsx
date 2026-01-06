@@ -3,10 +3,14 @@ import React, { useState, lazy, Suspense } from 'react';
 import { Athlete, Cohort, CoachRequestFilters } from './types';
 import { useAthleteData } from './useAthleteData';
 import { useAuth } from '../../lib/auth';
+import { useViewport } from '../../lib/useViewport';
 import { Login } from '../Login';
 import { ReadinessWidget } from './ReadinessWidget';
 import { parseCoachCriteria } from './geminiService';
 import { Loader2 } from 'lucide-react';
+import { MobileHeader } from './MobileHeader';
+import { MobileBottomNav } from './MobileBottomNav';
+import { MobileFilterSheet } from './MobileFilterSheet';
 
 // Lazy load heavy components for better initial bundle size
 const AthleteDrawer = lazy(() => import('./AthleteDrawerV2').then(m => ({ default: m.AthleteDrawerV2 })));
@@ -34,6 +38,7 @@ import {
 const App: React.FC = () => {
     // Auth check - hooks must all be at top before any conditional returns
     const { user, loading: authLoading } = useAuth();
+    const { isMobile } = useViewport();
 
     // Filter State (must be before useAthleteData since it uses activeCohort)
     const [activeCohort, setActiveCohort] = useState<Cohort>('2026');
@@ -60,6 +65,7 @@ const App: React.FC = () => {
     const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+    const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
     // Placement Modal State
     const [placingAthlete, setPlacingAthlete] = useState<Athlete | null>(null);
@@ -192,7 +198,36 @@ const App: React.FC = () => {
     return (
         <div className="flex h-screen bg-[var(--fm-bg-primary)] text-slate-200 overflow-hidden">
 
-            {/* Sidebar Navigation */}
+            {/* Mobile Header - Fixed at top on mobile */}
+            <MobileHeader
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                onSearchSubmit={handleMagicSearch}
+                onFilterOpen={() => setIsMobileFilterOpen(true)}
+                onAddAthleteOpen={() => setIsAddModalOpen(true)}
+                isMagicSearching={isMagicSearching}
+                hasActiveFilters={activeSport !== 'All' || readinessFilter !== 'All'}
+            />
+
+            {/* Mobile Bottom Nav - Fixed at bottom on mobile */}
+            <MobileBottomNav
+                activeCohort={activeCohort}
+                viewMode={viewMode}
+                onCohortChange={handleCohortChange}
+                onViewModeChange={setViewMode}
+            />
+
+            {/* Mobile Filter Sheet */}
+            <MobileFilterSheet
+                isOpen={isMobileFilterOpen}
+                onClose={() => setIsMobileFilterOpen(false)}
+                activeSport={activeSport}
+                onSportChange={setActiveSport}
+                readinessFilter={readinessFilter}
+                onReadinessChange={setReadinessFilter}
+            />
+
+            {/* Sidebar Navigation - Hidden on mobile */}
             <Sidebar
                 activeCohort={activeCohort}
                 viewMode={viewMode}

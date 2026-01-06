@@ -17,6 +17,7 @@ import {
     AlertCircle
 } from 'lucide-react';
 import { Cohort } from '../../types';
+import { ThemeToggle } from '../../ThemeToggle';
 
 interface SidebarProps {
     activeCohort: Cohort;
@@ -178,6 +179,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
             {/* ===== Footer ===== */}
             <div className="sidebar__footer">
+                <ThemeToggle size="sm" />
                 <button
                     onClick={onFeedbackOpen}
                     className="sidebar__footer-btn"

@@ -12,8 +12,9 @@ import { calculateAthleticScore, calculateAcademicScore, findBestHistoricMatch }
 import { DataHealthRing } from './DataHealthRing';
 import { updateAthlete } from '../../lib/athleteService';
 import {
-    X, Trophy, Briefcase, GraduationCap, User, Activity, Send, Pencil, Save, Share2, Target
+    X, Trophy, Briefcase, GraduationCap, User, Activity, Send, Pencil, Save, Share2, Target, ChevronLeft
 } from 'lucide-react';
+import { useViewport } from '../../lib/useViewport';
 
 // Import existing tab content (we'll migrate these incrementally)
 import {
@@ -59,6 +60,7 @@ export const AthleteDrawerV2: React.FC<AthleteDrawerV2Props> = ({
     onShare,
     onViewComparison
 }) => {
+    const { isMobile } = useViewport();
     const [activeTab, setActiveTab] = useState<TabType>('overview');
     const [aiAnalysis, setAiAnalysis] = useState<string | null>(null);
     const [aiAnalysisAt, setAiAnalysisAt] = useState<string | null>(null);
@@ -219,16 +221,35 @@ export const AthleteDrawerV2: React.FC<AthleteDrawerV2Props> = ({
     });
 
     return (
-        <div className="drawer drawer--wide">
-            {/* Header */}
-            <header className="drawer__header">
-                <div className="drawer__identity">
-                    <DataHealthRing
-                        athlete={athlete}
-                        size="xl"
-                        interactive={true}
-                        onFix={(field) => setQuickEditField(field)}
-                    />
+        <>
+            {/* Mobile backdrop */}
+            {isMobile && (
+                <div
+                    className="drawer-backdrop drawer-backdrop--visible"
+                    onClick={onClose}
+                    aria-hidden="true"
+                />
+            )}
+
+            <div className={`drawer drawer--wide ${athlete ? 'drawer--open' : ''}`}>
+                {/* Header */}
+                <header className="drawer__header">
+                    {/* Back button - visible on mobile */}
+                    <button
+                        className="drawer__back-btn"
+                        onClick={onClose}
+                        aria-label="Close drawer"
+                    >
+                        <ChevronLeft size={24} />
+                    </button>
+
+                    <div className="drawer__identity">
+                        <DataHealthRing
+                            athlete={athlete}
+                            size={isMobile ? 'lg' : 'xl'}
+                            interactive={true}
+                            onFix={(field) => setQuickEditField(field)}
+                        />
                     <div className="drawer__info">
                         <h2 className="drawer__name">
                             {athlete.fullName}
@@ -376,7 +397,8 @@ export const AthleteDrawerV2: React.FC<AthleteDrawerV2Props> = ({
                     />
                 )}
             </main>
-        </div>
+            </div>
+        </>
     );
 };
 
