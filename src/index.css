@@ -1594,16 +1594,17 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 3px;
+  height: 4px;
   background: linear-gradient(
     90deg,
-    rgba(236, 72, 153, 0.3) 0%,
-    var(--fm-pink) 25%,
-    rgba(139, 92, 246, 0.9) 50%,
-    var(--fm-pink) 75%,
-    rgba(236, 72, 153, 0.3) 100%
+    rgba(236, 72, 153, 0.4) 0%,
+    #ec4899 30%,
+    #8b5cf6 50%,
+    #ec4899 70%,
+    rgba(236, 72, 153, 0.4) 100%
   );
   border-radius: 12px 12px 0 0;
+  z-index: 10;
 }
 
 /* Close button (mobile) */
