@@ -7,9 +7,10 @@
 
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { Athlete, SeasonStat } from './types';
-import { Sparkles, Mail, History, ChevronDown, ChevronUp, Bot, Loader2 } from 'lucide-react';
+import { Sparkles, Mail, ChevronDown, ChevronUp, Bot, Loader2 } from 'lucide-react';
 import { findBestHistoricMatch, calculateProjection, calculateSimilarity, calculateSimilarityBreakdown, getLeagueMultiplier } from './scoringEngine';
 import { SeasonRow, HeaderRow, calculateSeasonImpact } from './SeasonRow';
+import { FullSeasonHistoryPanel } from './FullSeasonHistoryPanel';
 import { generateComparisonSummary, generateLegacyPitch } from './geminiService';
 import html2canvas from 'html2canvas';
 import {
@@ -46,7 +47,6 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({ athletes, initia
     }, [initialSelection?.prospectId, initialSelection?.matchId]);
 
     // UI State
-    const [showHistory, setShowHistory] = useState(false);
 
     // Pitch State
     const [showPitchDrawer, setShowPitchDrawer] = useState(false);
@@ -463,125 +463,14 @@ Profile: ${leftAthlete.links.profile || 'Link'}`);
                             />
                         )}
 
-                        {/* FULL SEASON HISTORY (Collapsible) - FM Panel */}
-                        <div className="bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] rounded-lg overflow-hidden">
-                            <button
-                                onClick={() => setShowHistory(!showHistory)}
-                                className="w-full flex items-center justify-between px-4 py-3 bg-[var(--fm-bg-secondary)] hover:bg-[var(--fm-bg-tertiary)] transition-colors"
-                            >
-                                <div className="flex items-center gap-2">
-                                    <History className="text-slate-500" size={16} />
-                                    <span className="font-semibold text-slate-300 text-xs uppercase tracking-wider">Full Season History</span>
-                                </div>
-                                {showHistory ? (
-                                    <ChevronUp size={14} className="text-slate-500" />
-                                ) : (
-                                    <ChevronDown size={14} className="text-slate-500" />
-                                )}
-                            </button>
-
-                            {showHistory && histories && (
-                                <div className="p-4 border-t border-[var(--fm-border)] bg-[var(--fm-bg-primary)]">
-                                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-px bg-[var(--fm-border)] rounded-lg border border-[var(--fm-border)] overflow-hidden">
-                                        {/* LEFT LIST */}
-                                        <div className="bg-[var(--fm-bg-secondary)]">
-                                            <div className="p-3 bg-[var(--fm-bg-tertiary)] border-b border-[var(--fm-border)] flex justify-between items-center">
-                                                <span className="font-semibold text-[var(--fm-cyan)] text-sm">{leftAthlete.firstName}</span>
-                                            </div>
-                                            <div className="divide-y divide-[var(--fm-border)]/50">
-                                                <HeaderRow isGK={isGK} />
-                                                {histories.leftCollege.length > 0 && (
-                                                    <>
-                                                        <div className="px-3 py-1.5 bg-amber-500/10 border-b border-amber-500/20">
-                                                            <span className="text-[10px] font-bold text-amber-400 uppercase tracking-wider">
-                                                                College Career
-                                                            </span>
-                                                        </div>
-                                                        {histories.leftCollege.map((h, i) => (
-                                                            <SeasonRow
-                                                                key={`left-college-${i}`}
-                                                                stat={h}
-                                                                position={leftAthlete.position.primary}
-                                                            />
-                                                        ))}
-                                                    </>
-                                                )}
-                                                {histories.left.length > 0 && (
-                                                    <>
-                                                        {histories.leftCollege.length > 0 && (
-                                                            <div className="px-3 py-1.5 bg-[var(--fm-bg-tertiary)]/50 border-b border-[var(--fm-border)]">
-                                                                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                                                                    Pre-College
-                                                                </span>
-                                                            </div>
-                                                        )}
-                                                        {histories.left.map((h, i) => (
-                                                            <SeasonRow
-                                                                key={`left-precollege-${i}`}
-                                                                stat={h}
-                                                                position={leftAthlete.position.primary}
-                                                            />
-                                                        ))}
-                                                    </>
-                                                )}
-                                                {histories.left.length === 0 && histories.leftCollege.length === 0 && (
-                                                    <div className="px-3 py-4 text-center text-slate-500 text-xs italic">
-                                                        No season data available
-                                                    </div>
-                                                )}
-                                            </div>
-                                        </div>
-
-                                        {/* RIGHT LIST */}
-                                        <div className="bg-[var(--fm-bg-secondary)]">
-                                            <div className="p-3 bg-[var(--fm-bg-tertiary)] border-b border-[var(--fm-border)] flex justify-between items-center">
-                                                <span className="font-semibold text-amber-400 text-sm">{rightAthlete.firstName}</span>
-                                            </div>
-                                            <div className="divide-y divide-[var(--fm-border)]/50">
-                                                <HeaderRow isGK={isGK} />
-                                                {histories.rightCollege.length > 0 && (
-                                                    <>
-                                                        <div className="px-3 py-1.5 bg-amber-500/10 border-b border-amber-500/20">
-                                                            <span className="text-[10px] font-bold text-amber-400 uppercase tracking-wider">
-                                                                College Career
-                                                            </span>
-                                                        </div>
-                                                        {histories.rightCollege.map((h, i) => (
-                                                            <SeasonRow
-                                                                key={`college-${i}`}
-                                                                stat={h}
-                                                                position={rightAthlete.position.primary}
-                                                            />
-                                                        ))}
-                                                    </>
-                                                )}
-                                                {histories.right.length > 0 && (
-                                                    <>
-                                                        <div className="px-3 py-1.5 bg-[var(--fm-bg-tertiary)]/50 border-b border-[var(--fm-border)]">
-                                                            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                                                                Pre-College
-                                                            </span>
-                                                        </div>
-                                                        {histories.right.map((h, i) => (
-                                                            <SeasonRow
-                                                                key={`precollege-${i}`}
-                                                                stat={h}
-                                                                position={rightAthlete.position.primary}
-                                                            />
-                                                        ))}
-                                                    </>
-                                                )}
-                                                {histories.right.length === 0 && histories.rightCollege.length === 0 && (
-                                                    <div className="px-3 py-4 text-center text-slate-500 text-xs italic">
-                                                        No season data available
-                                                    </div>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
+                        {/* FULL SEASON HISTORY - Premium FM Panel */}
+                        {histories && (
+                            <FullSeasonHistoryPanel
+                                leftAthlete={leftAthlete}
+                                rightAthlete={rightAthlete}
+                                histories={histories}
+                            />
+                        )}
                     </div>
 
                     {/* PITCH DRAWER */}
