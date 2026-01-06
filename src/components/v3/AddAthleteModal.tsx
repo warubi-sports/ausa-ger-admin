@@ -90,40 +90,39 @@ export const AddAthleteModal: React.FC<AddAthleteModalProps> = ({ isOpen, onClos
   };
 
   return (
-    <div className="layout-modal-backdrop z-[80]">
-      <div className="layout-modal w-full max-w-4xl animate-in zoom-in-95 duration-200">
+    <div className="addmodal__backdrop">
+      <div className="addmodal animate-in zoom-in-95 duration-200">
 
         {/* Header */}
-        <div className="layout-modal-header">
-            <h2 className="text-xl font-bold text-white layout-row">
-                <div className="w-8 h-8 rounded-lg bg-[var(--fm-pink)] flex items-center justify-center">
-                    <Plus size={20} className="text-white"/>
+        <div className="addmodal__header">
+            <h2 className="addmodal__title">
+                <div className="addmodal__title-icon">
+                    <Plus size={20} />
                 </div>
                 Add New Athlete
             </h2>
-            <button onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-full hover:bg-[var(--fm-bg-tertiary)] transition-colors">
+            <button onClick={onClose} className="addmodal__close">
                 <X size={24} />
             </button>
         </div>
 
         {/* Content */}
-        <div className="layout-modal-body bg-[var(--fm-bg-primary)]/50">
+        <div className="addmodal__body">
 
             {/* Magic Section */}
-            <div className="layout-card-highlight mb-6">
-                <div className="layout-row-lg items-start">
-                    <div className="p-3 bg-[var(--fm-pink)]/20 rounded-xl border border-[var(--fm-pink)]/30">
-                        <Sparkles className="text-[var(--fm-pink)]" size={24} />
+            <div className="addmodal__magic">
+                <div className="addmodal__magic-content">
+                    <div className="addmodal__magic-icon">
+                        <Sparkles size={24} />
                     </div>
-                    <div className="flex-1 layout-stack-sm">
-                        <h3 className="text-white font-bold">Magic Auto-Fill</h3>
-                        <p className="text-slate-400 text-sm">
+                    <div className="addmodal__magic-text">
+                        <h3 className="addmodal__magic-title">Magic Auto-Fill</h3>
+                        <p className="addmodal__magic-desc">
                             Paste a bio, email summary, Transfermarkt text, or a message from a coach.
                             Our AI will extract details and links automatically.
                         </p>
-                        <div className="relative">
+                        <div className="addmodal__magic-textarea">
                             <textarea
-                                className="layout-input min-h-[80px] resize-none"
                                 placeholder="e.g. 'John Doe is a 6'2 Center Back. Profile: athletesusa.org/user/john-doe | Pipedrive: pipedrive.com/deal/123'"
                                 value={magicText}
                                 onChange={(e) => setMagicText(e.target.value)}
@@ -132,7 +131,7 @@ export const AddAthleteModal: React.FC<AddAthleteModalProps> = ({ isOpen, onClos
                                 <button
                                     onClick={handleMagicFill}
                                     disabled={isProcessing}
-                                    className="absolute bottom-3 right-3 layout-btn bg-[var(--fm-pink)] hover:bg-[var(--fm-pink-hover)] text-white text-xs font-bold layout-row-sm shadow-[0_2px_8px_rgba(233,30,99,0.3)]"
+                                    className="addmodal__magic-btn"
                                 >
                                     {isProcessing ? <Loader2 className="animate-spin" size={14}/> : <Sparkles size={14}/>}
                                     {isProcessing ? 'Analyzing...' : 'Auto-Fill Form'}
@@ -144,100 +143,100 @@ export const AddAthleteModal: React.FC<AddAthleteModalProps> = ({ isOpen, onClos
             </div>
 
             {/* Form Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="addmodal__grid">
 
                 {/* Identity */}
-                <section className="layout-stack">
-                    <h4 className="layout-section-title layout-row-sm">
+                <section className="addmodal__section">
+                    <h4 className="addmodal__section-title">
                         <User size={14}/> Core Identity
                     </h4>
-                    <div className="layout-form-row">
-                        <div className="layout-form-group">
-                            <label className="layout-form-label">First Name *</label>
-                            <input type="text" value={formData.firstName || ''} onChange={(e) => handleChange('firstName', e.target.value)} className="layout-input" placeholder="First Name"/>
+                    <div className="addmodal__row">
+                        <div className="addmodal__group">
+                            <label className="addmodal__label addmodal__label--required">First Name</label>
+                            <input type="text" value={formData.firstName || ''} onChange={(e) => handleChange('firstName', e.target.value)} className="addmodal__input" placeholder="First Name"/>
                         </div>
-                        <div className="layout-form-group">
-                            <label className="layout-form-label">Last Name *</label>
-                            <input type="text" value={formData.lastName || ''} onChange={(e) => handleChange('lastName', e.target.value)} className="layout-input" placeholder="Last Name"/>
+                        <div className="addmodal__group">
+                            <label className="addmodal__label addmodal__label--required">Last Name</label>
+                            <input type="text" value={formData.lastName || ''} onChange={(e) => handleChange('lastName', e.target.value)} className="addmodal__input" placeholder="Last Name"/>
                         </div>
                     </div>
-                    <div className="layout-form-row">
-                        <div className="layout-form-group">
-                            <label className="layout-form-label">Date of Birth</label>
-                            <input type="date" value={formData.dob || ''} onChange={(e) => handleChange('dob', e.target.value)} className="layout-input"/>
+                    <div className="addmodal__row">
+                        <div className="addmodal__group">
+                            <label className="addmodal__label">Date of Birth</label>
+                            <input type="date" value={formData.dob || ''} onChange={(e) => handleChange('dob', e.target.value)} className="addmodal__input"/>
                         </div>
-                        <div className="layout-form-group">
-                            <label className="layout-form-label">Gender</label>
-                            <select value={formData.gender} onChange={(e) => handleChange('gender', e.target.value)} className="layout-input">
+                        <div className="addmodal__group">
+                            <label className="addmodal__label">Gender</label>
+                            <select value={formData.gender} onChange={(e) => handleChange('gender', e.target.value)} className="addmodal__input">
                                 <option value="Male">Male</option>
                                 <option value="Female">Female</option>
                             </select>
                         </div>
                     </div>
-                    <div className="layout-form-group">
-                        <label className="layout-form-label">Citizenship</label>
-                        <input type="text" value={formData.citizenship || ''} onChange={(e) => handleChange('citizenship', e.target.value)} className="layout-input" placeholder="e.g. Germany"/>
+                    <div className="addmodal__group">
+                        <label className="addmodal__label">Citizenship</label>
+                        <input type="text" value={formData.citizenship || ''} onChange={(e) => handleChange('citizenship', e.target.value)} className="addmodal__input" placeholder="e.g. Germany"/>
                     </div>
                 </section>
 
                 {/* Athletic */}
-                <section className="layout-stack">
-                    <h4 className="layout-section-title layout-row-sm">
+                <section className="addmodal__section">
+                    <h4 className="addmodal__section-title">
                         <Trophy size={14}/> Athletic Profile
                     </h4>
-                    <div className="layout-form-row">
-                        <div className="layout-form-group">
-                            <label className="layout-form-label">Sport</label>
-                            <select value={formData.sport} onChange={(e) => handleChange('sport', e.target.value)} className="layout-input">
+                    <div className="addmodal__row">
+                        <div className="addmodal__group">
+                            <label className="addmodal__label">Sport</label>
+                            <select value={formData.sport} onChange={(e) => handleChange('sport', e.target.value)} className="addmodal__input">
                                 <option value="Soccer">Soccer</option>
                                 <option value="Golf">Golf</option>
                                 <option value="Tennis">Tennis</option>
                                 <option value="Track & Field">Track & Field</option>
                             </select>
                         </div>
-                        <div className="layout-form-group">
-                            <label className="layout-form-label">Position</label>
-                            <input type="text" value={formData.position?.primary || ''} onChange={(e) => handleChange('position', e.target.value, 'primary')} className="layout-input" placeholder="e.g. Striker"/>
+                        <div className="addmodal__group">
+                            <label className="addmodal__label">Position</label>
+                            <input type="text" value={formData.position?.primary || ''} onChange={(e) => handleChange('position', e.target.value, 'primary')} className="addmodal__input" placeholder="e.g. Striker"/>
                         </div>
                     </div>
-                    <div className="layout-form-row">
-                        <div className="layout-form-group">
-                            <label className="layout-form-label">Height (cm)</label>
-                            <input type="number" value={formData.heightCm || ''} onChange={(e) => handleChange('heightCm', Number(e.target.value))} className="layout-input" placeholder="180"/>
+                    <div className="addmodal__row">
+                        <div className="addmodal__group">
+                            <label className="addmodal__label">Height (cm)</label>
+                            <input type="number" value={formData.heightCm || ''} onChange={(e) => handleChange('heightCm', Number(e.target.value))} className="addmodal__input" placeholder="180"/>
                         </div>
-                        <div className="layout-form-group">
-                            <label className="layout-form-label">Weight (kg)</label>
-                            <input type="number" value={formData.weightKg || ''} onChange={(e) => handleChange('weightKg', Number(e.target.value))} className="layout-input" placeholder="75"/>
+                        <div className="addmodal__group">
+                            <label className="addmodal__label">Weight (kg)</label>
+                            <input type="number" value={formData.weightKg || ''} onChange={(e) => handleChange('weightKg', Number(e.target.value))} className="addmodal__input" placeholder="75"/>
                         </div>
                     </div>
                 </section>
 
                 {/* Academic */}
-                <section className="layout-stack">
-                    <h4 className="layout-section-title layout-row-sm">
+                <section className="addmodal__section">
+                    <h4 className="addmodal__section-title">
                         <GraduationCap size={14}/> Academic & Admin
                     </h4>
-                    <div className="layout-form-row-3">
-                        <div className="layout-form-group">
-                            <label className="layout-form-label">GPA</label>
-                            <input type="number" step="0.01" value={formData.academic?.gpa || ''} onChange={(e) => handleChange('academic', Number(e.target.value), 'gpa')} className="layout-input" placeholder="3.0"/>
+                    <div className="addmodal__row addmodal__row--3">
+                        <div className="addmodal__group">
+                            <label className="addmodal__label">GPA</label>
+                            <input type="number" step="0.01" value={formData.academic?.gpa || ''} onChange={(e) => handleChange('academic', Number(e.target.value), 'gpa')} className="addmodal__input" placeholder="3.0"/>
                         </div>
-                        <div className="layout-form-group">
-                            <label className="layout-form-label">SAT</label>
-                            <input type="number" value={formData.academic?.sat || ''} onChange={(e) => handleChange('academic', Number(e.target.value), 'sat')} className="layout-input" placeholder="1200"/>
+                        <div className="addmodal__group">
+                            <label className="addmodal__label">SAT</label>
+                            <input type="number" value={formData.academic?.sat || ''} onChange={(e) => handleChange('academic', Number(e.target.value), 'sat')} className="addmodal__input" placeholder="1200"/>
                         </div>
-                        <div className="layout-form-group">
-                            <label className="layout-form-label">Cohort</label>
-                            <select value={formData.cohort} onChange={(e) => handleChange('cohort', e.target.value)} className="layout-input">
+                        <div className="addmodal__group">
+                            <label className="addmodal__label">Cohort</label>
+                            <select value={formData.cohort} onChange={(e) => handleChange('cohort', e.target.value)} className="addmodal__input">
                                 <option value="2026">2026</option>
                                 <option value="2025">2025</option>
                                 <option value="Historic">Historic</option>
                             </select>
                         </div>
                     </div>
-                    <div className="layout-form-group">
-                        <label className="layout-form-label">Internal Status</label>
-                        <select value={formData.status} onChange={(e) => handleChange('status', e.target.value)} className="layout-input">
+                    <div className="addmodal__group">
+                        <label className="addmodal__label">Internal Status</label>
+                        <select value={formData.status} onChange={(e) => handleChange('status', e.target.value)} className="addmodal__input">
                             <option value="Building Profile">Building Profile</option>
                             <option value="Ready to Promote">Ready to Promote</option>
                             <option value="Indecisive">Indecisive</option>
@@ -246,43 +245,43 @@ export const AddAthleteModal: React.FC<AddAthleteModalProps> = ({ isOpen, onClos
                 </section>
 
                 {/* Contact */}
-                <section className="layout-stack">
-                    <h4 className="layout-section-title layout-row-sm">
+                <section className="addmodal__section">
+                    <h4 className="addmodal__section-title">
                         <AlertCircle size={14}/> Contact
                     </h4>
-                    <div className="layout-form-group">
-                        <label className="layout-form-label">Email</label>
-                        <input type="email" value={formData.email || ''} onChange={(e) => handleChange('email', e.target.value)} className="layout-input" placeholder="athlete@example.com"/>
+                    <div className="addmodal__group">
+                        <label className="addmodal__label">Email</label>
+                        <input type="email" value={formData.email || ''} onChange={(e) => handleChange('email', e.target.value)} className="addmodal__input" placeholder="athlete@example.com"/>
                     </div>
-                    <div className="layout-form-group">
-                        <label className="layout-form-label">Phone</label>
-                        <input type="text" value={formData.phone || ''} onChange={(e) => handleChange('phone', e.target.value)} className="layout-input" placeholder="+49 ..."/>
+                    <div className="addmodal__group">
+                        <label className="addmodal__label">Phone</label>
+                        <input type="text" value={formData.phone || ''} onChange={(e) => handleChange('phone', e.target.value)} className="addmodal__input" placeholder="+49 ..."/>
                     </div>
                 </section>
 
                 {/* External Links - Full Width */}
-                <section className="layout-stack md:col-span-2 pt-4 border-t border-[var(--fm-border)]">
-                    <h4 className="layout-section-title layout-row-sm">
+                <section className="addmodal__section addmodal__section--full">
+                    <h4 className="addmodal__section-title">
                         <Link size={14}/> External Profiles
                     </h4>
-                    <div className="layout-form-row">
-                        <div className="layout-form-group">
-                            <label className="layout-form-label">Pipedrive URL</label>
+                    <div className="addmodal__row">
+                        <div className="addmodal__group">
+                            <label className="addmodal__label">Pipedrive URL</label>
                             <input
                                 type="text"
                                 value={formData.links?.pipedrive || ''}
                                 onChange={(e) => handleChange('links', e.target.value, 'pipedrive')}
-                                className="layout-input"
+                                className="addmodal__input"
                                 placeholder="https://company.pipedrive.com/deal/..."
                             />
                         </div>
-                        <div className="layout-form-group">
-                            <label className="layout-form-label">Athletes USA Profile URL</label>
+                        <div className="addmodal__group">
+                            <label className="addmodal__label">Athletes USA Profile URL</label>
                             <input
                                 type="text"
                                 value={formData.links?.profile || ''}
                                 onChange={(e) => handleChange('links', e.target.value, 'profile')}
-                                className="layout-input"
+                                className="addmodal__input"
                                 placeholder="https://athletesusa.org/user/..."
                             />
                         </div>
@@ -293,14 +292,14 @@ export const AddAthleteModal: React.FC<AddAthleteModalProps> = ({ isOpen, onClos
         </div>
 
         {/* Footer */}
-        <div className="layout-modal-footer">
-            <div className="text-xs text-slate-500 mr-auto">
+        <div className="addmodal__footer">
+            <div className="addmodal__footer-note">
                 All mandatory fields marked with *
             </div>
-            <button onClick={onClose} className="layout-btn">Cancel</button>
+            <button onClick={onClose} className="addmodal__btn">Cancel</button>
             <button
                 onClick={handleSave}
-                className="layout-btn bg-[var(--fm-pink)] hover:bg-[var(--fm-pink-hover)] text-white font-bold layout-row-sm shadow-[0_2px_8px_rgba(233,30,99,0.3)]"
+                className="addmodal__btn addmodal__btn--primary"
             >
                 <Check size={18} /> Create Athlete
             </button>
