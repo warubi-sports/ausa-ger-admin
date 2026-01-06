@@ -44,6 +44,12 @@ export const DataViewToolbar: React.FC<DataViewToolbarProps> = ({
                     isActive={activeCohort === 'Historic'}
                     onClick={() => onCohortChange('Historic')}
                 />
+                <CohortTab
+                    label="Unassigned"
+                    value="Unassigned"
+                    isActive={activeCohort === 'Unassigned'}
+                    onClick={() => onCohortChange('Unassigned')}
+                />
             </div>
 
             {/* Right Side Controls */}

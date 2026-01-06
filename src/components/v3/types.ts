@@ -1,5 +1,5 @@
 
-export type Cohort = '2025' | '2026' | 'Historic';
+export type Cohort = '2025' | '2026' | 'Historic' | 'Unassigned';
 
 export interface SeasonStat {
   season: string;

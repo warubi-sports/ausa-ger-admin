@@ -55,7 +55,10 @@ export function useAthleteData(cohort?: Cohort): UseAthleteDataResult {
           .order('updated_at', { ascending: false });
 
         // Apply cohort filter
-        if (cohort && cohort !== 'Historic') {
+        if (cohort === 'Unassigned') {
+          // Unassigned: NULL recruiting_class AND not Placed
+          query = query.is('recruiting_class', null).neq('process_status', 'Placed');
+        } else if (cohort && cohort !== 'Historic') {
           const year = parseInt(cohort);
           if (!isNaN(year)) {
             query = query.eq('recruiting_class', year);

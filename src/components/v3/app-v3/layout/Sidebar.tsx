@@ -13,7 +13,8 @@ import {
     Users2,
     Clock,
     ChevronRight,
-    Zap
+    Zap,
+    AlertCircle
 } from 'lucide-react';
 import { Cohort } from '../../types';
 
@@ -150,6 +151,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     isActive={activeCohort === 'Historic' && viewMode === 'dashboard'}
                     onClick={() => onCohortChange('Historic')}
                     accentColor="amber"
+                />
+                <NavItem
+                    icon={<AlertCircle size={18} strokeWidth={1.5} />}
+                    label="Unassigned"
+                    sublabel="No cohort set"
+                    isActive={activeCohort === 'Unassigned' && viewMode === 'dashboard'}
+                    onClick={() => onCohortChange('Unassigned')}
+                    accentColor="red"
                 />
 
                 {/* Analysis Section */}
