@@ -446,7 +446,7 @@ ${similarityScore}% Match to ${rightAthlete.fullName}`);
             </header>
 
             {rightAthlete && (
-                <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
+                <div style={{ display: 'flex', flex: 1, minHeight: 0, overflow: 'auto' }}>
                     {/* MAIN CONTENT */}
                     <div id="comparison-capture-area" className="comp__content">
                         {/* FACE-OFF CARD */}
