@@ -253,7 +253,13 @@ export const AthleteDrawerV2: React.FC<AthleteDrawerV2Props> = ({
                             <CohortSelector
                                 value={formData.cohort}
                                 onChange={async (newCohort: Cohort) => {
-                                    await handleQuickSave('cohort', newCohort);
+                                    // Map cohort string to recruiting_class number for DB
+                                    const recruitingClass = newCohort === 'Historic' || newCohort === 'Unassigned'
+                                        ? null
+                                        : parseInt(newCohort);
+                                    await handleQuickSave('recruiting_class', recruitingClass);
+                                    // Also update local cohort state
+                                    handleInputChange('cohort', newCohort);
                                 }}
                                 disabled={isPlaced}
                             />
