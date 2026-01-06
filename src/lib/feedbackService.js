@@ -130,15 +130,40 @@ export async function addComment(ticketId, content, userId, userEmail) {
 // ============================================
 
 /**
+ * Convert base64 data URL to Blob (reliable cross-browser method)
+ */
+function base64ToBlob(base64Data) {
+  // Extract the base64 content (remove "data:image/png;base64," prefix)
+  const parts = base64Data.split(',')
+  const contentType = parts[0].match(/:(.*?);/)?.[1] || 'image/png'
+  const base64Content = parts[1]
+
+  // Decode base64 to binary
+  const byteCharacters = atob(base64Content)
+  const byteArrays = []
+
+  // Process in chunks for better performance
+  for (let offset = 0; offset < byteCharacters.length; offset += 512) {
+    const slice = byteCharacters.slice(offset, offset + 512)
+    const byteNumbers = new Array(slice.length)
+    for (let i = 0; i < slice.length; i++) {
+      byteNumbers[i] = slice.charCodeAt(i)
+    }
+    byteArrays.push(new Uint8Array(byteNumbers))
+  }
+
+  return new Blob(byteArrays, { type: contentType })
+}
+
+/**
  * Upload screenshot to Supabase Storage
  * @param {string} base64Data - Base64 encoded image data
  * @param {string} userId - User ID for path organization
  * @returns {string} Public URL of uploaded image
  */
 export async function uploadScreenshot(base64Data, userId) {
-  // Convert base64 to blob
-  const base64Response = await fetch(base64Data)
-  const blob = await base64Response.blob()
+  // Convert base64 to blob using reliable method
+  const blob = base64ToBlob(base64Data)
 
   // Generate unique filename: {userId}/{timestamp}-{random}.png
   const filename = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2)}.png`
