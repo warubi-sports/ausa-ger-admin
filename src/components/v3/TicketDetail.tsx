@@ -33,6 +33,62 @@ function formatDate(dateStr: string) {
   });
 }
 
+/**
+ * Render markdown text as React elements (safe, no innerHTML)
+ * Handles: **bold**, bullet points, paragraphs
+ */
+function MarkdownText({ text }: { text: string }) {
+  // Split into paragraphs
+  const paragraphs = text.split(/\n\n+/);
+
+  return (
+    <>
+      {paragraphs.map((para, i) => {
+        const lines = para.split('\n');
+
+        // Check if this paragraph is a list
+        const isList = lines.every(line => /^\s*[\*\-]\s+/.test(line) || line.trim() === '');
+
+        if (isList) {
+          return (
+            <ul key={i} className="ai-md-list">
+              {lines.filter(line => line.trim()).map((line, j) => (
+                <li key={j}>{formatBoldText(line.replace(/^\s*[\*\-]\s+/, ''))}</li>
+              ))}
+            </ul>
+          );
+        }
+
+        // Regular paragraph
+        return (
+          <p key={i} className="ai-md-para">
+            {lines.map((line, j) => (
+              <React.Fragment key={j}>
+                {formatBoldText(line)}
+                {j < lines.length - 1 && <br />}
+              </React.Fragment>
+            ))}
+          </p>
+        );
+      })}
+    </>
+  );
+}
+
+/**
+ * Format bold text (**text**) as React elements using split
+ */
+function formatBoldText(text: string): React.ReactNode {
+  // Split by **text** pattern
+  const parts = text.split(/\*\*([^*]+)\*\*/);
+  if (parts.length === 1) return text;
+
+  // Parts alternate: text, bold, text, bold, ...
+  return parts.map((part, i) =>
+    i % 2 === 1 ? <strong key={i}>{part}</strong> : part
+  );
+}
+
 export const TicketDetail: React.FC<TicketDetailProps> = ({ ticketId, onBack }) => {
   const { user } = useAuth();
   const { data: ticket, isLoading } = useTicket(ticketId);
@@ -134,7 +190,7 @@ export const TicketDetail: React.FC<TicketDetailProps> = ({ ticketId, onBack }) 
           </button>
           {showAiAnalysis && (
             <div className="ticket-detail__ai-content">
-              {ticket.ai_analysis}
+              <MarkdownText text={ticket.ai_analysis} />
             </div>
           )}
         </div>

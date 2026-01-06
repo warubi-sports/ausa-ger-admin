@@ -23038,8 +23038,36 @@ select.addmodal__input {
   font-size: 0.8125rem;
   color: var(--fm-text-secondary);
   line-height: 1.6;
-  white-space: pre-wrap;
   border: 1px solid var(--fm-border);
+}
+
+/* AI Analysis Markdown Rendering */
+.ai-md-para {
+  margin: 0 0 var(--space-sm) 0;
+}
+
+.ai-md-para:last-child {
+  margin-bottom: 0;
+}
+
+.ai-md-list {
+  margin: var(--space-sm) 0;
+  padding-left: var(--space-lg);
+  list-style: disc;
+}
+
+.ai-md-list li {
+  margin-bottom: var(--space-xs);
+  padding-left: var(--space-xs);
+}
+
+.ai-md-list li:last-child {
+  margin-bottom: 0;
+}
+
+.ticket-detail__ai-content strong {
+  color: var(--fm-text-primary);
+  font-weight: 600;
 }
 
 .ticket-detail__comments {
