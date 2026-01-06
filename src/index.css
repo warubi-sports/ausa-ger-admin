@@ -23181,6 +23181,161 @@ select.addmodal__input {
   cursor: not-allowed;
 }
 
+/* Header Right Section */
+.ticket-detail__header-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* Action Buttons */
+.ticket-detail__action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  background: var(--fm-bg-hover);
+  color: var(--fm-text-secondary);
+  transition: all 0.15s ease;
+}
+.ticket-detail__action-btn:hover {
+  background: var(--fm-border);
+  color: var(--fm-text-primary);
+}
+.ticket-detail__action-btn--save {
+  background: rgba(16, 185, 129, 0.2);
+  color: var(--accent-success);
+}
+.ticket-detail__action-btn--save:hover {
+  background: rgba(16, 185, 129, 0.3);
+}
+.ticket-detail__action-btn--cancel {
+  background: rgba(100, 116, 139, 0.2);
+}
+.ticket-detail__action-btn--archive {
+  color: var(--accent-warning);
+}
+.ticket-detail__action-btn--archive:hover {
+  background: rgba(245, 158, 11, 0.15);
+}
+.ticket-detail__action-btn--delete {
+  color: var(--accent-danger);
+}
+.ticket-detail__action-btn--delete:hover {
+  background: rgba(239, 68, 68, 0.15);
+}
+.ticket-detail__action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Edit Mode Inputs */
+.ticket-detail__edit-title {
+  width: 100%;
+  background: var(--fm-bg-hover);
+  border: 1px solid var(--fm-pink);
+  border-radius: var(--radius-sm);
+  padding: var(--space-sm) var(--space-md);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--fm-text-primary);
+}
+.ticket-detail__edit-title:focus {
+  outline: none;
+  border-color: var(--fm-pink-hover);
+}
+.ticket-detail__edit-description {
+  width: 100%;
+  background: var(--fm-bg-hover);
+  border: 1px solid var(--fm-pink);
+  border-radius: var(--radius-sm);
+  padding: var(--space-md);
+  font-size: 0.85rem;
+  color: var(--fm-text-primary);
+  line-height: 1.5;
+  resize: vertical;
+  min-height: 100px;
+}
+.ticket-detail__edit-description:focus {
+  outline: none;
+  border-color: var(--fm-pink-hover);
+}
+
+/* Delete Confirmation Dialog */
+.ticket-detail__confirm-dialog {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.15s ease;
+}
+.ticket-detail__confirm-content {
+  background: var(--fm-bg-card);
+  border: 1px solid var(--fm-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  max-width: 400px;
+  text-align: center;
+}
+.ticket-detail__confirm-content p {
+  margin: 0 0 var(--space-sm) 0;
+  color: var(--fm-text-primary);
+}
+.ticket-detail__confirm-warning {
+  color: var(--accent-danger) !important;
+  font-size: 0.85rem;
+  margin-bottom: var(--space-lg) !important;
+}
+.ticket-detail__confirm-actions {
+  display: flex;
+  gap: var(--space-md);
+  justify-content: center;
+}
+.ticket-detail__confirm-btn {
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.ticket-detail__confirm-btn--cancel {
+  background: var(--fm-bg-hover);
+  color: var(--fm-text-secondary);
+}
+.ticket-detail__confirm-btn--cancel:hover {
+  background: var(--fm-border);
+}
+.ticket-detail__confirm-btn--delete {
+  background: var(--accent-danger);
+  color: white;
+}
+.ticket-detail__confirm-btn--delete:hover {
+  background: #dc2626;
+}
+.ticket-detail__confirm-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Archived Status Style */
+.ticket-detail__status-select--archived {
+  color: var(--fm-text-muted);
+  border-color: var(--fm-border);
+  background: var(--fm-bg-hover);
+}
+
 /* ========================================
    MOBILE LAYOUT SYSTEM
    768px = phone threshold

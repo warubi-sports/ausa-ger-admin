@@ -315,7 +315,7 @@ export interface Feedback {
 // ============================================
 
 export type TicketCategory = 'Bug' | 'Feature' | 'Design';
-export type TicketStatus = 'Open' | 'In Progress' | 'Resolved';
+export type TicketStatus = 'Open' | 'In Progress' | 'Resolved' | 'Archived';
 
 export interface FeedbackTicket {
   id: string;

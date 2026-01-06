@@ -5,8 +5,8 @@
  * Uses BEM naming: .ticket-detail__*
  */
 import React, { useState } from 'react';
-import { ArrowLeft, Send, ChevronDown, ChevronUp, Bug, Lightbulb, Palette, Loader2 } from 'lucide-react';
-import { useTicket, useUpdateTicket, useAddComment } from '../../lib/feedbackQueries';
+import { ArrowLeft, Send, ChevronDown, ChevronUp, Bug, Lightbulb, Palette, Loader2, Trash2, Archive, Pencil, X, Check } from 'lucide-react';
+import { useTicket, useUpdateTicket, useAddComment, useDeleteTicket } from '../../lib/feedbackQueries';
 import { useAuth } from '../../lib/auth';
 import type { TicketCategory, TicketStatus, TicketComment } from './types';
 
@@ -15,7 +15,7 @@ interface TicketDetailProps {
   onBack: () => void;
 }
 
-const STATUS_OPTIONS: TicketStatus[] = ['Open', 'In Progress', 'Resolved'];
+const STATUS_OPTIONS: TicketStatus[] = ['Open', 'In Progress', 'Resolved', 'Archived'];
 
 const CATEGORY_ICONS: Record<TicketCategory, React.ReactNode> = {
   Bug: <Bug size={14} />,
@@ -90,13 +90,21 @@ function formatBoldText(text: string): React.ReactNode {
 }
 
 export const TicketDetail: React.FC<TicketDetailProps> = ({ ticketId, onBack }) => {
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const { data: ticket, isLoading } = useTicket(ticketId);
   const updateMutation = useUpdateTicket();
   const commentMutation = useAddComment();
+  const deleteMutation = useDeleteTicket();
 
   const [newComment, setNewComment] = useState('');
   const [showAiAnalysis, setShowAiAnalysis] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editTitle, setEditTitle] = useState('');
+  const [editDescription, setEditDescription] = useState('');
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+
+  // Check if current user is the ticket owner
+  const isOwner = ticket?.created_by === user?.id;
 
   const handleStatusChange = (status: TicketStatus) => {
     updateMutation.mutate({
@@ -128,6 +136,48 @@ export const TicketDetail: React.FC<TicketDetailProps> = ({ ticketId, onBack }) 
     }
   };
 
+  // Delete ticket (admin only)
+  const handleDelete = () => {
+    deleteMutation.mutate(ticketId, {
+      onSuccess: () => onBack()
+    });
+  };
+
+  // Archive ticket (owner can archive their own tickets)
+  const handleArchive = () => {
+    updateMutation.mutate({
+      id: ticketId,
+      updates: { status: 'Archived' }
+    });
+  };
+
+  // Start editing
+  const handleStartEdit = () => {
+    setEditTitle(ticket?.title || '');
+    setEditDescription(ticket?.description || '');
+    setIsEditing(true);
+  };
+
+  // Save edits
+  const handleSaveEdit = () => {
+    updateMutation.mutate({
+      id: ticketId,
+      updates: {
+        title: editTitle,
+        description: editDescription
+      }
+    }, {
+      onSuccess: () => setIsEditing(false)
+    });
+  };
+
+  // Cancel editing
+  const handleCancelEdit = () => {
+    setIsEditing(false);
+    setEditTitle('');
+    setEditDescription('');
+  };
+
   if (isLoading || !ticket) {
     return (
       <div className="ticket-detail__loading">
@@ -151,20 +201,107 @@ export const TicketDetail: React.FC<TicketDetailProps> = ({ ticketId, onBack }) 
             {CATEGORY_ICONS[ticket.category as TicketCategory]}
             {ticket.category}
           </span>
-          <h3 className="ticket-detail__title">{ticket.title}</h3>
+          {isEditing ? (
+            <input
+              type="text"
+              value={editTitle}
+              onChange={e => setEditTitle(e.target.value)}
+              className="ticket-detail__edit-title"
+              autoFocus
+            />
+          ) : (
+            <h3 className="ticket-detail__title">{ticket.title}</h3>
+          )}
           <div className="ticket-detail__meta">
             {ticket.created_by_email?.split('@')[0]} · {formatDate(ticket.created_at)}
           </div>
         </div>
-        <select
-          value={ticket.status}
-          onChange={e => handleStatusChange(e.target.value as TicketStatus)}
-          className={`ticket-detail__status-select ticket-detail__status-select--${ticket.status.toLowerCase().replace(' ', '-')}`}
-          disabled={updateMutation.isPending}
-        >
-          {STATUS_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}
-        </select>
+        <div className="ticket-detail__header-right">
+          {/* Owner actions: Edit and Archive */}
+          {isOwner && !isEditing && ticket.status !== 'Archived' && (
+            <>
+              <button
+                onClick={handleStartEdit}
+                className="ticket-detail__action-btn"
+                title="Edit ticket"
+              >
+                <Pencil size={14} />
+              </button>
+              <button
+                onClick={handleArchive}
+                className="ticket-detail__action-btn ticket-detail__action-btn--archive"
+                title="Archive ticket"
+                disabled={updateMutation.isPending}
+              >
+                <Archive size={14} />
+              </button>
+            </>
+          )}
+          {/* Edit mode: Save/Cancel buttons */}
+          {isEditing && (
+            <>
+              <button
+                onClick={handleSaveEdit}
+                className="ticket-detail__action-btn ticket-detail__action-btn--save"
+                title="Save changes"
+                disabled={updateMutation.isPending}
+              >
+                {updateMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
+              </button>
+              <button
+                onClick={handleCancelEdit}
+                className="ticket-detail__action-btn ticket-detail__action-btn--cancel"
+                title="Cancel editing"
+              >
+                <X size={14} />
+              </button>
+            </>
+          )}
+          {/* Admin action: Delete */}
+          {isAdmin && (
+            <button
+              onClick={() => setShowDeleteConfirm(true)}
+              className="ticket-detail__action-btn ticket-detail__action-btn--delete"
+              title="Delete ticket"
+            >
+              <Trash2 size={14} />
+            </button>
+          )}
+          <select
+            value={ticket.status}
+            onChange={e => handleStatusChange(e.target.value as TicketStatus)}
+            className={`ticket-detail__status-select ticket-detail__status-select--${ticket.status.toLowerCase().replace(' ', '-')}`}
+            disabled={updateMutation.isPending || isEditing}
+          >
+            {STATUS_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}
+          </select>
+        </div>
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      {showDeleteConfirm && (
+        <div className="ticket-detail__confirm-dialog">
+          <div className="ticket-detail__confirm-content">
+            <p>Are you sure you want to delete this ticket?</p>
+            <p className="ticket-detail__confirm-warning">This action cannot be undone.</p>
+            <div className="ticket-detail__confirm-actions">
+              <button
+                onClick={() => setShowDeleteConfirm(false)}
+                className="ticket-detail__confirm-btn ticket-detail__confirm-btn--cancel"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDelete}
+                className="ticket-detail__confirm-btn ticket-detail__confirm-btn--delete"
+                disabled={deleteMutation.isPending}
+              >
+                {deleteMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : 'Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Screenshot */}
       {ticket.screenshot_url && (
@@ -175,7 +312,16 @@ export const TicketDetail: React.FC<TicketDetailProps> = ({ ticketId, onBack }) 
 
       {/* Description */}
       <div className="ticket-detail__description">
-        {ticket.description}
+        {isEditing ? (
+          <textarea
+            value={editDescription}
+            onChange={e => setEditDescription(e.target.value)}
+            className="ticket-detail__edit-description"
+            rows={5}
+          />
+        ) : (
+          ticket.description
+        )}
       </div>
 
       {/* AI Analysis (collapsible) */}

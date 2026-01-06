@@ -10,6 +10,7 @@ import {
   getTicketById,
   createTicket,
   updateTicket,
+  deleteTicket,
   addComment,
   getOpenTicketCount
 } from './feedbackService'
@@ -104,6 +105,20 @@ export function useAddComment() {
     onSuccess: (data) => {
       // Invalidate the specific ticket to refetch with new comment
       queryClient.invalidateQueries({ queryKey: feedbackKeys.ticket(data.ticket_id) })
+    }
+  })
+}
+
+/**
+ * Delete ticket mutation (admin only)
+ */
+export function useDeleteTicket() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: deleteTicket,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: feedbackKeys.all })
     }
   })
 }

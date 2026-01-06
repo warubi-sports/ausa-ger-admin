@@ -102,6 +102,19 @@ export async function getOpenTicketCount() {
   return count || 0
 }
 
+/**
+ * Delete a ticket (admin only)
+ */
+export async function deleteTicket(id) {
+  const { error } = await supabase
+    .from('feedback_tickets')
+    .delete()
+    .eq('id', id)
+
+  if (error) throw error
+  return true
+}
+
 // ============================================
 // COMMENTS
 // ============================================
