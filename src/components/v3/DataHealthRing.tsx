@@ -9,6 +9,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Athlete } from './types';
 import { Check, AlertTriangle, ChevronRight, ChevronDown, ChevronUp, Target, Zap, Pencil, Loader2 } from 'lucide-react';
 import { calculateDataHealth, HealthItem, ReadinessData } from './dataHealthHelpers';
+import { useToast } from '../../components/ui';
 
 // Re-export types for consumers
 export type { HealthItem, ReadinessData };
@@ -221,7 +222,7 @@ const HealthPopover: React.FC<HealthPopoverProps> = ({
                 ) : (
                     <div className="health__popover-list">
                         {missing.map((item) => (
-                            <MissingItemRow key={item.id} item={item} onFix={onFix} />
+                            <MissingItemRow key={item.id} item={item} onFix={onFix} onUpdate={onUpdate} />
                         ))}
                     </div>
                 )}
@@ -253,10 +254,129 @@ const HealthPopover: React.FC<HealthPopoverProps> = ({
 
 // --- Item Row Components ---
 
-const MissingItemRow: React.FC<{ item: HealthItem; onFix: (id: string) => void }> = ({ item, onFix }) => {
+interface MissingItemRowProps {
+    item: HealthItem;
+    onFix: (id: string) => void;
+    onUpdate?: (dbField: string, value: any) => Promise<void>;
+}
+
+const MissingItemRow: React.FC<MissingItemRowProps> = ({ item, onFix, onUpdate }) => {
+    const [isEditing, setIsEditing] = useState(false);
+    const [editValue, setEditValue] = useState<string | number | null>(null);
+    const [isSaving, setIsSaving] = useState(false);
+    const inputRef = useRef<HTMLInputElement | HTMLSelectElement>(null);
+    const { toast } = useToast();
+
     const isCritical = item.category === 'Critical';
     const Icon = item.icon;
+    const canEditInline = item.editable && onUpdate && item.dbField;
 
+    // Focus input when editing starts
+    useEffect(() => {
+        if (isEditing && inputRef.current) {
+            inputRef.current.focus();
+        }
+    }, [isEditing]);
+
+    const handleSave = useCallback(async () => {
+        if (!onUpdate || !item.dbField || editValue === null || editValue === '') {
+            setIsEditing(false);
+            setEditValue(null);
+            return;
+        }
+
+        // Parse value based on input type
+        let finalValue = editValue;
+        if (item.inputType === 'number' && editValue !== '') {
+            finalValue = parseFloat(String(editValue));
+            if (isNaN(finalValue as number)) {
+                setIsEditing(false);
+                setEditValue(null);
+                return;
+            }
+        }
+
+        setIsSaving(true);
+        try {
+            await onUpdate(item.dbField, finalValue);
+            toast.success(`${item.label} saved`);
+            setIsEditing(false);
+            setEditValue(null);
+        } catch (err) {
+            toast.error('Failed to save');
+        } finally {
+            setIsSaving(false);
+        }
+    }, [onUpdate, item.dbField, item.label, editValue, toast]);
+
+    const handleKeyDown = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            handleSave();
+        } else if (e.key === 'Escape') {
+            setEditValue(null);
+            setIsEditing(false);
+        }
+    };
+
+    const handleAddClick = () => {
+        if (canEditInline) {
+            setEditValue(item.inputType === 'select' ? '' : '');
+            setIsEditing(true);
+        } else {
+            onFix(item.id);
+        }
+    };
+
+    // Render editing mode
+    if (isEditing && canEditInline) {
+        return (
+            <div className={`health__item ${isCritical ? 'health__item--critical' : ''} health__item--editing`}>
+                <div className="health__item-left">
+                    <div className="health__item-icon">
+                        <Icon size={14} />
+                    </div>
+                    <span className="health__item-label">{item.label}</span>
+                </div>
+                <div className="health__item-edit">
+                    {item.inputType === 'select' && item.options ? (
+                        <select
+                            ref={inputRef as React.RefObject<HTMLSelectElement>}
+                            value={String(editValue || '')}
+                            onChange={(e) => setEditValue(e.target.value)}
+                            onBlur={handleSave}
+                            onKeyDown={handleKeyDown}
+                            className="health__item-input health__item-select"
+                            disabled={isSaving}
+                        >
+                            <option value="">Select...</option>
+                            {item.options.map((opt) => (
+                                <option key={opt} value={opt}>{opt}</option>
+                            ))}
+                        </select>
+                    ) : (
+                        <input
+                            ref={inputRef as React.RefObject<HTMLInputElement>}
+                            type={item.inputType || 'text'}
+                            value={editValue ?? ''}
+                            onChange={(e) => setEditValue(e.target.value)}
+                            onBlur={handleSave}
+                            onKeyDown={handleKeyDown}
+                            className="health__item-input"
+                            placeholder={item.placeholder || `Enter ${item.label.toLowerCase()}`}
+                            step={item.step}
+                            min={item.min}
+                            max={item.max}
+                            disabled={isSaving}
+                        />
+                    )}
+                    {isSaving && <Loader2 size={12} className="health__item-spinner" />}
+                </div>
+            </div>
+        );
+    }
+
+    // Render display mode
     return (
         <div className={`health__item ${isCritical ? 'health__item--critical' : ''}`}>
             <div className="health__item-left">
@@ -275,7 +395,7 @@ const MissingItemRow: React.FC<{ item: HealthItem; onFix: (id: string) => void }
             </div>
 
             <button
-                onClick={() => onFix(item.id)}
+                onClick={handleAddClick}
                 className="health__item-action"
             >
                 <span>Add</span>
@@ -295,6 +415,7 @@ const CompletedItemRow: React.FC<CompletedItemRowProps> = ({ item, onUpdate }) =
     const [editValue, setEditValue] = useState<string | number | null>(item.rawValue ?? item.value ?? '');
     const [isSaving, setIsSaving] = useState(false);
     const inputRef = useRef<HTMLInputElement | HTMLSelectElement>(null);
+    const { toast } = useToast();
 
     // Focus input when editing starts
     useEffect(() => {
@@ -331,9 +452,10 @@ const CompletedItemRow: React.FC<CompletedItemRowProps> = ({ item, onUpdate }) =
         setIsSaving(true);
         try {
             await onUpdate(item.dbField, finalValue || null);
+            toast.success(`${item.label} saved`);
             setIsEditing(false);
         } catch (err) {
-            // Error handled by parent
+            toast.error('Failed to save');
             setEditValue(item.rawValue ?? item.value ?? '');
         } finally {
             setIsSaving(false);
