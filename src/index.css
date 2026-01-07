@@ -17936,6 +17936,13 @@ h4, h5, h6 {
   color: var(--fm-cyan);
 }
 
+.drawer__helper-text {
+  font-size: 0.75rem;
+  color: var(--fm-text-muted);
+  margin-bottom: var(--space-lg);
+  line-height: 1.4;
+}
+
 .drawer__field-value {
   font-size: 1rem;
   font-weight: 600;

@@ -105,6 +105,8 @@ export function AuthProvider({ children }) {
   }
 
   const isAdmin = profile?.role === 'admin'
+  const canEdit = profile?.role === 'admin' || profile?.role === 'team_manager'
+  const isViewer = profile?.role === 'viewer'
 
   const value = {
     user,
@@ -112,7 +114,9 @@ export function AuthProvider({ children }) {
     loading,
     signIn,
     signOut,
-    isAdmin
+    isAdmin,
+    canEdit,
+    isViewer
   }
 
   return (

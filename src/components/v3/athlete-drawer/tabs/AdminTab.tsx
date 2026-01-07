@@ -37,6 +37,7 @@ export const AdminTab: React.FC<AdminTabProps> = ({
     onQuickSave,
 }) => {
     const staff = formData?.staff || { scoutName: '', salesAgentName: '' };
+    const budget = formData?.budget || { min: 0, max: 0, selfReported: 0 };
 
     return (
         <div className="drawer__tab-content">
@@ -95,6 +96,42 @@ export const AdminTab: React.FC<AdminTabProps> = ({
                             type="select"
                             options={TRANSFER_STATUS_OPTIONS}
                             icon={<RefreshCw size={14}/>}
+                            onSave={onQuickSave}
+                        />
+                    </div>
+                </div>
+            </section>
+
+            {/* Budget Assessment Section */}
+            <section className="drawer__card">
+                <div className="drawer__card-header">
+                    <h3 className="drawer__section-title">
+                        <DollarSign size={14}/> Budget Assessment (AUSA)
+                    </h3>
+                </div>
+                <div className="drawer__card-body">
+                    <p className="drawer__helper-text">
+                        Internal assessment of athlete's budget range. Shown in Overview tab for comparison with client-reported value.
+                    </p>
+                    <div className="drawer__form-grid drawer__form-grid--2">
+                        <InlineEdit
+                            label="Budget Min"
+                            value={budget.min}
+                            field="budget_min"
+                            type="number"
+                            icon={<DollarSign size={14}/>}
+                            placeholder="0"
+                            suffix="k/yr"
+                            onSave={onQuickSave}
+                        />
+                        <InlineEdit
+                            label="Budget Max"
+                            value={budget.max}
+                            field="budget_max"
+                            type="number"
+                            icon={<DollarSign size={14}/>}
+                            placeholder="0"
+                            suffix="k/yr"
                             onSave={onQuickSave}
                         />
                     </div>
