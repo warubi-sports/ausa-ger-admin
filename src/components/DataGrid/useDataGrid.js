@@ -13,6 +13,8 @@ import { useGridKeyboard } from './useGridKeyboard'
 import { getTaskCounts } from '../../lib/taskService'
 import { useToast } from '../ui/Toast'
 import { getProfileReadiness } from '../../lib/scoringService'
+import { useAuth } from '../../lib/auth'
+import { supabase } from '../../lib/supabaseClient'
 
 const ROW_HEIGHT = 44 // Fixed row height for virtualization
 
@@ -22,6 +24,9 @@ const ROW_HEIGHT = 44 // Fixed row height for virtualization
 export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport = [], onSelectionChange }) {
     // Toast for error notifications
     const { toast } = useToast()
+
+    // Auth context for saved columns
+    const { user, profile } = useAuth()
 
     // Placement cycle filter state
     const [placementCycle, setPlacementCycle] = useState('')
@@ -54,9 +59,30 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
     // UI State
     const [currentView, setCurrentView] = useState('recruiting')
     const [visibleColumns, setVisibleColumns] = useState(() => {
+        // First load: check localStorage for immediate render
+        // Profile columns will be synced via useEffect once profile loads
         const saved = localStorage.getItem('dataGridColumns')
         return saved ? JSON.parse(saved) : getColumnsForView('recruiting').map(c => c.key)
     })
+    const [hasLoadedFromProfile, setHasLoadedFromProfile] = useState(false)
+
+    // Sync columns from profile when it loads (once per session)
+    useEffect(() => {
+        if (profile?.saved_columns?.length > 0 && !hasLoadedFromProfile) {
+            // Filter out any invalid column keys that may have been removed
+            const validColumns = profile.saved_columns.filter(key =>
+                COLUMNS.some(c => c.key === key)
+            )
+            if (validColumns.length > 0) {
+                setVisibleColumns(validColumns)
+                setCurrentView('custom') // Mark as custom view
+            }
+            setHasLoadedFromProfile(true)
+        } else if (profile && !profile.saved_columns && !hasLoadedFromProfile) {
+            // Profile loaded but no saved columns - mark as loaded
+            setHasLoadedFromProfile(true)
+        }
+    }, [profile, hasLoadedFromProfile])
     const [editingCell, setEditingCell] = useState(null)
     const [showColumnPicker, setShowColumnPicker] = useState(false)
     const [showIncompleteOnly, setShowIncompleteOnly] = useState(false)
@@ -256,6 +282,39 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
         })
     }, [])
 
+    // Save current columns as user's default view
+    const [isSavingView, setIsSavingView] = useState(false)
+    const saveView = useCallback(async () => {
+        if (!user) {
+            toast.error('Please log in to save your view')
+            return false
+        }
+
+        setIsSavingView(true)
+        try {
+            const { error } = await supabase
+                .from('user_profiles')
+                .update({ saved_columns: visibleColumns })
+                .eq('id', user.id)
+
+            if (error) {
+                console.error('Failed to save view:', error)
+                toast.error('Failed to save view. Please try again.')
+                return false
+            }
+
+            toast.success('View saved as your default')
+            setCurrentView('custom') // Mark as custom view
+            return true
+        } catch (err) {
+            console.error('Save view error:', err)
+            toast.error('Failed to save view')
+            return false
+        } finally {
+            setIsSavingView(false)
+        }
+    }, [user, visibleColumns, toast])
+
     return {
         // Data
         athletes: sortedAthletes,
@@ -302,6 +361,10 @@ export function useDataGrid({ filters, onUpdate, onSelectAthlete, selectedForExp
         toggleColumn,
         isSelected,
         toggleSelection,
-        toggleAll
+        toggleAll,
+
+        // Save view
+        saveView,
+        isSavingView
     }
 }

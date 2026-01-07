@@ -62,7 +62,9 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
         toggleSelection,
         toggleAll,
         sortConfig,
-        handleSort
+        handleSort,
+        saveView,
+        isSavingView
     } = grid
 
     // ONLY show skeleton on first load when there's NO cached data
@@ -91,6 +93,8 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
                     placementCycle={placementCycle}
                     onPlacementCycleChange={setPlacementCycle}
                     isBackgroundRefresh={false}
+                    onSaveView={saveView}
+                    isSavingView={isSavingView}
                 />
                 <div className="columns-loading-overlay">
                     <Icon name="Loader2" size="lg" className="spin" />
@@ -128,6 +132,8 @@ export function DataGrid({ filters, onUpdate, onSelectAthlete, selectedForExport
                 placementCycle={placementCycle}
                 onPlacementCycleChange={setPlacementCycle}
                 isBackgroundRefresh={isBackgroundRefresh}
+                onSaveView={saveView}
+                isSavingView={isSavingView}
             />
 
             {/* AI Insights Bar */}

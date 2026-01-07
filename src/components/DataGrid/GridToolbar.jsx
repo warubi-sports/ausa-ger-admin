@@ -31,7 +31,9 @@ export function GridToolbar({
     incompleteCount,
     placementCycle,
     onPlacementCycleChange,
-    isBackgroundRefresh = false
+    isBackgroundRefresh = false,
+    onSaveView,
+    isSavingView = false
 }) {
     return (
         <div className="grid-toolbar">
@@ -91,6 +93,19 @@ export function GridToolbar({
                 >
                     Columns
                 </Button>
+                {onSaveView && (
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        leftIcon={isSavingView ? 'Loader2' : 'Save'}
+                        onClick={onSaveView}
+                        disabled={isSavingView}
+                        title="Save current columns as your default view"
+                        className={isSavingView ? 'saving' : ''}
+                    >
+                        {isSavingView ? 'Saving...' : 'Save View'}
+                    </Button>
+                )}
             </div>
         </div>
     )
