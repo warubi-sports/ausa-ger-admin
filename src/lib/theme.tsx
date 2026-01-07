@@ -31,11 +31,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         if (stored === 'light' || stored === 'dark') {
             return stored;
         }
-        // Check system preference
-        if (window.matchMedia?.('(prefers-color-scheme: light)').matches) {
-            return 'light';
-        }
-        // Default to dark
+        // Always default to dark for new users
         return 'dark';
     });
 
