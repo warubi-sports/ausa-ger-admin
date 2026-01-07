@@ -108,6 +108,9 @@ export const CellRenderer: React.FC<CellRendererProps> = ({
                     size="sm"
                     interactive={true}
                     onFix={(field) => onOpenDrawer(athlete, field)}
+                    onUpdate={async (dbField, value) => {
+                        await onCellCommit(athlete.id, dbField, value);
+                    }}
                 />
             );
 
