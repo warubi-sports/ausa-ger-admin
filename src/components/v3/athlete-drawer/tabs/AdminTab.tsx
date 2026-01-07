@@ -91,7 +91,7 @@ export const AdminTab: React.FC<AdminTabProps> = ({
                         <InlineEdit
                             label="Transfer Status"
                             value={formData.transferStatus}
-                            field="transferStatus"
+                            field="transfer_status"
                             type="select"
                             options={TRANSFER_STATUS_OPTIONS}
                             icon={<RefreshCw size={14}/>}
