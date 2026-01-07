@@ -319,7 +319,8 @@ const MissingItemRow: React.FC<MissingItemRowProps> = ({ item, onFix, onUpdate }
         }
     };
 
-    const handleAddClick = () => {
+    const handleAddClick = (e: React.MouseEvent) => {
+        e.stopPropagation(); // Prevent popover from closing
         if (canEditInline) {
             setEditValue(item.inputType === 'select' ? '' : '');
             setIsEditing(true);
@@ -338,7 +339,7 @@ const MissingItemRow: React.FC<MissingItemRowProps> = ({ item, onFix, onUpdate }
                     </div>
                     <span className="health__item-label">{item.label}</span>
                 </div>
-                <div className="health__item-edit">
+                <div className="health__item-edit" onMouseDown={(e) => e.stopPropagation()}>
                     {item.inputType === 'select' && item.options ? (
                         <select
                             ref={inputRef as React.RefObject<HTMLSelectElement>}
@@ -396,6 +397,7 @@ const MissingItemRow: React.FC<MissingItemRowProps> = ({ item, onFix, onUpdate }
 
             <button
                 onClick={handleAddClick}
+                onMouseDown={(e) => e.stopPropagation()}
                 className="health__item-action"
             >
                 <span>Add</span>
@@ -485,7 +487,7 @@ const CompletedItemRow: React.FC<CompletedItemRowProps> = ({ item, onUpdate }) =
                     </div>
                     <span className="health__item-label">{item.label}</span>
                 </div>
-                <div className="health__item-edit">
+                <div className="health__item-edit" onMouseDown={(e) => e.stopPropagation()}>
                     {item.inputType === 'select' && item.options ? (
                         <select
                             ref={inputRef as React.RefObject<HTMLSelectElement>}
@@ -528,6 +530,7 @@ const CompletedItemRow: React.FC<CompletedItemRowProps> = ({ item, onUpdate }) =
         <div
             className={`health__item health__item--completed ${canEdit ? 'health__item--editable' : ''}`}
             onClick={canEdit ? () => setIsEditing(true) : undefined}
+            onMouseDown={(e) => e.stopPropagation()}
         >
             <div className="health__item-left">
                 <div className="health__item-icon health__item-icon--check">
