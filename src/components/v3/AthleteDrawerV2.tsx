@@ -160,6 +160,49 @@ export const AthleteDrawerV2: React.FC<AthleteDrawerV2Props> = ({
         }
     };
 
+    // Handler for inline edits from DataHealthRing popover
+    const handleInlineUpdate = async (dbField: string, value: any) => {
+        if (!athlete) return;
+
+        try {
+            await updateAthlete(athlete.id, { [dbField]: value });
+
+            // Update local form data to reflect the change
+            setFormData(prev => {
+                if (!prev) return prev;
+                // Handle nested fields for display
+                if (dbField === 'gpa_overall') {
+                    return { ...prev, academic: { ...prev.academic, gpa: value } };
+                }
+                if (dbField === 'budget_max') {
+                    return { ...prev, budget: { ...prev.budget, max: value } };
+                }
+                if (dbField === 'highlight_video_url') {
+                    return { ...prev, links: { ...prev.links, highlightVideo: value } };
+                }
+                if (dbField === 'instagram_url') {
+                    return { ...prev, links: { ...prev.links, instagram: value } };
+                }
+                if (dbField === 'position_primary') {
+                    return { ...prev, position: { ...prev.position, primary: value } };
+                }
+                if (dbField === 'height_cm') {
+                    return { ...prev, heightCm: value };
+                }
+                if (dbField === 'strong_foot') {
+                    return { ...prev, strongFoot: value };
+                }
+                if (dbField === 'recruiting_class') {
+                    return { ...prev, cohort: value };
+                }
+                return prev;
+            });
+        } catch (error) {
+            console.error('Inline update failed:', error);
+            throw error; // Re-throw so the UI can handle it
+        }
+    };
+
     const handleGenerateAIAnalysis = async (forceRegenerate = false) => {
         if (!athlete) return;
         setLoadingAi(true);
@@ -238,6 +281,7 @@ export const AthleteDrawerV2: React.FC<AthleteDrawerV2Props> = ({
                             size={isMobile ? 'lg' : 'xl'}
                             interactive={true}
                             onFix={(field) => setQuickEditField(field)}
+                            onUpdate={handleInlineUpdate}
                         />
                     <div className="drawer__info">
                         <h2 className="drawer__name">
