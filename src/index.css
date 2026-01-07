@@ -17208,6 +17208,153 @@ h4, h5, h6 {
   background: linear-gradient(to right, transparent, var(--fm-border), transparent);
 }
 
+/* === BUDGET CARD === */
+.budget-card {
+  background: var(--fm-bg-secondary);
+  border: 1px solid var(--fm-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.budget-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-md) var(--space-lg);
+  background: var(--fm-bg-header);
+  border-bottom: 1px solid var(--fm-border);
+}
+
+.budget-card__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fm-cyan);
+}
+
+.budget-card__body {
+  padding: var(--space-lg);
+}
+
+.budget-card__columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-xl);
+}
+
+.budget-card__column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.budget-card__column--editable {
+  cursor: pointer;
+  padding: var(--space-sm);
+  margin: calc(-1 * var(--space-sm));
+  border-radius: var(--radius-md);
+  transition: background 0.15s ease;
+}
+
+.budget-card__column--editable:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.budget-card__column--editable:hover .budget-card__edit-icon {
+  opacity: 1;
+}
+
+.budget-card__column--editing {
+  background: rgba(34, 211, 238, 0.05);
+  border: 1px solid rgba(34, 211, 238, 0.2);
+}
+
+.budget-card__label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: 0.625rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fm-text-muted);
+}
+
+.budget-card__edit-icon {
+  opacity: 0;
+  color: var(--fm-cyan);
+  transition: opacity 0.15s ease;
+}
+
+.budget-card__value {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--fm-text-primary);
+}
+
+.budget-card__value--range {
+  color: var(--fm-cyan);
+}
+
+.budget-card__unit {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--fm-text-muted);
+  margin-left: 2px;
+}
+
+.budget-card__placeholder {
+  font-size: 0.875rem;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--fm-text-muted);
+}
+
+.budget-card__edit-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.budget-card__prefix,
+.budget-card__suffix {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--fm-text-muted);
+}
+
+.budget-card__input {
+  width: 60px;
+  padding: var(--space-xs) var(--space-sm);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--fm-text-primary);
+  background: var(--fm-bg-tertiary);
+  border: 1px solid var(--fm-cyan);
+  border-radius: var(--radius-sm);
+  outline: none;
+}
+
+.budget-card__input:focus {
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.2);
+}
+
+/* Gap Indicator */
+.budget-card__gap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+  padding: var(--space-md) var(--space-lg);
+  font-size: 0.75rem;
+  font-weight: 500;
+  border-radius: var(--radius-md);
+}
+
 /* === ACTION BUTTONS (Hero card footer) === */
 .drawer__actions {
   display: flex;

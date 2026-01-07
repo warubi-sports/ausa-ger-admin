@@ -310,6 +310,7 @@ export const AthleteDrawerV2: React.FC<AthleteDrawerV2Props> = ({
                         initialFocus={initialFocus}
                         isPlaced={isPlaced}
                         onInputChange={handleInputChange}
+                        onQuickSave={handleQuickSave}
                         onSmartLogUpdate={handleSmartLogUpdate}
                         aiAnalysis={aiAnalysis}
                         aiAnalysisAt={aiAnalysisAt}

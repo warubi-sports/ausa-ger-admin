@@ -16,6 +16,7 @@ import { ScoutHeroCard } from '../../ScoutHeroCard';
 import { StatsTimeline } from '../../StatsTimeline';
 import { ComparablesWidget } from '../../ComparablesWidget';
 import { SmartLogWidget } from '../../SmartLogWidget';
+import { BudgetCard } from '../components';
 import DOMPurify from 'dompurify';
 
 export interface OverviewTabProps {
@@ -25,6 +26,7 @@ export interface OverviewTabProps {
     initialFocus: string | null;
     isPlaced: boolean;
     onInputChange: (field: string, value: any, nestedField?: string) => void;
+    onQuickSave: (field: string, value: any, nestedField?: string) => Promise<void>;
     onSmartLogUpdate: (updated: Athlete) => void;
     aiAnalysis?: string | null;
     aiAnalysisAt?: string | null;
@@ -59,6 +61,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
     initialFocus,
     isPlaced,
     onInputChange,
+    onQuickSave,
     onSmartLogUpdate,
     aiAnalysis,
     aiAnalysisAt,
@@ -108,6 +111,12 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
             {/* Scout Hero Card */}
             <ScoutHeroCard athlete={formData} />
+
+            {/* Budget Card - Prominent display with gap indicator */}
+            <BudgetCard
+                budget={formData.budget || { min: 0, max: 0, selfReported: 0 }}
+                onSave={onQuickSave}
+            />
 
             {/* Two Column: Scores + Smart Log */}
             <div className="drawer__two-col">

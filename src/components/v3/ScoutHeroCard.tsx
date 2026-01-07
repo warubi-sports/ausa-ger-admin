@@ -72,9 +72,8 @@ export const ScoutHeroCard: React.FC<ScoutHeroCardProps> = ({ athlete }) => {
                     <FMStatBlock label="Country" value={athlete.citizenship || '—'} />
                     <FMStatBlock label="Major" value={athlete.academic.major || 'Undecided'} />
                     <FMStatBlock
-                        label="Budget"
-                        value={athlete.budget.max > 0 ? `$${(athlete.budget.max/1000).toFixed(0)}k/yr` : 'Full Scholarship'}
-                        accent="cyan"
+                        label="Height"
+                        value={athlete.heightCm ? `${athlete.heightCm}cm` : '—'}
                     />
                 </div>
             </div>

@@ -15,3 +15,6 @@ export type { CohortSelectorProps } from './CohortSelector';
 
 export { InlineEdit } from './InlineEdit';
 export type { InlineEditProps, InlineEditOption } from './InlineEdit';
+
+export { BudgetCard } from './BudgetCard';
+export type { BudgetCardProps } from './BudgetCard';
