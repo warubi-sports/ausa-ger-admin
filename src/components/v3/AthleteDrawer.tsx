@@ -243,6 +243,54 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
         setActiveTab('outreach');
     };
 
+    // Handler for inline edits from DataHealthRing popover
+    const handleInlineUpdate = async (dbField: string, value: any) => {
+        if (!athlete) return;
+
+        try {
+            await updateAthlete(athlete.id, { [dbField]: value });
+
+            // Update local form data to reflect the change
+            setFormData(prev => {
+                if (!prev) return prev;
+                // Handle nested fields for display
+                if (dbField === 'gpa_overall') {
+                    return { ...prev, academic: { ...prev.academic, gpa: value } };
+                }
+                if (dbField === 'budget_max') {
+                    return { ...prev, budget: { ...prev.budget, max: value } };
+                }
+                if (dbField === 'highlight_video_url') {
+                    return { ...prev, links: { ...prev.links, highlightVideo: value } };
+                }
+                if (dbField === 'instagram_url') {
+                    return { ...prev, links: { ...prev.links, instagram: value } };
+                }
+                if (dbField === 'position_primary') {
+                    return { ...prev, position: { ...prev.position, primary: value } };
+                }
+                if (dbField === 'height_cm') {
+                    return { ...prev, heightCm: value };
+                }
+                if (dbField === 'strong_foot') {
+                    return { ...prev, strongFoot: value };
+                }
+                if (dbField === 'recruiting_class') {
+                    return { ...prev, cohort: value };
+                }
+                return prev;
+            });
+
+            // Notify parent of save if callback exists
+            if (onSave && formData) {
+                onSave(formData);
+            }
+        } catch (error) {
+            console.error('Inline update failed:', error);
+            throw error; // Re-throw so the UI can show error state
+        }
+    };
+
     const handleGenerateAIAnalysis = async () => {
         if (!athlete || loadingAi) return;
 
@@ -303,6 +351,7 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
                         if (['height', 'weight'].includes(field)) { setActiveTab('athletic'); setIsEditing(true); }
                         if (['gpa', 'budget'].includes(field)) { setActiveTab('academic'); }
                     }}
+                    onUpdate={handleInlineUpdate}
                 />
 
                 {/* Content - FM style scrolling area */}
@@ -401,6 +450,7 @@ interface DrawerHeaderProps {
     onShare?: (athlete: Athlete) => void;
     onClose: () => void;
     onFix: (field: string) => void;
+    onUpdate?: (dbField: string, value: any) => Promise<void>;
 }
 
 const DrawerHeader: React.FC<DrawerHeaderProps> = ({
@@ -414,13 +464,14 @@ const DrawerHeader: React.FC<DrawerHeaderProps> = ({
     onShare,
     onClose,
     onFix,
+    onUpdate,
 }) => (
     <div className="relative z-20">
         {/* FM-style gradient header bar */}
         <div className="fm-panel-header px-6 py-5 flex justify-between items-start">
             {/* Identity - FM Player Card style */}
             <div className="flex gap-lg items-center">
-                <DataHealthRing athlete={athlete} size="xl" interactive={true} onFix={onFix} />
+                <DataHealthRing athlete={athlete} size="xl" interactive={true} onFix={onFix} onUpdate={onUpdate} />
                 <div>
                     <h2 className="text-xl font-bold text-white tracking-tight leading-none mb-2 flex items-center gap-md">
                         {athlete.fullName}

@@ -29,6 +29,16 @@ export interface HealthItem {
     icon: React.ComponentType<{ size: number }>;
     present: boolean;
     value?: string | number | null;
+    // Edit configuration
+    editable?: boolean;
+    inputType?: 'text' | 'number' | 'select';
+    dbField?: string;
+    rawValue?: string | number | null;  // Actual value for editing (vs formatted display value)
+    options?: string[];
+    step?: number;
+    min?: number;
+    max?: number;
+    placeholder?: string;
 }
 
 export interface ReadinessData {
@@ -74,6 +84,11 @@ export const calculateDataHealth = (athlete: Athlete): ReadinessData => {
             icon: Video,
             present: !!athlete.links.highlightVideo,
             value: athlete.links.highlightVideo ? 'Linked' : null,
+            editable: true,
+            inputType: 'text',
+            dbField: 'highlight_video_url',
+            rawValue: athlete.links.highlightVideo || '',
+            placeholder: 'https://youtube.com/...',
         },
         {
             id: 'gpa',
@@ -82,6 +97,14 @@ export const calculateDataHealth = (athlete: Athlete): ReadinessData => {
             icon: GraduationCap,
             present: (athlete.academic.gpa || 0) > 0,
             value: athlete.academic.gpa?.toFixed(2),
+            editable: true,
+            inputType: 'number',
+            dbField: 'gpa_overall',
+            rawValue: athlete.academic.gpa || null,
+            step: 0.01,
+            min: 0,
+            max: 4,
+            placeholder: '3.50',
         },
         {
             id: 'cohort',
@@ -90,6 +113,11 @@ export const calculateDataHealth = (athlete: Athlete): ReadinessData => {
             icon: CalendarIcon,
             present: !!athlete.cohort && athlete.cohort !== 'Historic',
             value: athlete.cohort,
+            editable: true,
+            inputType: 'select',
+            dbField: 'recruiting_class',
+            rawValue: athlete.cohort,
+            options: ['2025', '2026', '2027', '2028'],
         },
         {
             id: 'position',
@@ -98,6 +126,11 @@ export const calculateDataHealth = (athlete: Athlete): ReadinessData => {
             icon: User,
             present: !!athlete.position.primary,
             value: athlete.position.primary,
+            editable: true,
+            inputType: 'select',
+            dbField: 'position_primary',
+            rawValue: athlete.position.primary,
+            options: ['GK', 'CB', 'LB', 'RB', 'CDM', 'CM', 'CAM', 'LW', 'RW', 'ST', 'CF'],
         },
 
         // IMPORTANT (35% Total)
@@ -108,6 +141,14 @@ export const calculateDataHealth = (athlete: Athlete): ReadinessData => {
             icon: Scale,
             present: (athlete.heightCm || 0) > 0,
             value: athlete.heightCm ? `${athlete.heightCm}cm` : null,
+            editable: true,
+            inputType: 'number',
+            dbField: 'height_cm',
+            rawValue: athlete.heightCm || null,
+            step: 1,
+            min: 150,
+            max: 210,
+            placeholder: '180',
         },
         {
             id: 'weight',
@@ -116,6 +157,7 @@ export const calculateDataHealth = (athlete: Athlete): ReadinessData => {
             icon: Scale,
             present: (athlete.weightKg || 0) > 0,
             value: athlete.weightKg ? `${athlete.weightKg}kg` : null,
+            editable: false,  // User said not needed
         },
         {
             id: 'history',
@@ -124,6 +166,7 @@ export const calculateDataHealth = (athlete: Athlete): ReadinessData => {
             icon: Hash,
             present: athlete.history.length > 0,
             value: athlete.history.length > 0 ? `${athlete.history.length} Seasons` : null,
+            editable: false,  // Scraped data, read-only
         },
         {
             id: 'strongFoot',
@@ -132,6 +175,11 @@ export const calculateDataHealth = (athlete: Athlete): ReadinessData => {
             icon: User,
             present: !!athlete.strongFoot,
             value: athlete.strongFoot,
+            editable: true,
+            inputType: 'select',
+            dbField: 'strong_foot',
+            rawValue: athlete.strongFoot,
+            options: ['Left', 'Right', 'Both'],
         },
 
         // NICE TO HAVE (25% Total)
@@ -142,6 +190,11 @@ export const calculateDataHealth = (athlete: Athlete): ReadinessData => {
             icon: Instagram,
             present: !!athlete.links.instagram,
             value: athlete.links.instagram ? 'Linked' : null,
+            editable: true,
+            inputType: 'text',
+            dbField: 'instagram_url',
+            rawValue: athlete.links.instagram || '',
+            placeholder: 'https://instagram.com/...',
         },
         {
             id: 'photo',
@@ -150,6 +203,7 @@ export const calculateDataHealth = (athlete: Athlete): ReadinessData => {
             icon: ImageIcon,
             present: !!athlete.photoUrl && !athlete.photoUrl.includes('ui-avatars'),
             value: !!athlete.photoUrl && !athlete.photoUrl.includes('ui-avatars') ? 'Uploaded' : null,
+            editable: false,  // Requires file upload, too complex for inline
         },
         {
             id: 'budget',
@@ -158,6 +212,14 @@ export const calculateDataHealth = (athlete: Athlete): ReadinessData => {
             icon: DollarSign,
             present: (athlete.budget.max || 0) > 0,
             value: athlete.budget.max ? `$${(athlete.budget.max / 1000).toFixed(0)}k` : null,
+            editable: true,
+            inputType: 'number',
+            dbField: 'budget_max',
+            rawValue: athlete.budget.max || null,
+            step: 1000,
+            min: 0,
+            max: 100000,
+            placeholder: '15000',
         },
         {
             id: 'notes',
@@ -166,6 +228,7 @@ export const calculateDataHealth = (athlete: Athlete): ReadinessData => {
             icon: FileText,
             present: !!athlete.scores.notes,
             value: athlete.scores.notes ? 'Added' : null,
+            editable: false,  // Multiline text, better in drawer
         },
     ];
 

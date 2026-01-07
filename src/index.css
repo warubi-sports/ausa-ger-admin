@@ -17897,6 +17897,86 @@ h4, h5, h6 {
   border: 1px solid var(--fm-border);
 }
 
+/* Editable Health Items */
+.health__item--editable {
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.health__item--editable:hover {
+  background: rgba(99, 102, 241, 0.08);
+  border-color: rgba(99, 102, 241, 0.3);
+}
+
+.health__item--editable:hover .health__item-edit-icon {
+  opacity: 1;
+}
+
+.health__item--editing {
+  background: rgba(99, 102, 241, 0.1);
+  border-color: var(--accent-primary);
+}
+
+.health__item-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.health__item-edit {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.health__item-input {
+  width: 80px;
+  background: var(--fm-bg-tertiary);
+  border: 1px solid var(--accent-primary);
+  border-radius: var(--radius-sm);
+  color: var(--fm-text-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-family: var(--fm-font-mono);
+  padding: var(--space-xs) var(--space-sm);
+  outline: none;
+  transition: all 0.15s ease;
+}
+
+.health__item-input:focus {
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
+  border-color: var(--accent-primary);
+}
+
+.health__item-input::placeholder {
+  color: var(--fm-text-muted);
+  font-weight: 400;
+}
+
+.health__item-select {
+  width: 100px;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 6px center;
+  padding-right: 24px;
+}
+
+.health__item-spinner {
+  animation: spin 0.8s linear infinite;
+  color: var(--accent-primary);
+  flex-shrink: 0;
+}
+
+.health__item-edit-icon {
+  opacity: 0;
+  color: var(--fm-text-muted);
+  transition: opacity 0.15s ease;
+  flex-shrink: 0;
+}
+
 /* === FORM FIELDS (Editable inputs, Athletic tab, etc.) === */
 .drawer__field {
   background: var(--fm-bg-header);

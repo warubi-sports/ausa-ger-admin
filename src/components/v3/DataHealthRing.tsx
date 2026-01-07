@@ -5,9 +5,9 @@
  * Uses health__* CSS classes for consistent Football Manager styling.
  */
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Athlete } from './types';
-import { Check, AlertTriangle, ChevronRight, ChevronDown, ChevronUp, Target, Zap } from 'lucide-react';
+import { Check, AlertTriangle, ChevronRight, ChevronDown, ChevronUp, Target, Zap, Pencil, Loader2 } from 'lucide-react';
 import { calculateDataHealth, HealthItem, ReadinessData } from './dataHealthHelpers';
 
 // Re-export types for consumers
@@ -20,6 +20,7 @@ interface DataHealthRingProps {
     interactive?: boolean;
     className?: string;
     onFix?: (field: string) => void;
+    onUpdate?: (dbField: string, value: any) => Promise<void>;
 }
 
 const SIZE_CONFIG = {
@@ -35,6 +36,7 @@ export const DataHealthRing: React.FC<DataHealthRingProps> = ({
     interactive = false,
     className = '',
     onFix,
+    onUpdate,
 }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [showCompleted, setShowCompleted] = useState(false);
@@ -125,6 +127,7 @@ export const DataHealthRing: React.FC<DataHealthRingProps> = ({
                         setIsOpen(false);
                         if (onFix) onFix(id);
                     }}
+                    onUpdate={onUpdate}
                 />
             )}
         </div>
@@ -142,6 +145,7 @@ interface HealthPopoverProps {
     showCompleted: boolean;
     onToggleCompleted: () => void;
     onFix: (id: string) => void;
+    onUpdate?: (dbField: string, value: any) => Promise<void>;
 }
 
 const HealthPopover: React.FC<HealthPopoverProps> = ({
@@ -153,6 +157,7 @@ const HealthPopover: React.FC<HealthPopoverProps> = ({
     showCompleted,
     onToggleCompleted,
     onFix,
+    onUpdate,
 }) => {
     const statusClass =
         status === 'Ready' ? 'health__popover--ready' :
@@ -235,7 +240,7 @@ const HealthPopover: React.FC<HealthPopoverProps> = ({
                         {showCompleted && (
                             <div className="health__popover-list health__popover-list--completed">
                                 {completed.map((item) => (
-                                    <CompletedItemRow key={item.id} item={item} />
+                                    <CompletedItemRow key={item.id} item={item} onUpdate={onUpdate} />
                                 ))}
                             </div>
                         )}
@@ -280,16 +285,142 @@ const MissingItemRow: React.FC<{ item: HealthItem; onFix: (id: string) => void }
     );
 };
 
-const CompletedItemRow: React.FC<{ item: HealthItem }> = ({ item }) => (
-    <div className="health__item health__item--completed">
-        <div className="health__item-left">
-            <div className="health__item-icon health__item-icon--check">
-                <Check size={12} strokeWidth={3} />
+interface CompletedItemRowProps {
+    item: HealthItem;
+    onUpdate?: (dbField: string, value: any) => Promise<void>;
+}
+
+const CompletedItemRow: React.FC<CompletedItemRowProps> = ({ item, onUpdate }) => {
+    const [isEditing, setIsEditing] = useState(false);
+    const [editValue, setEditValue] = useState<string | number | null>(item.rawValue ?? item.value ?? '');
+    const [isSaving, setIsSaving] = useState(false);
+    const inputRef = useRef<HTMLInputElement | HTMLSelectElement>(null);
+
+    // Focus input when editing starts
+    useEffect(() => {
+        if (isEditing && inputRef.current) {
+            inputRef.current.focus();
+            if (inputRef.current instanceof HTMLInputElement) {
+                inputRef.current.select();
+            }
+        }
+    }, [isEditing]);
+
+    const handleSave = useCallback(async () => {
+        if (!onUpdate || !item.dbField) {
+            setIsEditing(false);
+            return;
+        }
+
+        // Parse value based on input type
+        let finalValue = editValue;
+        if (item.inputType === 'number' && editValue !== '' && editValue !== null) {
+            finalValue = parseFloat(String(editValue));
+            if (isNaN(finalValue as number)) {
+                setIsEditing(false);
+                return;
+            }
+        }
+
+        // No change, just close
+        if (finalValue === item.rawValue) {
+            setIsEditing(false);
+            return;
+        }
+
+        setIsSaving(true);
+        try {
+            await onUpdate(item.dbField, finalValue || null);
+            setIsEditing(false);
+        } catch (err) {
+            // Error handled by parent
+            setEditValue(item.rawValue ?? item.value ?? '');
+        } finally {
+            setIsSaving(false);
+        }
+    }, [onUpdate, item.dbField, item.rawValue, item.value, editValue]);
+
+    const handleKeyDown = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            handleSave();
+        } else if (e.key === 'Escape') {
+            setEditValue(item.rawValue ?? item.value ?? '');
+            setIsEditing(false);
+        }
+    };
+
+    const canEdit = item.editable && onUpdate && item.dbField;
+    const Icon = item.icon;
+
+    // Render editing mode
+    if (isEditing && canEdit) {
+        return (
+            <div className="health__item health__item--completed health__item--editing">
+                <div className="health__item-left">
+                    <div className="health__item-icon health__item-icon--check">
+                        <Check size={12} strokeWidth={3} />
+                    </div>
+                    <span className="health__item-label">{item.label}</span>
+                </div>
+                <div className="health__item-edit">
+                    {item.inputType === 'select' && item.options ? (
+                        <select
+                            ref={inputRef as React.RefObject<HTMLSelectElement>}
+                            value={String(editValue || '')}
+                            onChange={(e) => setEditValue(e.target.value)}
+                            onBlur={handleSave}
+                            onKeyDown={handleKeyDown}
+                            className="health__item-input health__item-select"
+                            disabled={isSaving}
+                        >
+                            <option value="">Select...</option>
+                            {item.options.map((opt) => (
+                                <option key={opt} value={opt}>{opt}</option>
+                            ))}
+                        </select>
+                    ) : (
+                        <input
+                            ref={inputRef as React.RefObject<HTMLInputElement>}
+                            type={item.inputType || 'text'}
+                            value={editValue ?? ''}
+                            onChange={(e) => setEditValue(item.inputType === 'number' ? e.target.value : e.target.value)}
+                            onBlur={handleSave}
+                            onKeyDown={handleKeyDown}
+                            className="health__item-input"
+                            placeholder={item.placeholder}
+                            step={item.step}
+                            min={item.min}
+                            max={item.max}
+                            disabled={isSaving}
+                        />
+                    )}
+                    {isSaving && <Loader2 size={12} className="health__item-spinner" />}
+                </div>
             </div>
-            <span className="health__item-label">{item.label}</span>
+        );
+    }
+
+    // Render display mode
+    return (
+        <div
+            className={`health__item health__item--completed ${canEdit ? 'health__item--editable' : ''}`}
+            onClick={canEdit ? () => setIsEditing(true) : undefined}
+        >
+            <div className="health__item-left">
+                <div className="health__item-icon health__item-icon--check">
+                    <Check size={12} strokeWidth={3} />
+                </div>
+                <span className="health__item-label">{item.label}</span>
+            </div>
+            <div className="health__item-right">
+                {item.value && (
+                    <span className="health__item-value">{item.value}</span>
+                )}
+                {canEdit && (
+                    <Pencil size={10} className="health__item-edit-icon" />
+                )}
+            </div>
         </div>
-        {item.value && (
-            <span className="health__item-value">{item.value}</span>
-        )}
-    </div>
-);
+    );
+};
