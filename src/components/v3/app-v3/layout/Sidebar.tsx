@@ -15,10 +15,12 @@ import {
     ChevronRight,
     Zap,
     AlertCircle,
-    Ticket
+    Ticket,
+    LogOut
 } from 'lucide-react';
 import { Cohort } from '../../types';
 import { ThemeToggle } from '../../ThemeToggle';
+import { useAuth } from '../../../../lib/auth';
 
 interface SidebarProps {
     activeCohort: Cohort;
@@ -95,6 +97,59 @@ const SectionHeader: React.FC<{
         <div className="sidebar__section-line" />
     </div>
 );
+
+/* ============================================
+   UserMenu - Shows logged-in user info
+   ============================================ */
+const UserMenu: React.FC = () => {
+    const { user, profile, signOut } = useAuth();
+
+    if (!user) return null;
+
+    // Get user's display name from profile or email
+    const email = user.email || '';
+    const displayName = profile?.full_name || profile?.display_name || email.split('@')[0];
+
+    // Generate initials from name
+    const initials = displayName
+        .split(' ')
+        .map((n: string) => n[0])
+        .join('')
+        .toUpperCase()
+        .slice(0, 2);
+
+    // Role display
+    const roleLabel = profile?.role === 'admin'
+        ? 'Admin'
+        : profile?.role === 'team_manager'
+            ? 'Team Manager'
+            : profile?.role === 'viewer'
+                ? 'Viewer'
+                : 'User';
+
+    const handleLogout = async () => {
+        await signOut();
+    };
+
+    return (
+        <div className="sidebar__user">
+            <div className="sidebar__user-avatar">
+                {initials}
+            </div>
+            <div className="sidebar__user-info">
+                <div className="sidebar__user-name">{displayName}</div>
+                <div className="sidebar__user-role">{roleLabel}</div>
+            </div>
+            <button
+                onClick={handleLogout}
+                className="sidebar__user-logout"
+                title="Sign out"
+            >
+                <LogOut size={16} />
+            </button>
+        </div>
+    );
+};
 
 /* ============================================
    Main Sidebar Component
@@ -198,6 +253,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <span>Feedback</span>
                 </button>
             </div>
+
+            {/* ===== User Menu ===== */}
+            <UserMenu />
         </aside>
     );
 };
