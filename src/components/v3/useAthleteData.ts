@@ -152,8 +152,14 @@ export function useAthleteData(cohort?: Cohort): UseAthleteDataResult {
   }, [cohort]);
 
   useEffect(() => {
+    // Don't fetch if cohort is undefined (user not yet authenticated)
+    // This prevents fetching ALL 1000+ athletes on initial load
+    if (cohort === undefined) {
+      setLoading(false);
+      return;
+    }
     fetchAthletes();
-  }, [fetchAthletes]);
+  }, [fetchAthletes, cohort]);
 
   const updateAthlete = useCallback(async (id: string, updates: Partial<Athlete>): Promise<Athlete | null> => {
     try {
