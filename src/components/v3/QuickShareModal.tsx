@@ -113,10 +113,16 @@ Profile: ${link}`;
 
             canvas.toBlob(async (blob) => {
                 if (blob) {
-                    const item = new ClipboardItem({ "image/png": blob });
-                    await navigator.clipboard.write([item]);
-                    setImageState('copied');
-                    setTimeout(() => setImageState('idle'), 2000);
+                    try {
+                        const item = new ClipboardItem({ "image/png": blob });
+                        await navigator.clipboard.write([item]);
+                        setImageState('copied');
+                        setTimeout(() => setImageState('idle'), 2000);
+                    } catch (clipboardErr) {
+                        console.error("Clipboard write failed", clipboardErr);
+                        setImageState('idle');
+                        setImageError(true);
+                    }
                 } else {
                     setImageState('idle');
                 }
