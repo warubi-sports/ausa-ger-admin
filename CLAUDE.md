@@ -692,10 +692,30 @@ Environment variables are missing in Vercel. The code falls back to `placeholder
 2. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`
 3. Redeploy with `npx vercel --prod`
 
+### "html2canvas fails with oklch error"
+**Error:** `Attempting to parse an unsupported color function "oklch"`
+
+**Cause:** Tailwind CSS v4 uses `oklch()` color format by default, which html2canvas cannot parse.
+
+**Fix:** Use explicit hex colors instead of CSS variables in any element that will be captured by html2canvas:
+```tsx
+// ❌ Breaks html2canvas
+style={{ background: 'var(--fm-bg-primary)', color: 'var(--fm-text-primary)' }}
+
+// ✅ Works with html2canvas
+style={{ background: '#0d0d1a', color: '#e8e8e8' }}
+```
+
+**Affected components:** `QuickShareModal.tsx` (visual card export)
+
 ---
 
 ## Recent Changes (Jan 2026)
 
+- ✅ **QuickShareModal Redesign** - FM-style modal with Copy Image/Text functionality
+  - Uses hex colors for html2canvas compatibility (Tailwind v4 oklch fix)
+  - Proper error handling for clipboard operations
+  - Two-column layout: visual card preview + text tools
 - ✅ **V3 Now Default Route** - V3 serves at `/`, V2 at `/v2`, V1 at `/v1`
 - ✅ **90% Bundle Reduction** - AppV3 chunk: 832KB → 86KB via lazy loading
   - `AthleteDrawer`, `ComparisonView`, all modals load on-demand
