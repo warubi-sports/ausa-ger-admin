@@ -10,14 +10,35 @@ import { calculateDataHealth } from '../../DataHealthRing';
 import { calculateCoachFitScore } from '../../scoringEngine';
 import { SortConfig, PIPELINE_ORDER } from '../config/columns';
 
+// Position groups for filtering (maps filter button to actual position values)
+export const POSITION_GROUPS: Record<string, string[]> = {
+    'GK': ['Goalkeeper', 'Keeper', 'GK', 'Torwart', 'Torhüter'],
+    'DEF': ['Defender', 'CB', 'RB', 'LB', 'Center Back', 'Right Back', 'Left Back', 'Verteidiger', 'Innenverteidiger', 'Außenverteidiger'],
+    'MID': ['Midfielder', 'CM', 'CAM', 'CDM', 'Central Midfielder', 'DM', 'Mittelfeld', 'Mittelfeldspieler', 'Zentrales Mittelfeld'],
+    'FWD': ['Forward', 'Striker', 'ST', 'CF', 'Center Forward', 'Stürmer', 'Mittelstürmer'],
+    'ATT': ['Winger', 'LW', 'RW', 'Left Wing', 'Right Wing', 'Flügelspieler', 'Linksaußen', 'Rechtsaußen', 'Wing'],
+};
+
+// Quick sort presets
+export const QUICK_SORT_OPTIONS = [
+    { value: '', label: 'Default' },
+    { value: 'eye_test', label: 'Eye Test' },
+    { value: 'readiness_score', label: 'Readiness' },
+    { value: 'score_athletic', label: 'Athletic Score' },
+    { value: 'updated_at', label: 'Recent' },
+    { value: 'fullName', label: 'Name' },
+];
+
 interface UseAppV3FiltersProps {
     athletes: Athlete[];
     activeCohort: string;
     activeSport: string;
+    activePosition: string;
     searchQuery: string;
     coachFilters: CoachRequestFilters | null;
     readinessFilter: 'All' | 'Ready' | 'Almost' | 'Incomplete';
     sortConfigs: SortConfig[];
+    quickSort: string;
     isGroupedByStatus: boolean;
 }
 
@@ -25,18 +46,30 @@ export function useAppV3Filters({
     athletes,
     activeCohort,
     activeSport,
+    activePosition,
     searchQuery,
     coachFilters,
     readinessFilter,
     sortConfigs,
+    quickSort,
     isGroupedByStatus,
 }: UseAppV3FiltersProps) {
+    // Effective sort config: quickSort overrides column sorts when set
+    const effectiveSortConfigs: SortConfig[] = useMemo(() => {
+        if (quickSort) {
+            // Name sorts ascending, everything else descending (higher = better)
+            const direction = quickSort === 'fullName' ? 'asc' : 'desc';
+            return [{ key: quickSort, direction }];
+        }
+        return sortConfigs;
+    }, [quickSort, sortConfigs]);
+
     // Sort function for multi-column sorting
     const getSortedAthletes = (list: Athlete[]): Athlete[] => {
-        if (sortConfigs.length === 0) return list;
+        if (effectiveSortConfigs.length === 0) return list;
 
         return [...list].sort((a: any, b: any) => {
-            for (const config of sortConfigs) {
+            for (const config of effectiveSortConfigs) {
                 const getValue = (obj: any, key: string) => {
                     if (key === 'match_score') return obj.matchScore || 0;
                     if (key === 'score_athletic') return obj.scores?.athletic;
@@ -83,6 +116,12 @@ export function useAppV3Filters({
                 (coachFilters && a.matchScore && a.matchScore > 0);
             const matchesSport = activeSport === 'All' || a.sport === activeSport;
 
+            // Position filter - check if athlete's position matches the selected group
+            const matchesPosition = activePosition === 'All' ||
+                POSITION_GROUPS[activePosition]?.some(p =>
+                    a.position?.toLowerCase().includes(p.toLowerCase())
+                );
+
             let matchesCoachStrict = true;
             if (coachFilters) {
                 if (coachFilters.gender && coachFilters.gender !== a.gender) matchesCoachStrict = false;
@@ -95,9 +134,9 @@ export function useAppV3Filters({
                 matchesReadiness = health.status === readinessFilter;
             }
 
-            return matchesSearch && matchesSport && matchesCoachStrict && matchesReadiness;
+            return matchesSearch && matchesSport && matchesPosition && matchesCoachStrict && matchesReadiness;
         });
-    }, [activeCohort, searchQuery, activeSport, athletes, coachFilters, readinessFilter]);
+    }, [activeCohort, searchQuery, activeSport, activePosition, athletes, coachFilters, readinessFilter]);
 
     // Grouped athletes by status (or single group for list view)
     const groupedAthletes = useMemo(() => {
@@ -118,7 +157,7 @@ export function useAppV3Filters({
         });
 
         return Object.entries(groups).filter(([_, list]) => list.length > 0);
-    }, [filteredAthletes, sortConfigs, isGroupedByStatus]);
+    }, [filteredAthletes, effectiveSortConfigs, isGroupedByStatus]);
 
     return {
         filteredAthletes,

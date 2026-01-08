@@ -45,6 +45,8 @@ const App: React.FC = () => {
     // Filter State (must be before useAthleteData since it uses activeCohort)
     const [activeCohort, setActiveCohort] = useState<Cohort>('2026');
     const [activeSport, setActiveSport] = useState<string>('All');
+    const [activePosition, setActivePosition] = useState<string>('All');
+    const [quickSort, setQuickSort] = useState<string>('');
     const [readinessFilter, setReadinessFilter] = useState<'All' | 'Ready' | 'Almost' | 'Incomplete'>('All');
     const [searchQuery, setSearchQuery] = useState('');
     const [isMagicSearching, setIsMagicSearching] = useState(false);
@@ -98,10 +100,12 @@ const App: React.FC = () => {
         athletes: athletes || [],
         activeCohort,
         activeSport,
+        activePosition,
         searchQuery: isGlobalSearch ? '' : searchQuery, // Don't filter locally when global search is active
         coachFilters,
         readinessFilter,
         sortConfigs,
+        quickSort,
         isGroupedByStatus,
     });
 
@@ -283,6 +287,8 @@ const App: React.FC = () => {
                         <HeaderBar
                             searchQuery={searchQuery}
                             activeSport={activeSport}
+                            activePosition={activePosition}
+                            quickSort={quickSort}
                             coachFilters={coachFilters}
                             isMagicSearching={isMagicSearching}
                             showColumnMenu={showColumnMenu}
@@ -290,6 +296,8 @@ const App: React.FC = () => {
                             onSearchChange={setSearchQuery}
                             onSearchSubmit={handleMagicSearch}
                             onSportChange={setActiveSport}
+                            onPositionChange={setActivePosition}
+                            onQuickSortChange={setQuickSort}
                             onAddAthleteOpen={() => setIsAddModalOpen(true)}
                             onColumnMenuToggle={() => setShowColumnMenu(!showColumnMenu)}
                             onVisibleColumnsChange={setVisibleColumnIds}
