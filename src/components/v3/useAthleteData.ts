@@ -166,10 +166,23 @@ export function useAthleteData(cohort?: Cohort): UseAthleteDataResult {
       // Transform nested updates to flat DB format
       const dbUpdates = transformToDbAthlete(updates as Athlete);
 
-      // Remove undefined values
-      const cleanUpdates = Object.fromEntries(
+      // Remove undefined values from transformed updates
+      const cleanMapped = Object.fromEntries(
         Object.entries(dbUpdates).filter(([_, v]) => v !== undefined)
       );
+
+      // Extract raw DB column names (snake_case fields passed directly, like 'individual_rating')
+      // These bypass the transformer for inline cell edits
+      const rawDbFields = Object.fromEntries(
+        Object.entries(updates).filter(([key, value]) =>
+          key.includes('_') && // Snake_case = raw DB column
+          typeof value !== 'object' && // Exclude nested objects
+          value !== undefined
+        )
+      );
+
+      // Merge: transformed nested props + raw DB column overrides
+      const cleanUpdates = { ...cleanMapped, ...rawDbFields };
 
       const { data, error: updateError } = await supabase
         .from('athletes')
