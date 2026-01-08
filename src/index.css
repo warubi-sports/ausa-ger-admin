@@ -17009,6 +17009,56 @@ h4, h5, h6 {
   border-bottom-color: #fbbf24;
 }
 
+.drawer__tab--green.drawer__tab--active {
+  color: #10b981;
+  border-bottom-color: #10b981;
+}
+
+/* === TEXT BUTTON MODIFIERS (for buttons with text labels) === */
+.drawer__btn--primary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-md);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--fm-pink);
+  border: 1px solid var(--fm-pink);
+  color: white;
+  box-shadow: 0 2px 8px rgba(233, 30, 99, 0.3);
+  transition: all 0.15s ease;
+}
+
+.drawer__btn--primary:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.drawer__btn--primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.drawer__btn--success {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: #10b981;
+  border: 1px solid #10b981;
+  color: white;
+  transition: all 0.15s ease;
+}
+
+.drawer__btn--success:hover {
+  filter: brightness(1.1);
+}
+
 /* === DRAWER CONTENT === */
 .drawer__content {
   flex: 1;

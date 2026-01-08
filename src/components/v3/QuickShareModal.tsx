@@ -1,7 +1,13 @@
+/**
+ * QuickShareModal - FM-Style Quick Share Interface
+ *
+ * Uses drawer__* and layout-modal__* CSS classes for consistent styling.
+ * Football Manager-inspired design with pink/cyan accents and dark panels.
+ */
 
 import React, { useState, useRef, useEffect } from 'react';
 import { Athlete } from './types';
-import { X, Copy, Mail, Smartphone, Check, Image as ImageIcon, Loader2, Sparkles, Download } from 'lucide-react';
+import { X, Copy, Smartphone, Check, Image as ImageIcon, Loader2, Sparkles } from 'lucide-react';
 import html2canvas from 'html2canvas';
 
 interface QuickShareModalProps {
@@ -29,7 +35,7 @@ function getAvatarColor(name: string): string {
 }
 
 export const QuickShareModal: React.FC<QuickShareModalProps> = ({ athlete, onClose }) => {
-    const [activeTab, setActiveTab] = useState<'evaluation' | 'whatsapp' | 'visual'>('evaluation');
+    const [activeTab, setActiveTab] = useState<'evaluation' | 'whatsapp'>('evaluation');
     const [copyState, setCopyState] = useState<'idle' | 'copying' | 'copied'>('idle');
     const [imageState, setImageState] = useState<'idle' | 'generating' | 'copied'>('idle');
     const [imageError, setImageError] = useState(false);
@@ -39,7 +45,6 @@ export const QuickShareModal: React.FC<QuickShareModalProps> = ({ athlete, onClo
         setCopyState('idle');
     }, [activeTab]);
 
-    // Reset image error when athlete changes
     useEffect(() => {
         setImageError(false);
     }, [athlete?.id]);
@@ -55,8 +60,7 @@ export const QuickShareModal: React.FC<QuickShareModalProps> = ({ athlete, onClo
         const toefl = athlete.academic.toefl ? `\nTOEFL: ${athlete.academic.toefl}` : '';
         const sat = athlete.academic.sat ? ` | SAT: ${athlete.academic.sat}` : '';
         const foot = athlete.strongFoot || '-';
-        
-        // 1. THE "BETTER" EVALUATION FORMAT
+
         if (activeTab === 'evaluation') {
             return `**${athlete.fullName}**
 ${athlete.cohort === 'Historic' ? 'Alumni' : athlete.cohort}
@@ -70,8 +74,7 @@ Major: ${major}
 GPA: ${athlete.academic.gpa}${sat}${toefl}
 Budget: ${budget}`;
         }
-        
-        // 2. WHATSAPP SHORT FORMAT
+
         if (activeTab === 'whatsapp') {
             return `🚀 *${athlete.fullName}* (${athlete.cohort} ${athlete.position.primary})
 📏 ${athlete.heightCm}cm | ⚖️ ${athlete.weightKg}kg
@@ -102,12 +105,12 @@ Profile: ${link}`;
         setImageState('generating');
         try {
             const canvas = await html2canvas(cardRef.current, {
-                backgroundColor: '#0f172a',
+                backgroundColor: '#0d0d1a',
                 scale: 2,
                 useCORS: true,
                 logging: false
             });
-            
+
             canvas.toBlob(async (blob) => {
                 if (blob) {
                     const item = new ClipboardItem({ "image/png": blob });
@@ -126,194 +129,402 @@ Profile: ${link}`;
     };
 
     return (
-        <div className="layout-modal-backdrop z-[100]">
-            <div className="layout-modal w-full max-w-5xl flex flex-col md:flex-row max-h-[90vh] animate-in zoom-in-95 duration-200">
+        <div className="layout-modal-backdrop" style={{ zIndex: 100 }}>
+            <div className="layout-modal" style={{ maxWidth: '56rem', width: '100%' }}>
 
-                {/* LEFT SIDE: VISUAL CARD PREVIEW */}
-                <div className="w-full md:w-[45%] bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/30 p-6 flex flex-col items-center justify-center relative border-r border-slate-700/50 overflow-y-auto">
-                    <div className="absolute top-4 left-4 flex items-center gap-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                        <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
-                        Live Preview
+                {/* === MODAL HEADER === */}
+                <div className="layout-modal-header">
+                    <div className="drawer__card-title">
+                        <Sparkles size={16} style={{ color: 'var(--fm-pink)' }} />
+                        <h2 className="drawer__section-title" style={{ fontSize: '0.875rem' }}>
+                            Quick Share
+                        </h2>
+                        <span className="drawer__badge">{athlete.fullName}</span>
                     </div>
-
-                    {/* --- THE CARD COMPONENT --- */}
-                    <div
-                        id="player-eval-card"
-                        ref={cardRef}
-                        className="w-[340px] aspect-[4/5] bg-slate-900 rounded-2xl relative overflow-hidden flex flex-col shadow-2xl border border-slate-700/50"
+                    <button
+                        onClick={onClose}
+                        className="drawer__close-btn"
+                        style={{
+                            background: 'var(--fm-bg-tertiary)',
+                            border: '1px solid var(--fm-border)',
+                            borderRadius: 'var(--radius-md)',
+                            padding: 'var(--space-sm)',
+                            color: 'var(--fm-text-secondary)',
+                            cursor: 'pointer',
+                            transition: 'all 0.15s ease'
+                        }}
                     >
-                        {/* Background - Simplified gradient */}
-                        <div className="absolute inset-0 bg-gradient-to-b from-slate-800 via-slate-900 to-slate-950"></div>
-                        <div className="absolute top-0 left-0 right-0 h-40 bg-gradient-to-b from-indigo-600/20 to-transparent"></div>
+                        <X size={16} />
+                    </button>
+                </div>
 
-                        {/* Header */}
-                        <div className="relative z-10 px-5 pt-4 pb-3 flex justify-between items-center">
-                            <div className="flex items-center gap-2">
-                                <div className="w-7 h-7 bg-white text-slate-900 rounded-lg flex items-center justify-center font-black text-xs">A</div>
-                                <span className="font-bold text-white tracking-wider text-xs">ATHLETES USA</span>
-                            </div>
-                            <div className="px-3 py-1 bg-indigo-500/30 rounded-full border border-indigo-400/30 text-[10px] font-bold text-indigo-300 uppercase">
-                                {athlete.cohort} Class
+                {/* === MODAL BODY (Two Column) === */}
+                <div className="layout-modal-body" style={{ display: 'flex', gap: 'var(--space-xl)', padding: 'var(--space-xl)' }}>
+
+                    {/* LEFT PANEL: Card Preview */}
+                    <div className="drawer__card" style={{ flex: '0 0 360px', display: 'flex', flexDirection: 'column' }}>
+                        <div className="drawer__card-header">
+                            <div className="drawer__card-title">
+                                <ImageIcon size={14} style={{ color: 'var(--fm-pink)' }} />
+                                <h3 className="drawer__section-title">Live Preview</h3>
+                                <span className="drawer__badge" style={{
+                                    background: 'var(--fm-green, #10b981)',
+                                    color: 'white',
+                                    animation: 'pulse 2s infinite'
+                                }}>
+                                    ● LIVE
+                                </span>
                             </div>
                         </div>
 
-                        {/* Hero Section */}
-                        <div className="relative z-10 flex-1 flex flex-col items-center pt-4">
-                            {/* Photo or Initials Avatar */}
-                            <div className="w-28 h-28 rounded-full p-[3px] bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 mb-5 shadow-xl shadow-indigo-500/20">
-                                {athlete.photoUrl && !imageError ? (
-                                    <img
-                                        src={athlete.photoUrl}
-                                        className="w-full h-full object-cover rounded-full border-[3px] border-slate-900 bg-slate-800"
-                                        crossOrigin="anonymous"
-                                        onError={() => setImageError(true)}
-                                    />
+                        <div className="drawer__card-body" style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            padding: 'var(--space-xl)',
+                            flex: 1
+                        }}>
+                            {/* === VISUAL CARD (for html2canvas export) === */}
+                            <div
+                                id="player-eval-card"
+                                ref={cardRef}
+                                style={{
+                                    width: '320px',
+                                    aspectRatio: '4/5',
+                                    background: 'linear-gradient(180deg, var(--fm-bg-secondary) 0%, var(--fm-bg-primary) 100%)',
+                                    borderRadius: '16px',
+                                    overflow: 'hidden',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    border: '1px solid var(--fm-border)',
+                                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)'
+                                }}
+                            >
+                                {/* Card Header */}
+                                <div style={{
+                                    padding: '16px 20px',
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center',
+                                    background: 'var(--fm-bg-header)',
+                                    borderBottom: '1px solid var(--fm-border)'
+                                }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <div style={{
+                                            width: '28px',
+                                            height: '28px',
+                                            background: 'white',
+                                            borderRadius: '6px',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            fontWeight: 900,
+                                            fontSize: '12px',
+                                            color: 'var(--fm-bg-primary)'
+                                        }}>A</div>
+                                        <span style={{
+                                            fontWeight: 700,
+                                            color: 'var(--fm-text-primary)',
+                                            fontSize: '11px',
+                                            letterSpacing: '1px'
+                                        }}>ATHLETES USA</span>
+                                    </div>
+                                    <span style={{
+                                        padding: '4px 10px',
+                                        background: 'var(--fm-pink-dim, rgba(233, 30, 99, 0.15))',
+                                        border: '1px solid var(--fm-pink)',
+                                        borderRadius: '20px',
+                                        fontSize: '10px',
+                                        fontWeight: 700,
+                                        color: 'var(--fm-pink)',
+                                        textTransform: 'uppercase'
+                                    }}>
+                                        {athlete.cohort} Class
+                                    </span>
+                                </div>
+
+                                {/* Hero Section */}
+                                <div style={{
+                                    flex: 1,
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    alignItems: 'center',
+                                    padding: '24px 20px 16px'
+                                }}>
+                                    {/* Avatar */}
+                                    <div style={{
+                                        width: '100px',
+                                        height: '100px',
+                                        borderRadius: '50%',
+                                        padding: '3px',
+                                        background: 'linear-gradient(135deg, var(--fm-pink) 0%, var(--fm-cyan) 100%)',
+                                        marginBottom: '16px'
+                                    }}>
+                                        {athlete.photoUrl && !imageError ? (
+                                            <img
+                                                src={athlete.photoUrl}
+                                                style={{
+                                                    width: '100%',
+                                                    height: '100%',
+                                                    objectFit: 'cover',
+                                                    borderRadius: '50%',
+                                                    border: '3px solid var(--fm-bg-primary)'
+                                                }}
+                                                crossOrigin="anonymous"
+                                                onError={() => setImageError(true)}
+                                            />
+                                        ) : (
+                                            <div style={{
+                                                width: '100%',
+                                                height: '100%',
+                                                borderRadius: '50%',
+                                                border: '3px solid var(--fm-bg-primary)',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                fontSize: '32px',
+                                                fontWeight: 900,
+                                                color: 'white',
+                                                backgroundColor: getAvatarColor(athlete.fullName)
+                                            }}>
+                                                {getInitials(athlete.fullName)}
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Name */}
+                                    <h2 style={{
+                                        fontSize: '20px',
+                                        fontWeight: 900,
+                                        color: 'var(--fm-text-primary)',
+                                        textAlign: 'center',
+                                        margin: '0 0 4px 0',
+                                        letterSpacing: '0.5px'
+                                    }}>
+                                        {athlete.fullName.toUpperCase()}
+                                    </h2>
+                                    <div style={{
+                                        fontSize: '12px',
+                                        fontWeight: 600,
+                                        color: 'var(--fm-pink)',
+                                        textTransform: 'uppercase',
+                                        letterSpacing: '1px',
+                                        marginBottom: '20px'
+                                    }}>
+                                        {athlete.position.primary}{athlete.strongFoot ? ` · ${athlete.strongFoot} Footed` : ''}
+                                    </div>
+
+                                    {/* Stats Grid */}
+                                    <div style={{
+                                        width: '100%',
+                                        display: 'grid',
+                                        gridTemplateColumns: '1fr 1fr',
+                                        gap: '12px',
+                                        marginBottom: '12px'
+                                    }}>
+                                        <div style={{
+                                            background: 'var(--fm-bg-header)',
+                                            padding: '14px',
+                                            borderRadius: '12px',
+                                            textAlign: 'center',
+                                            border: '1px solid var(--fm-border)'
+                                        }}>
+                                            <div style={{
+                                                fontSize: '24px',
+                                                fontWeight: 900,
+                                                color: 'var(--fm-cyan)',
+                                                marginBottom: '2px'
+                                            }}>
+                                                {athlete.academic.gpa.toFixed(1)}
+                                            </div>
+                                            <div style={{
+                                                fontSize: '9px',
+                                                fontWeight: 700,
+                                                color: 'var(--fm-text-muted)',
+                                                textTransform: 'uppercase',
+                                                letterSpacing: '1px'
+                                            }}>GPA</div>
+                                        </div>
+                                        <div style={{
+                                            background: 'var(--fm-bg-header)',
+                                            padding: '14px',
+                                            borderRadius: '12px',
+                                            textAlign: 'center',
+                                            border: '1px solid var(--fm-border)'
+                                        }}>
+                                            <div style={{
+                                                fontSize: '24px',
+                                                fontWeight: 900,
+                                                color: 'var(--fm-text-primary)',
+                                                marginBottom: '2px'
+                                            }}>
+                                                {athlete.budget.max > 0 ? `$${(athlete.budget.max / 1000).toFixed(0)}k` : 'Full'}
+                                            </div>
+                                            <div style={{
+                                                fontSize: '9px',
+                                                fontWeight: 700,
+                                                color: 'var(--fm-text-muted)',
+                                                textTransform: 'uppercase',
+                                                letterSpacing: '1px'
+                                            }}>Budget</div>
+                                        </div>
+                                    </div>
+
+                                    {/* Major */}
+                                    <div style={{
+                                        width: '100%',
+                                        background: 'var(--fm-pink-dim, rgba(233, 30, 99, 0.1))',
+                                        border: '1px solid rgba(233, 30, 99, 0.2)',
+                                        padding: '12px',
+                                        borderRadius: '10px',
+                                        textAlign: 'center'
+                                    }}>
+                                        <div style={{
+                                            fontSize: '9px',
+                                            fontWeight: 700,
+                                            color: 'var(--fm-pink)',
+                                            textTransform: 'uppercase',
+                                            letterSpacing: '1px',
+                                            marginBottom: '4px'
+                                        }}>Intended Major</div>
+                                        <div style={{
+                                            fontSize: '13px',
+                                            fontWeight: 600,
+                                            color: 'var(--fm-text-primary)',
+                                            whiteSpace: 'nowrap',
+                                            overflow: 'hidden',
+                                            textOverflow: 'ellipsis'
+                                        }}>{athlete.academic.major || 'Undecided'}</div>
+                                    </div>
+                                </div>
+
+                                {/* Card Footer */}
+                                <div style={{
+                                    padding: '12px 20px',
+                                    textAlign: 'center',
+                                    borderTop: '1px solid var(--fm-border)',
+                                    background: 'var(--fm-bg-header)'
+                                }}>
+                                    <div style={{
+                                        fontSize: '10px',
+                                        color: 'var(--fm-text-muted)',
+                                        fontWeight: 500
+                                    }}>
+                                        #{athlete.athleteId} · Athletes USA Verified
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Copy Image Button */}
+                            <button
+                                onClick={handleCopyImage}
+                                disabled={imageState !== 'idle'}
+                                className="drawer__btn drawer__btn--primary"
+                                style={{ marginTop: 'var(--space-lg)', width: '100%', justifyContent: 'center' }}
+                            >
+                                {imageState === 'generating' ? (
+                                    <Loader2 size={14} className="animate-spin" />
+                                ) : imageState === 'copied' ? (
+                                    <Check size={14} />
                                 ) : (
-                                    <div
-                                        className="w-full h-full rounded-full border-[3px] border-slate-900 flex items-center justify-center text-3xl font-black text-white"
-                                        style={{ backgroundColor: getAvatarColor(athlete.fullName) }}
-                                    >
-                                        {getInitials(athlete.fullName)}
-                                    </div>
+                                    <ImageIcon size={14} />
                                 )}
-                            </div>
-
-                            {/* Name - More prominent */}
-                            <h2 className="text-2xl font-black text-white text-center leading-tight mb-1 px-4 tracking-tight">
-                                {athlete.fullName.toUpperCase()}
-                            </h2>
-                            <div className="text-indigo-400 font-semibold text-sm uppercase tracking-wider mb-6">
-                                {athlete.position.primary}{athlete.strongFoot ? ` · ${athlete.strongFoot} Footed` : ''}
-                            </div>
-
-                            {/* Metrics - Cleaner 2-column */}
-                            <div className="w-full px-5 grid grid-cols-2 gap-3 mb-4">
-                                <div className="bg-slate-800/80 p-4 rounded-xl border border-slate-700/50 text-center">
-                                    <div className="text-2xl font-black text-emerald-400 mb-1">
-                                        {athlete.academic.gpa.toFixed(1)}
-                                    </div>
-                                    <div className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">GPA</div>
-                                </div>
-                                <div className="bg-slate-800/80 p-4 rounded-xl border border-slate-700/50 text-center">
-                                    <div className="text-2xl font-black text-white mb-1">
-                                        {athlete.budget.max > 0
-                                            ? `$${athlete.budget.max.toLocaleString()}`
-                                            : 'Full Aid'}
-                                    </div>
-                                    <div className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Budget</div>
-                                </div>
-                            </div>
-
-                            {/* Major */}
-                            <div className="w-full px-5">
-                                <div className="bg-indigo-500/15 border border-indigo-500/25 px-4 py-3 rounded-xl text-center">
-                                    <div className="text-[10px] text-indigo-300 uppercase font-bold mb-0.5 tracking-wider">Intended Major</div>
-                                    <div className="text-sm font-semibold text-white line-clamp-1">{athlete.academic.major || 'Undecided'}</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Footer */}
-                        <div className="relative z-10 px-5 py-3 mt-auto text-center border-t border-slate-700/30">
-                            <div className="text-[10px] text-slate-500 font-medium tracking-wide">
-                                #{athlete.athleteId} · Athletes USA Verified
-                            </div>
+                                {imageState === 'generating' ? 'Rendering...' : imageState === 'copied' ? 'Copied!' : 'Copy Image'}
+                            </button>
                         </div>
                     </div>
 
-                    <div className="mt-6 flex gap-2">
-                        <button
-                            onClick={handleCopyImage}
-                            disabled={imageState !== 'idle'}
-                            className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all ${
-                                imageState === 'copied'
-                                    ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/25'
-                                    : imageState === 'generating'
-                                        ? 'bg-slate-700 text-slate-300 cursor-wait'
-                                        : 'bg-white text-slate-900 hover:bg-slate-100 shadow-lg'
-                            }`}
-                        >
-                            {imageState === 'generating' ? <Loader2 size={14} className="animate-spin"/> : imageState === 'copied' ? <Check size={14}/> : <ImageIcon size={14}/>}
-                            {imageState === 'generating' ? 'Rendering...' : imageState === 'copied' ? 'Copied!' : 'Copy Image'}
-                        </button>
+                    {/* RIGHT PANEL: Text Tools */}
+                    <div className="drawer__card" style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                        <div className="drawer__card-header">
+                            <div className="drawer__card-title">
+                                <Sparkles size={14} style={{ color: 'var(--fm-pink)' }} />
+                                <h3 className="drawer__section-title">Share Text</h3>
+                            </div>
+                        </div>
+
+                        {/* FM-Style Tabs */}
+                        <div className="drawer__tabs" style={{
+                            borderBottom: '1px solid var(--fm-border)',
+                            padding: '0 var(--space-lg)'
+                        }}>
+                            <button
+                                className={`drawer__tab ${activeTab === 'evaluation' ? 'drawer__tab--active' : ''}`}
+                                onClick={() => setActiveTab('evaluation')}
+                            >
+                                <Sparkles size={12} /> Evaluation
+                            </button>
+                            <button
+                                className={`drawer__tab ${activeTab === 'whatsapp' ? 'drawer__tab--active drawer__tab--green' : ''}`}
+                                onClick={() => setActiveTab('whatsapp')}
+                            >
+                                <Smartphone size={12} /> WhatsApp
+                            </button>
+                        </div>
+
+                        {/* Text Preview */}
+                        <div className="drawer__card-body" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+                            <div style={{
+                                flex: 1,
+                                minHeight: '200px',
+                                background: 'var(--fm-bg-header)',
+                                borderRadius: 'var(--radius-md)',
+                                padding: 'var(--space-lg)',
+                                border: '1px solid var(--fm-border)',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                position: 'relative'
+                            }}>
+                                {/* Copy Button */}
+                                <div style={{ position: 'absolute', top: 'var(--space-md)', right: 'var(--space-md)' }}>
+                                    <button
+                                        onClick={handleCopyText}
+                                        className={copyState === 'copied' ? 'drawer__btn--success' : 'drawer__btn-text'}
+                                        style={{ padding: 'var(--space-sm) var(--space-md)' }}
+                                    >
+                                        {copyState === 'copied' ? <Check size={12} /> : <Copy size={12} />}
+                                        {copyState === 'copied' ? 'Copied!' : 'Copy'}
+                                    </button>
+                                </div>
+
+                                <div className="drawer__stat-label" style={{ marginBottom: 'var(--space-md)' }}>
+                                    Preview Output
+                                </div>
+                                <textarea
+                                    style={{
+                                        flex: 1,
+                                        width: '100%',
+                                        background: 'transparent',
+                                        border: 'none',
+                                        color: 'var(--fm-text-secondary)',
+                                        fontFamily: 'monospace',
+                                        fontSize: '13px',
+                                        lineHeight: '1.6',
+                                        resize: 'none',
+                                        outline: 'none'
+                                    }}
+                                    value={getShareText()}
+                                    readOnly
+                                />
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                {/* RIGHT SIDE: TEXT TOOLS */}
-                <div className="w-full md:w-[55%] flex flex-col bg-slate-900/80">
-                    <div className="flex items-start justify-between p-5 border-b border-slate-700/50">
-                        <div>
-                            <h3 className="font-bold text-white flex items-center gap-2 text-lg">
-                                <Sparkles className="text-pink-500" size={18} />
-                                Quick Share
-                            </h3>
-                            <p className="text-slate-500 text-xs mt-1">Generate formatted text for coaches</p>
+                {/* === MODAL FOOTER === */}
+                <div className="layout-modal-footer">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-md)' }}>
+                        <div style={{
+                            padding: 'var(--space-sm)',
+                            background: 'var(--fm-pink-dim, rgba(233, 30, 99, 0.15))',
+                            borderRadius: 'var(--radius-md)',
+                            color: 'var(--fm-pink)'
+                        }}>
+                            <Smartphone size={14} />
                         </div>
-                        <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-lg hover:bg-slate-800 transition-colors -mt-1 -mr-1">
-                            <X size={18} />
-                        </button>
-                    </div>
-
-                    <div className="flex-1 flex flex-col p-5 overflow-y-auto">
-                        {/* Tab Selector */}
-                        <div className="flex gap-2 mb-5">
-                            <button
-                                onClick={() => setActiveTab('evaluation')}
-                                className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                                    activeTab === 'evaluation'
-                                        ? 'bg-pink-500/20 text-pink-400 ring-1 ring-pink-500/30'
-                                        : 'bg-slate-800/50 text-slate-400 hover:bg-slate-800 hover:text-slate-300'
-                                }`}
-                            >
-                                <Sparkles size={14}/> Evaluation
-                            </button>
-                            <button
-                                onClick={() => setActiveTab('whatsapp')}
-                                className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                                    activeTab === 'whatsapp'
-                                        ? 'bg-emerald-500/20 text-emerald-400 ring-1 ring-emerald-500/30'
-                                        : 'bg-slate-800/50 text-slate-400 hover:bg-slate-800 hover:text-slate-300'
-                                }`}
-                            >
-                                <Smartphone size={14}/> WhatsApp
-                            </button>
-                        </div>
-
-                        {/* Text Preview Area */}
-                        <div className="flex-1 min-h-[200px] bg-slate-800/50 rounded-xl p-4 relative border border-slate-700/50">
-                            <div className="absolute top-3 right-3 z-10">
-                                <button
-                                    onClick={handleCopyText}
-                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                                        copyState === 'copied'
-                                            ? 'bg-emerald-500 text-white'
-                                            : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
-                                    }`}
-                                >
-                                    {copyState === 'copied' ? <Check size={14}/> : <Copy size={14}/>}
-                                    {copyState === 'copied' ? 'Copied!' : 'Copy'}
-                                </button>
-                            </div>
-                            <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-3">
-                                Preview Output
-                            </div>
-                            <textarea
-                                className="w-full h-[calc(100%-2rem)] bg-transparent text-sm text-slate-300 font-mono leading-relaxed resize-none focus:outline-none scrollbar-thin scrollbar-thumb-slate-700"
-                                value={getShareText()}
-                                readOnly
-                            />
-                        </div>
-
-                        {/* Pro Tip */}
-                        <div className="mt-4 flex items-center gap-3 px-4 py-3 bg-gradient-to-r from-pink-500/10 to-transparent rounded-xl border border-pink-500/20">
-                            <div className="p-2 bg-pink-500/20 rounded-lg text-pink-400">
-                                <Smartphone size={14} />
-                            </div>
-                            <div className="text-xs text-slate-400">
-                                <span className="text-pink-400 font-semibold">Pro tip:</span> Copy the image first, then paste the text as the caption
-                            </div>
-                        </div>
-
+                        <span style={{ fontSize: '12px', color: 'var(--fm-text-secondary)' }}>
+                            <span style={{ color: 'var(--fm-pink)', fontWeight: 600 }}>Pro tip:</span> Copy the image first, then paste the text as the caption in WhatsApp
+                        </span>
                     </div>
                 </div>
 
