@@ -6,7 +6,7 @@
  * deep navy backgrounds, and clean typography.
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
     MessageCircle,
     BarChart3,
@@ -16,7 +16,8 @@ import {
     Zap,
     AlertCircle,
     Ticket,
-    LogOut
+    LogOut,
+    Loader2
 } from 'lucide-react';
 import { Cohort } from '../../types';
 import { ThemeToggle } from '../../ThemeToggle';
@@ -127,8 +128,24 @@ const UserMenu: React.FC = () => {
                 ? 'Viewer'
                 : 'User';
 
+    const [isLoggingOut, setIsLoggingOut] = useState(false);
+
     const handleLogout = async () => {
-        await signOut();
+        if (isLoggingOut) return; // Prevent double-clicks
+        setIsLoggingOut(true);
+
+        try {
+            const { error } = await signOut();
+            if (error) {
+                console.error('Logout failed:', error);
+                // Force logout anyway - clear local state and redirect
+                window.location.href = '/';
+            }
+        } catch (err) {
+            console.error('Logout error:', err);
+            // Force redirect on any error
+            window.location.href = '/';
+        }
     };
 
     return (
@@ -144,8 +161,13 @@ const UserMenu: React.FC = () => {
                 onClick={handleLogout}
                 className="sidebar__user-logout"
                 title="Sign out"
+                disabled={isLoggingOut}
             >
-                <LogOut size={16} />
+                {isLoggingOut ? (
+                    <Loader2 size={16} className="animate-spin" />
+                ) : (
+                    <LogOut size={16} />
+                )}
             </button>
         </div>
     );

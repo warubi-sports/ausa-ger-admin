@@ -18,6 +18,8 @@ import {
     Hash,
     Instagram,
     Image as ImageIcon,
+    ExternalLink,
+    Briefcase,
 } from 'lucide-react';
 
 // --- Types ---
@@ -180,6 +182,32 @@ export const calculateDataHealth = (athlete: Athlete): ReadinessData => {
             dbField: 'strong_foot',
             rawValue: athlete.strongFoot,
             options: ['Left', 'Right', 'Both'],
+        },
+        {
+            id: 'profileUrl',
+            label: 'AUSA Profile',
+            category: 'Important',
+            icon: ExternalLink,
+            present: !!athlete.links.profile,
+            value: athlete.links.profile ? 'Linked' : null,
+            editable: true,
+            inputType: 'text',
+            dbField: 'profile_url',
+            rawValue: athlete.links.profile || '',
+            placeholder: 'https://athletesusa.org/user/...',
+        },
+        {
+            id: 'pipedriveUrl',
+            label: 'Pipedrive Deal',
+            category: 'Important',
+            icon: Briefcase,
+            present: !!athlete.links.pipedrive,
+            value: athlete.links.pipedrive ? 'Linked' : null,
+            editable: true,
+            inputType: 'text',
+            dbField: 'pipedrive_deal_url',
+            rawValue: athlete.links.pipedrive || '',
+            placeholder: 'https://athletesusa2.pipedrive.com/deal/...',
         },
 
         // NICE TO HAVE (25% Total)

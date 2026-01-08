@@ -110,7 +110,12 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             )}
 
             {/* Scout Hero Card */}
-            <ScoutHeroCard athlete={formData} />
+            <ScoutHeroCard
+                athlete={formData}
+                onUpdateLink={async (dbField, value) => {
+                    await onQuickSave(dbField, value);
+                }}
+            />
 
             {/* Budget Card - Prominent display with gap indicator */}
             <BudgetCard

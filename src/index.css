@@ -17584,6 +17584,93 @@ h4, h5, h6 {
   opacity: 0.6;
 }
 
+/* Editable action link wrapper */
+.drawer__action-editable {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.drawer__action-edit-btn {
+  position: absolute;
+  right: -6px;
+  top: -6px;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--fm-bg-secondary);
+  border: 1px solid var(--fm-border);
+  border-radius: 50%;
+  color: var(--fm-text-muted);
+  opacity: 0;
+  transition: all 0.15s ease;
+  cursor: pointer;
+}
+
+.drawer__action-editable:hover .drawer__action-edit-btn {
+  opacity: 1;
+}
+
+.drawer__action-edit-btn:hover {
+  background: var(--fm-pink);
+  border-color: var(--fm-pink);
+  color: white;
+}
+
+/* Edit input row (replaces buttons during edit) */
+.drawer__edit-input-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex: 1;
+}
+
+.drawer__edit-input {
+  flex: 1;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--fm-bg-primary);
+  border: 1px solid var(--fm-pink);
+  border-radius: var(--radius-sm);
+  color: var(--fm-text-primary);
+  font-size: 0.75rem;
+}
+
+.drawer__edit-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.2);
+}
+
+.drawer__edit-btn {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  transition: all 0.15s ease;
+}
+
+.drawer__edit-btn--save {
+  background: var(--fm-green);
+  color: white;
+}
+
+.drawer__edit-btn--save:hover {
+  background: #059669;
+}
+
+.drawer__edit-btn--cancel {
+  background: var(--fm-bg-tertiary);
+  color: var(--fm-text-muted);
+}
+
+.drawer__edit-btn--cancel:hover {
+  background: var(--fm-red);
+  color: white;
+}
+
 .drawer__copy-btn {
   display: flex;
   align-items: center;
