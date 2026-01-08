@@ -127,12 +127,13 @@ Profile: ${link}`;
 
     return (
         <div className="layout-modal-backdrop z-[100]">
-            <div className="layout-modal w-full max-w-5xl flex flex-col md:flex-row h-[650px] animate-in zoom-in-95 duration-200">
+            <div className="layout-modal w-full max-w-5xl flex flex-col md:flex-row max-h-[90vh] animate-in zoom-in-95 duration-200">
 
-                {/* LEFT SIDE: VISUAL CARD (Hidden from UI flow but visible for user to see what they are generating) */}
-                <div className="w-full md:w-[45%] bg-[var(--fm-bg-primary)] p-8 flex flex-col items-center justify-center relative border-r border-[var(--fm-border)]">
-                    <div className="absolute top-4 left-4 layout-section-title layout-row-sm">
-                        <ImageIcon size={14}/> Live Card Preview
+                {/* LEFT SIDE: VISUAL CARD PREVIEW */}
+                <div className="w-full md:w-[45%] bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/30 p-6 flex flex-col items-center justify-center relative border-r border-slate-700/50 overflow-y-auto">
+                    <div className="absolute top-4 left-4 flex items-center gap-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                        <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
+                        Live Preview
                     </div>
 
                     {/* --- THE CARD COMPONENT --- */}
@@ -220,83 +221,96 @@ Profile: ${link}`;
                         </div>
                     </div>
 
-                    <div className="mt-6 layout-row">
+                    <div className="mt-6 flex gap-2">
                         <button
                             onClick={handleCopyImage}
                             disabled={imageState !== 'idle'}
-                            className={`layout-btn layout-row-sm px-6 font-bold ${
+                            className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all ${
                                 imageState === 'copied'
-                                ? 'bg-[var(--fm-green)] text-white'
-                                : 'bg-white text-slate-900 hover:bg-slate-100'
+                                    ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/25'
+                                    : imageState === 'generating'
+                                        ? 'bg-slate-700 text-slate-300 cursor-wait'
+                                        : 'bg-white text-slate-900 hover:bg-slate-100 shadow-lg'
                             }`}
                         >
                             {imageState === 'generating' ? <Loader2 size={14} className="animate-spin"/> : imageState === 'copied' ? <Check size={14}/> : <ImageIcon size={14}/>}
-                            {imageState === 'generating' ? 'Rendering...' : imageState === 'copied' ? 'Image Copied!' : 'Copy Image'}
+                            {imageState === 'generating' ? 'Rendering...' : imageState === 'copied' ? 'Copied!' : 'Copy Image'}
                         </button>
                     </div>
                 </div>
 
                 {/* RIGHT SIDE: TEXT TOOLS */}
-                <div className="w-full md:w-[55%] flex flex-col bg-[var(--fm-bg-secondary)]">
-                    <div className="layout-modal-header">
-                        <div className="layout-stack-sm">
-                            <h3 className="font-bold text-white layout-row text-lg">
-                                <Sparkles className="text-[var(--fm-pink)]" size={20} />
-                                Quick Evaluation Share
+                <div className="w-full md:w-[55%] flex flex-col bg-slate-900/80">
+                    <div className="flex items-start justify-between p-5 border-b border-slate-700/50">
+                        <div>
+                            <h3 className="font-bold text-white flex items-center gap-2 text-lg">
+                                <Sparkles className="text-pink-500" size={18} />
+                                Quick Share
                             </h3>
-                            <p className="text-slate-400 text-xs">Generate formatted text for WhatsApp or Email.</p>
+                            <p className="text-slate-500 text-xs mt-1">Generate formatted text for coaches</p>
                         </div>
-                        <button onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-full hover:bg-[var(--fm-bg-tertiary)] transition-colors">
-                            <X size={20} />
+                        <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-lg hover:bg-slate-800 transition-colors -mt-1 -mr-1">
+                            <X size={18} />
                         </button>
                     </div>
 
-                    <div className="layout-modal-body flex-1 flex flex-col">
+                    <div className="flex-1 flex flex-col p-5 overflow-y-auto">
                         {/* Tab Selector */}
-                        <div className="layout-tabs mb-6">
+                        <div className="flex gap-2 mb-5">
                             <button
                                 onClick={() => setActiveTab('evaluation')}
-                                className={`flex-1 layout-tab justify-center ${activeTab === 'evaluation' ? 'bg-[var(--fm-pink)] text-white shadow-lg' : ''}`}
+                                className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                                    activeTab === 'evaluation'
+                                        ? 'bg-pink-500/20 text-pink-400 ring-1 ring-pink-500/30'
+                                        : 'bg-slate-800/50 text-slate-400 hover:bg-slate-800 hover:text-slate-300'
+                                }`}
                             >
                                 <Sparkles size={14}/> Evaluation
                             </button>
                             <button
                                 onClick={() => setActiveTab('whatsapp')}
-                                className={`flex-1 layout-tab justify-center ${activeTab === 'whatsapp' ? 'bg-[var(--fm-green)] text-white shadow-lg' : ''}`}
+                                className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                                    activeTab === 'whatsapp'
+                                        ? 'bg-emerald-500/20 text-emerald-400 ring-1 ring-emerald-500/30'
+                                        : 'bg-slate-800/50 text-slate-400 hover:bg-slate-800 hover:text-slate-300'
+                                }`}
                             >
                                 <Smartphone size={14}/> WhatsApp
                             </button>
                         </div>
 
                         {/* Text Preview Area */}
-                        <div className="flex-1 layout-card p-4 relative group">
+                        <div className="flex-1 min-h-[200px] bg-slate-800/50 rounded-xl p-4 relative border border-slate-700/50">
                             <div className="absolute top-3 right-3 z-10">
                                 <button
                                     onClick={handleCopyText}
-                                    className={`layout-btn p-2 ${copyState === 'copied' ? 'bg-[var(--fm-green)] border-[var(--fm-green)] text-white' : ''}`}
-                                    title="Copy Text Only"
+                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                                        copyState === 'copied'
+                                            ? 'bg-emerald-500 text-white'
+                                            : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+                                    }`}
                                 >
-                                    {copyState === 'copied' ? <Check size={16}/> : <Copy size={16}/>}
+                                    {copyState === 'copied' ? <Check size={14}/> : <Copy size={14}/>}
+                                    {copyState === 'copied' ? 'Copied!' : 'Copy'}
                                 </button>
                             </div>
-                            <h4 className="layout-section-title layout-row-sm mb-2">
-                                Preview output
-                                {copyState === 'copied' && <span className="text-[var(--fm-green)] text-[10px] normal-case animate-in fade-in slide-in-from-left-1">- Copied to clipboard!</span>}
-                            </h4>
+                            <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-3">
+                                Preview Output
+                            </div>
                             <textarea
-                                className="w-full h-full bg-transparent text-sm text-slate-300 font-mono leading-relaxed resize-none focus:outline-none"
+                                className="w-full h-[calc(100%-2rem)] bg-transparent text-sm text-slate-300 font-mono leading-relaxed resize-none focus:outline-none scrollbar-thin scrollbar-thumb-slate-700"
                                 value={getShareText()}
                                 readOnly
                             />
                         </div>
 
-                        {/* Quick Tip */}
-                        <div className="mt-4 layout-card-highlight layout-row">
-                            <div className="p-2 bg-[var(--fm-pink)]/20 rounded-full text-[var(--fm-pink)]">
+                        {/* Pro Tip */}
+                        <div className="mt-4 flex items-center gap-3 px-4 py-3 bg-gradient-to-r from-pink-500/10 to-transparent rounded-xl border border-pink-500/20">
+                            <div className="p-2 bg-pink-500/20 rounded-lg text-pink-400">
                                 <Smartphone size={14} />
                             </div>
-                            <div className="text-xs text-slate-300">
-                                <strong>Pro Workflow:</strong> Copy the <strong>Image</strong> (Left) then paste the <strong>Text</strong> (Above) as the caption in WhatsApp.
+                            <div className="text-xs text-slate-400">
+                                <span className="text-pink-400 font-semibold">Pro tip:</span> Copy the image first, then paste the text as the caption
                             </div>
                         </div>
 
