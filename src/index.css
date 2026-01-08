@@ -546,6 +546,59 @@
   box-shadow: -4px 0 8px -2px rgba(0, 0, 0, 0.08);
 }
 
+/* Season History Table - Fix dark Tailwind classes */
+[data-theme="light"] .text-slate-200 {
+  color: var(--fm-text-primary) !important;
+}
+
+[data-theme="light"] .text-slate-300 {
+  color: var(--fm-text-secondary) !important;
+}
+
+[data-theme="light"] .text-slate-700 {
+  color: var(--fm-text-muted) !important;
+}
+
+[data-theme="light"] .bg-slate-900\/50,
+[data-theme="light"] .bg-slate-900 {
+  background-color: var(--fm-bg-secondary) !important;
+}
+
+[data-theme="light"] .bg-slate-800\/40,
+[data-theme="light"] .bg-slate-800 {
+  background-color: var(--fm-bg-tertiary) !important;
+}
+
+[data-theme="light"] .border-slate-800\/50,
+[data-theme="light"] .border-slate-800\/30,
+[data-theme="light"] .border-slate-800 {
+  border-color: var(--fm-border) !important;
+}
+
+[data-theme="light"] .border-slate-700 {
+  border-color: var(--fm-border) !important;
+}
+
+/* Fix white text in drawer cards (but not on colored badges) */
+[data-theme="light"] .drawer__card .text-white:not([class*="bg-"]) {
+  color: var(--fm-text-primary) !important;
+}
+
+[data-theme="light"] .drawer__divider-list .text-white {
+  color: var(--fm-text-primary) !important;
+}
+
+/* Outreach Tab - Fix tone buttons */
+[data-theme="light"] .drawer__tone-tab--active {
+  background: var(--fm-bg-tertiary);
+  border-color: var(--fm-border-hover);
+  color: var(--fm-text-primary);
+}
+
+[data-theme="light"] .drawer__mode-tab {
+  color: var(--fm-text-primary);
+}
+
 /* ============================================
    FOOTBALL MANAGER COMPONENTS
    Full FM game aesthetic
