@@ -17,4 +17,4 @@ export { CellRenderer } from './components';
 export { useAppV3Filters, useAppV3Handlers } from './hooks';
 
 // Layout
-export { Sidebar, HeaderBar, AthleteTable, CoachRequestBanner, DataViewToolbar } from './layout';
+export { Sidebar, HeaderBar, AthleteTable, CoachRequestBanner, DataViewToolbar, QuickFilterBar } from './layout';

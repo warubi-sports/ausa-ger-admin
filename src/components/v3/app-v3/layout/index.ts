@@ -9,3 +9,4 @@ export { HeaderBar } from './HeaderBar';
 export { AthleteTable } from './AthleteTable';
 export { CoachRequestBanner } from './CoachRequestBanner';
 export { DataViewToolbar } from './DataViewToolbar';
+export { QuickFilterBar } from './QuickFilterBar';

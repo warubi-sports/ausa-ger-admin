@@ -1,12 +1,12 @@
 /**
- * HeaderBar - Top bar with search, filters, and column menu
+ * HeaderBar - Top bar with search, add athlete, and column menu
  *
- * Uses unified design system spacing for consistency.
+ * Filters have been moved to QuickFilterBar below this component.
  */
 
 import React from 'react';
 import {
-    Search, Plus, Layout, Check, Sparkles, Loader2, ArrowUpDown
+    Search, Plus, Layout, Check, Sparkles, Loader2
 } from 'lucide-react';
 import { CoachRequestFilters } from '../../types';
 import {
@@ -15,23 +15,16 @@ import {
     VIEW_PRESETS,
     CATEGORY_ICONS,
 } from '../config/columns';
-import { POSITION_GROUPS, QUICK_SORT_OPTIONS } from '../hooks/useAppV3Filters';
 import { Row, ButtonPrimitive as Button, DividerVertical } from '../../../ui';
 
 interface HeaderBarProps {
     searchQuery: string;
-    activeSport: string;
-    activePosition: string;
-    quickSort: string;
     coachFilters: CoachRequestFilters | null;
     isMagicSearching: boolean;
     showColumnMenu: boolean;
     visibleColumnIds: ColumnId[];
     onSearchChange: (query: string) => void;
     onSearchSubmit: (query: string) => void;
-    onSportChange: (sport: string) => void;
-    onPositionChange: (position: string) => void;
-    onQuickSortChange: (sort: string) => void;
     onAddAthleteOpen: () => void;
     onColumnMenuToggle: () => void;
     onVisibleColumnsChange: (cols: ColumnId[] | ((prev: ColumnId[]) => ColumnId[])) => void;
@@ -39,25 +32,19 @@ interface HeaderBarProps {
 
 export const HeaderBar: React.FC<HeaderBarProps> = ({
     searchQuery,
-    activeSport,
-    activePosition,
-    quickSort,
     coachFilters,
     isMagicSearching,
     showColumnMenu,
     visibleColumnIds,
     onSearchChange,
     onSearchSubmit,
-    onSportChange,
-    onPositionChange,
-    onQuickSortChange,
     onAddAthleteOpen,
     onColumnMenuToggle,
     onVisibleColumnsChange,
 }) => {
     return (
         <header className="layout-toolbar shrink-0 relative z-[60]">
-            {/* Search and Sport Filters */}
+            {/* Search */}
             <Row gap="xl" className="flex-1 mr-6">
                 {/* Search Input */}
                 <div className="relative flex-1 max-w-xl group">
@@ -85,60 +72,10 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                         {isMagicSearching ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
                     </button>
                 </div>
-
-                {/* Sport Filters */}
-                <Row gap="xs" className="space-xs bg-[var(--fm-bg-secondary)] rounded-lg border border-[var(--fm-border)]">
-                    {['All', 'Soccer', 'Golf', 'Tennis'].map(sport => (
-                        <button
-                            key={sport}
-                            onClick={() => onSportChange(sport)}
-                            className={`btn-space-md text-xs font-medium rounded transition-all ${
-                                activeSport === sport
-                                    ? 'bg-[var(--fm-pink-dim)] text-[var(--fm-pink)] border border-[var(--fm-pink)]/30'
-                                    : 'text-slate-500 hover:text-slate-300 border border-transparent'
-                            }`}
-                        >
-                            {sport}
-                        </button>
-                    ))}
-                </Row>
-
-                {/* Position Filters */}
-                <Row gap="xs" className="space-xs bg-[var(--fm-bg-secondary)] rounded-lg border border-[var(--fm-border)]">
-                    {['All', ...Object.keys(POSITION_GROUPS)].map(pos => (
-                        <button
-                            key={pos}
-                            onClick={() => onPositionChange(pos)}
-                            className={`btn-space-md text-xs font-medium rounded transition-all ${
-                                activePosition === pos
-                                    ? 'bg-[var(--fm-pink-dim)] text-[var(--fm-pink)] border border-[var(--fm-pink)]/30'
-                                    : 'text-slate-500 hover:text-slate-300 border border-transparent'
-                            }`}
-                        >
-                            {pos}
-                        </button>
-                    ))}
-                </Row>
             </Row>
 
             {/* Right Side Actions */}
             <Row gap="md">
-                {/* Quick Sort Dropdown */}
-                <div className="relative">
-                    <select
-                        value={quickSort}
-                        onChange={(e) => onQuickSortChange(e.target.value)}
-                        className="appearance-none bg-[var(--fm-bg-secondary)] border border-[var(--fm-border)] rounded-lg px-3 py-2 pr-8 text-xs font-medium text-slate-300 cursor-pointer hover:border-slate-600 focus:border-[var(--fm-pink)] focus:outline-none transition-colors"
-                    >
-                        {QUICK_SORT_OPTIONS.map(opt => (
-                            <option key={opt.value} value={opt.value}>
-                                {opt.value ? `Sort: ${opt.label}` : 'Sort by...'}
-                            </option>
-                        ))}
-                    </select>
-                    <ArrowUpDown size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
-                </div>
-
                 <Button variant="primary" onClick={onAddAthleteOpen}>
                     <Plus size={14} strokeWidth={2.5} /> Add Athlete
                 </Button>

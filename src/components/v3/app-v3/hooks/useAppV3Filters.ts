@@ -19,16 +19,6 @@ export const POSITION_GROUPS: Record<string, string[]> = {
     'ATT': ['Winger', 'LW', 'RW', 'Left Wing', 'Right Wing', 'Flügelspieler', 'Linksaußen', 'Rechtsaußen', 'Wing'],
 };
 
-// Quick sort presets
-export const QUICK_SORT_OPTIONS = [
-    { value: '', label: 'Default' },
-    { value: 'eye_test', label: 'Eye Test' },
-    { value: 'readiness_score', label: 'Readiness' },
-    { value: 'score_athletic', label: 'Athletic Score' },
-    { value: 'updated_at', label: 'Recent' },
-    { value: 'fullName', label: 'Name' },
-];
-
 interface UseAppV3FiltersProps {
     athletes: Athlete[];
     activeCohort: string;
@@ -38,8 +28,12 @@ interface UseAppV3FiltersProps {
     coachFilters: CoachRequestFilters | null;
     readinessFilter: 'All' | 'Ready' | 'Almost' | 'Incomplete';
     sortConfigs: SortConfig[];
-    quickSort: string;
     isGroupedByStatus: boolean;
+    // New filters
+    budgetRange: [number, number];
+    statusFilter: string;
+    eligibilityFilter: string;
+    genderFilter: string;
 }
 
 export function useAppV3Filters({
@@ -51,25 +45,18 @@ export function useAppV3Filters({
     coachFilters,
     readinessFilter,
     sortConfigs,
-    quickSort,
     isGroupedByStatus,
+    budgetRange,
+    statusFilter,
+    eligibilityFilter,
+    genderFilter,
 }: UseAppV3FiltersProps) {
-    // Effective sort config: quickSort overrides column sorts when set
-    const effectiveSortConfigs: SortConfig[] = useMemo(() => {
-        if (quickSort) {
-            // Name sorts ascending, everything else descending (higher = better)
-            const direction = quickSort === 'fullName' ? 'asc' : 'desc';
-            return [{ key: quickSort, direction }];
-        }
-        return sortConfigs;
-    }, [quickSort, sortConfigs]);
-
     // Sort function for multi-column sorting
     const getSortedAthletes = (list: Athlete[]): Athlete[] => {
-        if (effectiveSortConfigs.length === 0) return list;
+        if (sortConfigs.length === 0) return list;
 
         return [...list].sort((a: any, b: any) => {
-            for (const config of effectiveSortConfigs) {
+            for (const config of sortConfigs) {
                 const getValue = (obj: any, key: string) => {
                     if (key === 'match_score') return obj.matchScore || 0;
                     if (key === 'score_athletic') return obj.scores?.athletic;
@@ -114,31 +101,70 @@ export function useAppV3Filters({
                 a.fullName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
                 a.sport?.toLowerCase().includes(searchQuery.toLowerCase()) ||
                 (coachFilters && a.matchScore && a.matchScore > 0);
+
+            // Sport filter
             const matchesSport = activeSport === 'All' || a.sport === activeSport;
 
-            // Position filter - check if athlete's position matches the selected group
-            // Safely handle position which may not be a string
-            const positionStr = typeof a.position === 'string' ? a.position : '';
+            // Position filter - check position.primary (position is an object, not a string)
+            const positionPrimary = typeof a.position === 'object' && a.position?.primary
+                ? a.position.primary
+                : (typeof a.position === 'string' ? a.position : '');
             const matchesPosition = activePosition === 'All' ||
                 POSITION_GROUPS[activePosition]?.some(p =>
-                    positionStr.toLowerCase().includes(p.toLowerCase())
+                    positionPrimary.toLowerCase().includes(p.toLowerCase())
                 );
 
+            // Budget filter - uses selfReported budget
+            const budget = a.budget?.selfReported || 0;
+            const matchesBudget = budget >= budgetRange[0] && budget <= budgetRange[1];
+
+            // Status filter
+            const matchesStatus = statusFilter === 'All' || a.status === statusFilter;
+
+            // Eligibility filter
+            const matchesEligibility = eligibilityFilter === 'All' ||
+                a.eligibility?.status === eligibilityFilter;
+
+            // Gender filter
+            const matchesGender = genderFilter === 'All' || a.gender === genderFilter;
+
+            // Coach strict filters (from magic search)
             let matchesCoachStrict = true;
             if (coachFilters) {
                 if (coachFilters.gender && coachFilters.gender !== a.gender) matchesCoachStrict = false;
                 if (coachFilters.cohort && coachFilters.cohort !== a.cohort) matchesCoachStrict = false;
             }
 
+            // Readiness filter
             let matchesReadiness = true;
             if (readinessFilter !== 'All') {
                 const health = calculateDataHealth(a);
                 matchesReadiness = health.status === readinessFilter;
             }
 
-            return matchesSearch && matchesSport && matchesPosition && matchesCoachStrict && matchesReadiness;
+            return matchesSearch &&
+                matchesSport &&
+                matchesPosition &&
+                matchesBudget &&
+                matchesStatus &&
+                matchesEligibility &&
+                matchesGender &&
+                matchesCoachStrict &&
+                matchesReadiness;
         });
-    }, [activeCohort, searchQuery, activeSport, activePosition, athletes, coachFilters, readinessFilter]);
+    }, [
+        activeCohort,
+        searchQuery,
+        activeSport,
+        activePosition,
+        athletes,
+        coachFilters,
+        readinessFilter,
+        budgetRange,
+        statusFilter,
+        eligibilityFilter,
+        genderFilter,
+    ]);
 
     // Grouped athletes by status (or single group for list view)
     const groupedAthletes = useMemo(() => {
@@ -159,7 +185,7 @@ export function useAppV3Filters({
         });
 
         return Object.entries(groups).filter(([_, list]) => list.length > 0);
-    }, [filteredAthletes, effectiveSortConfigs, isGroupedByStatus]);
+    }, [filteredAthletes, sortConfigs, isGroupedByStatus]);
 
     return {
         filteredAthletes,

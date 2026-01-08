@@ -35,6 +35,7 @@ import {
     AthleteTable,
     CoachRequestBanner,
     DataViewToolbar,
+    QuickFilterBar,
 } from './app-v3';
 
 const App: React.FC = () => {
@@ -46,7 +47,10 @@ const App: React.FC = () => {
     const [activeCohort, setActiveCohort] = useState<Cohort>('2026');
     const [activeSport, setActiveSport] = useState<string>('All');
     const [activePosition, setActivePosition] = useState<string>('All');
-    const [quickSort, setQuickSort] = useState<string>('');
+    const [budgetRange, setBudgetRange] = useState<[number, number]>([0, 50000]);
+    const [statusFilter, setStatusFilter] = useState<string>('All');
+    const [eligibilityFilter, setEligibilityFilter] = useState<string>('All');
+    const [genderFilter, setGenderFilter] = useState<string>('All');
     const [readinessFilter, setReadinessFilter] = useState<'All' | 'Ready' | 'Almost' | 'Incomplete'>('All');
     const [searchQuery, setSearchQuery] = useState('');
     const [isMagicSearching, setIsMagicSearching] = useState(false);
@@ -105,8 +109,11 @@ const App: React.FC = () => {
         coachFilters,
         readinessFilter,
         sortConfigs,
-        quickSort,
         isGroupedByStatus,
+        budgetRange,
+        statusFilter,
+        eligibilityFilter,
+        genderFilter,
     });
 
     // Use global search results when active, otherwise use filtered athletes
@@ -283,24 +290,37 @@ const App: React.FC = () => {
                     </Suspense>
                 ) : (
                     <>
-                        {/* Top Bar */}
+                        {/* Top Bar - Search + Add + Columns */}
                         <HeaderBar
                             searchQuery={searchQuery}
-                            activeSport={activeSport}
-                            activePosition={activePosition}
-                            quickSort={quickSort}
                             coachFilters={coachFilters}
                             isMagicSearching={isMagicSearching}
                             showColumnMenu={showColumnMenu}
                             visibleColumnIds={visibleColumnIds}
                             onSearchChange={setSearchQuery}
                             onSearchSubmit={handleMagicSearch}
-                            onSportChange={setActiveSport}
-                            onPositionChange={setActivePosition}
-                            onQuickSortChange={setQuickSort}
                             onAddAthleteOpen={() => setIsAddModalOpen(true)}
                             onColumnMenuToggle={() => setShowColumnMenu(!showColumnMenu)}
                             onVisibleColumnsChange={setVisibleColumnIds}
+                        />
+
+                        {/* Quick Filter Bar - Above table */}
+                        <QuickFilterBar
+                            activeSport={activeSport}
+                            onSportChange={setActiveSport}
+                            activePosition={activePosition}
+                            onPositionChange={setActivePosition}
+                            budgetRange={budgetRange}
+                            budgetMax={50000}
+                            onBudgetChange={setBudgetRange}
+                            statusFilter={statusFilter}
+                            onStatusChange={setStatusFilter}
+                            eligibilityFilter={eligibilityFilter}
+                            onEligibilityChange={setEligibilityFilter}
+                            genderFilter={genderFilter}
+                            onGenderChange={setGenderFilter}
+                            filteredCount={displayAthletes.length}
+                            totalCount={(athletes || []).length}
                         />
 
                         {/* Coach Request Banner */}
