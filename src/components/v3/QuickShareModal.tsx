@@ -9,15 +9,40 @@ interface QuickShareModalProps {
     onClose: () => void;
 }
 
+// Helper: Get initials from name
+function getInitials(fullName: string): string {
+    const parts = fullName.trim().split(' ');
+    if (parts.length >= 2) {
+        return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+    }
+    return fullName.slice(0, 2).toUpperCase();
+}
+
+// Helper: Get consistent avatar color based on name
+function getAvatarColor(name: string): string {
+    const colors = [
+        '#6366f1', '#8b5cf6', '#ec4899', '#f43f5e', '#f97316',
+        '#eab308', '#22c55e', '#14b8a6', '#06b6d4', '#3b82f6'
+    ];
+    const hash = (name || '').split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    return colors[hash % colors.length];
+}
+
 export const QuickShareModal: React.FC<QuickShareModalProps> = ({ athlete, onClose }) => {
     const [activeTab, setActiveTab] = useState<'evaluation' | 'whatsapp' | 'visual'>('evaluation');
     const [copyState, setCopyState] = useState<'idle' | 'copying' | 'copied'>('idle');
     const [imageState, setImageState] = useState<'idle' | 'generating' | 'copied'>('idle');
+    const [imageError, setImageError] = useState(false);
     const cardRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         setCopyState('idle');
     }, [activeTab]);
+
+    // Reset image error when athlete changes
+    useEffect(() => {
+        setImageError(false);
+    }, [athlete?.id]);
 
     if (!athlete) return null;
 
@@ -111,74 +136,87 @@ Profile: ${link}`;
                     </div>
 
                     {/* --- THE CARD COMPONENT --- */}
-                    <div 
+                    <div
                         id="player-eval-card"
                         ref={cardRef}
-                        className="w-[340px] aspect-[4/5] bg-slate-900 rounded-2xl relative overflow-hidden flex flex-col shadow-2xl border border-slate-700"
+                        className="w-[340px] aspect-[4/5] bg-slate-900 rounded-2xl relative overflow-hidden flex flex-col shadow-2xl border border-slate-700/50"
                     >
-                        {/* Background & Gradient */}
-                        <div className="absolute inset-0 bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950"></div>
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/20 rounded-full blur-[80px]"></div>
-                        <div className="absolute bottom-0 left-0 w-48 h-48 bg-emerald-500/10 rounded-full blur-[60px]"></div>
+                        {/* Background - Simplified gradient */}
+                        <div className="absolute inset-0 bg-gradient-to-b from-slate-800 via-slate-900 to-slate-950"></div>
+                        <div className="absolute top-0 left-0 right-0 h-40 bg-gradient-to-b from-indigo-600/20 to-transparent"></div>
 
                         {/* Header */}
-                        <div className="relative z-10 p-5 flex justify-between items-center border-b border-white/5">
+                        <div className="relative z-10 px-5 pt-4 pb-3 flex justify-between items-center">
                             <div className="flex items-center gap-2">
-                                <div className="w-8 h-8 bg-white text-slate-900 rounded-lg flex items-center justify-center font-black text-sm">A</div>
-                                <span className="font-bold text-white tracking-wider text-sm">ATHLETES USA</span>
+                                <div className="w-7 h-7 bg-white text-slate-900 rounded-lg flex items-center justify-center font-black text-xs">A</div>
+                                <span className="font-bold text-white tracking-wider text-xs">ATHLETES USA</span>
                             </div>
-                            <div className="px-3 py-1 bg-white/10 rounded-full border border-white/10 text-[10px] font-bold text-white uppercase backdrop-blur-md">
+                            <div className="px-3 py-1 bg-indigo-500/30 rounded-full border border-indigo-400/30 text-[10px] font-bold text-indigo-300 uppercase">
                                 {athlete.cohort} Class
                             </div>
                         </div>
 
                         {/* Hero Section */}
-                        <div className="relative z-10 flex-1 flex flex-col items-center pt-6">
-                            <div className="w-28 h-28 rounded-full p-1 bg-gradient-to-br from-indigo-500 to-emerald-500 mb-4 shadow-xl">
-                                <img 
-                                    src={athlete.photoUrl} 
-                                    className="w-full h-full object-cover rounded-full border-4 border-slate-900 bg-slate-800"
-                                    crossOrigin="anonymous" 
-                                />
-                            </div>
-                            
-                            <h2 className="text-2xl font-black text-white text-center leading-none mb-1 px-4">{athlete.fullName}</h2>
-                            <div className="text-indigo-400 font-bold text-sm uppercase tracking-wide mb-6">
-                                {athlete.position.primary} • {athlete.strongFoot} Footed
+                        <div className="relative z-10 flex-1 flex flex-col items-center pt-4">
+                            {/* Photo or Initials Avatar */}
+                            <div className="w-28 h-28 rounded-full p-[3px] bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 mb-5 shadow-xl shadow-indigo-500/20">
+                                {athlete.photoUrl && !imageError ? (
+                                    <img
+                                        src={athlete.photoUrl}
+                                        className="w-full h-full object-cover rounded-full border-[3px] border-slate-900 bg-slate-800"
+                                        crossOrigin="anonymous"
+                                        onError={() => setImageError(true)}
+                                    />
+                                ) : (
+                                    <div
+                                        className="w-full h-full rounded-full border-[3px] border-slate-900 flex items-center justify-center text-3xl font-black text-white"
+                                        style={{ backgroundColor: getAvatarColor(athlete.fullName) }}
+                                    >
+                                        {getInitials(athlete.fullName)}
+                                    </div>
+                                )}
                             </div>
 
-                            {/* Metrics Grid */}
-                            <div className="w-full px-6 grid grid-cols-2 gap-3 mb-6">
-                                <div className="bg-white/5 p-3 rounded-xl border border-white/5 backdrop-blur-sm">
-                                    <div className="text-[9px] text-slate-400 uppercase font-bold mb-1">Academics</div>
-                                    <div className="text-sm font-bold text-white">
-                                        GPA: <span className="text-emerald-400">{athlete.academic.gpa.toFixed(1)}</span>
+                            {/* Name - More prominent */}
+                            <h2 className="text-2xl font-black text-white text-center leading-tight mb-1 px-4 tracking-tight">
+                                {athlete.fullName.toUpperCase()}
+                            </h2>
+                            <div className="text-indigo-400 font-semibold text-sm uppercase tracking-wider mb-6">
+                                {athlete.position.primary}{athlete.strongFoot ? ` · ${athlete.strongFoot} Footed` : ''}
+                            </div>
+
+                            {/* Metrics - Cleaner 2-column */}
+                            <div className="w-full px-5 grid grid-cols-2 gap-3 mb-4">
+                                <div className="bg-slate-800/80 p-4 rounded-xl border border-slate-700/50 text-center">
+                                    <div className="text-2xl font-black text-emerald-400 mb-1">
+                                        {athlete.academic.gpa.toFixed(1)}
                                     </div>
-                                    {athlete.academic.toefl && (
-                                        <div className="text-xs text-slate-300">TOEFL: {athlete.academic.toefl}</div>
-                                    )}
+                                    <div className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">GPA</div>
                                 </div>
-                                <div className="bg-white/5 p-3 rounded-xl border border-white/5 backdrop-blur-sm">
-                                    <div className="text-[9px] text-slate-400 uppercase font-bold mb-1">Budget</div>
-                                    <div className="text-lg font-bold text-white">
-                                        {athlete.budget.max > 0 ? `${(athlete.budget.max/1000).toFixed(1)}k` : 'Full'}
+                                <div className="bg-slate-800/80 p-4 rounded-xl border border-slate-700/50 text-center">
+                                    <div className="text-2xl font-black text-white mb-1">
+                                        {athlete.budget.max > 0
+                                            ? `$${athlete.budget.max.toLocaleString()}`
+                                            : 'Full Aid'}
                                     </div>
-                                    <div className="text-[9px] text-slate-400 uppercase">{athlete.budget.currency}</div>
+                                    <div className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Budget</div>
                                 </div>
                             </div>
 
-                            {/* Major / Footer */}
-                            <div className="w-full px-6">
-                                <div className="bg-indigo-600/20 border border-indigo-500/30 p-3 rounded-xl text-center">
-                                    <div className="text-[9px] text-indigo-300 uppercase font-bold mb-1">Intended Major</div>
-                                    <div className="text-xs font-bold text-white line-clamp-1">{athlete.academic.major || 'Undecided'}</div>
+                            {/* Major */}
+                            <div className="w-full px-5">
+                                <div className="bg-indigo-500/15 border border-indigo-500/25 px-4 py-3 rounded-xl text-center">
+                                    <div className="text-[10px] text-indigo-300 uppercase font-bold mb-0.5 tracking-wider">Intended Major</div>
+                                    <div className="text-sm font-semibold text-white line-clamp-1">{athlete.academic.major || 'Undecided'}</div>
                                 </div>
                             </div>
                         </div>
 
-                        {/* Bottom Bar */}
-                        <div className="relative z-10 p-4 mt-auto text-center">
-                            <div className="text-[9px] text-slate-500 font-mono">ID: {athlete.athleteId} • Verified Profile</div>
+                        {/* Footer */}
+                        <div className="relative z-10 px-5 py-3 mt-auto text-center border-t border-slate-700/30">
+                            <div className="text-[10px] text-slate-500 font-medium tracking-wide">
+                                #{athlete.athleteId} · Athletes USA Verified
+                            </div>
                         </div>
                     </div>
 
