@@ -15,6 +15,7 @@ export const FeedbackModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
     const [category, setCategory] = useState<'Bug' | 'Feature' | 'Design' | null>(null);
     const [isDragging, setIsDragging] = useState(false);
     const [uploadError, setUploadError] = useState<string | null>(null);
+    const [submitStep, setSubmitStep] = useState<'uploading' | 'analyzing' | 'saving' | null>(null);
 
     // Refs
     const modalRef = useRef<HTMLDivElement>(null);
@@ -86,6 +87,15 @@ export const FeedbackModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsSubmitting(true);
+        setSubmitStep('uploading');
+
+        // Safety timeout - force reset after 60 seconds if something hangs
+        const safetyTimeout = setTimeout(() => {
+            console.error('Feedback submission timed out after 60 seconds');
+            setIsSubmitting(false);
+            setSubmitStep(null);
+            setAiPlan('Submission timed out. This may be due to a slow network or browser issue. Please try again, or contact support if the problem persists.');
+        }, 60000);
 
         try {
             // 1. Upload screenshot if present
@@ -104,10 +114,12 @@ export const FeedbackModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
             }
 
             // 2. Append category to text and get AI analysis
+            setSubmitStep('analyzing');
             const fullFeedback = category ? `[Category: ${category}] ${feedback}` : feedback;
             const plan = await generateImprovementPlan(fullFeedback, screenshot || undefined);
 
             // 3. Create ticket in database
+            setSubmitStep('saving');
             const ticketTitle = title || feedback.slice(0, 60) + (feedback.length > 60 ? '...' : '');
             await createTicket({
                 title: ticketTitle,
@@ -119,13 +131,16 @@ export const FeedbackModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
                 created_by_email: user?.email
             });
 
+            clearTimeout(safetyTimeout);
             setAiPlan(plan);
-        } catch (err) {
+        } catch (err: any) {
+            clearTimeout(safetyTimeout);
             console.error('Failed to create ticket:', err);
-            // Still show AI plan if available, even if ticket creation failed
-            setAiPlan('Feedback received but failed to save. Please try again.');
+            const errorMsg = err?.message || 'Unknown error';
+            setAiPlan(`Failed to submit feedback: ${errorMsg}. Please try again.`);
         } finally {
             setIsSubmitting(false);
+            setSubmitStep(null);
         }
     };
 
@@ -136,6 +151,7 @@ export const FeedbackModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
         setScreenshot(null);
         setCategory(null);
         setUploadError(null);
+        setSubmitStep(null);
         onClose();
     };
 
@@ -274,7 +290,11 @@ export const FeedbackModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
                                     className="feedback__submit"
                                 >
                                     {isSubmitting ? (
-                                        <><Loader2 size={16} className="animate-spin"/> Analyzing...</>
+                                        <><Loader2 size={16} className="animate-spin"/> {
+                                            submitStep === 'uploading' ? 'Uploading...' :
+                                            submitStep === 'analyzing' ? 'Analyzing...' :
+                                            submitStep === 'saving' ? 'Saving...' : 'Processing...'
+                                        }</>
                                     ) : (
                                         <><Send size={16} /> Submit Feedback</>
                                     )}

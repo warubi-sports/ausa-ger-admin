@@ -117,9 +117,11 @@ export function useAppV3Filters({
             const matchesSport = activeSport === 'All' || a.sport === activeSport;
 
             // Position filter - check if athlete's position matches the selected group
+            // Safely handle position which may not be a string
+            const positionStr = typeof a.position === 'string' ? a.position : '';
             const matchesPosition = activePosition === 'All' ||
                 POSITION_GROUPS[activePosition]?.some(p =>
-                    a.position?.toLowerCase().includes(p.toLowerCase())
+                    positionStr.toLowerCase().includes(p.toLowerCase())
                 );
 
             let matchesCoachStrict = true;
