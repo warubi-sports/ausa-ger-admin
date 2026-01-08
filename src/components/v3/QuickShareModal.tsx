@@ -185,29 +185,31 @@ Profile: ${link}`;
                             flex: 1
                         }}>
                             {/* === VISUAL CARD (for html2canvas export) === */}
+                            {/* Note: Explicit hex colors required because html2canvas can't parse Tailwind's oklch() */}
                             <div
                                 id="player-eval-card"
                                 ref={cardRef}
                                 style={{
                                     width: '320px',
                                     aspectRatio: '4/5',
-                                    background: 'linear-gradient(180deg, var(--fm-bg-secondary) 0%, var(--fm-bg-primary) 100%)',
+                                    background: 'linear-gradient(180deg, #141428 0%, #0d0d1a 100%)',
                                     borderRadius: '16px',
                                     overflow: 'hidden',
                                     display: 'flex',
                                     flexDirection: 'column',
-                                    border: '1px solid var(--fm-border)',
-                                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)'
+                                    border: '1px solid #2a2a4a',
+                                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
+                                    color: '#e8e8e8' // Override Tailwind's oklch color
                                 }}
                             >
-                                {/* Card Header */}
+                                {/* Card Header - hex colors for html2canvas */}
                                 <div style={{
                                     padding: '16px 20px',
                                     display: 'flex',
                                     justifyContent: 'space-between',
                                     alignItems: 'center',
-                                    background: 'var(--fm-bg-header)',
-                                    borderBottom: '1px solid var(--fm-border)'
+                                    background: '#0a0a14',
+                                    borderBottom: '1px solid #2a2a4a'
                                 }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                         <div style={{
@@ -220,30 +222,30 @@ Profile: ${link}`;
                                             justifyContent: 'center',
                                             fontWeight: 900,
                                             fontSize: '12px',
-                                            color: 'var(--fm-bg-primary)'
+                                            color: '#0d0d1a'
                                         }}>A</div>
                                         <span style={{
                                             fontWeight: 700,
-                                            color: 'var(--fm-text-primary)',
+                                            color: '#e8e8e8',
                                             fontSize: '11px',
                                             letterSpacing: '1px'
                                         }}>ATHLETES USA</span>
                                     </div>
                                     <span style={{
                                         padding: '4px 10px',
-                                        background: 'var(--fm-pink-dim, rgba(233, 30, 99, 0.15))',
-                                        border: '1px solid var(--fm-pink)',
+                                        background: 'rgba(233, 30, 99, 0.15)',
+                                        border: '1px solid #e91e63',
                                         borderRadius: '20px',
                                         fontSize: '10px',
                                         fontWeight: 700,
-                                        color: 'var(--fm-pink)',
+                                        color: '#e91e63',
                                         textTransform: 'uppercase'
                                     }}>
                                         {athlete.cohort} Class
                                     </span>
                                 </div>
 
-                                {/* Hero Section */}
+                                {/* Hero Section - hex colors for html2canvas */}
                                 <div style={{
                                     flex: 1,
                                     display: 'flex',
@@ -257,7 +259,7 @@ Profile: ${link}`;
                                         height: '100px',
                                         borderRadius: '50%',
                                         padding: '3px',
-                                        background: 'linear-gradient(135deg, var(--fm-pink) 0%, var(--fm-cyan) 100%)',
+                                        background: 'linear-gradient(135deg, #e91e63 0%, #00d4ff 100%)',
                                         marginBottom: '16px'
                                     }}>
                                         {athlete.photoUrl && !imageError ? (
@@ -268,7 +270,7 @@ Profile: ${link}`;
                                                     height: '100%',
                                                     objectFit: 'cover',
                                                     borderRadius: '50%',
-                                                    border: '3px solid var(--fm-bg-primary)'
+                                                    border: '3px solid #0d0d1a'
                                                 }}
                                                 crossOrigin="anonymous"
                                                 onError={() => setImageError(true)}
@@ -278,7 +280,7 @@ Profile: ${link}`;
                                                 width: '100%',
                                                 height: '100%',
                                                 borderRadius: '50%',
-                                                border: '3px solid var(--fm-bg-primary)',
+                                                border: '3px solid #0d0d1a',
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
@@ -296,7 +298,7 @@ Profile: ${link}`;
                                     <h2 style={{
                                         fontSize: '20px',
                                         fontWeight: 900,
-                                        color: 'var(--fm-text-primary)',
+                                        color: '#e8e8e8',
                                         textAlign: 'center',
                                         margin: '0 0 4px 0',
                                         letterSpacing: '0.5px'
@@ -306,7 +308,7 @@ Profile: ${link}`;
                                     <div style={{
                                         fontSize: '12px',
                                         fontWeight: 600,
-                                        color: 'var(--fm-pink)',
+                                        color: '#e91e63',
                                         textTransform: 'uppercase',
                                         letterSpacing: '1px',
                                         marginBottom: '20px'
@@ -314,7 +316,7 @@ Profile: ${link}`;
                                         {athlete.position.primary}{athlete.strongFoot ? ` · ${athlete.strongFoot} Footed` : ''}
                                     </div>
 
-                                    {/* Stats Grid */}
+                                    {/* Stats Grid - hex colors for html2canvas */}
                                     <div style={{
                                         width: '100%',
                                         display: 'grid',
@@ -323,16 +325,16 @@ Profile: ${link}`;
                                         marginBottom: '12px'
                                     }}>
                                         <div style={{
-                                            background: 'var(--fm-bg-header)',
+                                            background: '#0a0a14',
                                             padding: '14px',
                                             borderRadius: '12px',
                                             textAlign: 'center',
-                                            border: '1px solid var(--fm-border)'
+                                            border: '1px solid #2a2a4a'
                                         }}>
                                             <div style={{
                                                 fontSize: '24px',
                                                 fontWeight: 900,
-                                                color: 'var(--fm-cyan)',
+                                                color: '#00d4ff',
                                                 marginBottom: '2px'
                                             }}>
                                                 {athlete.academic.gpa.toFixed(1)}
@@ -340,22 +342,22 @@ Profile: ${link}`;
                                             <div style={{
                                                 fontSize: '9px',
                                                 fontWeight: 700,
-                                                color: 'var(--fm-text-muted)',
+                                                color: '#6b7280',
                                                 textTransform: 'uppercase',
                                                 letterSpacing: '1px'
                                             }}>GPA</div>
                                         </div>
                                         <div style={{
-                                            background: 'var(--fm-bg-header)',
+                                            background: '#0a0a14',
                                             padding: '14px',
                                             borderRadius: '12px',
                                             textAlign: 'center',
-                                            border: '1px solid var(--fm-border)'
+                                            border: '1px solid #2a2a4a'
                                         }}>
                                             <div style={{
                                                 fontSize: '24px',
                                                 fontWeight: 900,
-                                                color: 'var(--fm-text-primary)',
+                                                color: '#e8e8e8',
                                                 marginBottom: '2px'
                                             }}>
                                                 {athlete.budget.max > 0 ? `$${(athlete.budget.max / 1000).toFixed(0)}k` : 'Full'}
@@ -363,17 +365,17 @@ Profile: ${link}`;
                                             <div style={{
                                                 fontSize: '9px',
                                                 fontWeight: 700,
-                                                color: 'var(--fm-text-muted)',
+                                                color: '#6b7280',
                                                 textTransform: 'uppercase',
                                                 letterSpacing: '1px'
                                             }}>Budget</div>
                                         </div>
                                     </div>
 
-                                    {/* Major */}
+                                    {/* Major - hex colors for html2canvas */}
                                     <div style={{
                                         width: '100%',
-                                        background: 'var(--fm-pink-dim, rgba(233, 30, 99, 0.1))',
+                                        background: 'rgba(233, 30, 99, 0.1)',
                                         border: '1px solid rgba(233, 30, 99, 0.2)',
                                         padding: '12px',
                                         borderRadius: '10px',
@@ -382,7 +384,7 @@ Profile: ${link}`;
                                         <div style={{
                                             fontSize: '9px',
                                             fontWeight: 700,
-                                            color: 'var(--fm-pink)',
+                                            color: '#e91e63',
                                             textTransform: 'uppercase',
                                             letterSpacing: '1px',
                                             marginBottom: '4px'
@@ -390,7 +392,7 @@ Profile: ${link}`;
                                         <div style={{
                                             fontSize: '13px',
                                             fontWeight: 600,
-                                            color: 'var(--fm-text-primary)',
+                                            color: '#e8e8e8',
                                             whiteSpace: 'nowrap',
                                             overflow: 'hidden',
                                             textOverflow: 'ellipsis'
@@ -398,16 +400,16 @@ Profile: ${link}`;
                                     </div>
                                 </div>
 
-                                {/* Card Footer */}
+                                {/* Card Footer - hex colors for html2canvas */}
                                 <div style={{
                                     padding: '12px 20px',
                                     textAlign: 'center',
-                                    borderTop: '1px solid var(--fm-border)',
-                                    background: 'var(--fm-bg-header)'
+                                    borderTop: '1px solid #2a2a4a',
+                                    background: '#0a0a14'
                                 }}>
                                     <div style={{
                                         fontSize: '10px',
-                                        color: 'var(--fm-text-muted)',
+                                        color: '#6b7280',
                                         fontWeight: 500
                                     }}>
                                         #{athlete.athleteId} · Athletes USA Verified
