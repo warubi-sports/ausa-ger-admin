@@ -1,5 +1,5 @@
 
-import React, { useState, lazy, Suspense } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Athlete, Cohort, CoachRequestFilters } from './types';
 import { useAthleteData } from './useAthleteData';
 import { useGlobalSearch } from './useGlobalSearch';
@@ -27,6 +27,7 @@ const QuickShareModal = lazy(() => import('./QuickShareModal').then(m => ({ defa
 import {
     ColumnId,
     RECRUITING_COLUMNS,
+    ALL_COLUMNS,
     SortConfig,
     useAppV3Filters,
     useAppV3Handlers,
@@ -40,7 +41,7 @@ import {
 
 const App: React.FC = () => {
     // Auth check - hooks must all be at top before any conditional returns
-    const { user, loading: authLoading } = useAuth();
+    const { user, profile, loading: authLoading } = useAuth();
     const { isMobile } = useViewport();
 
     // Filter State (must be before useAthleteData since it uses activeCohort)
@@ -92,6 +93,21 @@ const App: React.FC = () => {
     const [visibleColumnIds, setVisibleColumnIds] = useState<ColumnId[]>(RECRUITING_COLUMNS);
     const [sortConfigs, setSortConfigs] = useState<SortConfig[]>([]);
     const [showColumnMenu, setShowColumnMenu] = useState(false);
+    const [hasLoadedSavedColumns, setHasLoadedSavedColumns] = useState(false);
+
+    // Load saved columns from user profile
+    useEffect(() => {
+        if (profile?.saved_columns?.length > 0 && !hasLoadedSavedColumns) {
+            // Filter out invalid columns (in case some were removed from the system)
+            const validColumns = (profile.saved_columns as string[]).filter((col: string) =>
+                ALL_COLUMNS.some(c => c.id === col)
+            );
+            if (validColumns.length > 0) {
+                setVisibleColumnIds(validColumns as ColumnId[]);
+            }
+            setHasLoadedSavedColumns(true);
+        }
+    }, [profile, hasLoadedSavedColumns]);
 
     // Editing State
     const [editingCell, setEditingCell] = useState<{ id: string; colId: string; value: any } | null>(null);

@@ -22799,6 +22799,38 @@ select.addmodal__input {
   font-weight: 600;
 }
 
+/* Column Menu - Save Button */
+.colmenu__save {
+  padding: var(--space-md) var(--space-lg);
+  border-top: 1px solid var(--fm-border);
+}
+
+.colmenu__save button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--fm-pink);
+  color: white;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.colmenu__save button:hover {
+  opacity: 0.9;
+}
+
+.colmenu__save button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 
 /* ============================================================
    FEEDBACK MODAL - FM Premium Design

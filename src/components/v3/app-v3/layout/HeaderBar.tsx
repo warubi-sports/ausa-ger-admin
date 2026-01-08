@@ -4,9 +4,9 @@
  * Filters have been moved to QuickFilterBar below this component.
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
-    Search, Plus, Layout, Check, Sparkles, Loader2
+    Search, Plus, Layout, Check, Sparkles, Loader2, Save
 } from 'lucide-react';
 import { CoachRequestFilters } from '../../types';
 import {
@@ -16,6 +16,8 @@ import {
     CATEGORY_ICONS,
 } from '../config/columns';
 import { Row, ButtonPrimitive as Button, DividerVertical } from '../../../ui';
+import { useAuth } from '../../../../lib/auth';
+import { supabase } from '../../../../lib/supabaseClient';
 
 interface HeaderBarProps {
     searchQuery: string;
@@ -108,83 +110,127 @@ const ColumnMenu: React.FC<ColumnMenuProps> = ({
     visibleColumnIds,
     onColumnMenuToggle,
     onVisibleColumnsChange,
-}) => (
-    <div className="relative">
-        {/* Trigger Button */}
-        <button
-            onClick={onColumnMenuToggle}
-            className={`colmenu__trigger ${showColumnMenu ? 'colmenu__trigger--active' : ''}`}
-        >
-            <Layout size={15} />
-            <span className="hidden lg:inline">Columns</span>
-        </button>
+}) => {
+    const { user } = useAuth();
+    const [isSaving, setIsSaving] = useState(false);
+    const [saveMessage, setSaveMessage] = useState<string | null>(null);
 
-        {/* Dropdown */}
-        {showColumnMenu && (
-            <div className="colmenu">
-                {/* Presets Section */}
-                <div className="colmenu__presets">
-                    <div className="colmenu__title" style={{ marginBottom: '8px' }}>View Presets</div>
-                    <div className="colmenu__presets-grid">
-                        {Object.entries(VIEW_PRESETS).map(([name, cols]) => (
-                            <button
-                                key={name}
-                                onClick={() => onVisibleColumnsChange(cols as ColumnId[])}
-                                className="colmenu__preset"
-                            >
-                                {name}
+    const handleSaveView = async () => {
+        if (!user) return;
+        setIsSaving(true);
+        setSaveMessage(null);
+        try {
+            const { error } = await supabase
+                .from('user_profiles')
+                .update({ saved_columns: visibleColumnIds })
+                .eq('id', user.id);
+
+            if (error) throw error;
+            setSaveMessage('Saved!');
+            setTimeout(() => setSaveMessage(null), 2000);
+        } catch (err) {
+            console.error('Failed to save view:', err);
+            setSaveMessage('Failed to save');
+            setTimeout(() => setSaveMessage(null), 3000);
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    return (
+        <div className="relative">
+            {/* Trigger Button */}
+            <button
+                onClick={onColumnMenuToggle}
+                className={`colmenu__trigger ${showColumnMenu ? 'colmenu__trigger--active' : ''}`}
+            >
+                <Layout size={15} />
+                <span className="hidden lg:inline">Columns</span>
+            </button>
+
+            {/* Dropdown */}
+            {showColumnMenu && (
+                <div className="colmenu">
+                    {/* Presets Section */}
+                    <div className="colmenu__presets">
+                        <div className="colmenu__title" style={{ marginBottom: '8px' }}>View Presets</div>
+                        <div className="colmenu__presets-grid">
+                            {Object.entries(VIEW_PRESETS).map(([name, cols]) => (
+                                <button
+                                    key={name}
+                                    onClick={() => onVisibleColumnsChange(cols as ColumnId[])}
+                                    className="colmenu__preset"
+                                >
+                                    {name}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Header */}
+                    <div className="colmenu__header">
+                        <div className="colmenu__title">Column Visibility</div>
+                    </div>
+
+                    {/* Column List */}
+                    <div className="colmenu__body">
+                        {COLUMN_CATEGORIES.map(cat => {
+                            const catColumns = ALL_COLUMNS.filter(c => c.category === cat);
+                            if (catColumns.length === 0) return null;
+
+                            return (
+                                <div key={cat} className="colmenu__category">
+                                    <div className="colmenu__category-header">
+                                        {CATEGORY_ICONS[cat]} {cat}
+                                    </div>
+                                    {catColumns.map(col => {
+                                        const isChecked = visibleColumnIds.includes(col.id);
+                                        return (
+                                            <button
+                                                key={col.id}
+                                                onClick={() => {
+                                                    onVisibleColumnsChange(prev =>
+                                                        prev.includes(col.id)
+                                                            ? prev.filter(c => c !== col.id)
+                                                            : [...prev, col.id]
+                                                    );
+                                                }}
+                                                className="colmenu__item"
+                                            >
+                                                <span className="colmenu__item-label">{col.label}</span>
+                                                <div className={`colmenu__checkbox ${isChecked ? 'colmenu__checkbox--checked' : ''}`}>
+                                                    {isChecked && <Check size={12} />}
+                                                </div>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    {/* Save as Default Button */}
+                    {user && (
+                        <div className="colmenu__save">
+                            <button onClick={handleSaveView} disabled={isSaving}>
+                                {isSaving ? (
+                                    <Loader2 size={14} className="animate-spin" />
+                                ) : saveMessage ? (
+                                    <Check size={14} />
+                                ) : (
+                                    <Save size={14} />
+                                )}
+                                {isSaving ? 'Saving...' : saveMessage || 'Save as Default'}
                             </button>
-                        ))}
+                        </div>
+                    )}
+
+                    {/* Footer */}
+                    <div className="colmenu__footer">
+                        <span className="colmenu__footer-count">{visibleColumnIds.length}</span> columns visible
                     </div>
                 </div>
-
-                {/* Header */}
-                <div className="colmenu__header">
-                    <div className="colmenu__title">Column Visibility</div>
-                </div>
-
-                {/* Column List */}
-                <div className="colmenu__body">
-                    {COLUMN_CATEGORIES.map(cat => {
-                        const catColumns = ALL_COLUMNS.filter(c => c.category === cat);
-                        if (catColumns.length === 0) return null;
-
-                        return (
-                            <div key={cat} className="colmenu__category">
-                                <div className="colmenu__category-header">
-                                    {CATEGORY_ICONS[cat]} {cat}
-                                </div>
-                                {catColumns.map(col => {
-                                    const isChecked = visibleColumnIds.includes(col.id);
-                                    return (
-                                        <button
-                                            key={col.id}
-                                            onClick={() => {
-                                                onVisibleColumnsChange(prev =>
-                                                    prev.includes(col.id)
-                                                        ? prev.filter(c => c !== col.id)
-                                                        : [...prev, col.id]
-                                                );
-                                            }}
-                                            className="colmenu__item"
-                                        >
-                                            <span className="colmenu__item-label">{col.label}</span>
-                                            <div className={`colmenu__checkbox ${isChecked ? 'colmenu__checkbox--checked' : ''}`}>
-                                                {isChecked && <Check size={12} />}
-                                            </div>
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        );
-                    })}
-                </div>
-
-                {/* Footer */}
-                <div className="colmenu__footer">
-                    <span className="colmenu__footer-count">{visibleColumnIds.length}</span> columns visible
-                </div>
-            </div>
-        )}
-    </div>
-);
+            )}
+        </div>
+    );
+};
