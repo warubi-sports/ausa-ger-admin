@@ -22,6 +22,7 @@ import {
 import { Cohort } from '../../types';
 import { ThemeToggle } from '../../ThemeToggle';
 import { useAuth } from '../../../../lib/auth';
+import { useTheme } from '../../../../lib/theme';
 
 interface SidebarProps {
     activeCohort: Cohort;
@@ -184,6 +185,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
     onFeedbackOpen,
     onTicketPanelOpen,
 }) => {
+    const { theme } = useTheme();
+    const logoSrc = theme === 'light' ? '/logo-ausa-light.png' : '/logo-ausa.png';
+
     return (
         <aside className="sidebar">
             {/* Background effects */}
@@ -194,7 +198,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div className="sidebar__header">
                 <div className="sidebar__logo-container">
                     <img
-                        src="/logo-ausa.png"
+                        src={logoSrc}
                         alt="Athletes USA"
                         className="sidebar__logo-img"
                     />
