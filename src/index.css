@@ -199,42 +199,42 @@
 
 /* ============================================
    LIGHT MODE THEME
-   Outdoor/field-work optimized
+   Professional/Corporate - Notion/Linear inspired
    ============================================ */
 
 [data-theme="light"] {
-  /* Light backgrounds - Clean, readable in sunlight */
-  --bg-primary: #f8fafc;
-  --bg-secondary: #f1f5f9;
-  --bg-tertiary: #e2e8f0;
+  /* Backgrounds - Clean whites, professional look */
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8fafc;
+  --bg-tertiary: #f1f5f9;
   --bg-elevated: #ffffff;
-  --bg-hover: rgba(233, 30, 99, 0.06);
-  --bg-glass: rgba(248, 250, 252, 0.9);
+  --bg-hover: rgba(219, 39, 119, 0.04);
+  --bg-glass: rgba(255, 255, 255, 0.95);
 
-  /* Light text - High contrast for outdoor use */
+  /* Text - High contrast for readability */
   --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #94a3b8;
-  --text-highlight: #c026d3;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --text-highlight: #be185d;
 
-  /* FM Light backgrounds */
-  --fm-bg-primary: #f8fafc;
-  --fm-bg-secondary: #f1f5f9;
-  --fm-bg-tertiary: #e2e8f0;
-  --fm-bg-header: #ffffff;
-  --fm-bg-hover: rgba(233, 30, 99, 0.06);
-  --fm-bg-selected: rgba(233, 30, 99, 0.1);
+  /* FM Light backgrounds - Seamless with content */
+  --fm-bg-primary: #ffffff;
+  --fm-bg-secondary: #f8fafc;
+  --fm-bg-tertiary: #f1f5f9;
+  --fm-bg-header: #f8fafc;
+  --fm-bg-hover: rgba(219, 39, 119, 0.04);
+  --fm-bg-selected: rgba(219, 39, 119, 0.08);
 
-  /* FM Light accents - Keep pink but adjust for readability */
+  /* FM Light accents - Pink adjusted for light bg */
   --fm-pink: #db2777;
   --fm-pink-hover: #be185d;
-  --fm-pink-dim: rgba(219, 39, 119, 0.1);
-  --fm-pink-glow: 0 0 20px rgba(219, 39, 119, 0.2);
+  --fm-pink-dim: rgba(219, 39, 119, 0.08);
+  --fm-pink-glow: 0 0 20px rgba(219, 39, 119, 0.15);
   --fm-pink-bright: #ec4899;
 
   --fm-cyan: #0891b2;
-  --fm-cyan-dim: rgba(8, 145, 178, 0.1);
-  --fm-cyan-glow: 0 0 20px rgba(8, 145, 178, 0.2);
+  --fm-cyan-dim: rgba(8, 145, 178, 0.08);
+  --fm-cyan-glow: 0 0 20px rgba(8, 145, 178, 0.15);
 
   /* FM Light scores */
   --fm-score-high: #0891b2;
@@ -242,16 +242,17 @@
   --fm-score-mid: #ca8a04;
   --fm-score-low: #dc2626;
 
-  /* FM Light text */
+  /* FM Light text - Darker for better readability */
   --fm-text-primary: #0f172a;
-  --fm-text-secondary: #475569;
-  --fm-text-muted: #94a3b8;
+  --fm-text-secondary: #334155;
+  --fm-text-muted: #64748b;
 
-  /* FM Light borders & shadows */
-  --fm-border: #cbd5e1;
-  --fm-border-light: #e2e8f0;
-  --fm-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-  --fm-shadow-panel: 0 2px 8px rgba(0, 0, 0, 0.08), 0 1px 0 rgba(255, 255, 255, 0.8);
+  /* FM Light borders & shadows - Subtle definition */
+  --fm-border: #e2e8f0;
+  --fm-border-light: #f1f5f9;
+  --fm-border-hover: #cbd5e1;
+  --fm-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
+  --fm-shadow-panel: 0 1px 3px rgba(0, 0, 0, 0.04);
 
   /* Status colors - Adjusted for light bg */
   --status-new: #64748b;
@@ -260,18 +261,18 @@
   --status-placed: #0891b2;
   --status-unresponsive: #dc2626;
 
-  /* Light shadows */
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.12);
-  --shadow-glow: 0 0 24px rgba(219, 39, 119, 0.15);
-  --shadow-lifted: 0 8px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);
+  /* Light shadows - Soft, professional */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.05);
+  --shadow-glow: 0 0 20px rgba(219, 39, 119, 0.1);
+  --shadow-lifted: 0 4px 12px rgba(0, 0, 0, 0.08);
 
-  /* Light borders */
-  --border-subtle: rgba(71, 85, 105, 0.08);
-  --border-default: rgba(71, 85, 105, 0.12);
-  --border-strong: rgba(71, 85, 105, 0.2);
-  --border-glow: rgba(219, 39, 119, 0.3);
+  /* Light borders - Clean lines */
+  --border-subtle: rgba(15, 23, 42, 0.06);
+  --border-default: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(15, 23, 42, 0.15);
+  --border-glow: rgba(219, 39, 119, 0.25);
 
   /* FM colors for light mode */
   --fm-green: #16a34a;
@@ -282,6 +283,245 @@
   --fm-star-filled: #ca8a04;
   --fm-star-half: #ca8a04;
   --fm-star-empty: #e2e8f0;
+}
+
+/* ============================================
+   LIGHT MODE COMPONENT OVERRIDES
+   Fix hardcoded dark backgrounds for light mode
+   ============================================ */
+
+/* Table Headers - Remove dark gradient */
+[data-theme="light"] .fm-table thead {
+  background: var(--fm-bg-secondary);
+  border-bottom: 2px solid var(--fm-border);
+}
+
+[data-theme="light"] .fm-table th {
+  color: var(--fm-text-muted);
+  font-weight: 600;
+}
+
+/* Table Rows - Light alternating colors */
+[data-theme="light"] .fm-table tbody tr {
+  background: var(--fm-bg-primary);
+  border-color: var(--fm-border-light);
+}
+
+[data-theme="light"] .fm-table tbody tr:nth-child(even) {
+  background: var(--fm-bg-secondary);
+}
+
+[data-theme="light"] .fm-table tbody tr:hover {
+  background: rgba(219, 39, 119, 0.04);
+}
+
+[data-theme="light"] .fm-table td {
+  border-bottom-color: var(--fm-border-light);
+}
+
+/* Panel Headers - Remove dark gradient */
+[data-theme="light"] .fm-panel-header {
+  background: var(--fm-bg-secondary);
+  border-bottom: 1px solid var(--fm-border);
+}
+
+[data-theme="light"] .fm-panel-header h2,
+[data-theme="light"] .fm-panel-header h3 {
+  color: var(--fm-text-secondary);
+}
+
+/* FM Buttons - Light backgrounds */
+[data-theme="light"] .fm-btn {
+  background: var(--fm-bg-tertiary);
+  border-color: var(--fm-border);
+  color: var(--fm-text-primary);
+}
+
+[data-theme="light"] .fm-btn:hover {
+  background: #e2e8f0;
+  border-color: var(--fm-border-hover);
+}
+
+[data-theme="light"] .fm-action-btn {
+  background: var(--fm-bg-tertiary);
+  border-color: var(--fm-border);
+  color: var(--fm-text-primary);
+}
+
+[data-theme="light"] .fm-action-btn:hover {
+  background: #e2e8f0;
+  border-color: var(--fm-border-hover);
+}
+
+/* FM Tabs - Visible hover states */
+[data-theme="light"] .fm-tab:hover {
+  background: var(--fm-bg-tertiary);
+}
+
+[data-theme="light"] .fm-tab.active {
+  background: rgba(219, 39, 119, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(219, 39, 119, 0.2);
+}
+
+/* Sidebar - Light background with subtle border */
+[data-theme="light"] .sidebar {
+  background: var(--fm-bg-secondary);
+  border-right: 1px solid var(--fm-border);
+}
+
+[data-theme="light"] .sidebar__glow {
+  display: none;
+}
+
+[data-theme="light"] .sidebar__item:hover {
+  background: var(--fm-bg-tertiary);
+}
+
+[data-theme="light"] .sidebar__item--active,
+[data-theme="light"] .sidebar__item--active-primary,
+[data-theme="light"] .sidebar__item--active-secondary {
+  background: linear-gradient(to right, rgba(219, 39, 119, 0.1), rgba(219, 39, 119, 0.02));
+  border-color: rgba(219, 39, 119, 0.2);
+}
+
+[data-theme="light"] .sidebar__item-label {
+  color: var(--fm-text-primary);
+}
+
+[data-theme="light"] .sidebar__item-count {
+  color: var(--fm-text-secondary);
+  background: var(--fm-bg-tertiary);
+}
+
+[data-theme="light"] .sidebar__section-title {
+  color: var(--fm-text-muted);
+}
+
+[data-theme="light"] .sidebar__item--active .sidebar__item-icon {
+  background: rgba(219, 39, 119, 0.1);
+}
+
+[data-theme="light"] .sidebar__brand-tagline {
+  background: rgba(219, 39, 119, 0.06);
+  color: var(--fm-pink);
+}
+
+[data-theme="light"] .sidebar__logo-img {
+  filter: none;
+}
+
+/* Drawer - Light header */
+[data-theme="light"] .drawer__header {
+  background: linear-gradient(180deg, var(--fm-bg-secondary) 0%, var(--fm-bg-primary) 100%);
+}
+
+[data-theme="light"] .drawer__tab:hover {
+  background: var(--fm-bg-tertiary);
+}
+
+[data-theme="light"] .drawer__cohort-btn:hover {
+  background: var(--fm-bg-tertiary);
+}
+
+[data-theme="light"] .drawer__card {
+  background: var(--fm-bg-secondary);
+  border-color: var(--fm-border);
+}
+
+/* Health Ring Popover */
+[data-theme="light"] .health__popover {
+  background: var(--fm-bg-primary);
+  border: 1px solid var(--fm-border);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="light"] .health__ring-track {
+  stroke: var(--fm-bg-tertiary);
+}
+
+/* Filter Pills */
+[data-theme="light"] .filter-pill--active {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Readiness Buttons */
+[data-theme="light"] .readiness-btn.ready.active {
+  background: rgba(22, 163, 74, 0.1);
+  border-color: rgba(22, 163, 74, 0.3);
+}
+
+[data-theme="light"] .readiness-btn.partial.active {
+  background: rgba(202, 138, 4, 0.1);
+  border-color: rgba(202, 138, 4, 0.3);
+}
+
+[data-theme="light"] .readiness-btn.incomplete.active {
+  background: rgba(220, 38, 38, 0.1);
+  border-color: rgba(220, 38, 38, 0.3);
+}
+
+/* Status Cards */
+[data-theme="light"] .status-card {
+  background: var(--fm-bg-secondary);
+  border-color: var(--fm-border);
+}
+
+/* Inputs and Selects */
+[data-theme="light"] .fm-input,
+[data-theme="light"] .fm-select {
+  background: var(--fm-bg-primary);
+  border-color: var(--fm-border);
+  color: var(--fm-text-primary);
+}
+
+[data-theme="light"] .fm-input:focus,
+[data-theme="light"] .fm-select:focus {
+  border-color: var(--fm-pink);
+  box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.1);
+}
+
+/* Modals */
+[data-theme="light"] .layout-modal {
+  background: var(--fm-bg-primary);
+  border-color: var(--fm-border);
+}
+
+/* Dropdowns */
+[data-theme="light"] .status-dropdown {
+  background: var(--fm-bg-primary);
+  border-color: var(--fm-border);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="light"] .status-dropdown__item:hover {
+  background: var(--fm-bg-tertiary);
+}
+
+/* Search Bar */
+[data-theme="light"] .search-bar {
+  background: var(--fm-bg-primary);
+  border-color: var(--fm-border);
+}
+
+[data-theme="light"] .search-bar:focus-within {
+  border-color: var(--fm-pink);
+  box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.1);
+}
+
+/* Avatar Initials */
+[data-theme="light"] .avatar-initials {
+  background: var(--fm-bg-tertiary);
+  color: var(--fm-text-primary);
+}
+
+/* Score Rings */
+[data-theme="light"] .score-ring__track {
+  stroke: var(--fm-bg-tertiary);
+}
+
+/* Quick Links */
+[data-theme="light"] .quick-link:hover {
+  background: var(--fm-bg-tertiary);
 }
 
 /* ============================================
