@@ -524,6 +524,28 @@
   background: var(--fm-bg-tertiary);
 }
 
+/* Athlete Names in Table - Fix white text on white bg */
+[data-theme="light"] .fm-table .text-slate-100 {
+  color: var(--fm-text-primary) !important;
+}
+
+[data-theme="light"] .fm-table .text-slate-400 {
+  color: var(--fm-text-muted) !important;
+}
+
+[data-theme="light"] .fm-table .text-slate-500 {
+  color: var(--fm-text-muted) !important;
+}
+
+/* Fix sticky column shadows for light mode */
+[data-theme="light"] .fm-table td.sticky {
+  box-shadow: 4px 0 8px -2px rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="light"] .fm-table td.sticky.right-0 {
+  box-shadow: -4px 0 8px -2px rgba(0, 0, 0, 0.08);
+}
+
 /* ============================================
    FOOTBALL MANAGER COMPONENTS
    Full FM game aesthetic
