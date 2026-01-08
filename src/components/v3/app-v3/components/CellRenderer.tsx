@@ -378,9 +378,9 @@ const ScoresCompositeCell: React.FC<ScoresCompositeCellProps> = ({
                     className="w-12 bg-slate-950 border border-indigo-500 rounded px-1 py-0.5 text-white text-sm font-bold outline-none shadow-lg text-center"
                     value={editingCell.value}
                     onChange={(e) => setEditingCell({ ...editingCell, value: parseFloat(e.target.value) || 0 })}
-                    onBlur={() => onCellCommit(athleteId, 'athletic_score', editingCell.value)}
+                    onBlur={() => onCellCommit(athleteId, 'individual_rating', editingCell.value)}
                     onKeyDown={(e) => {
-                        if (e.key === 'Enter') onCellCommit(athleteId, 'athletic_score', editingCell.value);
+                        if (e.key === 'Enter') onCellCommit(athleteId, 'individual_rating', editingCell.value);
                         if (e.key === 'Escape') setEditingCell(null);
                     }}
                 />
