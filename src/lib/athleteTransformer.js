@@ -210,7 +210,7 @@ export function transformToDbAthlete(protoAthlete) {
     commitment_year: p.commitment?.year,
     athletic_score: p.scores?.athletic,
     academic_score: p.scores?.academic,
-    physical_score: p.scores?.eyeTest,
+    individual_rating: p.scores?.eyeTest,
     eval_notes: p.scores?.notes,
     pred_ncaa_d1: reversePrediction(p.predictions?.d1),
     pred_ncaa_d2: reversePrediction(p.predictions?.d2),
