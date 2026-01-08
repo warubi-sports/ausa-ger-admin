@@ -126,7 +126,15 @@ export const CellRenderer: React.FC<CellRendererProps> = ({
             return <EligibilityCell eligibility={athlete.eligibility} />;
 
         case 'scores_composite':
-            return <ScoresCompositeCell scores={athlete.scores} />;
+            return (
+                <ScoresCompositeCell
+                    scores={athlete.scores}
+                    athleteId={athlete.id}
+                    editingCell={editingCell}
+                    setEditingCell={setEditingCell}
+                    onCellCommit={onCellCommit}
+                />
+            );
 
         case 'links':
             return <LinksCell links={athlete.links} />;
@@ -340,19 +348,62 @@ const EligibilityCell: React.FC<{ eligibility: { status: string } }> = ({ eligib
     );
 };
 
-const ScoresCompositeCell: React.FC<{ scores: { athletic: number; academic: number; eyeTest: number } }> = ({ scores }) => (
-    <div className="flex items-center gap-3">
-        <span className={`font-bold tabular-nums text-sm ${getFMScoreColor(scores.athletic)}`}>
-            {scores.athletic?.toFixed(1) || '-'}
-        </span>
-        <span className={`font-bold tabular-nums text-sm ${getFMScoreColor(scores.academic)}`}>
-            {scores.academic?.toFixed(1) || '-'}
-        </span>
-        <span className={`font-bold tabular-nums text-sm ${getFMScoreColor(scores.eyeTest)}`}>
-            {scores.eyeTest || '-'}
-        </span>
-    </div>
-);
+interface ScoresCompositeCellProps {
+    scores: { athletic: number; academic: number; eyeTest: number };
+    athleteId: string;
+    editingCell: EditingCell | null;
+    setEditingCell: (cell: EditingCell | null) => void;
+    onCellCommit: (id: string, path: string, value: any) => void;
+}
+
+const ScoresCompositeCell: React.FC<ScoresCompositeCellProps> = ({
+    scores,
+    athleteId,
+    editingCell,
+    setEditingCell,
+    onCellCommit,
+}) => {
+    const isEditingEyeTest = editingCell?.id === athleteId && editingCell?.colId === 'scores_eye_test';
+
+    return (
+        <div className="flex items-center gap-3">
+            {/* Eye Test - Editable */}
+            {isEditingEyeTest ? (
+                <input
+                    autoFocus
+                    type="number"
+                    step="0.5"
+                    min="0"
+                    max="10"
+                    className="w-12 bg-slate-950 border border-indigo-500 rounded px-1 py-0.5 text-white text-sm font-bold outline-none shadow-lg text-center"
+                    value={editingCell.value}
+                    onChange={(e) => setEditingCell({ ...editingCell, value: parseFloat(e.target.value) || 0 })}
+                    onBlur={() => onCellCommit(athleteId, 'athletic_score', editingCell.value)}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter') onCellCommit(athleteId, 'athletic_score', editingCell.value);
+                        if (e.key === 'Escape') setEditingCell(null);
+                    }}
+                />
+            ) : (
+                <span
+                    className={`font-bold tabular-nums text-sm cursor-pointer hover:underline ${getFMScoreColor(scores.eyeTest)}`}
+                    onDoubleClick={() => setEditingCell({ id: athleteId, colId: 'scores_eye_test', value: scores.eyeTest || 0 })}
+                    title="Double-click to edit Eye Test"
+                >
+                    {scores.eyeTest || '-'}
+                </span>
+            )}
+            {/* Algorithm - Read-only (calculated) */}
+            <span className={`font-bold tabular-nums text-sm ${getFMScoreColor(scores.athletic)}`} title="Algorithm score (calculated)">
+                {scores.athletic?.toFixed(1) || '-'}
+            </span>
+            {/* Academic - Read-only (calculated) */}
+            <span className={`font-bold tabular-nums text-sm ${getFMScoreColor(scores.academic)}`} title="Academic score (calculated)">
+                {scores.academic?.toFixed(1) || '-'}
+            </span>
+        </div>
+    );
+};
 
 // FM-style score color helper
 const getFMScoreColor = (score: number): string => {
