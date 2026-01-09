@@ -16,6 +16,7 @@ import { ScoutHeroCard } from '../../ScoutHeroCard';
 import { StatsTimeline } from '../../StatsTimeline';
 import { ComparablesWidget } from '../../ComparablesWidget';
 import { SmartLogWidget } from '../../SmartLogWidget';
+import { PlacementProbabilityCard } from '../../PlacementProbabilityCard';
 import { BudgetCard } from '../components';
 import DOMPurify from 'dompurify';
 
@@ -131,6 +132,11 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
             {/* Comparable Alumni */}
             <ComparablesWidget athlete={athlete} allAthletes={allAthletes} onViewComparison={onViewComparison} />
+
+            {/* Placement Probability - Only for non-placed athletes */}
+            {!isPlaced && (
+                <PlacementProbabilityCard athlete={athlete} onViewComparison={onViewComparison} />
+            )}
 
             {/* Career Consistency */}
             {athlete.history && athlete.history.length > 0 && (

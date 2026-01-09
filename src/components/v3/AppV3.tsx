@@ -15,7 +15,7 @@ import { MobileFilterSheet } from './MobileFilterSheet';
 
 // Lazy load heavy components for better initial bundle size
 const AthleteDrawer = lazy(() => import('./AthleteDrawerV2').then(m => ({ default: m.AthleteDrawerV2 })));
-const ComparisonView = lazy(() => import('./ComparisonViewV2').then(m => ({ default: m.ComparisonViewV2 })));
+const PlacementAnalyticsDashboard = lazy(() => import('./placement-analytics').then(m => ({ default: m.PlacementAnalyticsDashboard })));
 const FeedbackModal = lazy(() => import('./FeedbackModal').then(m => ({ default: m.FeedbackModal })));
 const FeedbackPanel = lazy(() => import('./FeedbackPanel').then(m => ({ default: m.FeedbackPanel })));
 const AddAthleteModal = lazy(() => import('./AddAthleteModal').then(m => ({ default: m.AddAthleteModal })));
@@ -61,10 +61,7 @@ const App: React.FC = () => {
     const globalSearch = useGlobalSearch();
 
     // View State
-    const [viewMode, setViewMode] = useState<'dashboard' | 'comparison'>('dashboard');
-
-    // Comparison View Initial Selection (from "View Comp" in drawer)
-    const [comparisonInitial, setComparisonInitial] = useState<{ prospectId: string; matchId: string } | null>(null);
+    const [viewMode, setViewMode] = useState<'dashboard' | 'analytics'>('dashboard');
 
     // Magic Coach Search State
     const [coachFilters, setCoachFilters] = useState<CoachRequestFilters | null>(null);
@@ -226,12 +223,11 @@ const App: React.FC = () => {
         setCollapsedGroups(prev => ({ ...prev, [status]: !prev[status] }));
     };
 
-    const handleViewComparison = (prospectId: string, matchId: string) => {
-        // Close the drawer and navigate to comparison view with pre-selected athletes
+    const handleViewAnalytics = () => {
+        // Close the drawer and navigate to analytics view
         setSelectedAthlete(null);
         setAthleteFocusField(null);
-        setComparisonInitial({ prospectId, matchId });
-        setViewMode('comparison');
+        setViewMode('analytics');
     };
 
     return (
@@ -300,9 +296,12 @@ const App: React.FC = () => {
             {/* Main Content */}
             <main className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
 
-                {viewMode === 'comparison' ? (
+                {viewMode === 'analytics' ? (
                     <Suspense fallback={<div className="flex items-center justify-center p-8"><Loader2 className="animate-spin" /></div>}>
-                        <ComparisonView athletes={athletes} initialSelection={comparisonInitial} />
+                        <PlacementAnalyticsDashboard
+                            athletes={athletes}
+                            onSelectAthlete={setSelectedAthlete}
+                        />
                     </Suspense>
                 ) : (
                     <>
@@ -410,7 +409,6 @@ const App: React.FC = () => {
                         onClose={() => { setSelectedAthlete(null); setAthleteFocusField(null); }}
                         onSave={handleUpdateAthlete}
                         onShare={(athlete) => setShareAthlete(athlete)}
-                        onViewComparison={handleViewComparison}
                     />
                 )}
 

@@ -26,9 +26,9 @@ import { useTheme } from '../../../../lib/theme';
 
 interface SidebarProps {
     activeCohort: Cohort;
-    viewMode: 'dashboard' | 'comparison';
+    viewMode: 'dashboard' | 'analytics';
     onCohortChange: (cohort: Cohort) => void;
-    onViewModeChange: (mode: 'dashboard' | 'comparison') => void;
+    onViewModeChange: (mode: 'dashboard' | 'analytics') => void;
     onFeedbackOpen: () => void;
     onTicketPanelOpen: () => void;
 }
@@ -253,10 +253,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                 <NavItem
                     icon={<BarChart3 size={18} strokeWidth={1.5} />}
-                    label="Comparison Tool"
-                    sublabel="Compare athletes"
-                    isActive={viewMode === 'comparison'}
-                    onClick={() => onViewModeChange('comparison')}
+                    label="Placement Analytics"
+                    sublabel="Predictions & patterns"
+                    isActive={viewMode === 'analytics'}
+                    onClick={() => onViewModeChange('analytics')}
                     accentColor="pink"
                 />
             </nav>

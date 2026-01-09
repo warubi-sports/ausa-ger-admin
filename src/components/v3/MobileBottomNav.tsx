@@ -11,9 +11,9 @@ import { Cohort } from './types';
 
 interface MobileBottomNavProps {
     activeCohort: Cohort;
-    viewMode: 'dashboard' | 'comparison';
+    viewMode: 'dashboard' | 'analytics';
     onCohortChange: (cohort: Cohort) => void;
-    onViewModeChange: (mode: 'dashboard' | 'comparison') => void;
+    onViewModeChange: (mode: 'dashboard' | 'analytics') => void;
 }
 
 export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
@@ -45,11 +45,11 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             onClick: () => onCohortChange('Historic'),
         },
         {
-            id: 'comparison',
-            label: 'Compare',
+            id: 'analytics',
+            label: 'Analytics',
             icon: <BarChart3 size={20} />,
             accent: 'pink',
-            onClick: () => onViewModeChange('comparison'),
+            onClick: () => onViewModeChange('analytics'),
         },
     ];
 
@@ -57,8 +57,8 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         <nav className="mobile-bottom-nav">
             <div className="mobile-bottom-nav__inner">
                 {navItems.map((item) => {
-                    const isActive = item.id === 'comparison'
-                        ? viewMode === 'comparison'
+                    const isActive = item.id === 'analytics'
+                        ? viewMode === 'analytics'
                         : activeCohort === item.id && viewMode === 'dashboard';
 
                     return (
