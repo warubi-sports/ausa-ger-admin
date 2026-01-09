@@ -53,6 +53,13 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
     onShare,
     onViewComparison
 }) => {
+    // Look up full athlete from allAthletes (includes history/stats from useAthleteData)
+    // This fixes tooltip/scoring issues when athlete comes from global search
+    const fullAthlete = useMemo(() => {
+        if (!athlete) return null;
+        return allAthletes.find(a => a.id === athlete.id) || athlete;
+    }, [athlete, allAthletes]);
+
     const [activeTab, setActiveTab] = useState<TabType>('overview');
     const [aiAnalysis, setAiAnalysis] = useState<string | null>(null);
     const [aiAnalysisAt, setAiAnalysisAt] = useState<string | null>(null);
@@ -70,18 +77,18 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
     const [formData, setFormData] = useState<Athlete | null>(null);
     const [quickEditField, setQuickEditField] = useState<string | null>(null);
 
-    const isPlaced = athlete?.status === 'Placed';
+    const isPlaced = fullAthlete?.status === 'Placed';
 
     // Initialize form data and calculate scores
     useEffect(() => {
-        if (athlete) {
-            const athleticBreakdown = calculateAthleticScore(athlete);
-            const academicBreakdown = calculateAcademicScore(athlete);
+        if (fullAthlete) {
+            const athleticBreakdown = calculateAthleticScore(fullAthlete);
+            const academicBreakdown = calculateAcademicScore(fullAthlete);
 
             const finalData = {
-                ...athlete,
+                ...fullAthlete,
                 scores: {
-                    ...athlete.scores,
+                    ...fullAthlete.scores,
                     athletic: athleticBreakdown.total,
                     academic: academicBreakdown.total,
                     athleticBreakdown,
@@ -92,9 +99,9 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
             setPitchText(generatePitchText(finalData));
 
             // Load cached AI analysis if available
-            if ((athlete as any).ai_placement_analysis) {
-                setAiAnalysis((athlete as any).ai_placement_analysis);
-                setAiAnalysisAt((athlete as any).ai_placement_analysis_at || null);
+            if ((fullAthlete as any).ai_placement_analysis) {
+                setAiAnalysis((fullAthlete as any).ai_placement_analysis);
+                setAiAnalysisAt((fullAthlete as any).ai_placement_analysis_at || null);
             } else {
                 setAiAnalysis(null);
                 setAiAnalysisAt(null);
@@ -103,7 +110,7 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
         setIsEditing(false);
         setPitchCopied(false);
         setQuickEditField(null);
-    }, [athlete]);
+    }, [fullAthlete]);
 
     // Smart focus logic
     useEffect(() => {
@@ -177,9 +184,9 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
         setIsRewritingPitch(true);
         try {
             if (newTone === 'Legacy-Match') {
-                const alumni = findBestHistoricMatch(athlete, allAthletes);
+                const alumni = findBestHistoricMatch(fullAthlete!, allAthletes);
                 if (alumni) {
-                    const legacyPitch = await generateLegacyPitch(athlete, alumni);
+                    const legacyPitch = await generateLegacyPitch(fullAthlete!, alumni);
                     setPitchText(legacyPitch || "Could not generate legacy pitch.");
                 } else {
                     setPitchText("No sufficient alumni match found to generate this pitch.");
@@ -245,10 +252,10 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
 
     // Handler for inline edits from DataHealthRing popover
     const handleInlineUpdate = async (dbField: string, value: any) => {
-        if (!athlete) return;
+        if (!fullAthlete) return;
 
         try {
-            await updateAthlete(athlete.id, { [dbField]: value });
+            await updateAthlete(fullAthlete.id, { [dbField]: value });
 
             // Update local form data to reflect the change
             setFormData(prev => {
@@ -292,20 +299,20 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
     };
 
     const handleGenerateAIAnalysis = async () => {
-        if (!athlete || loadingAi) return;
+        if (!fullAthlete || loadingAi) return;
 
         setLoadingAi(true);
         setAiAnalysis(null);
 
         try {
-            const analysis = await generateAthleteAnalysis(athlete);
+            const analysis = await generateAthleteAnalysis(fullAthlete);
             const timestamp = new Date().toISOString();
             setAiAnalysis(analysis);
             setAiAnalysisAt(timestamp);
 
             // Cache to Supabase
             try {
-                await updateAthlete(athlete.id, {
+                await updateAthlete(fullAthlete.id, {
                     ai_placement_analysis: analysis,
                     ai_placement_analysis_at: timestamp
                 });
@@ -338,7 +345,7 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
 
                 {/* Header */}
                 <DrawerHeader
-                    athlete={athlete}
+                    athlete={fullAthlete!}
                     isPlaced={isPlaced}
                     isEditing={isEditing}
                     activeTab={activeTab}
@@ -359,7 +366,7 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
                     {activeTab === 'overview' && (
                         <OverviewTab
                             formData={formData}
-                            athlete={athlete}
+                            athlete={fullAthlete!}
                             allAthletes={allAthletes}
                             initialFocus={initialFocus || null}
                             isPlaced={isPlaced}
@@ -376,8 +383,7 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
                     {activeTab === 'athletic' && (
                         <AthleticTab
                             formData={formData}
-                            athlete={athlete}
-                            isEditing={isEditing}
+                            athlete={fullAthlete!}
                             initialFocus={initialFocus || null}
                             onInputChange={handleInputChange}
                         />
@@ -386,7 +392,7 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
                     {activeTab === 'academic' && (
                         <AcademicTab
                             formData={formData}
-                            athlete={athlete}
+                            athlete={fullAthlete!}
                             isPlaced={isPlaced}
                             initialFocus={initialFocus || null}
                             eligibility={eligibility}
