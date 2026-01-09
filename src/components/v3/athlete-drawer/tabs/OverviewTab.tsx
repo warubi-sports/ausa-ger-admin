@@ -19,7 +19,7 @@ import { SmartLogWidget } from '../../SmartLogWidget';
 import { PlacementProbabilityCard } from '../../PlacementProbabilityCard';
 import { BudgetCard } from '../components';
 import { type ScoreBreakdown } from '../../ui';
-import { getAthleticScore } from '../../../../lib/scoringService';
+import { type AthleticBreakdown } from '../../types';
 import DOMPurify from 'dompurify';
 
 export interface OverviewTabProps {
@@ -36,6 +36,7 @@ export interface OverviewTabProps {
     loadingAi?: boolean;
     onGenerateAIAnalysis?: () => void;
     onViewComparison?: (prospectId: string, matchId: string) => void;
+    athleticBreakdown?: AthleticBreakdown;  // Score breakdown for tooltip
 }
 
 const formatRelativeTime = (dateString: string | null): string => {
@@ -71,40 +72,24 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
     loadingAi,
     onGenerateAIAnalysis,
     onViewComparison,
+    athleticBreakdown: athleticBreakdownProp,
 }) => {
     // Pre-sanitize AI content
     const sanitizedAnalysis = aiAnalysis ? sanitizeHtml(aiAnalysis) : null;
 
-    // Compute athletic score breakdown for tooltip
+    // Convert AthleticBreakdown to ScoreBreakdown format for tooltip
     const athleticBreakdown = useMemo((): ScoreBreakdown | undefined => {
-        try {
-            // Get season stats from athlete history (transformed format)
-            const seasonStats = athlete.history?.map(h => ({
-                games_played: h.games,
-                goals: h.goals,
-                assists: h.assists,
-                minutes_played: h.minutes,
-                league: h.league
-            })) || [];
+        if (!athleticBreakdownProp) return undefined;
 
-            // Call scoring service to get full breakdown
-            const result = getAthleticScore(athlete, seasonStats);
-
-            if (!result || result.score === null) return undefined;
-
-            return {
-                base: result.baseScore || result.objective?.statsScore,
-                statsModifier: result.objective?.statsModifier,
-                heightBonus: result.physical?.heightBonus,
-                speedBonus: result.physical?.speedBonus,
-                source: result.scoreSource as ScoreBreakdown['source'],
-                explanation: result.scoreExplanation
-            };
-        } catch (e) {
-            console.warn('Could not compute athletic breakdown:', e);
-            return undefined;
-        }
-    }, [athlete]);
+        return {
+            base: athleticBreakdownProp.base * 10,  // Scale to 0-100 for display
+            statsModifier: athleticBreakdownProp.leagueBonus * 10,  // League bonus as modifier
+            heightBonus: athleticBreakdownProp.physicalBonus * 10,  // Physical includes height
+            speedBonus: athleticBreakdownProp.dominanceBonus * 10,  // Dominance as speed-like bonus
+            source: 'calculated',
+            explanation: `Base ${athleticBreakdownProp.base.toFixed(1)} + League ${athleticBreakdownProp.leagueBonus >= 0 ? '+' : ''}${athleticBreakdownProp.leagueBonus.toFixed(1)} + Physical ${athleticBreakdownProp.physicalBonus >= 0 ? '+' : ''}${athleticBreakdownProp.physicalBonus.toFixed(1)} + Dominance ${athleticBreakdownProp.dominanceBonus >= 0 ? '+' : ''}${athleticBreakdownProp.dominanceBonus.toFixed(1)}`
+        };
+    }, [athleticBreakdownProp]);
 
     return (
         <div className="drawer__tab-content">

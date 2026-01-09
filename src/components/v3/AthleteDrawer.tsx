@@ -377,6 +377,7 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
                             loadingAi={loadingAi}
                             onGenerateAIAnalysis={handleGenerateAIAnalysis}
                             onViewComparison={onViewComparison}
+                            athleticBreakdown={(formData?.scores as any)?.athleticBreakdown}
                         />
                     )}
 
