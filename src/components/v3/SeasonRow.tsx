@@ -8,23 +8,31 @@ import { getLeagueMultiplier } from './scoringEngine';
 // --- HELPER: CATEGORY & CONTEXT ---
 export const getCategoryInfo = (stat: SeasonStat) => {
     const league = stat.league.toLowerCase();
-    const level = stat.level.toLowerCase();
     const team = stat.team.toLowerCase();
 
     if (stat.type === 'college') {
-        return { label: 'COLLEGE', bg: 'bg-amber-500', text: 'text-white', border: 'border-amber-600' };
+        // Show division for college stats (D1, D2, NJCAA, etc.)
+        const division = stat.level || 'NCAA';
+        return { label: division, bg: 'bg-amber-500', text: 'text-white', border: 'border-amber-600' };
     }
 
-    if (league.includes('u19') || league.includes('u17') || league.includes('u16') || league.includes('u15') || league.includes('junioren') || league.includes('academy') || team.includes('u19') || level === 'youth') {
-        // Try to extract age group
+    // Check for youth leagues - prioritize league name over level field
+    const isYouth = league.includes('u19') || league.includes('u17') || league.includes('u16') ||
+                    league.includes('u15') || league.includes('junioren') || league.includes('academy') ||
+                    league.includes('a-jun') || league.includes('b-jun') ||
+                    team.includes('u19') || team.includes('u17') || team.includes('u16');
+
+    if (isYouth) {
+        // Extract age group from league or team name
         let age = 'YOUTH';
-        if (league.includes('u19') || team.includes('u19')) age = 'U19';
-        else if (league.includes('u17') || team.includes('u17')) age = 'U17';
-        
+        if (league.includes('u19') || team.includes('u19') || league.includes('a-jun')) age = 'U19';
+        else if (league.includes('u17') || team.includes('u17') || league.includes('b-jun')) age = 'U17';
+        else if (league.includes('u16') || team.includes('u16')) age = 'U16';
+
         return { label: age, bg: 'bg-blue-600', text: 'text-white', border: 'border-blue-700' };
     }
 
-    // Default to Adult/Men's
+    // Default to Adult/Men's for non-youth leagues
     return { label: 'MEN', bg: 'bg-indigo-600', text: 'text-white', border: 'border-indigo-700' };
 };
 
@@ -77,20 +85,20 @@ export const HeaderRow = ({ isGK }: { isGK: boolean }) => (
         <div className="w-[70px]">Minutes</div>
         <div className="w-[100px] flex justify-end gap-1">
             <div className="w-8 text-center group flex justify-center cursor-help">
-                App <InfoTooltip text="Total Appearances" side="left"/>
+                App <InfoTooltip text="Total Appearances" side="bottom"/>
             </div>
             <div className="w-8 text-center group flex justify-center cursor-help">
                 {isGK ? 'CS' : 'Gls'}
-                <InfoTooltip text={isGK ? "Clean Sheets" : "Total Goals"} side="left"/>
+                <InfoTooltip text={isGK ? "Clean Sheets" : "Total Goals"} side="bottom"/>
             </div>
             <div className="w-8 text-center group flex justify-center cursor-help">
                 {isGK ? 'Conc' : 'Ast'}
-                <InfoTooltip text={isGK ? "Goals Conceded" : "Assists"} side="left"/>
+                <InfoTooltip text={isGK ? "Goals Conceded" : "Assists"} side="bottom"/>
             </div>
         </div>
         <div className="w-[30px] text-right flex justify-end items-center gap-1 group cursor-help">
             Rtg
-            <InfoTooltip text="Impact Rating (0-10) based on minutes & production." side="left"/>
+            <InfoTooltip text="Impact Rating (0-10) based on minutes & production." side="bottom"/>
         </div>
     </div>
 );
@@ -106,22 +114,15 @@ export const SeasonRow: React.FC<SeasonRowProps> = ({ stat, position, isGhost = 
     const isGK = ['GK', 'Goalkeeper'].some(p => position.includes(p));
     const category = getCategoryInfo(stat);
     const impactScore = calculateSeasonImpact(stat, isGK);
-    const tierLabel = getTierLabel(stat.league);
-    
+
     // Calculations
     const totalMinutes = stat.games * 90;
     const percentagePlayed = totalMinutes > 0 ? Math.min(100, Math.round((stat.minutes / totalMinutes) * 100)) : 0;
-    
+
     const impactColor = impactScore >= 8.0 ? 'bg-emerald-500 text-slate-900' : impactScore >= 6.0 ? 'bg-indigo-500 text-white' : 'bg-slate-700 text-slate-400';
-    
+
     const ghostClass = isGhost ? 'opacity-70 border-dashed border-amber-500/50 bg-amber-900/10' : 'hover:bg-slate-800/40 border-b border-slate-800/30';
     const textClass = isGhost ? 'text-amber-200' : 'text-slate-200';
-
-    // Tier Colors
-    let tierColor = 'text-slate-400 border-slate-700 bg-slate-800';
-    if (tierLabel === 'ELITE') tierColor = 'text-purple-400 border-purple-500/30 bg-purple-500/10 shadow-[0_0_10px_rgba(168,85,247,0.1)]';
-    else if (tierLabel === 'HIGH') tierColor = 'text-indigo-400 border-indigo-500/30 bg-indigo-500/10';
-    else if (tierLabel === 'MID') tierColor = 'text-blue-400 border-blue-500/30 bg-blue-500/10';
 
     return (
         <div className={`group flex items-center gap-2 px-3 py-2 rounded transition-colors last:border-0 ${ghostClass}`}>
@@ -149,13 +150,8 @@ export const SeasonRow: React.FC<SeasonRowProps> = ({ stat, position, isGhost = 
                     <div className={`text-xs font-bold truncate transition-colors ${textClass}`} title={stat.team}>
                         {stat.team}
                     </div>
-                    <div className="flex items-center gap-1 text-[10px] text-slate-500 truncate">
-                        <span title={stat.league}>{stat.league}</span>
-                        {tierLabel && !isGhost && (
-                            <span className={`text-[8px] font-bold border px-1 rounded ${tierColor}`}>
-                                {tierLabel}
-                            </span>
-                        )}
+                    <div className="text-[10px] text-slate-500 truncate" title={stat.league}>
+                        {stat.league}
                     </div>
                 </div>
             </div>

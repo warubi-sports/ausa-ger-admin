@@ -8,7 +8,7 @@
  * Note: AI analysis HTML is sanitized with DOMPurify before rendering.
  */
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Trophy, Activity, Bot, Loader2, Sparkles } from 'lucide-react';
 import { Athlete } from '../../types';
 import { ScoreCard } from '../../ScoreCard';
@@ -18,6 +18,8 @@ import { ComparablesWidget } from '../../ComparablesWidget';
 import { SmartLogWidget } from '../../SmartLogWidget';
 import { PlacementProbabilityCard } from '../../PlacementProbabilityCard';
 import { BudgetCard } from '../components';
+import { type ScoreBreakdown } from '../../ui';
+import { getAthleticScore } from '../../../../lib/scoringService';
 import DOMPurify from 'dompurify';
 
 export interface OverviewTabProps {
@@ -73,6 +75,37 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
     // Pre-sanitize AI content
     const sanitizedAnalysis = aiAnalysis ? sanitizeHtml(aiAnalysis) : null;
 
+    // Compute athletic score breakdown for tooltip
+    const athleticBreakdown = useMemo((): ScoreBreakdown | undefined => {
+        try {
+            // Get season stats from athlete history (transformed format)
+            const seasonStats = athlete.history?.map(h => ({
+                games_played: h.games,
+                goals: h.goals,
+                assists: h.assists,
+                minutes_played: h.minutes,
+                league: h.league
+            })) || [];
+
+            // Call scoring service to get full breakdown
+            const result = getAthleticScore(athlete, seasonStats);
+
+            if (!result || result.score === null) return undefined;
+
+            return {
+                base: result.baseScore || result.objective?.statsScore,
+                statsModifier: result.objective?.statsModifier,
+                heightBonus: result.physical?.heightBonus,
+                speedBonus: result.physical?.speedBonus,
+                source: result.scoreSource as ScoreBreakdown['source'],
+                explanation: result.scoreExplanation
+            };
+        } catch (e) {
+            console.warn('Could not compute athletic breakdown:', e);
+            return undefined;
+        }
+    }, [athlete]);
+
     return (
         <div className="drawer__tab-content">
             {/* Placed Banner */}
@@ -126,7 +159,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
             {/* Two Column: Scores + Smart Log */}
             <div className="drawer__two-col">
-                <ScoreCard scores={formData.scores} onChange={onInputChange} isEditing={true} />
+                <ScoreCard scores={formData.scores} onChange={onInputChange} isEditing={true} athleticBreakdown={athleticBreakdown} />
                 <SmartLogWidget athlete={formData} onUpdate={onSmartLogUpdate} />
             </div>
 

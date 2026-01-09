@@ -6,6 +6,7 @@
  */
 
 import React from 'react';
+import { InfoTooltip } from '../InfoTooltip';
 
 interface FMAttributeBarProps {
     value: number;
@@ -45,6 +46,18 @@ export const FMAttributeBar: React.FC<FMAttributeBarProps> = ({
 };
 
 /**
+ * Score breakdown for tooltip display
+ */
+export interface ScoreBreakdown {
+    base?: number;           // Base score (manual or stats)
+    statsModifier?: number;  // Stats adjustment (±15 max)
+    heightBonus?: number;    // Height bonus
+    speedBonus?: number;     // Speed bonus
+    source?: 'manual' | 'calculated' | 'combined' | 'none';
+    explanation?: string;    // Human-readable explanation
+}
+
+/**
  * FMScoreRow - Complete row with icon, label, and attribute bar
  * Uses drawer__score-bar CSS classes
  */
@@ -56,6 +69,51 @@ interface FMScoreRowProps {
     maxValue?: number;
     editable?: boolean;
     onChange?: (val: number) => void;
+    breakdown?: ScoreBreakdown;  // Optional breakdown for tooltip
+}
+
+/**
+ * Format breakdown into tooltip text
+ */
+function formatBreakdownText(breakdown: ScoreBreakdown, finalValue: number): string {
+    const lines: string[] = [];
+
+    // Source explanation
+    const sourceLabels: Record<string, string> = {
+        'manual': 'Scout assessment',
+        'calculated': 'Stats-based (no scout)',
+        'combined': 'Scout + Stats validation',
+        'none': 'No data available'
+    };
+    lines.push(sourceLabels[breakdown.source || 'none']);
+    lines.push('─────────────');
+
+    // Base score
+    if (breakdown.base !== undefined && breakdown.base !== null) {
+        const baseDisplay = (breakdown.base / 10).toFixed(1);
+        lines.push(`Base: ${baseDisplay}`);
+    }
+
+    // Stats modifier (only for combined)
+    if (breakdown.statsModifier && breakdown.statsModifier !== 0) {
+        const sign = breakdown.statsModifier > 0 ? '+' : '';
+        lines.push(`Stats: ${sign}${(breakdown.statsModifier / 10).toFixed(1)}`);
+    }
+
+    // Height bonus
+    if (breakdown.heightBonus && breakdown.heightBonus > 0) {
+        lines.push(`Height: +${(breakdown.heightBonus / 10).toFixed(1)}`);
+    }
+
+    // Speed bonus
+    if (breakdown.speedBonus && breakdown.speedBonus > 0) {
+        lines.push(`Speed: +${(breakdown.speedBonus / 10).toFixed(1)}`);
+    }
+
+    lines.push('─────────────');
+    lines.push(`Total: ${finalValue.toFixed(1)}`);
+
+    return lines.join('\n');
 }
 
 export const FMScoreRow: React.FC<FMScoreRowProps> = ({
@@ -66,8 +124,12 @@ export const FMScoreRow: React.FC<FMScoreRowProps> = ({
     maxValue = 10,
     editable,
     onChange,
+    breakdown,
 }) => {
     const displayValue = value > 0 ? value.toFixed(1) : '—';
+
+    // Generate tooltip text if breakdown is provided
+    const tooltipText = breakdown ? formatBreakdownText(breakdown, value) : null;
 
     return (
         <div className="drawer__score-bar">
@@ -80,7 +142,17 @@ export const FMScoreRow: React.FC<FMScoreRowProps> = ({
                         <span className="drawer__score-bar-sublabel">{sublabel}</span>
                     )}
                 </div>
-                <span className="drawer__score-bar-value">{displayValue}</span>
+                <div className="drawer__score-bar-value-wrapper">
+                    <span className="drawer__score-bar-value">{displayValue}</span>
+                    {tooltipText && (
+                        <InfoTooltip
+                            text={tooltipText}
+                            title={`${label} Breakdown`}
+                            side="left"
+                            size="sm"
+                        />
+                    )}
+                </div>
             </div>
 
             {/* Attribute bar */}

@@ -17411,6 +17411,12 @@ h4, h5, h6 {
   font-weight: 400;
 }
 
+.drawer__score-bar-value-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .drawer__score-bar-value {
   font-size: 1rem;
   font-weight: 700;

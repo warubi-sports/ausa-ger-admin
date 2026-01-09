@@ -8,15 +8,16 @@
 import React from 'react';
 import { EvaluationScores } from './types';
 import { Eye, Zap, GraduationCap } from 'lucide-react';
-import { FMScoreRow, FMPanelWithHeader } from './ui';
+import { FMScoreRow, FMPanelWithHeader, type ScoreBreakdown } from './ui';
 
 interface ScoreCardProps {
     scores: EvaluationScores;
     onChange?: (field: string, value: any) => void;
     isEditing?: boolean;
+    athleticBreakdown?: ScoreBreakdown;  // Breakdown for Algorithm score tooltip
 }
 
-export const ScoreCard: React.FC<ScoreCardProps> = ({ scores, onChange }) => {
+export const ScoreCard: React.FC<ScoreCardProps> = ({ scores, onChange, athleticBreakdown }) => {
     return (
         <FMPanelWithHeader
             title="Evaluation Scores"
@@ -40,6 +41,7 @@ export const ScoreCard: React.FC<ScoreCardProps> = ({ scores, onChange }) => {
                     label="Algorithm"
                     sublabel="Stats-based"
                     value={scores.athletic}
+                    breakdown={athleticBreakdown}
                 />
 
                 <div className="drawer__divider" />
