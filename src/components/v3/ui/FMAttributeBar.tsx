@@ -128,6 +128,11 @@ export const FMScoreRow: React.FC<FMScoreRowProps> = ({
 }) => {
     const displayValue = value > 0 ? value.toFixed(1) : '—';
 
+    // Debug: Log breakdown prop for Algorithm score
+    if (label === 'Algorithm') {
+        console.log('[FMScoreRow] Algorithm breakdown:', breakdown);
+    }
+
     // Generate tooltip text if breakdown is provided
     const tooltipText = breakdown ? formatBreakdownText(breakdown, value) : null;
 

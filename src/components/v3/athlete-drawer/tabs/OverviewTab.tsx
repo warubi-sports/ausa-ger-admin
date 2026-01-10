@@ -74,21 +74,27 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
     onViewComparison,
     athleticBreakdown: athleticBreakdownProp,
 }) => {
+    // Debug: Log athleticBreakdownProp
+    console.log('[OverviewTab] athleticBreakdownProp received:', athleticBreakdownProp);
+
     // Pre-sanitize AI content
     const sanitizedAnalysis = aiAnalysis ? sanitizeHtml(aiAnalysis) : null;
 
     // Convert AthleticBreakdown to ScoreBreakdown format for tooltip
     const athleticBreakdown = useMemo((): ScoreBreakdown | undefined => {
+        console.log('[OverviewTab useMemo] athleticBreakdownProp:', athleticBreakdownProp);
         if (!athleticBreakdownProp) return undefined;
 
-        return {
+        const result = {
             base: athleticBreakdownProp.base * 10,  // Scale to 0-100 for display
             statsModifier: athleticBreakdownProp.leagueBonus * 10,  // League bonus as modifier
             heightBonus: athleticBreakdownProp.physicalBonus * 10,  // Physical includes height
             speedBonus: athleticBreakdownProp.dominanceBonus * 10,  // Dominance as speed-like bonus
-            source: 'calculated',
+            source: 'calculated' as const,
             explanation: `Base ${athleticBreakdownProp.base.toFixed(1)} + League ${athleticBreakdownProp.leagueBonus >= 0 ? '+' : ''}${athleticBreakdownProp.leagueBonus.toFixed(1)} + Physical ${athleticBreakdownProp.physicalBonus >= 0 ? '+' : ''}${athleticBreakdownProp.physicalBonus.toFixed(1)} + Dominance ${athleticBreakdownProp.dominanceBonus >= 0 ? '+' : ''}${athleticBreakdownProp.dominanceBonus.toFixed(1)}`
         };
+        console.log('[OverviewTab useMemo] returning:', result);
+        return result;
     }, [athleticBreakdownProp]);
 
     return (
