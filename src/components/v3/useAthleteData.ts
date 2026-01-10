@@ -13,6 +13,7 @@ import type { Athlete, Cohort } from './types';
 interface UseAthleteDataResult {
   athletes: Athlete[];
   loading: boolean;
+  statsLoading: boolean;  // NEW: Stats loading in background
   error: string | null;
   refetch: () => Promise<void>;
   updateAthlete: (id: string, updates: Partial<Athlete>) => Promise<Athlete | null>;
@@ -29,24 +30,61 @@ const withTimeout = <T,>(promise: Promise<T>, ms: number, message: string): Prom
   ]);
 };
 
+// Helper: Fetch stats in parallel batches (non-blocking)
+async function fetchStatsInBackground(athleteIds: string[]): Promise<Map<string, any[]>> {
+  const statsMap = new Map<string, any[]>();
+  if (athleteIds.length === 0) return statsMap;
+
+  // Create ALL batch promises upfront
+  const batchPromises: Promise<[any, any]>[] = [];
+  for (let i = 0; i < athleteIds.length; i += 100) {
+    const batchIds = athleteIds.slice(i, i + 100);
+
+    // Fire both queries in parallel for this batch
+    batchPromises.push(
+      Promise.all([
+        supabase.from('athlete_season_stats').select('*').in('athlete_id', batchIds),
+        supabase.from('college_season_stats').select('*').in('athlete_id', batchIds)
+      ])
+    );
+  }
+
+  // Execute ALL batches in parallel (not sequentially!)
+  const results = await Promise.all(batchPromises);
+
+  // Process results into statsMap
+  results.forEach(([preCollegeResult, collegeResult]) => {
+    preCollegeResult.data?.forEach((stat: any) => {
+      const existing = statsMap.get(stat.athlete_id) || [];
+      existing.push({ ...stat, _source: 'pre_college' });
+      statsMap.set(stat.athlete_id, existing);
+    });
+    collegeResult.data?.forEach((stat: any) => {
+      const existing = statsMap.get(stat.athlete_id) || [];
+      existing.push({ ...stat, _source: 'college' });
+      statsMap.set(stat.athlete_id, existing);
+    });
+  });
+
+  return statsMap;
+}
+
 export function useAthleteData(cohort?: Cohort): UseAthleteDataResult {
   const [athletes, setAthletes] = useState<Athlete[]>([]);
   const [loading, setLoading] = useState(true);
+  const [statsLoading, setStatsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [loadingStartTime, setLoadingStartTime] = useState<number | null>(null);
 
   const fetchAthletes = useCallback(async () => {
     try {
       setLoading(true);
+      setStatsLoading(true);
       setError(null);
-      setLoadingStartTime(Date.now());
 
-      // Dynamic timeout: Historic has 700+ athletes with stats, needs more time
-      // 60s for normal cohorts, 120s for Historic
-      const FETCH_TIMEOUT = cohort === 'Historic' ? 120000 : 60000;
+      // PHASE 1: Fetch athletes only (fast!) - timeout 15s
+      const ATHLETE_TIMEOUT = 15000;
 
-      // Wrap entire fetch operation (athletes + stats) in timeout
-      const fetchAllData = async () => {
+      const fetchAthletesOnly = async () => {
         // Build query with cohort filter
         let query = supabase
           .from('athletes')
@@ -56,7 +94,6 @@ export function useAthleteData(cohort?: Cohort): UseAthleteDataResult {
 
         // Apply cohort filter
         if (cohort === 'Unassigned') {
-          // Unassigned: NULL recruiting_class AND not Placed
           query = query.is('recruiting_class', null).neq('process_status', 'Placed');
         } else if (cohort && cohort !== 'Historic') {
           const year = parseInt(cohort);
@@ -64,9 +101,6 @@ export function useAthleteData(cohort?: Cohort): UseAthleteDataResult {
             query = query.eq('recruiting_class', year);
           }
         } else if (cohort === 'Historic') {
-          // Historic includes:
-          // 1. Athletes with recruiting_class < current year (2017-2025)
-          // 2. Placed athletes with NULL recruiting_class (historical placements)
           const currentYear = new Date().getFullYear();
           query = query.or(`recruiting_class.lt.${currentYear},and(process_status.eq.Placed,recruiting_class.is.null)`);
         }
@@ -79,9 +113,7 @@ export function useAthleteData(cohort?: Cohort): UseAthleteDataResult {
 
         while (hasMore) {
           const { data, error: fetchError } = await query.range(from, from + pageSize - 1);
-
           if (fetchError) throw fetchError;
-
           if (data && data.length > 0) {
             allAthletes.push(...data);
             from += pageSize;
@@ -91,63 +123,40 @@ export function useAthleteData(cohort?: Cohort): UseAthleteDataResult {
           }
         }
 
-        // Fetch season stats for all athletes (both pre-college AND college)
-        const athleteIds = allAthletes.map(a => a.id);
-        const statsMap = new Map<string, any[]>();
-
-        if (athleteIds.length > 0) {
-          // Fetch in batches of 100 to avoid query limits
-          for (let i = 0; i < athleteIds.length; i += 100) {
-            const batchIds = athleteIds.slice(i, i + 100);
-
-            // Fetch pre-college stats (FuPa/German)
-            const { data: preCollegeStats } = await supabase
-              .from('athlete_season_stats')
-              .select('*')
-              .in('athlete_id', batchIds);
-
-            if (preCollegeStats) {
-              preCollegeStats.forEach(stat => {
-                const existing = statsMap.get(stat.athlete_id) || [];
-                existing.push({ ...stat, _source: 'pre_college' });
-                statsMap.set(stat.athlete_id, existing);
-              });
-            }
-
-            // Fetch college stats (US college)
-            const { data: collegeStats } = await supabase
-              .from('college_season_stats')
-              .select('*')
-              .in('athlete_id', batchIds);
-
-            if (collegeStats) {
-              collegeStats.forEach(stat => {
-                const existing = statsMap.get(stat.athlete_id) || [];
-                existing.push({ ...stat, _source: 'college' });
-                statsMap.set(stat.athlete_id, existing);
-              });
-            }
-          }
-        }
-
-        return { allAthletes, statsMap };
+        return allAthletes;
       };
 
-      const { allAthletes, statsMap } = await withTimeout(
-        fetchAllData(),
-        FETCH_TIMEOUT,
-        'Loading took too long. Please try again or check your connection.'
+      const allAthletes = await withTimeout(
+        fetchAthletesOnly(),
+        ATHLETE_TIMEOUT,
+        'Loading athletes took too long. Please try again.'
       );
 
-      // Transform to prototype format
-      const transformed = transformAthleteBatch(allAthletes, statsMap);
+      // Transform with empty stats - TABLE APPEARS NOW! ✨
+      const transformed = transformAthleteBatch(allAthletes, new Map());
       setAthletes(transformed);
+      setLoading(false); // ← Table visible immediately!
+
+      // PHASE 2: Fetch stats in background (parallel batches)
+      const athleteIds = allAthletes.map((a: any) => a.id);
+
+      fetchStatsInBackground(athleteIds)
+        .then(statsMap => {
+          // Merge stats into existing athletes
+          const withStats = transformAthleteBatch(allAthletes, statsMap);
+          setAthletes(withStats);
+          setStatsLoading(false);
+        })
+        .catch(statsErr => {
+          console.warn('Stats fetch failed (non-critical):', statsErr);
+          setStatsLoading(false); // Still show table, just without stats
+        });
 
     } catch (err: any) {
       console.error('Error fetching athletes:', err);
       setError(err.message || 'Failed to fetch athletes');
-    } finally {
       setLoading(false);
+      setStatsLoading(false);
     }
   }, [cohort]);
 
@@ -243,6 +252,7 @@ export function useAthleteData(cohort?: Cohort): UseAthleteDataResult {
   return {
     athletes,
     loading,
+    statsLoading,
     error,
     refetch: fetchAthletes,
     updateAthlete,
