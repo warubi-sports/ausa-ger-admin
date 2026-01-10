@@ -304,6 +304,47 @@ node scripts/fupa-bulk-lookup.js --limit=10
 - **Nicknames**: Maximilian↔Max, Alexander↔Alex, etc.
 - **Asterisk cleanup**: Removes `*` from database names
 
+### Known Limitations
+
+**The lookup script clicks the FIRST search result** - it does not rank results by relevance. This causes wrong matches when:
+
+| Scenario | Risk | Recommendation |
+|----------|------|----------------|
+| Common names (Johannes, Max, etc.) | HIGH | Always verify MEDIUM confidence results |
+| Name exists as player AND coach | HIGH | Check profile shows player stats, not "Co-Trainer" |
+| Player transferred recently | MEDIUM | Verify current club matches |
+| Unique names | LOW | Usually safe to auto-import |
+
+**Example of what goes wrong:** A search for "Dan Karsten" might return:
+1. Dan Karsten (Co-Trainer, age 40) ← Script picks this first result
+2. Daniel Karsten (Player, age 20) ← This is who we actually wanted
+3. Dan Karsten (Referee, age 35)
+
+**Future improvement idea:** Add metadata filtering (birth year, club, position) to rank results.
+
+### Manual URL Verification
+
+When MEDIUM confidence results need verification:
+
+1. **Quick check** - Open URL in browser, verify:
+   - Age matches athlete (~18-22 for college recruits)
+   - Position matches (Mittelfeld, Abwehr, Sturm, etc.)
+   - League level makes sense (youth Bundesliga, Regionalliga, Oberliga)
+   - Has actual game stats (not 0 games)
+
+2. **If wrong profile found** - Search FuPa manually:
+   - Go to https://www.fupa.net
+   - Search for athlete name
+   - Look for correct age/club combination
+   - Copy the correct URL
+
+3. **Update database:**
+   ```sql
+   UPDATE athletes
+   SET home_statistics_url = 'https://www.fupa.net/player/correct-slug'
+   WHERE id = 'athlete-uuid';
+   ```
+
 ---
 
 ## Troubleshooting
@@ -413,6 +454,7 @@ quick-view/
 
 | Date | Change |
 |------|--------|
+| Jan 2026 | **Documented lookup limitations** - Added manual verification guidance |
 | Jan 2026 | **Transfermarkt scraper** - Added Playwright scraper for TM profiles |
 | Jan 2026 | **100% coverage** - 287 athletes, 2,505 seasons scraped |
 | Jan 2026 | **Full career history** - Removed 6-season limit, captures ALL seasons |
