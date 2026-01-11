@@ -74,28 +74,26 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
     onViewComparison,
     athleticBreakdown: athleticBreakdownProp,
 }) => {
-    // Debug: Log athleticBreakdownProp
-    console.log('[OverviewTab] athleticBreakdownProp received:', athleticBreakdownProp);
-
     // Pre-sanitize AI content
     const sanitizedAnalysis = aiAnalysis ? sanitizeHtml(aiAnalysis) : null;
 
+    // Get athleticBreakdown from formData.scores (more reliable than prop)
+    // The prop may be undefined due to React render timing, but formData.scores should have it
+    const rawBreakdown = (formData?.scores as any)?.athleticBreakdown || athleticBreakdownProp;
+
     // Convert AthleticBreakdown to ScoreBreakdown format for tooltip
     const athleticBreakdown = useMemo((): ScoreBreakdown | undefined => {
-        console.log('[OverviewTab useMemo] athleticBreakdownProp:', athleticBreakdownProp);
-        if (!athleticBreakdownProp) return undefined;
+        if (!rawBreakdown) return undefined;
 
-        const result = {
-            base: athleticBreakdownProp.base * 10,  // Scale to 0-100 for display
-            statsModifier: athleticBreakdownProp.leagueBonus * 10,  // League bonus as modifier
-            heightBonus: athleticBreakdownProp.physicalBonus * 10,  // Physical includes height
-            speedBonus: athleticBreakdownProp.dominanceBonus * 10,  // Dominance as speed-like bonus
+        return {
+            base: rawBreakdown.base * 10,  // Scale to 0-100 for display
+            statsModifier: rawBreakdown.leagueBonus * 10,  // League bonus as modifier
+            heightBonus: rawBreakdown.physicalBonus * 10,  // Physical includes height
+            speedBonus: rawBreakdown.dominanceBonus * 10,  // Dominance as speed-like bonus
             source: 'calculated' as const,
-            explanation: `Base ${athleticBreakdownProp.base.toFixed(1)} + League ${athleticBreakdownProp.leagueBonus >= 0 ? '+' : ''}${athleticBreakdownProp.leagueBonus.toFixed(1)} + Physical ${athleticBreakdownProp.physicalBonus >= 0 ? '+' : ''}${athleticBreakdownProp.physicalBonus.toFixed(1)} + Dominance ${athleticBreakdownProp.dominanceBonus >= 0 ? '+' : ''}${athleticBreakdownProp.dominanceBonus.toFixed(1)}`
+            explanation: `Base ${rawBreakdown.base.toFixed(1)} + League ${rawBreakdown.leagueBonus >= 0 ? '+' : ''}${rawBreakdown.leagueBonus.toFixed(1)} + Physical ${rawBreakdown.physicalBonus >= 0 ? '+' : ''}${rawBreakdown.physicalBonus.toFixed(1)} + Dominance ${rawBreakdown.dominanceBonus >= 0 ? '+' : ''}${rawBreakdown.dominanceBonus.toFixed(1)}`
         };
-        console.log('[OverviewTab useMemo] returning:', result);
-        return result;
-    }, [athleticBreakdownProp]);
+    }, [rawBreakdown]);
 
     return (
         <div className="drawer__tab-content">

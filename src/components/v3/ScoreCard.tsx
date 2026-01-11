@@ -18,9 +18,6 @@ interface ScoreCardProps {
 }
 
 export const ScoreCard: React.FC<ScoreCardProps> = ({ scores, onChange, athleticBreakdown }) => {
-    // Debug: Log athleticBreakdown prop
-    console.log('[ScoreCard] athleticBreakdown prop:', athleticBreakdown);
-
     return (
         <FMPanelWithHeader
             title="Evaluation Scores"

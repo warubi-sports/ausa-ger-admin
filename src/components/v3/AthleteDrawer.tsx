@@ -173,14 +173,6 @@ export const AthleteDrawer: React.FC<AthleteDrawerProps> = ({
         }
     }, [outreachMode, formData]);
 
-    // Debug: Log formData.scores to trace athleticBreakdown
-    useEffect(() => {
-        if (formData) {
-            console.log('[AthleteDrawer DEBUG] formData.scores:', JSON.stringify(formData.scores, null, 2));
-            console.log('[AthleteDrawer DEBUG] athleticBreakdown in scores:', (formData.scores as any)?.athleticBreakdown);
-        }
-    }, [formData]);
-
     if (!athlete || !formData) return null;
 
     // --- Handlers ---
