@@ -841,37 +841,47 @@ style={{ background: '#0d0d1a', color: '#e8e8e8' }}
 
 ---
 
-## FuPa Stats Scraping
+## Data Pipelines
 
-> Full documentation: `scripts/FUPA-SCRAPING.md`
+> **Full documentation**: `scripts/DATA-PIPELINES.md` - Unified documentation for all 6 import pipelines.
 
 ### Quick Reference
 
-| Method | When to Use | Cost | Command |
-|--------|-------------|------|---------|
-| **Firecrawl** | Normal ops, credits available | ~$0.01/page | Edge Function API call |
-| **Playwright** | Credits exhausted, bulk imports | Free | `node scripts/fupa-stats-scraper.js` |
+| Pipeline | Script | Data |
+|----------|--------|------|
+| FuPa Stats | `fupa-stats-scraper.js` | German amateur stats |
+| Transfermarkt | `transfermarkt-scraper.js` | Austrian/pro stats |
+| College Stats | `college-stats-scraper.js` | US college stats |
+| Pipedrive Sync | `sync-pipedrive-full.js` | CRM contact data |
+| WordPress | `scrape-profile-dob.js` | DOB, height |
+| AI Summaries | `generate-ai-summaries.js` | Marketing copy |
 
-### Run Playwright Scraper
+### Common Commands
 
 ```bash
-# Set service key
 export SUPABASE_SERVICE_KEY="your-key"
 
-# Test with 5 athletes
+# FuPa stats
 node scripts/fupa-stats-scraper.js --limit=5
 
-# Full batch (all athletes needing stats)
-node scripts/fupa-stats-scraper.js
+# College stats
+node scripts/college-stats-scraper.js --limit=10
+
+# Pipedrive sync
+node scripts/sync-pipedrive-full.js --dry-run
+
+# AI summaries
+node scripts/generate-ai-summaries.js --limit=10
 ```
 
-### Key Scripts
+All scripts support `--dry-run`, `--limit=N`, and `--force` flags.
+
+### Key Files
 
 | File | Purpose |
 |------|---------|
-| `scripts/fupa-stats-scraper.js` | Playwright backup scraper |
-| `scripts/fupa-bulk-lookup.js` | Find FuPa URLs for athletes |
-| `scripts/FUPA-SCRAPING.md` | Full documentation |
+| `scripts/DATA-PIPELINES.md` | **Main documentation** (all 6 pipelines) |
+| `scripts/FUPA-SCRAPING.md` | Legacy FuPa docs (redirects to DATA-PIPELINES) |
 
 ---
 

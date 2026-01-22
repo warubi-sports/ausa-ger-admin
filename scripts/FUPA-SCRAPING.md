@@ -1,5 +1,11 @@
 # Stats Scraping Pipeline (FuPa + Transfermarkt)
 
+> **Note**: This document is now part of [DATA-PIPELINES.md](./DATA-PIPELINES.md).
+> For the complete, unified documentation covering all 6 data import pipelines, see DATA-PIPELINES.md.
+> The content below is kept for backward compatibility.
+
+---
+
 > Complete documentation for scraping German/Austrian football stats from fupa.net and transfermarkt.com
 
 ---
@@ -271,31 +277,80 @@ One athlete can have multiple rows:
 
 ---
 
-## URL Lookup Pipeline
+## URL Lookup Pipeline (v2 - Smart Matching)
 
 Before scraping stats, you need FuPa profile URLs for each athlete.
 
 ### Script: `fupa-bulk-lookup.js`
 
-Searches FuPa for player profiles and returns URLs with confidence scores.
+Searches FuPa for player profiles and returns URLs with **multi-factor validation**.
 
 ```bash
-# Create input file
-echo '[{"name": "Max Mustermann", "id": "optional-db-id"}]' > scripts/names-to-lookup.json
+# Create input file with context for better matching
+echo '[{
+  "name": "Jan Schröder",
+  "id": "uuid-from-db",
+  "dateOfBirth": "2003-04-15",
+  "knownClubs": ["Eintracht Frankfurt", "Karbener SV"]
+}]' > scripts/names-to-lookup.json
 
-# Run lookup
+# Run lookup with validation
 node scripts/fupa-bulk-lookup.js --limit=10
 
-# Results saved to scripts/fupa-results.json
+# Results saved to:
+# - scripts/fupa-results.json (all results)
+# - scripts/fupa-review-queue.json (MEDIUM confidence for review)
 ```
 
-### Confidence Levels
+### Confidence Scoring (v2)
 
-| Level | Meaning | Action |
-|-------|---------|--------|
-| **HIGH** | Single match or exact name | Auto-import |
-| **MEDIUM** | Multiple matches, one has URL | Review recommended |
-| **LOW** | No matches or too many | Manual lookup |
+| Factors Matched | Score | Confidence | Action |
+|-----------------|-------|------------|--------|
+| Name + Club + Age | 100 | **HIGH** | Auto-import |
+| Name + Club OR Name + Age | 65-75 | **HIGH** | Auto-import |
+| Name only (multiple matches) | 25-40 | **MEDIUM** | Manual review required |
+| No name matches | 0 | **LOW** | Skip |
+
+**Scoring breakdown:**
+- Name match: 25-40 points (exact=40, contains=30, nickname=25)
+- Club match: 35 points (any known club matches FuPa career history)
+- Age match: 15-25 points (exact year=25, ±1 year=15, ±2 years=5)
+
+### New Command Line Options
+
+| Flag | Description |
+|------|-------------|
+| `--input=FILE` | Input JSON file |
+| `--output=FILE` | Output JSON file |
+| `--review=FILE` | Review queue JSON file |
+| `--strict` | Only output HIGH confidence with club/age validation |
+| `--no-extract` | Skip profile extraction (faster, less accurate) |
+| `--headed` | Show browser window |
+| `--debug` | Save screenshots |
+
+### Input Format
+
+The input file now supports additional context for better matching:
+
+```json
+[
+  {
+    "name": "Jan Schröder",
+    "id": "381153f1-06c0-42d3-ad72-ae86f485f2ca",
+    "dateOfBirth": "2003-04-15",
+    "knownClubs": ["Eintracht Frankfurt", "Karbener SV"]
+  },
+  {
+    "name": "Max Mustermann"
+  }
+]
+```
+
+When context is provided:
+- Multiple search results are checked (up to 3 candidates)
+- Each candidate's profile is visited to extract DOB and clubs
+- Candidates are scored and ranked by match quality
+- Best match is selected based on score
 
 ### Name Matching Features
 
@@ -304,23 +359,58 @@ node scripts/fupa-bulk-lookup.js --limit=10
 - **Nicknames**: Maximilian↔Max, Alexander↔Alex, etc.
 - **Asterisk cleanup**: Removes `*` from database names
 
-### Known Limitations
+### Import Script: `import-fupa-urls.js`
 
-**The lookup script clicks the FIRST search result** - it does not rank results by relevance. This causes wrong matches when:
+```bash
+# Preview changes
+node scripts/import-fupa-urls.js --dry-run
 
-| Scenario | Risk | Recommendation |
-|----------|------|----------------|
-| Common names (Johannes, Max, etc.) | HIGH | Always verify MEDIUM confidence results |
-| Name exists as player AND coach | HIGH | Check profile shows player stats, not "Co-Trainer" |
-| Player transferred recently | MEDIUM | Verify current club matches |
-| Unique names | LOW | Usually safe to auto-import |
+# Import HIGH confidence only (default)
+node scripts/import-fupa-urls.js
 
-**Example of what goes wrong:** A search for "Dan Karsten" might return:
-1. Dan Karsten (Co-Trainer, age 40) ← Script picks this first result
-2. Daniel Karsten (Player, age 20) ← This is who we actually wanted
-3. Dan Karsten (Referee, age 35)
+# Strict mode: require club or age validation
+node scripts/import-fupa-urls.js --strict
 
-**Future improvement idea:** Add metadata filtering (birth year, club, position) to rank results.
+# Generate CSV for MEDIUM matches review
+node scripts/import-fupa-urls.js --review-csv
+
+# Import MEDIUM confidence (after manual review)
+node scripts/import-fupa-urls.js --include-medium
+```
+
+### Review Workflow for MEDIUM Confidence
+
+1. **Run lookup with context:**
+   ```bash
+   node scripts/fupa-bulk-lookup.js --output=fupa-results.json
+   ```
+
+2. **Generate review CSV:**
+   ```bash
+   node scripts/import-fupa-urls.js --review-csv
+   # Creates fupa-review-queue.csv
+   ```
+
+3. **Review in spreadsheet:**
+   - Open `fupa-review-queue.csv`
+   - Check each URL manually
+   - Mark correct/incorrect
+
+4. **Import verified matches:**
+   ```bash
+   # Edit fupa-results.json to remove incorrect matches
+   # Then import with --include-medium
+   node scripts/import-fupa-urls.js --include-medium
+   ```
+
+### Known Limitations (Much Reduced in v2)
+
+| Scenario | v1 Risk | v2 Risk | Notes |
+|----------|---------|---------|-------|
+| Common names | HIGH | LOW | DOB + club context disambiguates |
+| Player vs Coach | HIGH | MEDIUM | Profile extraction shows career history |
+| Recent transfers | MEDIUM | LOW | Club history checked against all clubs |
+| No context provided | HIGH | HIGH | Falls back to v1 behavior |
 
 ### Manual URL Verification
 
@@ -343,6 +433,117 @@ When MEDIUM confidence results need verification:
    UPDATE athletes
    SET home_statistics_url = 'https://www.fupa.net/player/correct-slug'
    WHERE id = 'athlete-uuid';
+   ```
+
+---
+
+## Fixing Wrong Profile Matches
+
+When an incorrect FuPa profile is linked to an athlete (discovered during stats review or athlete feedback), follow this process:
+
+### Signs of a Wrong Profile
+
+| Indicator | Description |
+|-----------|-------------|
+| **Wrong clubs** | Stats show clubs athlete never played for |
+| **Wrong age** | Profile DOB doesn't match athlete's |
+| **Wrong position** | GK profile linked to a forward |
+| **No relevant seasons** | Stats from years athlete wasn't active |
+
+### Step 1: Find the Correct URL
+
+1. **Go to FuPa**: https://www.fupa.net
+2. **Search with context**: `[First Name] [Last Name] [Known Club]`
+   - Example: "Jan Schröder Eintracht Frankfurt"
+3. **Verify the profile**:
+   - DOB matches athlete's date of birth
+   - Career history includes known clubs (youth teams, current team)
+   - Position makes sense
+
+### Step 2: Update the Database
+
+**Option A: SQL Editor (quick fix)**
+
+```sql
+-- Update the URL and clear scrape timestamp
+UPDATE athletes
+SET
+  home_statistics_url = 'https://www.fupa.net/player/CORRECT-SLUG',
+  stats_last_scraped_at = NULL  -- Allows re-scraping
+WHERE id = 'athlete-uuid-here';
+
+-- Delete old incorrect stats
+DELETE FROM athlete_season_stats
+WHERE athlete_id = 'athlete-uuid-here';
+```
+
+**Option B: Create a fix script (for tracking/rollback)**
+
+```bash
+# Copy the template
+cp scripts/fix-jan-schroeder-url.js scripts/fix-[athlete-name]-url.js
+
+# Edit with correct values
+# - ATHLETE_ID
+# - WRONG_URL (for verification)
+# - CORRECT_URL
+
+# Run with service key
+SUPABASE_SERVICE_KEY="key" node scripts/fix-[athlete-name]-url.js
+```
+
+### Step 3: Re-scrape Stats
+
+After fixing the URL, trigger a new scrape:
+
+```bash
+# Option 1: Firecrawl
+curl -X POST 'https://wwomwawpxmkrykybpqok.supabase.co/functions/v1/batch-scrape-fupa' \
+  -H 'Content-Type: application/json' \
+  -d '{"athleteIds": ["athlete-uuid"]}'
+
+# Option 2: Playwright (if Firecrawl unavailable)
+node scripts/fupa-stats-scraper.js --athlete-id=athlete-uuid
+```
+
+### Example: Jan Schröder Fix
+
+**Problem**: URL pointed to wrong player (Riepsdorf) instead of Eintracht Frankfurt player.
+
+| Field | Wrong Value | Correct Value |
+|-------|-------------|---------------|
+| URL | `.../jan-schroeder-2023879` | `.../nv-jan-schroeder-1425023` |
+| Profile DOB | Unknown | April 15, 2003 |
+| Clubs shown | Riepsdorf | Karbener SV → Eintracht Frankfurt |
+
+**Fix applied**:
+```sql
+UPDATE athletes
+SET home_statistics_url = 'https://www.fupa.net/player/nv-jan-schroeder-1425023',
+    stats_last_scraped_at = NULL
+WHERE id = '381153f1-06c0-42d3-ad72-ae86f485f2ca';
+```
+
+### Preventing Future Wrong Matches
+
+1. **Always provide context** when looking up URLs:
+   ```json
+   {
+     "name": "Jan Schröder",
+     "dateOfBirth": "2003-04-15",
+     "knownClubs": ["Eintracht Frankfurt", "Karbener SV"]
+   }
+   ```
+
+2. **Use strict mode** for imports:
+   ```bash
+   node scripts/import-fupa-urls.js --strict
+   ```
+
+3. **Review MEDIUM confidence matches** before importing:
+   ```bash
+   node scripts/import-fupa-urls.js --review-csv
+   # Check fupa-review-queue.csv manually
    ```
 
 ---
@@ -436,10 +637,15 @@ quick-view/
 ├── scripts/
 │   ├── fupa-stats-scraper.js       # FuPa Playwright scraper
 │   ├── transfermarkt-scraper.js    # Transfermarkt Playwright scraper
-│   ├── fupa-bulk-lookup.js         # URL lookup script
+│   ├── fupa-bulk-lookup.js         # URL lookup (v2 with smart matching)
+│   ├── import-fupa-urls.js         # URL import with validation
+│   ├── fix-jan-schroeder-url.js    # Example URL fix script
 │   ├── test-fupa-extract.js        # Quick extraction test
 │   ├── FUPA-SCRAPING.md            # This documentation
-│   ├── fupa-results.json           # URL lookup results
+│   ├── names-to-lookup.json        # Input: athletes to lookup
+│   ├── fupa-results.json           # Output: lookup results
+│   ├── fupa-review-queue.json      # Output: MEDIUM matches for review
+│   ├── fupa-review-queue.csv       # Output: CSV for manual review
 │   └── fupa-scrape-results.json    # Stats scrape results
 │
 └── supabase/
@@ -454,6 +660,11 @@ quick-view/
 
 | Date | Change |
 |------|--------|
+| Jan 2026 | **Wrong Profile Fix Guide** - Added "Fixing Wrong Profile Matches" section with step-by-step process |
+| Jan 2026 | **v2 Smart Matching** - Multi-factor validation (name + club + age) to prevent wrong profiles |
+| Jan 2026 | **Profile extraction** - Extracts DOB and clubs from FuPa profiles for validation |
+| Jan 2026 | **Confidence scoring** - 0-100 score based on validation factors |
+| Jan 2026 | **Review queue** - MEDIUM confidence matches exported for manual review |
 | Jan 2026 | **Documented lookup limitations** - Added manual verification guidance |
 | Jan 2026 | **Transfermarkt scraper** - Added Playwright scraper for TM profiles |
 | Jan 2026 | **100% coverage** - 287 athletes, 2,505 seasons scraped |
@@ -471,9 +682,23 @@ quick-view/
 # === SETUP ===
 export SUPABASE_SERVICE_KEY="your-service-role-key"
 
-# === URL LOOKUP ===
-# Find FuPa URLs for athletes
+# === URL LOOKUP (v2 with Smart Matching) ===
+# Find FuPa URLs with validation
 node scripts/fupa-bulk-lookup.js --limit=20
+
+# Import HIGH confidence results only
+node scripts/import-fupa-urls.js --dry-run      # Preview
+node scripts/import-fupa-urls.js                # Apply
+
+# Strict mode (require club/age validation)
+node scripts/import-fupa-urls.js --strict
+
+# Generate review CSV for MEDIUM matches
+node scripts/import-fupa-urls.js --review-csv
+
+# === FIX WRONG URLS ===
+# Fix Jan Schröder's URL (example)
+SUPABASE_SERVICE_KEY="key" node scripts/fix-jan-schroeder-url.js
 
 # === FUPA: FIRECRAWL (Primary) ===
 curl -X POST 'https://wwomwawpxmkrykybpqok.supabase.co/functions/v1/batch-scrape-fupa' \
