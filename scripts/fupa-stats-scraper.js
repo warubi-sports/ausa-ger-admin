@@ -140,9 +140,10 @@ async function extractStats(page, url) {
 
     // Extract stats using FuPa's structured team links
     // Each season entry has: <a href="/team/...">Club League XX/XX</a> followed by stats
-    const seasonData = await page.evaluate(() => {
+    const seasonData = await page.evaluate((debugMode) => {
       const results = [];
       const seen = new Set();
+      const debugLogs = [];
 
       // Find all team links with season pattern
       const teamLinks = document.querySelectorAll('a[href*="/team/"]');
@@ -184,25 +185,86 @@ async function extractStats(page, url) {
           leagueName = childDivs[1]?.textContent?.trim() || '';
         }
 
-        // Fallback: parse from link text
-        if (!clubName) {
+        // Fallback: parse from link text when child divs didn't give us club/league
+        if (!clubName || !leagueName) {
           const beforeSeason = linkText.split(/\d{2}\/\d{2}/)[0] || '';
+
+          // Comprehensive German league patterns
+          // Note: Order matters - more specific patterns first, then broader ones
           const leaguePatterns = [
-            /(.*?)((?:Bundes|Regional|Ober|Landes|Bezirks|Kreis)liga[^]*)/i,
-            /(.*?)((?:Landes|Kreis|Bezirks)klasse[^]*)/i,
-            /(.*?)(U\d{2}[^]*)/i
+            // Professional/Semi-pro leagues
+            /(.*?)((?:1\.|2\.|3\.)\s*(?:Bundes)?liga[^]*)/i,          // 1. Bundesliga, 2. Bundesliga, 3. Liga
+            /(.*?)((?:Bundes|Regional|Ober|Verbands)liga[^]*)/i,      // Bundesliga, Regionalliga, Oberliga, Verbandsliga
+
+            // State-specific leagues (important: Bayernliga, Westfalenliga, etc.)
+            /(.*?)((?:Bayern|Westfalen|Hessen|Niedersachsen|Rheinland|Mittelrhein|Niederrhein|Brandenburg|Sachsen|Thüringen|Hamburg|Bremen|Berlin|Schleswig-Holstein)liga[^]*)/i,
+
+            // City-named leagues (Berlin-Liga, Bremen-Liga, etc.)
+            /(.*?)((?:Berlin|Hamburg|München|Stuttgart|Frankfurt|Köln|Dresden|Leipzig|Bremen|Hannover|Nürnberg|Dortmund)-Liga[^]*)/i,
+
+            // Recreational/Fun leagues
+            /(.*?)(Bunte Liga[^]*)/i,
+
+            // Regional/district leagues
+            /(.*?)((?:Landes|Bezirks|Kreis|Staffel|Stadt|Gruppen)liga[^]*)/i,
+
+            // Class-based leagues (Klasse)
+            /(.*?)((?:Landes|Kreis|Bezirks|Verbands)klasse[^]*)/i,
+
+            // District leagues with abbreviations (BZL = Bezirksliga, KL = Kreisliga, etc.)
+            /(.*?)(BZL[^]*)/i,                                        // BZL Oberbayern Nord, etc.
+            /(.*?)((?:\d+\.\s*)?KL[^]*)/i,                            // KL West, 1. KL, 2. KL, etc.
+            /(.*?)((?:\d+\.\s*)?KK[^]*)/i,                            // KK = Kreisklasse, 1. KK, 2. KK
+            /(.*?)(LL[^]*)/i,                                         // LL = Landesliga abbreviation
+            /(.*?)(LK[^]*)/i,                                         // LK = Landesklasse abbreviation
+            /(.*?)(BK[^]*)/i,                                         // BK = Bezirksklasse
+            /(.*?)(GL[^]*)/i,                                         // GL = Gruppenliga
+
+            // Youth leagues (A-Junioren, B-Junioren, U19, U17, etc.)
+            /(.*?)((?:A|B|C|D)-Jun[^]*)/i,                            // A-Junioren OL, B-Jun.-LS, etc.
+            /(.*?)(U\d{2}[^]*)/i,                                     // U19 Bundesliga, U17 Liga, etc.
+
+            // Women's leagues
+            /(.*?)((?:\d+\.\s*)?Frauen[^]*)/i,                        // 2. Frauen-Bundesliga, Frauen-Regionalliga
+
+            // Special leagues (Swiss, Futsal, etc.)
+            /(.*?)(Promotion League[^]*)/i,                           // Swiss Promotion League
+            /(.*?)(Futsal[^]*)/i,                                     // Futsal leagues
+
+            // Veterans/Old-timers leagues (Altherren, AK, Ü32, etc.)
+            /(.*?)((?:AH|AK|Ü\d+)[^]*)/i,                             // AH = Altherren, AK = Altersklasse
+
+            // Reserve/Recreation leagues
+            /(.*?)(Reserve[^]*)/i,                                    // Reserve Eifel, etc.
+            /(.*?)(Freizeitteam[^]*)/i,                               // Recreational teams
+            /(.*?)(ohne Liga[^]*)/i,                                  // "Without league"
+
+            // Other common abbreviations
+            /(.*?)((?:OL|VL|VS|LS|KOL|BOL|BL|RL)[^]*)/i,              // OL = Oberliga, RL = Regionalliga, etc.
           ];
 
           for (const pattern of leaguePatterns) {
             const match = beforeSeason.match(pattern);
-            if (match) {
-              clubName = match[1].trim();
-              leagueName = match[2].trim();
+            if (match && match[1] && match[2]) {
+              // Only update if we don't already have values
+              if (!clubName) clubName = match[1].trim();
+              if (!leagueName) leagueName = match[2].trim();
               break;
             }
           }
 
+          // If still no club name, use the full text before season
           if (!clubName) clubName = beforeSeason.trim();
+        }
+
+        // Debug logging when league name is missing
+        if (debugMode && !leagueName) {
+          debugLogs.push({
+            season: seasonMatch[1],
+            linkText: linkText.substring(0, 150),
+            childDivsCount: childDivs.length,
+            childDivTexts: Array.from(childDivs).slice(0, 3).map(d => d.textContent?.trim().substring(0, 50))
+          });
         }
 
         // Dedupe by stats (prevents duplicates from nested containers)
@@ -213,17 +275,30 @@ async function extractStats(page, url) {
         results.push({
           seasonText: seasonMatch[1],
           clubName: clubName || 'Unknown',
-          leagueName: leagueName || seasonMatch[1],
+          // FIX: Don't store season year as league name - use null instead
+          // This allows downstream code to properly identify missing league data
+          leagueName: leagueName || null,
           gamesPlayed: parseInt(gamesMatch[1]) || 0,
           goals: goalsMatch ? parseInt(goalsMatch[1]) : 0,
           assists: assistsMatch ? parseInt(assistsMatch[1]) : 0
         });
       }
 
-      return results;
-    });
+      return { results, debugLogs };
+    }, CONFIG.debug);
 
-    stats.seasons = seasonData
+    // Log debug info if any leagues were missing
+    if (CONFIG.debug && seasonData.debugLogs?.length > 0) {
+      console.log(`  ⚠️ ${seasonData.debugLogs.length} season(s) missing league name:`);
+      seasonData.debugLogs.forEach(log => {
+        console.log(`     Season ${log.season}: "${log.linkText}"`);
+        console.log(`       Child divs: ${log.childDivsCount}, texts: ${JSON.stringify(log.childDivTexts)}`);
+      });
+    }
+
+    const extractedSeasons = seasonData.results || seasonData;
+
+    stats.seasons = extractedSeasons
       .map(s => ({
         ...s,
         seasonYear: parseSeasonYear(s.seasonText)
@@ -287,7 +362,9 @@ async function saveStats(athleteId, athleteName, stats, url, placementYear) {
           athlete_id: athleteId,
           season_year: s.seasonYear,
           club_name: s.clubName || 'Unknown',
-          league_name: s.leagueName || s.seasonText,
+          // FIX: Don't fall back to seasonText (which is "24/25")
+          // Store null if league name couldn't be extracted
+          league_name: s.leagueName || null,
           games_played: s.gamesPlayed || 0,
           goals: s.goals || 0,
           assists: s.assists || 0,
@@ -398,7 +475,8 @@ async function main() {
           console.log(`  ✅ Saved ${stats.seasons.length} seasons${placementInfo}`);
           stats.seasons.forEach(s => {
             const marker = athlete.placement_year_num && s.seasonYear <= athlete.placement_year_num ? '📚' : '🎓';
-            console.log(`     ${marker} ${s.seasonYear}: ${s.clubName || '?'} - ${s.gamesPlayed}G ${s.goals}⚽ ${s.assists}🅰️`);
+            const leagueInfo = s.leagueName ? ` (${s.leagueName})` : ' ⚠️ NO LEAGUE';
+            console.log(`     ${marker} ${s.seasonYear}: ${s.clubName || '?'}${leagueInfo} - ${s.gamesPlayed}G ${s.goals}⚽ ${s.assists}🅰️`);
           });
         } else {
           console.log(`  ❌ Save failed: ${saveResult.error}`);
