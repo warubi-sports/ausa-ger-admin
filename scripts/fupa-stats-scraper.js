@@ -36,7 +36,12 @@ const CONFIG = {
   headless: !process.argv.includes('--headed'),
   debug: process.argv.includes('--debug'),
   dryRun: process.argv.includes('--dry-run'),
+  force: process.argv.includes('--force'),
+  idsFile: process.argv.find(arg => arg.startsWith('--ids-file='))?.split('=')[1] || null,
 };
+
+// Checkpoint file for resume support
+const CHECKPOINT_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fupa-scrape-checkpoint.txt');
 
 // Supabase config - load from .env or environment
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://wwomwawpxmkrykybpqok.supabase.co';
@@ -267,6 +272,24 @@ async function extractStats(page, url) {
           });
         }
 
+        // Extract age group from team URL slug
+        const teamUrl = link.href || '';
+        const slug = teamUrl.split('/team/')[1] || '';
+        // Age group is the segment before the season: ...-{ageGroup}-{optionalNum}-YYYY-YY
+        // m=men, w=women, f=frauen, u=youth (u13, u15, u17, u19)
+        const agMatch = slug.match(/(m\d+|w\d+|f\d+|u\d+)(?:-\d+)?-\d{4}-\d{2}$/);
+        const ageGroup = agMatch ? agMatch[1] : null;
+        const isYouth = ageGroup ? /^u\d+$/i.test(ageGroup) : null;
+
+        // Strip German FA region suffixes that bleed into club names
+        clubName = clubName.replace(/(NOFV|SFV|BFV|WFV|HFV|NFV|SHFV|FLB|FVN|SWFV|FVM|FVR|FVB|FLVW|FVW|FVS|FVH)-?\s*$/i, '').trim();
+        // Strip youth team designators that bleed into club names (e.g. "Darmstadt 98A-Jun.-" -> "Darmstadt 98")
+        clubName = clubName.replace(/\s*[ABCDE]-Jun\.?-?\s*$/i, '').trim();
+        // Strip "U19", "U17" etc suffixes (e.g. "GundelfingenU19" -> "Gundelfingen")
+        clubName = clubName.replace(/U\d{2}\s*$/i, '').trim();
+        // Strip "Fr.-" suffix from women's team names (e.g. "FC Iserlohn IIFr.-" -> "FC Iserlohn II")
+        clubName = clubName.replace(/Fr\.?-?\s*$/i, '').trim();
+
         // Dedupe by stats (prevents duplicates from nested containers)
         const key = seasonMatch[1] + '|' + gamesMatch[1] + '|' + (goalsMatch?.[1] || 0) + '|' + (assistsMatch?.[1] || 0);
         if (seen.has(key)) continue;
@@ -280,7 +303,10 @@ async function extractStats(page, url) {
           leagueName: leagueName || null,
           gamesPlayed: parseInt(gamesMatch[1]) || 0,
           goals: goalsMatch ? parseInt(goalsMatch[1]) : 0,
-          assists: assistsMatch ? parseInt(assistsMatch[1]) : 0
+          assists: assistsMatch ? parseInt(assistsMatch[1]) : 0,
+          ageGroup: ageGroup,
+          isYouth: isYouth,
+          teamUrl: teamUrl
         });
       }
 
@@ -370,7 +396,10 @@ async function saveStats(athleteId, athleteName, stats, url, placementYear) {
           assists: s.assists || 0,
           minutes_played: 0,
           stats_url: url,
-          is_pre_college: isPreCollege
+          is_pre_college: isPreCollege,
+          age_group: s.ageGroup || null,
+          is_youth: s.isYouth ?? null,
+          team_url: s.teamUrl || null
         };
       });
 
@@ -409,17 +438,35 @@ async function main() {
   console.log('║  FuPa Stats Scraper (Playwright Backup)                  ║');
   console.log('╚══════════════════════════════════════════════════════════╝\n');
 
-  console.log(`Config: limit=${CONFIG.limit || 'all'}, headless=${CONFIG.headless}, dryRun=${CONFIG.dryRun}\n`);
+  console.log(`Config: limit=${CONFIG.limit || 'all'}, headless=${CONFIG.headless}, dryRun=${CONFIG.dryRun}, force=${CONFIG.force}\n`);
 
   // Fetch athletes who need stats scraped
   console.log('Fetching athletes from Supabase...');
 
-  let query = supabase
-    .from('athletes')
-    .select('id, first_name, last_name, home_statistics_url, placement_year_num')
-    .like('home_statistics_url', '%fupa.net/player/%')
-    .is('stats_last_scraped_at', null)
-    .order('last_name');
+  let query;
+
+  // --ids-file: only scrape specific athlete IDs from a JSON file
+  if (CONFIG.idsFile) {
+    const idsRaw = fs.readFileSync(CONFIG.idsFile, 'utf-8');
+    const ids = JSON.parse(idsRaw);
+    console.log(`Loading ${ids.length} athlete IDs from ${CONFIG.idsFile}`);
+    query = supabase
+      .from('athletes')
+      .select('id, first_name, last_name, home_statistics_url, placement_year_num')
+      .in('id', ids)
+      .order('last_name');
+  } else {
+    query = supabase
+      .from('athletes')
+      .select('id, first_name, last_name, home_statistics_url, placement_year_num')
+      .like('home_statistics_url', '%fupa.net/player/%')
+      .order('last_name');
+
+    // --force: re-scrape all athletes (skip the stats_last_scraped_at IS NULL filter)
+    if (!CONFIG.force) {
+      query = query.is('stats_last_scraped_at', null);
+    }
+  }
 
   if (CONFIG.limit > 0) {
     query = query.limit(CONFIG.limit);
@@ -437,7 +484,24 @@ async function main() {
     process.exit(0);
   }
 
-  console.log(`Found ${athletes.length} athletes to scrape\n`);
+  // Checkpoint/resume: skip already-processed athletes
+  let checkpointId = null;
+  if (fs.existsSync(CHECKPOINT_FILE)) {
+    checkpointId = fs.readFileSync(CHECKPOINT_FILE, 'utf-8').trim();
+    console.log(`Resuming from checkpoint: ${checkpointId}`);
+  }
+
+  // If resuming, skip athletes up to and including the checkpoint ID
+  let startIdx = 0;
+  if (checkpointId) {
+    const idx = athletes.findIndex(a => a.id === checkpointId);
+    if (idx >= 0) {
+      startIdx = idx + 1;
+      console.log(`Skipping ${startIdx} already-processed athletes`);
+    }
+  }
+
+  console.log(`Found ${athletes.length} athletes to scrape (starting at #${startIdx + 1})\n`);
 
   // Launch browser
   const browser = await chromium.launch({ headless: CONFIG.headless });
@@ -449,7 +513,7 @@ async function main() {
   const results = [];
   const startTime = Date.now();
 
-  for (let i = 0; i < athletes.length; i++) {
+  for (let i = startIdx; i < athletes.length; i++) {
     const athlete = athletes[i];
     const name = `${athlete.first_name} ${athlete.last_name}`.replace(/\*/g, '');
 
@@ -489,6 +553,11 @@ async function main() {
           seasonsInserted: stats.seasons.length,
           seasons: stats.seasons
         });
+
+        // Write checkpoint after successful save
+        if (saveResult.success) {
+          fs.writeFileSync(CHECKPOINT_FILE, athlete.id);
+        }
       }
     } catch (err) {
       console.log(`  ❌ Error: ${err.message}`);
@@ -509,6 +578,12 @@ async function main() {
   }
 
   await browser.close();
+
+  // Clean up checkpoint file on successful completion
+  if (fs.existsSync(CHECKPOINT_FILE)) {
+    fs.unlinkSync(CHECKPOINT_FILE);
+    console.log('Checkpoint file cleaned up (full run complete)');
+  }
 
   // Save final results
   const outputPath = path.join(__dirname, 'fupa-scrape-results.json');
