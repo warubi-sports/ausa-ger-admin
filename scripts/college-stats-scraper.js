@@ -1397,7 +1397,7 @@ async function main() {
       url: u.stats_url,
       schoolName: u.school_name,
       division: u.division,
-      lastScraped: u.updated_at,
+      lastScraped: u.athletes.college_stats_scraped_at,
     }));
 
     // Skip recently scraped (within 7 days) unless --force
