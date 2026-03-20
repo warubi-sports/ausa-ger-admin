@@ -70,10 +70,15 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
 function detectPlatform(url) {
   if (!url) return 'unknown';
 
-  // PrestoSports patterns
+  // PrestoSports patterns (includes /bios/ and /players/ URL variants)
   if (url.includes('prestosports.com') ||
       url.includes('/bios/') ||
       url.match(/\/sports\/\w+\/\d{4}-\d{2}\//)) {
+    return 'prestosports';
+  }
+
+  // PrestoSports /players/ variant (not /roster/ which is SIDEARM)
+  if (url.match(/\/sports\/\w+\/.*\/players\//)) {
     return 'prestosports';
   }
 
