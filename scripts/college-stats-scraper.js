@@ -766,7 +766,7 @@ async function extractPrestoStats(page, url) {
         });
 
         // Get data rows
-        table.querySelectorAll('tr').forEach(tr => {
+        bestTable.querySelectorAll('tr').forEach(tr => {
           const cells = Array.from(tr.querySelectorAll('td, th')).map(c => c.textContent?.trim() || '');
           const firstCell = cells[0]?.toLowerCase() || '';
 
