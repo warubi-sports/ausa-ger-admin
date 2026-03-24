@@ -333,6 +333,64 @@ async function extractStats(page, url) {
       .sort((a, b) => b.seasonYear - a.seasonYear);
       // No limit - capture FULL career history for pre-college ML training
 
+    // Phase 2: Extract per-match minutes by expanding all season dropdowns
+    // Click all MUI expand buttons inside season containers
+    await page.evaluate(() => {
+      const buttons = document.querySelectorAll('.MuiIconButton-root');
+      buttons.forEach(btn => {
+        const parent = btn.closest('.sc-v2incs-0');
+        if (parent) btn.click();
+      });
+    });
+    await page.waitForTimeout(2000); // Wait for match rows to render
+
+    // Parse minutes from expanded match rows
+    const minutesMap = await page.evaluate(() => {
+      const teamLinks = document.querySelectorAll('a[href*="/team/"]');
+      const result = {};
+
+      for (const link of teamLinks) {
+        const linkText = link.textContent || '';
+        const seasonMatch = linkText.match(/(\d{2}\/\d{2})/);
+        if (!seasonMatch) continue;
+
+        // Walk up to season container (4 levels)
+        let container = link;
+        for (let i = 0; i < 4; i++) {
+          if (container.parentElement) container = container.parentElement;
+        }
+
+        // Skip summary/bilanz sections
+        if ((container.textContent || '').includes('Bilanz:')) continue;
+
+        // Find the FIRST match group container (league matches only, not cup/friendlies)
+        const matchGroups = container.querySelectorAll('.sc-1hqb2ll-0');
+        if (matchGroups.length === 0) continue;
+
+        const leagueGroup = matchGroups[0];
+        const matchRows = leagueGroup.querySelectorAll('.sc-l5wuys-1');
+        let totalMin = 0;
+        for (const row of matchRows) {
+          const m = (row.textContent || '').match(/(\d{1,3})'/);
+          if (m) totalMin += parseInt(m[1]);
+        }
+
+        if (totalMin > 0) {
+          // Use team URL as key to match with extracted seasons
+          const teamUrl = link.href || '';
+          result[teamUrl] = totalMin;
+        }
+      }
+      return result;
+    });
+
+    // Merge minutes into extracted seasons
+    stats.seasons.forEach(s => {
+      if (s.teamUrl && minutesMap[s.teamUrl]) {
+        s.minutesPlayed = minutesMap[s.teamUrl];
+      }
+    });
+
     // Debug: screenshot if enabled
     if (CONFIG.debug) {
       const debugDir = path.join(__dirname, 'debug');
@@ -373,9 +431,19 @@ async function saveStats(athleteId, athleteName, stats, url, placementYear) {
       console.error(`  Delete error: ${deleteError.message}`);
     }
 
-    // Insert new season stats
-    if (stats.seasons.length > 0) {
-      const rows = stats.seasons.map(s => {
+    // Insert new season stats (filter out Futsal - different sport, inflates soccer scores)
+    const soccerSeasons = stats.seasons.filter(s => {
+      const club = (s.clubName || '').toLowerCase();
+      const league = (s.leagueName || '').toLowerCase();
+      if (club.includes('futsal') || league.includes('futsal')) {
+        console.log(`  Skipping Futsal: ${s.clubName} / ${s.leagueName}`);
+        return false;
+      }
+      return true;
+    });
+
+    if (soccerSeasons.length > 0) {
+      const rows = soccerSeasons.map(s => {
         // Calculate is_pre_college based on placement year
         // If placement year is 2020, seasons 2020 and earlier are pre-college
         // (the fall semester starts in August, so the "20/21" season would be post-college)
@@ -394,7 +462,7 @@ async function saveStats(athleteId, athleteName, stats, url, placementYear) {
           games_played: s.gamesPlayed || 0,
           goals: s.goals || 0,
           assists: s.assists || 0,
-          minutes_played: 0,
+          minutes_played: s.minutesPlayed || 0,
           stats_url: url,
           is_pre_college: isPreCollege,
           age_group: s.ageGroup || null,
@@ -540,7 +608,8 @@ async function main() {
           stats.seasons.forEach(s => {
             const marker = athlete.placement_year_num && s.seasonYear <= athlete.placement_year_num ? '📚' : '🎓';
             const leagueInfo = s.leagueName ? ` (${s.leagueName})` : ' ⚠️ NO LEAGUE';
-            console.log(`     ${marker} ${s.seasonYear}: ${s.clubName || '?'}${leagueInfo} - ${s.gamesPlayed}G ${s.goals}⚽ ${s.assists}🅰️`);
+            const minInfo = s.minutesPlayed ? ` ${s.minutesPlayed}min` : '';
+            console.log(`     ${marker} ${s.seasonYear}: ${s.clubName || '?'}${leagueInfo} - ${s.gamesPlayed}G ${s.goals}⚽ ${s.assists}🅰️${minInfo}`);
           });
         } else {
           console.log(`  ❌ Save failed: ${saveResult.error}`);

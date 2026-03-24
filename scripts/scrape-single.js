@@ -82,6 +82,15 @@ async function scrapeAthlete(url, athleteId, placementYear) {
   const seasons = seasonData
     .map(s => ({ ...s, seasonYear: parseSeasonYear(s.seasonText) }))
     .filter(s => s.seasonYear)
+    .filter(s => {
+      const club = (s.clubName || '').toLowerCase();
+      const league = (s.leagueName || '').toLowerCase();
+      if (club.includes('futsal') || league.includes('futsal')) {
+        console.log(`  Skipping Futsal: ${s.clubName} / ${s.leagueName}`);
+        return false;
+      }
+      return true;
+    })
     .sort((a, b) => b.seasonYear - a.seasonYear);
 
   console.log(`Found ${seasons.length} seasons`);
