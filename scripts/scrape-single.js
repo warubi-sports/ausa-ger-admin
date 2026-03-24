@@ -89,6 +89,10 @@ async function scrapeAthlete(url, athleteId, placementYear) {
         console.log(`  Skipping Futsal: ${s.clubName} / ${s.leagueName}`);
         return false;
       }
+      if (!s.gamesPlayed || s.gamesPlayed === 0) {
+        console.log(`  Skipping 0 GP: ${s.clubName} / ${s.leagueName}`);
+        return false;
+      }
       return true;
     })
     .sort((a, b) => b.seasonYear - a.seasonYear);

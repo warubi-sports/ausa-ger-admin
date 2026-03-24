@@ -431,12 +431,16 @@ async function saveStats(athleteId, athleteName, stats, url, placementYear) {
       console.error(`  Delete error: ${deleteError.message}`);
     }
 
-    // Insert new season stats (filter out Futsal - different sport, inflates soccer scores)
+    // Insert new season stats (filter out Futsal + 0-GP registrations)
     const soccerSeasons = stats.seasons.filter(s => {
       const club = (s.clubName || '').toLowerCase();
       const league = (s.leagueName || '').toLowerCase();
       if (club.includes('futsal') || league.includes('futsal')) {
         console.log(`  Skipping Futsal: ${s.clubName} / ${s.leagueName}`);
+        return false;
+      }
+      if (!s.gamesPlayed || s.gamesPlayed === 0) {
+        console.log(`  Skipping 0 GP: ${s.clubName} / ${s.leagueName} (${s.seasonYear})`);
         return false;
       }
       return true;
